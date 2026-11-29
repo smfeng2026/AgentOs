@@ -1,0 +1,73 @@
+{
+  "title": "牙痛后敲定周六口腔门诊补牙就诊",
+  "scenario_category": "health_service",
+  "subscenario": "口腔护理",
+  "template_id": "C05-S04",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "抗敏感牙膏",
+      "牙线棒",
+      "含氟漱口水"
+    ],
+    "people": [
+      "张医生",
+      "前台李护士"
+    ],
+    "dates": [
+      "12月05日"
+    ],
+    "other": [
+      "康齿口腔中关村门诊部",
+      "右下第一磨牙树脂充填治疗",
+      "预约号 KQ20261203-0417",
+      "挂号费 50 元",
+      "周六上午 10:30 时段",
+      "地铁 10 号线中关村站"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "口腔门诊补牙就诊安排",
+      "category": "health_service",
+      "purpose": "treatment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "口腔门诊部预约成功记录（含 12月05日 周六 10:30、张医生、预约号 KQ20261203-0417）",
+        "挂号费 50 元支付成功记录（关联同一预约号，发生在预约创建之后）",
+        "前台李护士明确回复确认该时段与医生已锁定",
+        "预约确认邮件，正文写明治疗项目为右下第一磨牙树脂充填治疗",
+        "已创建的 12月05日 就诊日程（含机构地址与预约号）"
+      ],
+      "optional_evidence": [
+        "向描述近两周右下后牙遇冷热酸痛、夜间隐痛的征询消息（支撑 treatment 目的）",
+        "口腔机构与医生介绍浏览、患者评价浏览",
+        "同院区不同时段号源比较",
+        "到院路线与步行时长查询",
+        "抗敏感牙膏/牙线等护理用品搜索浏览",
+        "就诊前日程查看与到院提醒设置"
+      ],
+      "unknown_information": [
+        "该门诊部的公立/民营性质无任何事件证据",
+        "本次治疗总费用与是否可医保结算",
+        "是否需要后续复诊及复诊次数",
+        "是否有陪同人"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 10,
+    "contradicting": 0
+  },
+  "time_profile": "09:20-11:30 以症状描述检索、口腔机构与医生介绍浏览、患者评价浏览为主，仅弱兴趣；11:30-12:40 通过 im_app 向前台李护士描述右下后牙冷热酸痛并征询可约时段，同时比较周六上午号源、查看挂号费金额、查询到院路线；13:02 在 clinic_app 生成预约成功记录，13:10 payment_app 完成同一预约号的挂号费支付；14:35 前台明确确认时段、14:50 收到含治疗项目的预约确认邮件、15:05 创建 12月05日 就诊日程并设提醒，决定性证据集中在窗口最后一小时。张医生出诊日文案为周三/周五/周六，与 12月05日（周六）一致；weather_app 的查询目标日期同为 12月05日 周六，文案星期与日期对齐。",
+  "variant_note": "与同模板其他样本的差异：(1) 按 regeneration_hint 将背景健康噪声簇整体降级——皮肤科相关事件仅保留科室介绍浏览、挂号费金额查看与医生/时段浏览，去掉任何支付成功与预约成功记录，且不再出现独立预约号，确保窗口内只有一处真实承诺簇（口腔预约号 KQ20261203-0417），15 条 unrelated 全为弱信号或生活噪声；(2) 修正业务顺序倒置，挂号费支付（13:10）严格晚于预约创建（13:02）并共用同一预约号；(3) 修正排班硬冲突，张医生 available_days 明确含周六，全部号源、预约、支付、前台确认、邮件、日程与 key_entities.dates 统一到 12月05日（周六），contradicting 保持 0；(4) 清理天气事件星期文案与溯源配对字段，天气仅作为出行辅助弱信号；(5) 机构性质不再被推断，明确列入 unknown_information；(6) App 组合为 clinic_app + hospital_app + review_app + im_app + payment_app + mail_app + calendar_app + map_app + shopping_app + weather_app，其中 payment_app 只承担挂号费缴纳、shopping_app 只承担护理用品弱浏览，可与其他样本中承担购物主承诺的角色互换；(7) 证据强度为 5 条决定性 + 10 条弱证据，需跨医疗、沟通、邮件、日程、支付五类 App 融合才能判定 confirmed/treatment。",
+  "scenario_id": "c05-s04-f0d4fc8e"
+}

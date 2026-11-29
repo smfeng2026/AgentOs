@@ -1,0 +1,73 @@
+{
+  "title": "北京本地年度体检机构选择与预约落定",
+  "scenario_category": "health_service",
+  "subscenario": "体检预约",
+  "template_id": "C05-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "年度全面健康检查套餐（含血常规、腹部超声、胸片、肝功），1180元",
+      "基础版检查套餐，680元"
+    ],
+    "people": [
+      "同事李姐",
+      "体检中心在线客服"
+    ],
+    "dates": [
+      "12月26日",
+      "12月25日"
+    ],
+    "other": [
+      "北京海淀某健康体检中心第二分部",
+      "某健康管理有限公司（支付商户名）",
+      "订单尾号7316",
+      "12月26日08:00场次",
+      "前一晚22点后禁食、携带身份证"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "年度健康检查安排",
+      "category": "health_service",
+      "purpose": "checkup",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 中选定含血常规、腹部超声、胸片等项目的套餐并生成待付订单（金额1180元、场次12月26日08:00）",
+        "payment_app 向该健康管理机构支付1180元成功的记录，金额与订单一致",
+        "机构发来的场次保留确认通知，说明12月26日08:00到场、携带身份证、前一晚22点后禁食",
+        "calendar_app 中12月26日上午的日程，备注机构地址与空腹要求",
+        "calendar_app 中针对12月26日体检当天早起赴约的提醒",
+        "本人在 im_app 中明确告知已定下26号上午并完成缴费"
+      ],
+      "optional_evidence": [
+        "同事在 im_app 中推荐海淀这家机构的消息",
+        "hospital_app / clinic_app 中两家机构套餐项目与价格的查看与比较",
+        "向在线客服询问周末场次与空腹时长",
+        "map_app 中前往机构的路线与耗时查询",
+        "hospital_app 中回看订单状态",
+        "calendar_app 中12月25日晚禁食的后勤提醒"
+      ],
+      "unknown_information": [
+        "费用是否可由公司报销",
+        "是否会在现场加做自费项目",
+        "报告出具时间与领取方式",
+        "是否有家人同行一起检查"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "15:30–17:20 只有弱信号：同事推荐消息、机构搜索与两家套餐详情浏览、价格比较；17:20–18:40 为客服问询与路线查询等辅助沟通；决定性证据集中在18:40–20:40（生成订单→支付成功→机构场次保留确认→创建12月26日上午日程→当天赴约提醒→本人向同事告知已定下并缴费）；20:40–21:30 收尾只剩回看订单与12月25日晚禁食提醒等弱证据。窗口内不存在取消、退款或改期动作。",
+  "variant_note": "本样本为北京本地健康服务，不涉及任何出行或跨城元素；表述刻意含蓄：支付记录商户名只写“某健康管理有限公司”和金额1180元、日历标题仅写“26号早八点 空腹 别吃早饭”，需与套餐项目清单、机构禁食通知融合才能确定 purpose 为 checkup。App 组合为 hospital_app + clinic_app + price_compare_app + payment_app + calendar_app + im_app + map_app，其中 clinic_app 与 price_compare_app 只承担比较角色、payment_app 只承担缴款角色；同类健康域噪声（药店购药、健身课程、健康科普浏览、疫苗或口腔咨询等）由程序注入为 unrelated，用以干扰机构与套餐线索。证据顺序为弱信号在前、强承诺集中在中后段，且区分“当天赴约提醒（supporting）”与“前一晚禁食后勤提醒（related_interest）”，无状态反转证据。",
+  "scenario_id": "c05-s01-78d2a2b1"
+}

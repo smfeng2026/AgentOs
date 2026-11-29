@@ -1,0 +1,1064 @@
+{
+  "sample_id": "c04-s04-5cdb7aa8",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch",
+    "reviewer_critical_issue"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图证据充分且自洽：母亲明确敲定周日18:00/8人（e011）、8人包间预订成功（e016）、200元定金支付成功并关联预订号（e017）、蛋糕已付款且12月06日17:30送到该餐厅（e020）、家宴日程已创建（e023）、本人群内公布最终安排（e024），purpose=family_gathering、status=confirmed（已付定金、活动仍在未来）、confidence=high 均由直接证据支撑，无需依赖场景规划。修正两处盲标偏差：①e026 弟弟“可能六点半才到、位子留着就行”属不确定的迟到告知与协同后勤沟通，按第10条判 related_interest，并把盲标对应 confirmed_fact 移入 inferred_facts，supporting 回到6条；②盲标 i006 仅由一条羽毛球群投票（e013）支撑，属单次孤立弱信号，按第13条撤销，e013 维持 unrelated。关于审计的 critical 项：e007（异地/异用途开业蛋糕已付款）、e012（12月09日海淀6人商务包间预订成功）、e029（桌游店定金支付）、e030（12月09日车辆年检日程）及配套的 e021/e018/e027 均为 origin=noise 的背景事件，其中多数 hard_negative=true，与父亲寿宴在时间、地点、参与人、用途上均无交集；按第13条难负例噪声不得升格为独立意图，故不纳入 Gold 意图集，保持 unrelated（它们与唯一 Gold 意图确实无语义关联，并非为凑数而伪标）。同时这些事件本身也不构成对本意图的反向证据，故不标 contradicting。e029 的 payment_time/transaction_no 与 timestamp 不一致、e013 群名与投票选项 weekday 不符，均只发生在噪声侧，不影响主意图时间线（12-06 确为周日）与状态判定，故不触发重生成；建议生成侧后续将此类承诺型难负例弱化为浏览/比较并同步时间字段。最终 15 条相关（6 supporting + 9 related_interest）/15 条无关，各意图三类事件列表与 event_labels 完全镜像，facts 均引用本意图真实相关事件。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n011",
+        "generated:n009",
+        "generated:n002",
+        "generated:n005",
+        "generated:n014",
+        "generated:n006",
+        "generated:n008",
+        "generated:n004",
+        "generated:n003",
+        "generated:n015",
+        "generated:n007",
+        "generated:n013",
+        "generated:n010",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n011",
+        "generated:n009",
+        "generated:n002",
+        "generated:n005",
+        "generated:n008",
+        "generated:n004",
+        "generated:n003",
+        "generated:n007",
+        "generated:n010",
+        "generated:n012"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 1.011
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "为父亲六十大寿筹办并敲定团结湖家宴",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e011",
+          "e016",
+          "e017",
+          "e020",
+          "e023",
+          "e024",
+          "e026"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e004",
+          "e005",
+          "e006",
+          "e008",
+          "e009",
+          "e010"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "母亲在家庭群明确敲定12月06日（周日）18:00为父亲过生日，共8人参加，并要求不再更改",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "老槐树家常菜（团结湖店）8人包间12月06日18:00预订成功，预订号LH20261206-0837，最低消费880元、定金200元，联系人周先生",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "已向老槐树家常菜（团结湖店）支付包间定金200元，支付成功并关联预订号LH20261206-0837",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "已下单并付款236元购买8寸低糖奶油生日蛋糕，祝语为“祝爸爸六十岁生日快乐”，12月06日17:30送至老槐树家常菜（团结湖店）前台冷藏",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "日历已创建12月06日18:00-20:30“给爸办六十大寿家宴”日程，地点为该店二层包间，8人，备注蛋糕17:30送达、定金已付、提前打电话开侧门升降梯",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "本人在家庭群公布最终安排（时间、地点、8位、定金200已付、蛋糕17:30送店）并发送餐厅定位，表示会提前去接爷爷奶奶",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "弟弟回复确认参加，但因工作可能18:30才到，要求保留座位、先点菜",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "家宴选址集中在团结湖一带、可容纳8人的家常菜包间，并在老槐树与京味居之间按最低消费和定金做过比较",
+            "source_event_ids": [
+              "e004",
+              "e005",
+              "e006"
+            ]
+          },
+          {
+            "fact": "时间先在家庭群征询并用投票收集意见（12月05日中午2票、12月06日18:00 3票），最终由母亲拍板周日晚上",
+            "source_event_ids": [
+              "e002",
+              "e003",
+              "e011"
+            ]
+          },
+          {
+            "fact": "为长辈出行便利专门查看电梯/老人相关评价，并计划提前致电开启侧门升降梯",
+            "source_event_ids": [
+              "e008",
+              "e023"
+            ]
+          },
+          {
+            "fact": "计划自驾从父母家前往餐厅，车程约14分钟、4.2公里，并关注门前车位",
+            "source_event_ids": [
+              "e009",
+              "e024"
+            ]
+          },
+          {
+            "fact": "蛋糕先浏览低糖、寿桃定制款后再下单，选择适配长辈祝寿的款式与到店时间",
+            "source_event_ids": [
+              "e010",
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "餐厅尾款与实际消费金额",
+          "爷爷奶奶接送的具体时间",
+          "除弟弟外其他家庭成员是否已逐一确认",
+          "家宴当天是否实际举行与到场情况"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "订购送往山雀咖啡工作室的开业祝贺蛋糕",
+        "category": "shopping",
+        "purpose": "gift",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e007"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "在麦香工坊（双井店）下单并付款168元购买6寸抹茶慕斯蛋糕，祝语“开业大吉”，12月08日09:30送至朝阳区广渠路山雀咖啡工作室前台，订单号MX20261202-7702，备注开门前送到、放前台冰箱、不配蜡烛",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该蛋糕用于祝贺某咖啡工作室开业，收件方与父亲寿宴无关，属另一次独立的赠礼性购买",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "收礼对象与本人的关系",
+          "该工作室是否为本人经营",
+          "本人是否出席开业活动",
+          "是否有后续沟通或配送确认"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月09日中午淮扬小馆6人包间聚餐预订",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e012"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "淮扬小馆（海淀黄庄店）12月09日12:00 6人商务包间预订成功，预订号HY20261209-0214，最低消费600元、需定金100元，联系人周先生",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "此次聚餐的目的（商务宴请还是私人聚会）",
+          "参与人员身份",
+          "100元定金是否已支付",
+          "是否与当日其他安排相关联"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "桌游店包间聚会（骰子屋双井店）定金落定",
+        "category": "entertainment",
+        "purpose": "social",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "向骰子屋桌游（双井店）支付包间定金80元，支付成功，关联预订号TZ20261204-0092",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "先比较双井与劲松两家桌游店包间的容量、最低消费与定金，随后选择了价格更低的骰子屋（6-8人包间、最低消费360元、定金80元）",
+            "source_event_ids": [
+              "e021",
+              "e029"
+            ]
+          },
+          {
+            "fact": "预订号中的日期提示活动安排在12月04日，包间容量6-8人，属多人聚会性质",
+            "source_event_ids": [
+              "e021",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体参与人员与活动时段",
+          "是否与羽毛球固定局为同一批人",
+          "是否存在场地预订确认详情"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "车辆年检上线检测并先补右后轮胎",
+        "category": "local_transport",
+        "purpose": "errand",
+        "status": "planned",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e018",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "日历已创建12月09日09:00-10:30“车辆年检上线检测”日程，地点为朝阳区东坝机动车检测场业务大厅，提前1天提醒，备注带行驶证和交强险保单、先去修理厂补好右后轮胎",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "年检前打算到速洁汽修（东坝店）补胎，已查看补胎与等待时间相关评价，并查询自驾路线约22分钟、9.6公里及停车条件",
+            "source_event_ids": [
+              "e018",
+              "e027",
+              "e030"
+            ]
+          },
+          {
+            "fact": "修理厂与检测场同在东坝区域，补胎与年检可顺路衔接",
+            "source_event_ids": [
+              "e027",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已电话预约汽修工位",
+          "年检是否已在检测场预约",
+          "补胎的具体时间与费用",
+          "轮胎受损原因"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "羽毛球固定局本周场地时段征询",
+        "category": "fitness",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e013"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在“周三羽毛球固定局”群发起本周场地时段投票，12月04日19:00-21:00获5票、12月05日20:00-22:00获2票，12月03日10:00截止，尚未确定时段或预订场地",
+            "source_event_ids": [
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终选定时段",
+          "场地是否预订与付费",
+          "本人是否参与及参与人数",
+          "活动目的（锻炼还是社交）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e014",
+      "e015",
+      "e019",
+      "e022",
+      "e025",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 7
+    }
+  },
+  "review": {
+    "sample_id": "c04-s04-5cdb7aa8",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_noise_contains_decisive_commitment",
+        "severity": "critical",
+        "event_ids": [
+          "e007",
+          "e012",
+          "e029",
+          "e030",
+          "e018",
+          "e021",
+          "e027"
+        ],
+        "description": "被标为 origin=noise / hard_negative=true 且 relation=unrelated、intent_ids=[] 的事件本身就是完整承诺证据：e007 create_order 已付款168元（明确收件地址/祝语/送达时间）、e012 create_reservation 预订成功（含预订号、包间、人数）、e029 pay 支付成功80元定金（关联预订号）、e030 create_event 已创建12月09日年检日程；再叠加 e021 桌游包间比较、e018 汽修评价、e027 汽修路线，形成 4 个彼此独立、互不重叠的承诺/证据簇。按统一规范第4条（独立承诺或独立证据簇即独立意图）与第1条（unrelated 仅指与所有当前意图均无关的孤立信号），这些事件在语义上确实构成独立意图，盲标因此新增 i002–i005 并非误读，而是 Gold 噪声设计与口径 D（hard_negative 不得升格为意图）之间的直接冲突。当前 Gold 只有 1 个意图、盲标 6 个意图，意图集严重不一致，样本无法直接用于训练/评测。",
+        "suggested_action": "二选一并重跑裁决：①重新生成噪声，把这 4 个事件降级为真正的弱难负例（view_item / view_detail / search / compare_items，删除 order_status=已付款、reservation_status=预订成功、payment_status=支付成功、create_event 等承诺字段，仅保留表面相似的浏览/比较），保持 unrelated；②若保留承诺型噪声，则必须承认 i002–i005 为真实独立意图并写入 Gold 意图集与预算，同时撤销其 hard_negative 标记。不得因盲标与 Gold 不符而直接丢弃样本。"
+      },
+      {
+        "issue_type": "single_weak_signal_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e013"
+        ],
+        "description": "盲标 i006「羽毛球固定局本周场地时段征询」仅由一条 create_poll（e013，hard_negative=true）支撑，无任何预订、支付、确认或后续沟通，属单次孤立弱信号。统一规范第1条明确『单次孤立弱信号不得升格为独立意图』，口径 D 亦禁止 hard_negative 升格为意图。盲标自身给出 status=considering、confidence=low、supporting 为空，也说明其不具备独立证据簇。",
+        "suggested_action": "撤销 i006，e013 维持 relation=unrelated、intent_ids=[]；裁决器以 Gold 为准，并在盲标反馈中记录该违规模式。"
+      },
+      {
+        "issue_type": "supporting_used_for_weak_coordination_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e026"
+        ],
+        "description": "Gold 将弟弟『可能六点半才到，位子给我留着就行，你们先点菜别等我』标为 related_interest（scenario_spec 亦明确列入 optional_evidence），盲标升格为 supporting 并据此写入 confirmed_facts『弟弟回复确认参加…』。该消息属口径 A 的协同沟通/后勤性弱证据，既非本人敲定、也非外部确认通知或核心承诺提醒，且内容本身是不确定的迟到告知而非对时间/人数方案的确认。盲标 supporting 计数因此由 6 变 7，且 confirmed_fact 引用了应为 related_interest 的事件，违反输出一致性第6条。",
+        "suggested_action": "以 Gold 为准将 e026 判为 related_interest；盲标该条 confirmed_fact 移入 inferred_facts（或删除），supporting_event_count 回到 6。若生成侧希望其成为 supporting，需改写为弟弟明确确认『周日18:00到，8人方案没问题』一类决定性回复，但那样会与 optional_evidence 设计冲突，不建议。"
+      },
+      {
+        "issue_type": "noise_internal_timeline_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e029"
+        ],
+        "description": "e029 事件 timestamp 为 2026-12-03T00:10:48+08:00，但 content.payment_time='20:15'、transaction_no='2026120220150936' 指向 12月02日20:15，二者相差近4小时且跨日，属噪声注入时未同步内容时间字段的不自然业务逻辑。该事件同时是盲标 i004 的唯一 supporting，时间不自洽会污染状态与时间线判定。",
+        "suggested_action": "若保留该噪声，修正 payment_time/transaction_no 与 timestamp 一致（或反之）；否则按 issue 1 的方案整体重生成。"
+      },
+      {
+        "issue_type": "inference_from_identifier_and_unsupported_purpose",
+        "severity": "medium",
+        "event_ids": [
+          "e021",
+          "e029"
+        ],
+        "description": "盲标 i004 的 inferred_fact『预订号中的日期提示活动安排在12月04日』直接从订单编号 TZ20261204-0092 反推活动日期，违反证据原则（不得从编号猜事实）；事件内容中并无活动日期字段。同时 i004 purpose='social'、confidence_level='high' 缺乏参与人、时段、活动性质等直接证据，仅凭桌游包间比较与定金支付不足以支撑 high 置信度与确定目的。",
+        "suggested_action": "删除由编号推断的 inferred_fact，将活动日期列入 unknown_information；purpose 改为 unknown 或降级 confidence 至 medium。该问题在 i004 被撤销（见 issue 1）时自动消解。"
+      },
+      {
+        "issue_type": "noise_content_logic_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e013"
+        ],
+        "description": "群名为『周三羽毛球固定局』，但投票选项为12月04日（周五）19:00-21:00 与12月05日（周六）20:00-22:00，均非周三，且无任何改期说明，噪声内容自洽性略有瑕疵（2026-12-02 为周三，12-06 为周日，主意图时间线本身校验通过）。",
+        "suggested_action": "重生成噪声时将选项改为周三时段，或补充『本周三场地满，改约』的说明；不影响主意图判定。"
+      }
+    ],
+    "summary": "主意图 i001 的 Gold 标注质量良好：purpose=family_gathering 有母亲敲定、本人公布、预订+定金+蛋糕订单+日程等直接证据支撑，status=confirmed（已付定金、活动仍在未来）符合口径 E，8 条弱信号（发起讨论/投票/搜索/比较/详情/评价/路线/蛋糕浏览）分级正确，无答案泄露、无时间线冲突（12-06 确为周日）。核心问题在噪声侧：4 个 hard_negative 噪声事件本身是已付款订单、预订成功、支付成功与已创建日程，构成独立承诺簇，Gold 却标 unrelated 且意图集只有 1 个，盲标据此合理新增 4 个意图并额外把一条孤立投票升格为第 6 个意图，意图集严重不一致；另有 e026 被盲标误升为 supporting 并生成对应 confirmed_fact，以及 e029 内容时间与事件时间戳自相矛盾。存在 critical/high 问题，判定不通过：需按口径 D 重生成弱化的难负例噪声，或显式承认这些承诺簇为独立意图并重建 Gold，同时修正 e026 分级与 e029 时间字段后重跑裁决。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s04-5cdb7aa8",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "为父亲六十大寿敲定团结湖餐厅家宴",
+          "category": "social_dining",
+          "purpose": "family_gathering",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e011",
+            "e016",
+            "e017",
+            "e020",
+            "e023",
+            "e024"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e004",
+            "e005",
+            "e006",
+            "e008",
+            "e009",
+            "e010",
+            "e026"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "母亲在家庭微信群明确敲定12月06日（周日）18:00为父亲过生日，参加者含父母、爷爷奶奶、弟弟两口子、本人和孩子共8人，并要求不再更改",
+              "source_event_ids": [
+                "e011"
+              ]
+            },
+            {
+              "fact": "老槐树家常菜（团结湖店）8人包间12月06日18:00预订成功，预订号LH20261206-0837，最低消费880元、定金200元，联系人周先生",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "向老槐树家常菜（团结湖店）支付包间定金200元，支付成功且关联预订号LH20261206-0837",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "已下单并付款236元购买8寸低糖奶油生日蛋糕，祝语“祝爸爸六十岁生日快乐”，12月06日17:30送至老槐树家常菜（团结湖店）前台冷藏，18:00开席后再上",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "日历已创建12月06日18:00–20:30“给爸办六十大寿家宴”日程，地点为该店二层包间、8人，备注蛋糕17:30送达、定金200元已付、提前致电开侧门升降梯",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "本人在家庭群公布最终安排：12月06日周日18:00、老槐树家常菜团结湖店二层包间、8位、定金200已付、蛋糕17:30送店，并发送餐厅定位、说明会提前去接爷爷奶奶",
+              "source_event_ids": [
+                "e024"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "选址集中在团结湖一带可容纳8人的家常菜包间，并在老槐树与京味居之间按最低消费与定金做过比较后选择前者",
+              "source_event_ids": [
+                "e004",
+                "e005",
+                "e006",
+                "e016"
+              ]
+            },
+            {
+              "fact": "时间先在家庭群征询并投票（12月05日中午2票、12月06日18:00 3票），最终由母亲拍板周日晚上",
+              "source_event_ids": [
+                "e002",
+                "e003",
+                "e011"
+              ]
+            },
+            {
+              "fact": "为长辈上下楼便利专门查看电梯/老人相关评价，并计划提前致电开启侧门升降梯",
+              "source_event_ids": [
+                "e008",
+                "e023"
+              ]
+            },
+            {
+              "fact": "计划自驾从父母家前往餐厅，车程约14分钟、4.2公里，并关注门前路侧车位",
+              "source_event_ids": [
+                "e009",
+                "e024"
+              ]
+            },
+            {
+              "fact": "蛋糕先浏览低糖、寿桃定制与配送说明后再下单，款式与到店时间适配长辈祝寿与18:00开席",
+              "source_event_ids": [
+                "e010",
+                "e020"
+              ]
+            },
+            {
+              "fact": "弟弟因工作可能18:30左右晚到，请求留位并让大家先点菜，属对既定安排的后勤性沟通，未改变8人方案",
+              "source_event_ids": [
+                "e026",
+                "e024"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "餐厅尾款与实际消费总额、餐费由谁承担及预算上限",
+            "接送爷爷奶奶的具体时间与是否需单独安排车辆",
+            "除母亲与弟弟外其他成员是否逐一确认、当天是否有人临时缺席",
+            "家宴当天是否实际举行与到场情况",
+            "侧门升降梯是否已与餐厅电话确认可用"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e007",
+        "e012",
+        "e013",
+        "e014",
+        "e015",
+        "e018",
+        "e019",
+        "e021",
+        "e022",
+        "e025",
+        "e027",
+        "e028",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s04-5cdb7aa8"
+    },
+    "rationale": "主意图证据充分且自洽：母亲明确敲定周日18:00/8人（e011）、8人包间预订成功（e016）、200元定金支付成功并关联预订号（e017）、蛋糕已付款且12月06日17:30送到该餐厅（e020）、家宴日程已创建（e023）、本人群内公布最终安排（e024），purpose=family_gathering、status=confirmed（已付定金、活动仍在未来）、confidence=high 均由直接证据支撑，无需依赖场景规划。修正两处盲标偏差：①e026 弟弟“可能六点半才到、位子留着就行”属不确定的迟到告知与协同后勤沟通，按第10条判 related_interest，并把盲标对应 confirmed_fact 移入 inferred_facts，supporting 回到6条；②盲标 i006 仅由一条羽毛球群投票（e013）支撑，属单次孤立弱信号，按第13条撤销，e013 维持 unrelated。关于审计的 critical 项：e007（异地/异用途开业蛋糕已付款）、e012（12月09日海淀6人商务包间预订成功）、e029（桌游店定金支付）、e030（12月09日车辆年检日程）及配套的 e021/e018/e027 均为 origin=noise 的背景事件，其中多数 hard_negative=true，与父亲寿宴在时间、地点、参与人、用途上均无交集；按第13条难负例噪声不得升格为独立意图，故不纳入 Gold 意图集，保持 unrelated（它们与唯一 Gold 意图确实无语义关联，并非为凑数而伪标）。同时这些事件本身也不构成对本意图的反向证据，故不标 contradicting。e029 的 payment_time/transaction_no 与 timestamp 不一致、e013 群名与投票选项 weekday 不符，均只发生在噪声侧，不影响主意图时间线（12-06 确为周日）与状态判定，故不触发重生成；建议生成侧后续将此类承诺型难负例弱化为浏览/比较并同步时间字段。最终 15 条相关（6 supporting + 9 related_interest）/15 条无关，各意图三类事件列表与 event_labels 完全镜像，facts 均引用本意图真实相关事件。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "family_gathering": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 1.011
+    }
+  },
+  "blind_relation_agreement": 0.7,
+  "preset_relation_agreement": 0.7,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2670,
+      "completion_tokens": 2633,
+      "total_tokens": 5303,
+      "latency_s": 27.05,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3308,
+      "completion_tokens": 11574,
+      "total_tokens": 14882,
+      "latency_s": 104.81,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 7086,
+      "completion_tokens": 9288,
+      "total_tokens": 16374,
+      "latency_s": 79.67,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11767,
+      "completion_tokens": 6491,
+      "total_tokens": 18258,
+      "latency_s": 70.27,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 19636,
+      "completion_tokens": 4956,
+      "total_tokens": 24592,
+      "latency_s": 43.58,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 325.39
+}

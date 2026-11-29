@@ -1,0 +1,1140 @@
+{
+  "sample_id": "c01-s05-e4ae0385",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心场景证据完整：e013/e015（12月19日G913下单+支付）、e023（12月21日G928返程出票）、e017（母亲明确确认接站并敲定20日中午父亲六十大寿）、e024（20日12:00沈阳兴顺街8人包间预订成功）、e025（19—21日回父母家日程）构成6条决定性证据，purpose=visiting 由 e006+e017 直接坐实，status=confirmed、confidence=high 成立，故事件本身足以支撑场景，无需重生成。修正三处：（1）粒度：家宴与探亲为同一目标（同城、同日期区间、同一批家人、由同一条母亲消息坐实），按规范第4条与 variant_note 将盲标 i002 合并回 i001，e024 记 supporting、e009/e011 记 related_interest、e017 只挂 i001，并把包间预订与寿宴敲定补回 confirmed_facts，意图名称恢复含『参加父亲六十岁生日家宴』。（2）噪声升格：按规范第13条，背景噪声不得升格为独立意图，hard_negative（e010 苏州异城异日包间、e018 羽毛球群单次模糊邀约、e030 异地待支付订单）以及 e005/e021（天津—济南异地车票）、e008（北京空调清洗）、e020（北京读书会日程）、e022（信用卡还款）在语义上与本次沈阳探亲无任何地点、人物或目标关联，全部判 unrelated 并驳回盲标 i003—i008；同时删除各意图中对这些噪声的交叉推测，仅在 unknown_information 中保留一条歧义说明（口径B）。（3）unknown_information 收窄：同行人已由 e013 的1人票量落到 inferred_facts，住宿问题改为『是否全程住在父母家仍无住宿安排证据』。e007 时长差数值与 e006『这个周末』措辞、e005/e030 支付早于下单等属噪声与文案层面的低危瑕疵，均落在 unrelated 事件上，不影响 Gold 意图的证据链与判定，故不触发 regenerate。最终 supporting 6 / related_interest 9 / unrelated 15，与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n007",
+        "generated:n015",
+        "generated:n009",
+        "generated:n002",
+        "generated:n013",
+        "generated:n005",
+        "generated:n004",
+        "generated:n012",
+        "generated:n010",
+        "generated:n008",
+        "generated:n014",
+        "generated:n003",
+        "generated:n011",
+        "generated:n006"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n009",
+        "generated:n005",
+        "generated:n004",
+        "generated:n011",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 1.007
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月19日至21日回沈阳父母家过周末的往返行程",
+        "category": "travel",
+        "purpose": "visiting",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e013",
+          "e015",
+          "e017",
+          "e023",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e006",
+          "e007",
+          "e027",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月19日G913北京朝阳至沈阳北二等座1人订单，金额286元",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "订单E202612017431（12月19日G913）已用储蓄卡支付成功286元",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "12月21日G928沈阳北至北京朝阳15:36开二等座返程票已出票，金额286元",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "母亲明确回复19号晚20:10与父亲在沈阳北站出站口接站",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "日历已创建12月19日至21日『回父母家过周末』日程，地点为沈阳铁西区父母家，备注19日晚G913到沈阳北、21日下午G928返京",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "此行目的是回沈阳探望父母并陪伴过周末",
+            "source_event_ids": [
+              "e006",
+              "e017",
+              "e025"
+            ]
+          },
+          {
+            "fact": "在G913与G921之间按到站时间与余票比较后选择了G913",
+            "source_event_ids": [
+              "e007",
+              "e013",
+              "e015"
+            ]
+          },
+          {
+            "fact": "为沈阳12月19-21日零下低温与小雪天气做衣物准备",
+            "source_event_ids": [
+              "e002"
+            ]
+          },
+          {
+            "fact": "到站后计划驾车约22分钟前往铁西区父母家小区",
+            "source_event_ids": [
+              "e029",
+              "e017"
+            ]
+          },
+          {
+            "fact": "出行前反复核对车次、席位与父母联系方式",
+            "source_event_ids": [
+              "e001",
+              "e004",
+              "e027"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否真的从北京带东西给父母（消息中提出但未确定）",
+          "是否有同行人（车票为1人）",
+          "周末除家宴外的其他具体安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月20日中午在沈阳兴顺街家常菜馆为父亲办六十大寿家宴",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e017",
+          "e024"
+        ],
+        "related_interest_event_ids": [
+          "e009",
+          "e011"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "母亲确认20号中午在兴顺街那家家常菜馆给父亲办六十大寿",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "已成功预订12月20日12:00沈阳兴顺街家常菜馆8人包间，定金200元",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "先查看姐姐联系方式再询问其家庭出席人数，用于向饭店报人数",
+            "source_event_ids": [
+              "e009",
+              "e011"
+            ]
+          },
+          {
+            "fact": "家宴时间地点与母亲消息一致，说明按母亲安排落实了包间",
+            "source_event_ids": [
+              "e017",
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "姐姐一家是否回复及最终出席人数是否与8人包间匹配",
+          "12月13日苏州10人包间预订是否与本次寿宴有关（城市、日期、餐次、人数均不一致）",
+          "生日蛋糕、礼物等其他筹备情况"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月11日天津至济南西、12月13日济南西返天津的往返行程",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e005",
+          "e021",
+          "e030"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "G271 12月11日车票订单E202612018806已用信用卡支付成功184元",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "12月13日G276济南西至天津17:20开一等座已出票，金额184元",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "22:16再次创建G271天津至济南西12月11日一等座1人订单184元，状态为待支付",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该行程为天津—济南西往返，12月11日去程、12月13日返程，车次、日期与金额相互对应",
+            "source_event_ids": [
+              "e005",
+              "e021",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "出行目的（无任何商务、旅游或探亲的直接证据）",
+          "已支付的e005订单与待支付的e030订单是否为同一行程的重复下单",
+          "在济南的住宿与活动安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月6日上午北京望京住处空调深度清洗上门预约",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e008"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已预约12月6日10:00-12:00在北京朝阳区望京住处的空调深度清洗服务，费用168元，订单状态已预约",
+            "source_event_ids": [
+              "e008"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "服务费是否已支付",
+          "查看『物业维修班』联系人是否与本次清洗服务相关（无实体或地点关联证据）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "12月13日18:30苏州观前街苏帮菜馆10人包间聚餐预订",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e010"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已成功预订12月13日18:30苏州观前街苏帮菜馆10人包间，定金300元",
+            "source_event_ids": [
+              "e010"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "聚餐目的与参与人员身份",
+          "是否与父亲寿宴或其他家庭安排相关（时间、城市、人数均不吻合）",
+          "前往苏州的交通与住宿安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "12月12日北京朝阳区图书馆社区读书会分享",
+        "category": "learning",
+        "purpose": "unknown",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e020"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "日历已创建12月12日『社区读书会分享』日程，地点北京朝阳区图书馆三层活动室，设当天9点提醒，备注带打印好的分享提纲和两本样书",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "分享主题与所用书目",
+          "阅读App中收藏的《潮汐带的博物笔记》章节是否与本次分享有关",
+          "是否有主办方确认或报名要求",
+          "分享性质属于兴趣阅读还是工作/学习要求"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i007",
+        "intent_name": "偿还尾号6721信用卡11月账单3268元",
+        "category": "finance_admin",
+        "purpose": "banking",
+        "status": "completed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e022"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "尾号6721信用卡11月账单3268元已通过工资卡还款成功",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "该账单的具体消费构成",
+          "是否设置了自动还款或后续账单管理安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i008",
+        "intent_name": "周六上午体育馆羽毛球约球与拼车",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在羽毛球活动群发起周六上午打球的邀约，询问场地空余并提出多带两筒球、组织顺路拼车",
+            "source_event_ids": [
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体是哪个周六及场地是否落实",
+          "是否有人回应确认参加",
+          "是否与12月19-21日沈阳行程存在时间冲突"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i008"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i007"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e012",
+      "e014",
+      "e016",
+      "e019",
+      "e026",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 8,
+      "unrelated_event_count": 7
+    }
+  },
+  "review": {
+    "sample_id": "c01-s05-e4ae0385",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "intent_granularity_over_split",
+        "severity": "high",
+        "event_ids": [
+          "e024",
+          "e009",
+          "e011",
+          "e017"
+        ],
+        "description": "盲标把父亲六十大寿家宴拆为独立意图 i002（category=family），并把 e024（包间预订成功）、e009/e011（姐姐联系人+人数沟通）从 i001 迁出，e017 同时挂两个意图。这直接违反 variant_note 的显式约定『家宴包间预订使用 restaurant_app 但作为同一探亲目标的后勤证据，不另立聚餐意图』，也违反统一规范第4条『同一目标的后勤、交通和目的不拆成独立意图』。家宴没有独立于探亲行程的承诺簇（同一批人、同一城市、同一日期区间、由同一条母亲消息 e017 坐实）。后果是 i001 的 supporting 从规格要求的 6 条降为 5 条，核心事实（12月20日中午 8 人包间预订成功）从主意图的 confirmed_facts 中消失。",
+        "suggested_action": "裁决器将 i002 合并回 i001：e024 记为 i001 的 supporting，e009/e011 记为 i001 的 related_interest，e017 只挂 i001；i001 的 confirmed_facts 补回包间预订事实，intent_name 恢复含『参加父亲生日家宴』。"
+      },
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e010",
+          "e018",
+          "e030"
+        ],
+        "description": "三条被明确标记 hard_negative=true 的注入噪声被盲标升格为意图证据：e010（苏州 12月13日 10 人包间，预订成功）→ 新建 i005 且标 supporting；e018（羽毛球群约球拼车）→ 新建 i008；e030（天津至济南西待支付订单）→ 并入 i003 且标 supporting。口径 D 明确禁止难负例升格为意图；e018 还是单次孤立弱信号，按规范第1条不得独立立意。e010 与父亲寿宴在城市、日期、餐次、人数上全部不吻合，属于典型的表面相似难负例，盲标反而在 i002/i005 的 unknown_information 里反复交叉讨论它，说明难负例已经污染了意图结构。",
+        "suggested_action": "删除 i005、i008，e010/e018 恢复 unrelated 且 intent_ids 置空；从 i003 中剔除 e030 并恢复 unrelated；同时删除各意图 unknown_information 中关于苏州包间、羽毛球群的交叉推测条目。"
+      },
+      {
+        "issue_type": "noise_design_strong_commitment_spurious_intents",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e008",
+          "e020",
+          "e021",
+          "e022"
+        ],
+        "description": "单意图场景（related_event_budget 仅 i001）中注入了多条承诺级噪声：e005 支付成功、e021 已出票、e008 已预约上门 service、e020 已创建日程、e022 还款成功。这些事件各自构成独立且决定性的证据簇，语义上确实足以支撑独立意图，导致盲标一口气新增 i003/i004/i006/i007，intent_count 由 1 膨胀到 8。这不是盲标凭空臆造，而是噪声强度设计缺陷：噪声本应是背景弱信号，却使用了与 supporting 判据同级的动作（pay_order / issue_ticket / book_service / create_event / 还款成功）。若按盲标输出接收，样本将彻底偏离 C01-S05 单意图规格。",
+        "suggested_action": "二选一：(a) 重新生成噪声，把这些承诺级动作降级为弱信号（search/browse/view_detail/compare、未支付草稿、未确认邀约），保持 unrelated 可判定；(b) 若保留现噪声，裁决器必须以 scenario_spec 的意图集合为准，将上述事件判为 unrelated 并显式驳回盲标新增意图，不得默认采纳盲标的 8 意图结构。建议优先 (a) 后重跑盲标。"
+      },
+      {
+        "issue_type": "noise_timeline_infeasible",
+        "severity": "medium",
+        "event_ids": [
+          "e005",
+          "e030"
+        ],
+        "description": "噪声内部业务逻辑不可行：e005 于 17:06 对 G271 / 12月11日 / 184元 订单 E202612018806 支付成功，而 e030 于 22:16 才创建同车次、同日期、同金额、同席位的订单且状态为『待支付』——支付早于下单 5 小时。盲标已察觉异常但只能写进 i003 的 unknown_information（『是否为同一行程的重复下单』），说明该缺陷会诱发下游无谓的推理与不确定性记录。",
+        "suggested_action": "重新生成 e030 或 e005，使二者不构成同一行程的倒序下单/支付；若保留重复下单语义，须让 create_order 时间早于 pay_order 并使用不同车次或日期。"
+      },
+      {
+        "issue_type": "blind_intent_coverage_loss",
+        "severity": "medium",
+        "event_ids": [
+          "e024",
+          "e017"
+        ],
+        "description": "盲标 i001 的 intent_name 改为『12月19日至21日回沈阳父母家过周末的往返行程』，完全丢失 scenario_spec 的核心目标『参加父亲六十岁生日家宴』；相应地 confirmed_facts 中没有任何家宴/包间事实，required_evidence 第4项（12月20日中午包间预订成功）在主意图内无落点。即使按盲标自己的拆分口径，主意图命名也应覆盖场景核心承诺。",
+        "suggested_action": "合并 i002 后重写 i001 名称与 confirmed_facts，确保『12月20日中午沈阳兴顺街家常菜馆 8 人包间预订成功（定金200元）』引用 e024，并保留母亲敲定寿宴时间地点的事实（e017）。"
+      },
+      {
+        "issue_type": "content_internal_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e007"
+        ],
+        "description": "compare_trains 的 duration_difference 与车次时刻自相矛盾：G913 17:12→20:05 为 2小时53分，G921 18:04→21:02 为 2小时58分，实际相差 5 分钟，字段却写『全程相差11分钟』。属于可被下游事实抽取直接引用的数值型错误。",
+        "suggested_action": "将 duration_difference 修正为『全程相差5分钟』，或调整其中一个车次的到发时刻使差值确为 11 分钟。"
+      },
+      {
+        "issue_type": "unnatural_expression",
+        "severity": "low",
+        "event_ids": [
+          "e006"
+        ],
+        "description": "消息发送时间为 2026-12-01（周二），文本却称『这个周末想回去陪陪你们』，随后约定的是 12月19日（两周多以后的周末）。『这个周末』与 19 号在同一句内时间指代冲突，属于不自然的对话措辞，可能干扰时间推理。",
+        "suggested_action": "改为『这个月19号那个周末想回去陪陪你们』或『过两周的周末想回去』，保持与 12月19日一致。"
+      },
+      {
+        "issue_type": "unknown_information_contradicted_by_evidence",
+        "severity": "low",
+        "event_ids": [
+          "e025",
+          "e013"
+        ],
+        "description": "规格 i001 的 unknown_information 含『在沈阳期间是否住在父母家』与『是否有配偶或孩子同行』，但 e025 日程标题『回父母家过周末』、地点『沈阳铁西区父母家』、覆盖 12月19—21 日，且 e013 明确 passenger_count=1人，这两项已被证据基本回答。按规范第6条，unknown_information 不应保留证据可回答的问题。",
+        "suggested_action": "删除或收窄这两条 unknown（如改为『父母家是否有足够住处/是否另订住宿仍无证据』），同行人问题可直接由 e013 的 1 人票量落到 inferred_facts。"
+      },
+      {
+        "issue_type": "category_misassignment",
+        "severity": "low",
+        "event_ids": [
+          "e008"
+        ],
+        "description": "盲标 i004 将『空调深度清洗上门预约』归为 category=health_service，与家政服务语义不符（purpose 已写 household_service，二者自相矛盾）。该意图本身按上一条建议应被驳回，此处仅记录分类口径错误以防沿用。",
+        "suggested_action": "若最终保留该意图，category 改为 home_service/household；否则随 i004 一并删除。"
+      }
+    ],
+    "summary": "Gold 侧事件级标注基本合规：e013/e015/e017/e023/e024/e025 为决定性证据标 supporting，search/compare/view_order/view_contact/天气/路线/模糊邀约均为 related_interest，purpose=visiting 由 e006+e017 直接坐实，status=confirmed 有支付与出票支撑，未发现答案泄露或状态口径违规。主要问题集中在两处：一是盲标把同一探亲目标下的家宴后勤拆成独立意图 i002，违反 variant_note 与粒度规范，导致主意图 supporting 少 1 条并丢失核心家宴事实；二是噪声设计缺陷——注入的支付/出票/预约/日程/还款等承诺级事件（含三条 hard_negative）被盲标升格为 i003–i008，使意图数从 1 膨胀到 8，其中 e010/e018/e030 的升格直接违反口径 D，e005 与 e030 还存在支付早于下单的不可行时间线。另有 e007 时长差算错、e006『这个周末』与 19 号指代冲突、unknown_information 与证据重复等低危问题。存在 high 级问题，判定不通过：建议先合并 i002、驳回 hard_negative 升格，并重生成承诺级噪声为弱信号后重跑盲标。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s05-e4ae0385",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月19日至21日回沈阳探望父母并参加父亲六十岁生日家宴",
+          "category": "travel",
+          "purpose": "visiting",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e013",
+            "e015",
+            "e017",
+            "e023",
+            "e024",
+            "e025"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e006",
+            "e007",
+            "e009",
+            "e011",
+            "e027",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建12月19日G913北京朝阳至沈阳北二等座1人车票订单，金额286元",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "订单E202612017431（12月19日G913）已用储蓄卡支付成功286元",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "母亲明确确认19日晚20:10与父亲到沈阳北站出站口接站，并敲定20日中午在兴顺街家常菜馆为父亲办六十大寿",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "12月21日G928沈阳北至北京朝阳15:36开二等座返程票已出票，金额286元",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "12月20日12:00沈阳兴顺街家常菜馆8人包间预订成功，定金200元",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "日历已创建12月19日至21日『回父母家过周末』日程，地点沈阳铁西区父母家，备注19日晚G913到沈阳北、21日下午G928返京，并设出发前一天20点提醒",
+              "source_event_ids": [
+                "e025"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "此行目的是回沈阳探望父母并参加父亲六十岁生日家宴，而非旅游或商务",
+              "source_event_ids": [
+                "e006",
+                "e017",
+                "e025"
+              ]
+            },
+            {
+              "fact": "在G913与G921之间按到站时间与二等座余票比较后选择了G913",
+              "source_event_ids": [
+                "e007",
+                "e013",
+                "e015"
+              ]
+            },
+            {
+              "fact": "本次出行为本人一人（去程订单乘客数为1人，日程亦未提及同行人）",
+              "source_event_ids": [
+                "e013",
+                "e025"
+              ]
+            },
+            {
+              "fact": "为沈阳12月19—21日零下低温与小雪天气准备厚羽绒服、防滑棉鞋等衣物",
+              "source_event_ids": [
+                "e002"
+              ]
+            },
+            {
+              "fact": "到站后计划驾车约22分钟前往铁西区兴顺街父母家小区，与母亲20:10接站时间衔接",
+              "source_event_ids": [
+                "e029",
+                "e017"
+              ]
+            },
+            {
+              "fact": "先查看姐姐联系方式再询问其家庭出席人数，用于向饭店报定8人包间",
+              "source_event_ids": [
+                "e009",
+                "e011",
+                "e024"
+              ]
+            },
+            {
+              "fact": "出行前反复核对车次、席位与母亲联系方式",
+              "source_event_ids": [
+                "e001",
+                "e004",
+                "e027"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否真的从北京带东西给父母（消息中提出但无后续确认）",
+            "姐姐一家是否回复、最终出席人数是否与8人包间匹配",
+            "生日蛋糕、礼物等其他寿宴筹备情况",
+            "返程当天是否需要额外请假",
+            "在沈阳期间是否全程住在父母家（日程地点为父母家但无明确住宿安排证据）",
+            "背景中12月13日苏州10人包间预订、12月11—13日天津/济南车票等事件与本次探亲是否存在关联，缺乏地点与人物关联证据，无法判定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e008",
+        "e010",
+        "e012",
+        "e014",
+        "e016",
+        "e018",
+        "e019",
+        "e020",
+        "e021",
+        "e022",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s05-e4ae0385"
+    },
+    "rationale": "核心场景证据完整：e013/e015（12月19日G913下单+支付）、e023（12月21日G928返程出票）、e017（母亲明确确认接站并敲定20日中午父亲六十大寿）、e024（20日12:00沈阳兴顺街8人包间预订成功）、e025（19—21日回父母家日程）构成6条决定性证据，purpose=visiting 由 e006+e017 直接坐实，status=confirmed、confidence=high 成立，故事件本身足以支撑场景，无需重生成。修正三处：（1）粒度：家宴与探亲为同一目标（同城、同日期区间、同一批家人、由同一条母亲消息坐实），按规范第4条与 variant_note 将盲标 i002 合并回 i001，e024 记 supporting、e009/e011 记 related_interest、e017 只挂 i001，并把包间预订与寿宴敲定补回 confirmed_facts，意图名称恢复含『参加父亲六十岁生日家宴』。（2）噪声升格：按规范第13条，背景噪声不得升格为独立意图，hard_negative（e010 苏州异城异日包间、e018 羽毛球群单次模糊邀约、e030 异地待支付订单）以及 e005/e021（天津—济南异地车票）、e008（北京空调清洗）、e020（北京读书会日程）、e022（信用卡还款）在语义上与本次沈阳探亲无任何地点、人物或目标关联，全部判 unrelated 并驳回盲标 i003—i008；同时删除各意图中对这些噪声的交叉推测，仅在 unknown_information 中保留一条歧义说明（口径B）。（3）unknown_information 收窄：同行人已由 e013 的1人票量落到 inferred_facts，住宿问题改为『是否全程住在父母家仍无住宿安排证据』。e007 时长差数值与 e006『这个周末』措辞、e005/e030 支付早于下单等属噪声与文案层面的低危瑕疵，均落在 unrelated 事件上，不影响 Gold 意图的证据链与判定，故不触发 regenerate。最终 supporting 6 / related_interest 9 / unrelated 15，与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "visiting": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 1.007
+    }
+  },
+  "blind_relation_agreement": 0.733,
+  "preset_relation_agreement": 0.733,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2672,
+      "completion_tokens": 1930,
+      "total_tokens": 4602,
+      "latency_s": 22.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3170,
+      "completion_tokens": 8802,
+      "total_tokens": 11972,
+      "latency_s": 87.39,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6105,
+      "completion_tokens": 13587,
+      "total_tokens": 19692,
+      "latency_s": 125.67,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10704,
+      "completion_tokens": 7102,
+      "total_tokens": 17806,
+      "latency_s": 73.26,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 18254,
+      "completion_tokens": 4806,
+      "total_tokens": 23060,
+      "latency_s": 40.52,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 349.54
+}

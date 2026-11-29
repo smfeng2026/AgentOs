@@ -1,0 +1,1002 @@
+{
+  "sample_id": "c02-s04-faa8613a",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 证据链完整且自然：客户询价与成本调研（搜索/比价/模板/售前核价/联系人，均弱证据）→ 总监批准折扣与付款条件 → 报价单V2终稿定稿导出 → 正式报价邮件外发 → 客户回信确认收到并同意评审 → 日历日程与线上会议创建且客户确认参会，purpose=business_development 有 B2B 报价与内部审批直接支撑，status=confirmed、confidence=high 成立。修正一：e022 为『报价单V2终稿』定稿并导出PDF（含总价与交期承诺），属本人明确敲定的产出行为而非 view/浏览类弱证据，恢复为 supporting 并补回对应 confirmed_fact，supporting=6、related_interest=8、contradicting=1，与预算一致。修正二：盲标新增的 i002（装修预算 e009+e017）、i003（宠物预约 e012+e025）、i004（外卖已支付 e024）全部由 origin=noise 背景事件构成，其中 e009/e025 为 hard_negative，按口径 D/规则13 背景噪声不得升格为独立意图，且这些主题与宏远智造报价意图无任何实体或业务关联，故一律回归 unrelated，不新建意图；e003/e008/e015 等异品类采购浏览按口径 C 保持 unrelated，相关歧义已写入 unknown_information。e030 上游涨价与交期延后是与已发出报价的真实冲突，标 contradicting，不改变 confirmed 状态。修正后 unrelated=15、intent_count=1，各意图三类事件列表与 event_labels 完全镜像。噪声侧存在承诺性动作过强（e024 已支付、e025 预约邮件）与 e023 字段模板化的设计瑕疵，但不影响本样本核心意图的可判定性，故不触发重生成，建议生成侧后续弱化这些噪声动作强度。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n007",
+        "generated:n015",
+        "generated:n004",
+        "generated:n008",
+        "generated:n001",
+        "generated:n006",
+        "generated:n002",
+        "generated:n005",
+        "generated:n010",
+        "generated:n003",
+        "generated:n012",
+        "generated:n009",
+        "generated:n013",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n004",
+        "generated:n008",
+        "generated:n001",
+        "generated:n002",
+        "generated:n010",
+        "generated:n003",
+        "generated:n009",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.848
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "向宏远智造提交工业设备采购正式报价并推进12月23日线上报价评审",
+        "category": "work",
+        "purpose": "business_development",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e026",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e005",
+          "e007",
+          "e010",
+          "e013",
+          "e014",
+          "e016",
+          "e022"
+        ],
+        "contradicting_event_ids": [
+          "e030"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "销售总监周敏批准12%折扣、总价86.4万元，付款条件为预付30%、验收后付70%，并要求按此价对外报价",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "已向宏远智造采购部陈磊发送正式报价邮件，附报价单V2终稿，含50台EG-500网关、12台IS-24交换机及三年运维服务包，总价86.4万元，承诺12月28日交期，抄送周敏与李工",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "客户陈磊回复已收到报价单，同意12月23日10:00线上评审，客户方参会人为陈磊与赵工",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "已创建12月23日10:00-11:30『宏远智造报价评审会』日程，参与人含陈磊、赵工、周敏、李工，议题为核对配置、86.4万元总价与12月28日交期",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "已创建12月23日10:00线上评审会议（90分钟，会议号824-117-905），客户方陈磊与赵工已确认参会，主办为大客户销售部",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "华东工控设备专营店通知EG-500出厂价下周起上调8%，50台待下单批次交期延至2027年1月中旬",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次报价源自客户80万至90万元预算、要求12月22日前回复的采购询价",
+            "source_event_ids": [
+              "e001",
+              "e026"
+            ]
+          },
+          {
+            "fact": "报价成本测算依据为网关1.18万元/台、交换机1980元/台与三年运维服务包8.6万元",
+            "source_event_ids": [
+              "e014",
+              "e005",
+              "e010",
+              "e016"
+            ]
+          },
+          {
+            "fact": "用户处于供货/销售一侧，通过比价、模板参考与售前核价形成对外报价",
+            "source_event_ids": [
+              "e004",
+              "e005",
+              "e007",
+              "e010",
+              "e016",
+              "e022"
+            ]
+          },
+          {
+            "fact": "上游涨价8%与交期延至1月中旬，与对外承诺的12月28日到货验收及既定报价存在冲突风险",
+            "source_event_ids": [
+              "e030",
+              "e026",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "客户是否最终接受报价并下达采购订单/签订合同",
+          "上游涨价与交期延后后，是否会调整对客报价或交期承诺",
+          "30%预付款是否已实际支付",
+          "评审会后的结论与后续采购数量是否变化"
+        ],
+        "conflicts": [
+          {
+            "description": "对外承诺12月28日到货验收、总价86.4万元，但上游供应商通知单价上调8%且交期延至2027年1月中旬",
+            "event_ids": [
+              "e026",
+              "e028",
+              "e030"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "自住房装修与阳台改造预算测算",
+        "category": "family",
+        "purpose": "renovation",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e009",
+          "e017"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "装修预算表V3仍为草稿，主材含地板168元/平米、瓷砖86元/平米，水电改造人工费2.4万元，按9折试算总价19.8万元",
+            "source_event_ids": [
+              "e009"
+            ]
+          },
+          {
+            "fact": "就自住房阳台封窗加防水（约12平米）向设计师王琳询价，得到约1.8万元的估算",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "处于装修方案与费用测算阶段，尚未见施工或下单承诺",
+            "source_event_ids": [
+              "e009",
+              "e017"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "阳台改造1.8万元是否已并入预算表总价",
+          "是否已确定施工方、开工时间与最终预算",
+          "9折试算是否为商家正式报价"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "为一岁金毛预约12月23日狂犬疫苗与年度体检",
+        "category": "health_service",
+        "purpose": "pet_care",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e012",
+          "e025"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "已致信星辰宠物医院门诊刘婷并抄送免疫医师孙大夫，请求12月23日上午为一岁金毛安排狂犬疫苗与年度体检，套餐680元，附套餐明细",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "去信前先查阅了门诊前台主管刘婷与免疫医师孙大夫的联系方式",
+            "source_event_ids": [
+              "e012",
+              "e025"
+            ]
+          },
+          {
+            "fact": "目前仅为本人发出的预约请求，尚未见医院确认",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "宠物医院是否确认12月23日上午的预约时段",
+          "680元套餐是否已支付",
+          "体检与疫苗的具体先后安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "夜间外卖牛肉面晚餐下单",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e024"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "22:00左右在巷口牛肉面馆下单红烧牛肉面1份、卤蛋2个，共38元，已支付，配送至朝阳区望京西园三区6号楼，备注少辣并放门口鞋柜",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "为送至住处的单人份夜间用餐，未见聚餐或社交安排证据",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "餐品是否已送达/取用",
+          "是否有他人共同用餐",
+          "该住址是否为用户本人住所"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e003",
+      "e006",
+      "e008",
+      "e011",
+      "e015",
+      "e018",
+      "e019",
+      "e021",
+      "e023"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 10
+    }
+  },
+  "review": {
+    "sample_id": "c02-s04-faa8613a",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_forms_independent_intent_clusters",
+        "severity": "high",
+        "event_ids": [
+          "e009",
+          "e017",
+          "e012",
+          "e025",
+          "e024"
+        ],
+        "description": "噪声事件并非孤立弱背景，而是构成了三个可自洽的独立证据簇，直接导致盲标把意图数从规划的 1 个扩到 4 个：(1) e009 装修预算表V3编辑 + e017 与设计师王琳的往返询价（含1.8万元回复）→ 盲标 i002；(2) e012 宠物医院联系人查看 + e025 本人发出的含具体日期/套餐/金额的预约邮件 → 盲标 i003；(3) e024 外卖下单且 payment_status=已支付 → 盲标 i004（强承诺，任何标注者都会将其识别为独立承诺）。这违反噪声应为与所有意图无关、且不得自带独立承诺簇的设计约束；其中 e024 是已支付订单，属于口径 E 的 confirmed 决定性证据，放在 noise 中尤其不当。",
+        "suggested_action": "不要补造事件。二选一：①削弱噪声语义使其回到孤立弱信号（e024 去掉 place_order/已支付改为浏览菜单；e025 改为查看套餐页而非发出预约请求；e017 去掉设计师回复改为单向浏览），保持单意图规划；②若裁决器认可真实语义，则显式承认 i002/i003/i004 为独立意图，同步更新 scenario_spec.intents、related_event_budget 与 hard_negative 标记，并承认本样本实为多意图样本。"
+      },
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e009",
+          "e025"
+        ],
+        "description": "e009（hard_negative=true，表面对齐 e016 的折扣试算文档）与 e025（hard_negative=true，表面对齐 e026 的 send_mail）被盲标分别升格为 i002、i003 的核心证据，违反口径 D「难负例不得升格为意图」。这两条噪声被写成了带完整业务动作（编辑预算草稿并试算总价 / 发出带附件与抄送的预约邮件）的事件，语义强度已超出难负例应有的水平，标注者难以按无关处理。",
+        "suggested_action": "裁决器若维持单意图口径，应判 i002/i003 不成立并要求生成侧弱化 e009/e025 的动作强度（保留表面相似但去掉承诺性动作）；若承认其真实语义，则必须撤销这两条的 hard_negative 标记，避免规则与数据自相矛盾。"
+      },
+      {
+        "issue_type": "relation_disagreement_on_finalization_event",
+        "severity": "medium",
+        "event_ids": [
+          "e022"
+        ],
+        "description": "预设 supporting vs 盲标 related_interest。e022 为 docs_app export_document『宏远智造设备采购报价单V2终稿』并导出 PDF（含总价86.4万元与12月28日交期承诺），属于口径 A 中『本人明确敲定』的产出行为，而非 view_detail/view_order 类弱证据，且被 scenario required_evidence 明确列为决定性证据。盲标将其降级为弱证据，导致 supporting 由 6 降为 5，并使其 confirmed_facts 中缺失『报价单定稿导出』这一关键事实（仅在 inferred_facts 中引用 e022）。",
+        "suggested_action": "以预设 supporting 为准，要求盲标补回 e022 为 supporting 并新增对应 confirmed_fact；若裁决器坚持导出仅为文档操作，则必须同步修改 scenario required_evidence 与 related_event_budget，不能两处口径不一致。"
+      },
+      {
+        "issue_type": "blind_intent_field_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e024"
+        ],
+        "description": "盲标 i004 的 category=social_dining，但其自身 inferred_facts 明确写『未见聚餐或社交安排证据』，分类与证据自相矛盾；同时该意图唯一证据为已支付订单（强承诺），按口径 2 confidence_level 应为 high 而非 medium。purpose=unknown 处理正确。",
+        "suggested_action": "若保留该意图，category 应改为个人用餐/生活服务类（或 unknown），confidence_level 改为 high；若按单意图口径删除该意图，则需先按 issue 1 修正 e024 的噪声语义。"
+      },
+      {
+        "issue_type": "status_judgement_ambiguity",
+        "severity": "low",
+        "event_ids": [
+          "e025",
+          "e012"
+        ],
+        "description": "盲标 i003 status=planned，但全部证据仅为本人发出的预约请求与联系人查看，无对方确认、无支付、无已创建日程；按口径 E『considering：正在权衡但无承诺』更贴切，planned 需要已有具体安排。当前 supporting_event_ids 为空却给 planned，判据偏弱。",
+        "suggested_action": "若保留该意图，status 改为 considering；否则按 issue 1 处理噪声。"
+      },
+      {
+        "issue_type": "unnatural_field_semantics_in_noise",
+        "severity": "low",
+        "event_ids": [
+          "e023"
+        ],
+        "description": "健身房会员顾问续费消息使用 approved_discount / approved_payment_terms / approved_total_price 字段，与 e020 销售总监审批消息字段完全同构。会员顾问并非审批方，『approved_*』属模板复制痕迹，暴露了噪声与目标事件的字段级对齐关系，可能被模型当作结构线索而非语义判断。",
+        "suggested_action": "将 e023 字段改为自然业务命名（如 renew_price / installment_option / member_price），保留表面数值相似但去掉审批语义字段。"
+      }
+    ],
+    "summary": "i001 的预设标注本身基本合规：证据顺序（成本调研→内部审批→定稿→外发→客户确认→上游涨价冲突）自然，时间线可行，purpose=business_development 有 B2B 报价与总监审批直接支撑，e030 作为真实冲突标 contradicting 且不改变 confirmed 状态符合口径 F，三类事件计数与预算一致，无答案泄露。主要问题集中在噪声侧：e024（已支付订单）、e025+e012（预约请求簇）、e017+e009（装修询价簇）自带独立承诺或成簇证据，且 e009/e025 为 hard_negative 却被盲标升格为意图，导致盲标意图数 4 vs 规划 1，属口径 D 与噪声设计违规。此外盲标把定稿导出 e022 误降为弱证据，i004 存在分类/置信度自相矛盾。存在 high 问题，判定不通过：建议裁决器优先裁定噪声语义（弱化噪声或显式承认多意图并同步规格），并纠正 e022 的 relation。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s04-faa8613a",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "向宏远智造提交设备采购正式报价并推进12月23日线上报价评审",
+          "category": "work",
+          "purpose": "business_development",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e022",
+            "e026",
+            "e027",
+            "e028",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e005",
+            "e007",
+            "e010",
+            "e013",
+            "e014",
+            "e016"
+          ],
+          "contradicting_event_ids": [
+            "e030"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "销售总监周敏明确批准12%折扣、总价86.4万元，付款条件为预付30%、验收后付70%，并要求按该价对外报价",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "宏远智造设备采购报价单V2终稿已定稿并导出PDF，含EG-500网关50台、IS-24交换机12台、三年运维服务包1项，总价86.4万元，承诺12月28日前到货并完成上电验收",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "已向宏远智造采购部陈磊发出正式报价邮件，附报价单V2终稿PDF，正文载明总价86.4万元、含12%折扣、承诺12月28日交期，抄送周敏与李工",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "客户陈磊回信确认已收到报价单，并同意12月23日10:00线上评审，客户方参会人为陈磊与赵工",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "已创建12月23日10:00–11:30『宏远智造报价评审会』线上日程，参会人含陈磊、赵工、周敏、李工，议题为核对50台网关配置、86.4万元总价与12月28日交期",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "已创建12月23日10:00线上评审会议（90分钟，会议号824-117-905），邀请已发出且客户方陈磊与赵工已确认参会，主办为大客户销售部",
+              "source_event_ids": [
+                "e029"
+              ]
+            },
+            {
+              "fact": "华东工控设备专营店客户经理通知EG-500出厂价下周起上调8%，50台待下单批次交期延至2027年1月中旬",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次报价是对客户80万至90万元预算、要求12月22日前回复的采购询价的正式回应",
+              "source_event_ids": [
+                "e001",
+                "e026"
+              ]
+            },
+            {
+              "fact": "报价成本测算依据为网关1.18万元/台、交换机1980元/台、三年运维服务包约8.6万元，并参考去年同类项目1.42万元/台成交价",
+              "source_event_ids": [
+                "e005",
+                "e007",
+                "e010",
+                "e014",
+                "e016"
+              ]
+            },
+            {
+              "fact": "用户处于供货/销售一侧，先做批量供货价搜索与三家比价、售前核价，再经内部审批形成对外报价",
+              "source_event_ids": [
+                "e004",
+                "e005",
+                "e010",
+                "e013",
+                "e016",
+                "e020",
+                "e022"
+              ]
+            },
+            {
+              "fact": "上游涨价8%与交期延至1月中旬，与已对外发出的86.4万元报价及12月28日到货验收承诺形成真实冲突，但报价已正式送达且客户已确认评审，confirmed 状态不变",
+              "source_event_ids": [
+                "e022",
+                "e026",
+                "e028",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "客户是否最终接受86.4万元报价与折扣条件并下达采购订单",
+            "上游涨价8%、交期延后后是否需要重新出具报价单或修改交期承诺",
+            "最终采购数量是否仍为50台网关、12台交换机",
+            "合同签署时间与30%预付款是否实际支付",
+            "12月23日评审会的结论与后续跟进安排",
+            "窗口内出现的商用洗碗机、办公耗材合同模板、人体工学椅等采购类浏览缺少与宏远智造项目或任何已知项目的实体关联，无法判定是否属于其他采购任务"
+          ],
+          "conflicts": [
+            {
+              "description": "对外报价与日程承诺总价86.4万元、12月28日到货验收，但上游供应商通知单价上调8%且交期延至2027年1月中旬",
+              "event_ids": [
+                "e022",
+                "e026",
+                "e028",
+                "e030"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e006",
+        "e008",
+        "e009",
+        "e011",
+        "e012",
+        "e015",
+        "e017",
+        "e018",
+        "e019",
+        "e021",
+        "e023",
+        "e024",
+        "e025"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c02-s04-faa8613a"
+    },
+    "rationale": "核心意图 i001 证据链完整且自然：客户询价与成本调研（搜索/比价/模板/售前核价/联系人，均弱证据）→ 总监批准折扣与付款条件 → 报价单V2终稿定稿导出 → 正式报价邮件外发 → 客户回信确认收到并同意评审 → 日历日程与线上会议创建且客户确认参会，purpose=business_development 有 B2B 报价与内部审批直接支撑，status=confirmed、confidence=high 成立。修正一：e022 为『报价单V2终稿』定稿并导出PDF（含总价与交期承诺），属本人明确敲定的产出行为而非 view/浏览类弱证据，恢复为 supporting 并补回对应 confirmed_fact，supporting=6、related_interest=8、contradicting=1，与预算一致。修正二：盲标新增的 i002（装修预算 e009+e017）、i003（宠物预约 e012+e025）、i004（外卖已支付 e024）全部由 origin=noise 背景事件构成，其中 e009/e025 为 hard_negative，按口径 D/规则13 背景噪声不得升格为独立意图，且这些主题与宏远智造报价意图无任何实体或业务关联，故一律回归 unrelated，不新建意图；e003/e008/e015 等异品类采购浏览按口径 C 保持 unrelated，相关歧义已写入 unknown_information。e030 上游涨价与交期延后是与已发出报价的真实冲突，标 contradicting，不改变 confirmed 状态。修正后 unrelated=15、intent_count=1，各意图三类事件列表与 event_labels 完全镜像。噪声侧存在承诺性动作过强（e024 已支付、e025 预约邮件）与 e023 字段模板化的设计瑕疵，但不影响本样本核心意图的可判定性，故不触发重生成，建议生成侧后续弱化这些噪声动作强度。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 8,
+      "contradicting": 1,
+      "purposes": {
+        "business_development": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "work": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.848
+    }
+  },
+  "blind_relation_agreement": 0.8,
+  "preset_relation_agreement": 0.8,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2670,
+      "completion_tokens": 3973,
+      "total_tokens": 6643,
+      "latency_s": 44.72,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3485,
+      "completion_tokens": 15572,
+      "total_tokens": 19057,
+      "latency_s": 159.21,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6736,
+      "completion_tokens": 10665,
+      "total_tokens": 17401,
+      "latency_s": 104.33,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11023,
+      "completion_tokens": 5623,
+      "total_tokens": 16646,
+      "latency_s": 64.3,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 18324,
+      "completion_tokens": 4273,
+      "total_tokens": 22597,
+      "latency_s": 36.07,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 408.64
+}

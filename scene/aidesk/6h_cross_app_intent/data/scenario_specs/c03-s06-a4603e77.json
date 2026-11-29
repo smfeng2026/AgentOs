@@ -1,0 +1,67 @@
+{
+  "title": "台式洗碗机订单取消与重新比较",
+  "scenario_category": "shopping",
+  "subscenario": "取消购买",
+  "template_id": "C03-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "台式洗碗机 X3（原订单机型，机身宽 55cm）",
+      "窄机身台式洗碗机 S2（备选，机身宽 42cm）",
+      "嵌入式洗碗机 E7（比较中出现）"
+    ],
+    "people": [
+      "配偶（同住家人）",
+      "店铺客服"
+    ],
+    "dates": [
+      "12月05日"
+    ],
+    "other": [
+      "厨房台面可用宽度 45cm",
+      "原订单预计送达 12月05日",
+      "退款金额与原支付金额一致"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "家用台式洗碗机购置取消",
+      "category": "shopping",
+      "purpose": "household",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中该台式洗碗机订单的取消提交记录",
+        "payment_app 中与原支付金额一致的退款到账记录",
+        "mail_app 中平台退款受理/退款完成的确认通知",
+        "im_app 中本人向家人明确表示这款先不买了、已经退掉"
+      ],
+      "optional_evidence": [
+        "原订单创建与支付记录（历史证据）",
+        "delivery_app 中查看原订单发货与预计 12月05日 送达",
+        "家人提醒厨房台面只有 45cm 的沟通",
+        "price_compare_app 与 review_app 中对窄机身机型的重新比较与收藏",
+        "客服回复包裹已出库无法拦截、建议签收后退货（与取消状态冲突）"
+      ],
+      "unknown_information": [
+        "是否会改买窄机身 S2 或改走嵌入式方案",
+        "已出库包裹最终是拒收还是签收后退货",
+        "重新购买的时间与预算上限"
+      ],
+      "supporting_event_count": 4,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 4,
+    "related_interest": 10,
+    "contradicting": 1
+  },
+  "time_profile": "14:25-16:30 只有原订单与支付记录的查看、物流预计 12月05日 送达的查询，以及家人关于厨房台面宽度的沟通；16:40 前后在 shopping_app 提交取消申请（决定性证据之一）；17:20 客服回复包裹已出库无法拦截，形成与取消状态冲突的反向证据；18:05 收到平台退款受理邮件，19:10 payment_app 出现退款到账，19:25 本人在 im_app 明确告知家人已退掉；最后 40 分钟转向窄机身与嵌入式机型的比较、评价浏览与收藏，但无任何新订单或支付。",
+  "variant_note": "本样本以家电尺寸不匹配为取消动因，证据链跨 shopping_app / payment_app / mail_app / im_app / delivery_app / price_compare_app / review_app；原订单与支付按历史证据计入 related_interest，仅把客服“已出库无法拦截”的回复作为唯一 contradicting，避免把取消与退款本身误标为反向证据。相较同模板其他样本，本版把重新比较放在窗口末段且不产生新承诺，并按 regeneration_hint 移除 fitness_app 等无关事件中 weekly_goal_progress 之类会泄露标签的非自然字段，无关事件统一改为自然的用户可见文本描述。",
+  "scenario_id": "c03-s06-a4603e77"
+}

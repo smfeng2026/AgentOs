@@ -1,0 +1,1073 @@
+{
+  "sample_id": "c05-s01-78d2a2b1",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主体意图成立：套餐项目清单（血常规/腹部超声/胸片/肝功）+ 机构禁食与场次保留通知 + 空腹日程互证，purpose=checkup 有据；已支付且机构确认场次、活动仍在未来，status=confirmed、confidence=high。修正四处：(1) 提醒口径统一——e023（06:30 出发、路程40分钟、身份证放鞋柜）与 e030（12/25 21:40 禁食准备）均属辅助后勤提醒，按统一规范判 related_interest，故 i001 supporting 收敛为 e019/e020/e021/e022/e026 五条，related_interest 十条；scenario variant_note 的自定口径不覆盖统一规范，e030 相应 confirmed_fact 删除。(2) 驳回盲标 i002（洁牙）与 i003（推拿）：e004/e007/e014/e018 均为 hard_negative=true 的同域注入噪声，无独立承诺证据簇，且洁牙 purpose=treatment 无诊疗证据，四条维持 unrelated。(3) 保留窗帘清洗弱证据簇（邻居推荐 + 本人询价与模糊邀约、自述未定），category/purpose 取 taxonomy 中唯一合法承载 household_service 的 health_service 槽位，status=considering、confidence=medium，无 supporting。(4) 保留物业缴费独立承诺簇，confidence 由 medium 改 high（支付成功为强承诺），删除引用他单内容的跨单 inferred_fact，并清除由 e016/e009 噪声臆造的 unknown_information。最终 3 意图、12 条 unrelated，各意图三类事件列表与 event_labels 完全镜像，无需重生成。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 12 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n003",
+        "generated:n008",
+        "generated:n002",
+        "generated:n007",
+        "generated:n011",
+        "generated:n001",
+        "generated:n004",
+        "generated:n009",
+        "generated:n014",
+        "generated:n006",
+        "generated:n013",
+        "generated:n010",
+        "generated:n012",
+        "generated:n005"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n002",
+        "generated:n004",
+        "generated:n006",
+        "generated:n013",
+        "generated:n012"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.865
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "预约并支付12月26日08:00年度全面健康体检（海淀某健康体检中心第二分部）",
+        "category": "health_service",
+        "purpose": "checkup",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e019",
+          "e020",
+          "e021",
+          "e022",
+          "e026",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e008",
+          "e010",
+          "e012",
+          "e015",
+          "e023",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建北京海淀某健康体检中心第二分部『年度全面健康检查套餐』订单，场次12月26日08:00，金额1180元，订单尾号7316（创建时待支付）",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "12月20日18:56以储蓄卡向某健康管理有限公司支付1180元成功，订单尾号7316",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "机构发出『场次保留确认』通知，保留12月26日08:00场次，要求携带身份证到一楼前台登记、前一晚22点后禁食禁水、空腹到场、先做超声再抽血",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "已创建12月26日08:00–11:30的体检日程，地点为海淀某健康体检中心第二分部，备注身份证与前一晚十点后不进食",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "本人向同事李姐明确敲定『就定26号上午八点你说的那家分部』并说明1180元全项费用已支付",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "已设置12月25日21:40『22点后别再吃东西』提醒，为次日体检空腹要求做准备",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该体检机构来自同事李姐的推荐（其上月在此分部体检），用户随后按距离搜索海淀健康体检机构并锁定该分部",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e005",
+              "e026"
+            ]
+          },
+          {
+            "fact": "用户在1180元全面套餐与680元基础套餐之间比价，差价主要在腹部超声与胸片，最终选择了含影像项目的全面套餐",
+            "source_event_ids": [
+              "e005",
+              "e008",
+              "e010",
+              "e019"
+            ]
+          },
+          {
+            "fact": "用户向机构客服确认了周六场次可约、空腹8小时以上、前一晚22点后禁食禁水及带身份证等要求，并据此安排日程与提醒",
+            "source_event_ids": [
+              "e012",
+              "e021",
+              "e022",
+              "e030"
+            ]
+          },
+          {
+            "fact": "用户为体检做了出行准备：自驾从海淀自家小区到该分部约22分钟，并设置12月26日06:30出发提醒（预留40分钟路程）",
+            "source_event_ids": [
+              "e015",
+              "e023"
+            ]
+          },
+          {
+            "fact": "体检本身尚未发生，窗口内只完成下单、支付与场次确认，实际到场时间为12月26日",
+            "source_event_ids": [
+              "e021",
+              "e022",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "体检当日是否实际到场完成、检查结果如何（窗口结束于12月20日）",
+          "是否有同行人员或为家人一并预约",
+          "该笔体检费用是否涉及医保或单位报销安排",
+          "e016『在线问诊平台积分到期提醒』是否与该体检机构账户存在关联，通知未给出实体对应关系",
+          "是否最终另行安排了洁牙或推拿等其他健康服务"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "了解并权衡成人洁牙护理服务（朝阳某口腔门诊部）",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e004",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户查看北京朝阳某口腔门诊部『成人洁牙护理套餐』（超声波洁牙、抛光、口腔视诊，380元，最早12月27日10:30）",
+            "source_event_ids": [
+              "e004"
+            ]
+          },
+          {
+            "fact": "用户就同一机构咨询洁牙能否刷医保及术后注意事项，客服答复为自费、术后两小时避免深色饮品、当天勿用牙线，显示其处于费用与可行性的权衡阶段",
+            "source_event_ids": [
+              "e004",
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终下单或预约洁牙场次",
+          "是否接受380元自费价格",
+          "洁牙与12月26日体检是否安排在同一时间段"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "初步关注中医推拿理疗服务",
+        "category": "health_service",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e007",
+          "e014"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在海淀按评分搜索中医推拿门诊（4家结果），随后查看北京西城某中医门诊『肩颈推拿三次卡』（推拿、艾灸、热敷，420元，需提前一天电话约时段），表现为对推拿理疗的初步兴趣",
+            "source_event_ids": [
+              "e007",
+              "e014"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否存在肩颈不适等具体就诊需求",
+          "搜索区域（海淀）与所看门诊（西城）不一致，是否为同一考虑线索",
+          "是否电话预约或购买三次卡",
+          "该兴趣与年度体检安排是否相关"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "换季窗帘清洗上门取送服务的比较与征询",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e011",
+          "e013"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户已问到窗帘周六上午可上门取、两件160元、洗后三天送回，并向邻居张姐征询是否一起，但自述『我先还没定下来』",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "邻居张姐推荐小区西门换新老板的干洗店（窗帘满两百上门取送），用户存在多个清洗渠道可比较，尚未敲定",
+            "source_event_ids": [
+              "e011",
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终下单清洗、选择哪家渠道",
+          "是否与邻居拼单以及上门取件的具体日期是否确定",
+          "窗帘件数与总价是否达到上门取送门槛"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "缴纳物业类账单费用1260元",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "completed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e006"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月20日16:23以储蓄卡向某物业管理有限公司支付1260元，支付成功，缴费单尾号4082",
+            "source_event_ids": [
+              "e006"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该笔为物业相关账单的费用缴纳，属日常家庭账务处理，与体检订单（尾号7316、1180元、收款方为健康管理公司）不是同一笔支出",
+            "source_event_ids": [
+              "e006"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体费用项目与计费周期（物业费/供暖费/其他）",
+          "是否为周期性缴费还是一次性补缴",
+          "与住所其他事务（如建材市场行程）是否存在关联，事件未提供实体对应关系"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e009",
+      "e016",
+      "e017",
+      "e024",
+      "e025",
+      "e027",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 8
+    }
+  },
+  "review": {
+    "sample_id": "c05-s01-78d2a2b1",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promotion",
+        "severity": "high",
+        "event_ids": [
+          "e004",
+          "e018",
+          "e007",
+          "e014"
+        ],
+        "description": "盲标把程序注入且 hard_negative=true 的同域噪声升格为两个独立意图：i002（洁牙套餐浏览 e004 + 口腔客服咨询 e018）、i003（推拿搜索 e007 + 推拿三次卡浏览 e014）。口径 D 明确禁止难负例升格为意图；即便按语义保留，二者同为健康域弱内容兴趣，按口径 4 也应合并为一个内容关注意图而非拆成两条。此外 i002 的 purpose=treatment 无直接诊疗证据（洁牙为护理套餐，无主诉/症状/医嘱事件），属推测填充。",
+        "suggested_action": "裁决器驳回 i002、i003，e004/e007/e014/e018 维持 relation=unrelated 且 intent_ids 置空；如裁决器认为语义上确有独立兴趣，只允许合并为单一 low 置信内容关注意图且 purpose=unknown。不得因盲标多产出意图而丢弃本样本。"
+      },
+      {
+        "issue_type": "supporting_misuse_reminder_swap",
+        "severity": "high",
+        "event_ids": [
+          "e023",
+          "e030"
+        ],
+        "description": "两条日历提醒的判定被 Gold 与盲标恰好对调。e023（12/26 06:30「早起出门，别吃早饭」，备注身份证放鞋柜、路上留40分钟、八点前到前台）实质是后勤出发提醒，口径 A 将「后勤出发提醒」明确归入 related_interest，Gold 标 supporting 属弱证据升格，并虚增 supporting 计数；e030（12/25 21:40 禁食准备）为辅助后勤提醒，Gold 的 related_interest 正确，盲标却升为 supporting 并据此写入 confirmed_facts，同时违反口径 A 与输出一致性第 6 条（confirmed_facts 只能引用 supporting/contradicting）。scenario variant_note 中「当天赴约提醒=supporting」的自定口径不能覆盖统一规范。",
+        "suggested_action": "e030 以 Gold 为准判 related_interest，删除盲标对应 supporting 标签与 confirmed_fact；e023 改判 related_interest，并同步 related_event_budget 与 supporting_event_count 6→5、related_interest_event_count 9→10。若必须保留一条 supporting 级提醒，重写 e023 为直接指向核心场次本身的提醒（如 07:45「体检签到 带身份证 空腹」），去掉出发/路程类后勤措辞后重新盲标。"
+      },
+      {
+        "issue_type": "category_error",
+        "severity": "medium",
+        "event_ids": [
+          "e011",
+          "e013"
+        ],
+        "description": "盲标 i004（换季窗帘清洗上门取送）category 标为 health_service，与事件语义（家政/洗衣服务）完全不符，且与其自填 purpose=household_service 自相矛盾。该簇 hard_negative=false，两条事件（邻居推荐 + 本人模糊邀约「我先还没定下来」）构成独立弱证据簇，considering/medium 本身可接受，但域错标会污染 health_service 统计并夸大体检场景的意图数。",
+        "suggested_action": "若裁决器保留 i004，category 改为家政/生活服务域（household_service / life_service），保持 status=considering、confidence=medium；否则整簇维持 unrelated。禁止把非健康事件挂在 health_service 下。"
+      },
+      {
+        "issue_type": "confidence_and_evidence_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e006"
+        ],
+        "description": "盲标 i005 以「支付成功」这一强承诺为唯一证据却给 confidence_level=medium，按口径 2 强承诺应为 high；其 inferred_fact「与体检订单（尾号7316、1180元、收款方为健康管理公司）不是同一笔支出」使用了 e019/e020 的内容，却只挂 e006，证据 ID 未真正覆盖该断言。",
+        "suggested_action": "单条已完成支付属独立承诺簇，i005 可保留；confidence 改 high，跨单比较的 inferred_fact 删除或改写为仅由 e006 可支持的表述（商户名、金额、缴费单尾号4082）。"
+      },
+      {
+        "issue_type": "unknown_information_pollution",
+        "severity": "low",
+        "event_ids": [
+          "e016",
+          "e009"
+        ],
+        "description": "盲标把 unrelated 噪声当成证据缺口写进 unknown_information：i001 追问 e016「在线问诊平台积分到期提醒」是否与体检机构账户关联，i005 追问与 e009「建材市场路线」是否关联。这两条疑问由噪声臆造，事件本身与相应意图无任何实体对应，不属于真实未知项。",
+        "suggested_action": "删除这两条 unknown_information，仅保留报销/加项/报告出具与领取/是否同行等真实证据缺口。"
+      }
+    ],
+    "summary": "Gold 侧单意图结构、purpose=checkup（套餐项目清单+机构禁食通知+空腹日程互证）、status=confirmed（已支付且场次确认、活动仍在未来）、15:38–21:12 时间线与含蓄表述均成立，无 intent_name 泄露或非自然目的字段，12月26日确为周六与客服问询一致，related 事件 15 条与预算吻合。核心问题有二：一是提醒类事件口径被双方对调——e023 实为后勤出发提醒却被 Gold 升格 supporting，e030 后勤禁食提醒被盲标升格 supporting 并进入 confirmed_facts；二是盲标违反口径 D，把 hard_negative 噪声（洁牙、推拿）升格为 i002/i003 并进一步同域拆分，另有 i004 家政事件错标 health_service。建议裁决器按口径 A/D/4 修正标签与计数后放行，样本主体无需重生成，仅 e023 可选重写为核心场次提醒。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s01-78d2a2b1",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "预约并支付12月26日08:00年度全面健康体检（海淀某健康体检中心第二分部）",
+          "category": "health_service",
+          "purpose": "checkup",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e019",
+            "e020",
+            "e021",
+            "e022",
+            "e026"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e008",
+            "e010",
+            "e012",
+            "e015",
+            "e023",
+            "e029",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已在北京海淀某健康体检中心第二分部创建『年度全面健康检查套餐』订单，场次12月26日08:00，金额1180元，订单尾号7316（创建时状态为待支付）",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "12月20日18:56以储蓄卡向某健康管理有限公司支付1180元成功，订单参考为订单尾号7316，与体检订单金额、单号一致",
+              "source_event_ids": [
+                "e020",
+                "e019"
+              ]
+            },
+            {
+              "fact": "机构发出『场次保留确认』通知：保留12月26日08:00场次，需携带身份证到一楼前台登记，前一晚22点后禁食禁水、当日空腹到场，先做超声再抽血",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "已创建12月26日08:00–11:30日程，地点为海淀某健康体检中心第二分部（西三环北路辅路口），备注身份证提前放包里、前一晚十点后不进食",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "本人向同事李姐明确敲定『就定26号上午八点你说的那家分部』，并说明1180元全项套餐费用已缴纳",
+              "source_event_ids": [
+                "e026"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该机构线索来自同事李姐推荐（其上月在此分部体检），用户随后按距离搜索海淀健康体检机构并查看该分部套餐",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e005",
+                "e026"
+              ]
+            },
+            {
+              "fact": "用户在1180元全面套餐与680元基础套餐之间比价，差价主要在腹部超声与胸片，最终选择含影像项目的全面套餐",
+              "source_event_ids": [
+                "e005",
+                "e008",
+                "e010",
+                "e019"
+              ]
+            },
+            {
+              "fact": "用户先向机构在线客服确认周六场次可约、空腹8小时以上、前一晚22点后禁食禁水及带身份证要求，机构确认通知与日程备注与之一致",
+              "source_event_ids": [
+                "e012",
+                "e021",
+                "e022"
+              ]
+            },
+            {
+              "fact": "用户为体检做了出行与后勤准备：自驾从海淀自家小区到该分部约22分钟，设置12月26日06:30出发提醒（预留40分钟路程、身份证放鞋柜），并设置12月25日21:40禁食准备提醒",
+              "source_event_ids": [
+                "e015",
+                "e023",
+                "e030"
+              ]
+            },
+            {
+              "fact": "体检尚未实际发生：窗口内仅完成下单、支付与场次保留确认，订单回看显示已支付，实际到场时间为12月26日",
+              "source_event_ids": [
+                "e021",
+                "e022",
+                "e029"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "体检费用是否可由公司报销或走医保",
+            "是否会在现场加做自费项目",
+            "报告出具时间与领取方式",
+            "是否有家人同行或一并预约",
+            "12月26日是否实际到场完成检查及结果如何（窗口结束于12月20日）"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "换季窗帘清洗上门取送服务的询价与征询（尚未定下）",
+          "category": "health_service",
+          "purpose": "household_service",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e011",
+            "e013"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "用户已问到窗帘周六上午可上门取、两件160元、洗后三天送回，并向邻居张姐征询是否一起，但自述『我先还没定下来』，属未承诺的权衡阶段",
+              "source_event_ids": [
+                "e011"
+              ]
+            },
+            {
+              "fact": "邻居张姐推荐小区西门换新老板的干洗店（羽绒服35元/件、窗帘满两百上门取送），用户存在多个清洗渠道可比较，尚未选定",
+              "source_event_ids": [
+                "e011",
+                "e013"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否最终下单清洗、选择哪家渠道",
+            "是否与邻居拼单、上门取件具体日期是否确定",
+            "窗帘件数与总价是否达到上门取送门槛"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i003",
+          "intent_name": "向物业管理机构缴纳1260元账单",
+          "category": "finance_admin",
+          "purpose": "personal_admin",
+          "status": "completed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e006"
+          ],
+          "related_interest_event_ids": [],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "12月20日16:23以储蓄卡向某物业管理有限公司支付1260元，支付成功，缴费单尾号4082",
+              "source_event_ids": [
+                "e006"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该笔为物业类账单的费用缴纳，属日常家庭账务处理，商户为物业管理公司、缴费单尾号4082，已完成扣款",
+              "source_event_ids": [
+                "e006"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "具体费用项目与计费周期（物业费/供暖费/其他）",
+            "是否为周期性缴费还是一次性补缴"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "supporting",
+          "intent_ids": [
+            "i003"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e007",
+        "e009",
+        "e014",
+        "e016",
+        "e017",
+        "e018",
+        "e024",
+        "e025",
+        "e027",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 3,
+        "unrelated_event_count": 12
+      },
+      "sample_id": "c05-s01-78d2a2b1"
+    },
+    "rationale": "主体意图成立：套餐项目清单（血常规/腹部超声/胸片/肝功）+ 机构禁食与场次保留通知 + 空腹日程互证，purpose=checkup 有据；已支付且机构确认场次、活动仍在未来，status=confirmed、confidence=high。修正四处：(1) 提醒口径统一——e023（06:30 出发、路程40分钟、身份证放鞋柜）与 e030（12/25 21:40 禁食准备）均属辅助后勤提醒，按统一规范判 related_interest，故 i001 supporting 收敛为 e019/e020/e021/e022/e026 五条，related_interest 十条；scenario variant_note 的自定口径不覆盖统一规范，e030 相应 confirmed_fact 删除。(2) 驳回盲标 i002（洁牙）与 i003（推拿）：e004/e007/e014/e018 均为 hard_negative=true 的同域注入噪声，无独立承诺证据簇，且洁牙 purpose=treatment 无诊疗证据，四条维持 unrelated。(3) 保留窗帘清洗弱证据簇（邻居推荐 + 本人询价与模糊邀约、自述未定），category/purpose 取 taxonomy 中唯一合法承载 household_service 的 health_service 槽位，status=considering、confidence=medium，无 supporting。(4) 保留物业缴费独立承诺簇，confidence 由 medium 改 high（支付成功为强承诺），删除引用他单内容的跨单 inferred_fact，并清除由 e016/e009 噪声臆造的 unknown_information。最终 3 意图、12 条 unrelated，各意图三类事件列表与 event_labels 完全镜像，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 12 differs from target 15"
+    ],
+    "stats": {
+      "intents": 3,
+      "unrelated": 12,
+      "supporting": 6,
+      "related_interest": 12,
+      "contradicting": 0,
+      "purposes": {
+        "checkup": 1,
+        "household_service": 1,
+        "personal_admin": 1
+      },
+      "statuses": {
+        "confirmed": 1,
+        "considering": 1,
+        "completed": 1
+      },
+      "categories": {
+        "health_service": 2,
+        "finance_admin": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.865
+    }
+  },
+  "blind_relation_agreement": 0.833,
+  "preset_relation_agreement": 0.7,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2671,
+      "completion_tokens": 3128,
+      "total_tokens": 5799,
+      "latency_s": 37.31,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3392,
+      "completion_tokens": 10527,
+      "total_tokens": 13919,
+      "latency_s": 98.82,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6036,
+      "completion_tokens": 14396,
+      "total_tokens": 20432,
+      "latency_s": 139.85,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10467,
+      "completion_tokens": 9372,
+      "total_tokens": 19839,
+      "latency_s": 104.74,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 16907,
+      "completion_tokens": 4467,
+      "total_tokens": 21374,
+      "latency_s": 33.77,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 414.49
+}

@@ -1,0 +1,77 @@
+{
+  "title": "厦门年假行程整段取消，民宿一晚不可退引发冲突",
+  "scenario_category": "travel",
+  "subscenario": "计划取消或改变",
+  "template_id": "C01-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [
+      "厦门"
+    ],
+    "products": [
+      "北京—厦门 12月26日去程/12月29日返程机票",
+      "厦门海景民宿 12月26日—12月28日两晚",
+      "鼓浪屿轮渡票（未下单，仅收藏）"
+    ],
+    "people": [
+      "旅伴小林",
+      "民宿房东阿海",
+      "同事老周（广州代订，仅查看）"
+    ],
+    "dates": [
+      "12月26日",
+      "12月27日",
+      "12月28日",
+      "12月29日"
+    ],
+    "other": [
+      "年假申请被驳回",
+      "不可退特价房型",
+      "机票退款到账",
+      "同事广州酒店订单（hard negative，仅查看订单与退改规则）"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "厦门年假休闲行程取消",
+      "category": "travel",
+      "purpose": "tourism",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "机票订单取消操作成功记录（12月26日去程与12月29日返程）",
+        "支付/银行账户机票退款到账通知",
+        "民宿房东或平台发来的两晚预订取消确认消息",
+        "航司或代理发来的退票确认邮件",
+        "本人在与旅伴的聊天中明确说明年假被驳回、行程不去了",
+        "日历中12月26日—12月29日整段行程被标记取消/删除"
+      ],
+      "optional_evidence": [
+        "原机票已支付订单的查看记录（历史弱证据）",
+        "机票退改签规则页面浏览",
+        "鼓浪屿与环岛路攻略收藏、景点内容浏览（支撑 tourism 目的）",
+        "厦门12月26日—12月29日天气查看",
+        "与房东关于海景房入住时间的沟通",
+        "民宿平台通知：12月27日那晚为不可退特价房型，取消申请未通过、房费不予退还（与整段已取消状态真实冲突）"
+      ],
+      "unknown_information": [
+        "不可退的那一晚房费能否申诉或改期抵扣",
+        "年假驳回后是否会改到1月重新出行",
+        "鼓浪屿轮渡票是否已另行购买"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 8,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 8,
+    "contradicting": 1
+  },
+  "time_profile": "07:20—10:30 只有历史与辅助弱证据：查看原已支付机票订单、浏览退改规则、看厦门天气、翻鼓浪屿攻略、与房东确认入住时间；10:40 前后收到年假被驳回的上级消息并在与旅伴聊天中明确说行程不去（本人敲定，supporting）；11:00—12:40 集中出现决定性取消链：机票取消成功、退票确认邮件、退款到账、民宿两晚取消确认、日历整段行程取消；13:05 收到民宿平台通知称12月27日不可退房型取消未通过，构成与已取消状态的真实冲突证据，窗口结束前无后续解决事件。",
+  "variant_note": "与同模板其他样本的差异：(1) 目的地为厦门休闲年假游而非商务出差，取消动因是年假被驳回，tourism 目的由攻略收藏与旅伴聊天中的度假表述支撑；(2) 严格按完全取消口径分层——取消/退款/取消确认/退票邮件/本人明确告知/日历取消共6条 supporting，原订单、退改规则、攻略、天气、房东沟通等8条为 related_interest 历史弱证据；(3) 补入唯一一条真实 contradicting：民宿平台通知不可退特价房型取消失败，与整段已取消状态冲突，而非把取消或重新邀约当作反向证据；(4) 上一版的广州代订簇已削弱为真正 hard_negative：仅保留 view_order、view_refund_policy、message_host 等弱动作，删除全部 cancel_order/receive_refund/cancel_reservation，时间线改为先查看订单再看退改规则最后询问同事，内容改为同事商务出差广州、不涉及婴儿床，且不产生任何取消或退款语义；(5) 其余孤立单事件（如一次购物浏览、一次通勤查询）保持 unrelated，不升格为意图；App 组合为 flight_booking_app + hotel_app + payment_app/banking_app + mail_app + im_app + calendar_app + travel_guide_app + weather_app，广州簇复用 hotel_app/im_app 但仅承担弱查看角色。",
+  "scenario_id": "c01-s06-2f288fed"
+}

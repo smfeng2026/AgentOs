@@ -1,0 +1,1166 @@
+{
+  "sample_id": "c03-s01-6233a270",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "目标意图 i001 本身证据完整且判定正确：e020 下单、e021 支付成功、e022 旧机回收单、e023 送新取旧预约成功、e025 出库通知为 5 条决定性 supporting；搜索/参数页/比价/长测/追评/收藏/加购/IM 征询/view_order 共 10 条按动作类型判 related_interest；purpose=personal_use 由 e016 本人自述主力机与 e022 机主、地址一致双重支撑；已支付未签收判 confirmed 正确。盲标新增的 i003（单条聚餐 IM）、i005（孤立跑步日志）、i004（空气炸锅两条无推进弱信号）均属噪声升格，予以撤销，对应事件回归 unrelated；e018 天气与 e009 停水通知按歧义噪声保持 unrelated 并记入 unknown_information。但样本存在无法通过改标修复的事件级缺陷，必须重生成：(1) critical 时序不可行——同一订单 SB20261216006622 的支付 e005（17:07:26）早于下单 e012（18:33:21，且 order_status 仍为待支付），e005 的 transaction_no 内嵌时间 19:53:01 亦与自身 timestamp 矛盾，任何基于 e005 的强事实都不成立；(2) 噪声设计不合格——四条 hard_negative 噪声 e012/e005/e027/e029 构成同订单号、同金额、同父母家地址的完整第二笔强承诺购买链，既诱导标注者新建 confirmed 意图、使难负例标记失效，又落在 time_profile 声明的『16:25—19:30 只有弱信号』窗口内，破坏 D4 先弱后强结构；按口径 D 难负例不得升格为意图，故本裁决暂将其全部判为 unrelated，但这只是权宜之计，正解是把该簇重生成为搜索/浏览/比价/收藏级弱信号并修复时序；(3) e011『（表弟生日）』、e012『（父母家）』在商品标题与收货地址中直接泄露关系与用途，属非自然业务字段，应删除并改由收件人/地址差异、礼品包装刻字筛选等自然字段体现；(4) spec 的 unknown_information『是否选择 12 期免息』已被 e021 回答，应移除；(5) surface_match_generator_event_id 与 surface_match_event_id 映射口径不一致，需统一为 g00x。重生成后仍保持单意图、5 supporting/10 related 的预算与 D4 难度结构。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n013",
+        "generated:n008",
+        "generated:n006",
+        "generated:n011",
+        "generated:n001",
+        "generated:n007",
+        "generated:n002",
+        "generated:n012",
+        "generated:n015",
+        "generated:n005",
+        "generated:n004",
+        "generated:n010",
+        "generated:n009",
+        "generated:n014"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n008",
+        "generated:n006",
+        "generated:n001",
+        "generated:n007",
+        "generated:n010",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.922
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心承诺链证据充分且自洽：e020 下单（3300=3899−599，收件人本人、常用住址、未选礼品包装/刻字）→ e021 支付成功（流水号内嵌 20:46:13 与 timestamp 一致，12 期免息）→ e022 回收单 HS2026121600318（机主与取件地址同一）→ e024 送新取旧预约成功 → e029 出库通知，五条 supporting 维持；e026 view_order 按动作类型降级为 related_interest；status=confirmed（已支付未签收）、purpose=personal_use（e011 自述主力机自用 + 自然业务字段）均有直接证据。修正一：e009 虽被注入为 noise/hard_negative，但内容是含独立预约单号、独立服务订单号、本人姓名住址与明确时段的『预约成功』，属真实强承诺且拥有独立证据簇，按规则 7/13（只有独立承诺证据簇才拆独立意图）必须按真实语义承认为独立意图 i002（health_service/household_service 取自 taxonomy，confirmed/high），不得为凑 15 unrelated 而伪标 unrelated；其预约单号内嵌时间与事件时间相差 3 小时属字段瑕疵，不否定预约成功事实，已记入 unknown_information，无需整体重生成。修正二：驳回盲标的 i002（Note Pad 11 平板簇 e005/e008/e013/e017）与 i003（空气炸锅 e014/e018）——均为异品类弱信号（search/view_detail/compare/collect/add_to_cart/估价），无任何订单、支付或预约，按口径 C/D 不得升格为独立意图，维持 unrelated。修正三：e027 Fold S 折叠屏拆解视频与 X7 Pro 无任何实体关联，从 i001 弱证据中剔除并删除盲标自相矛盾的未知项；e030 单条发起邀约无对方回应，属孤立弱信号，不成立社交意图，维持 unrelated。修正四：删除盲标『看重 12 期免息与送新取旧』的动机归因，改写为可观测的成交渠道与支付方式事实，动机移入 unknown_information。停水通知（1—6 号楼、08:30—12:00）与 12 号楼 14:00—16:00 上门无冲突，与天气查询一并保持 unrelated 并记录歧义。最终 2 意图、16 条相关（6 supporting / 10 related_interest）、14 条 unrelated，计数与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 14 differs from target 15",
+        "hard-negative noise labeled non-unrelated (caliber D): ['e009']"
+      ],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n004",
+        "generated:n002",
+        "generated:n009",
+        "generated:n015",
+        "generated:n001",
+        "generated:n006",
+        "generated:n011",
+        "generated:n003",
+        "generated:n007",
+        "generated:n012",
+        "generated:n010",
+        "generated:n005",
+        "generated:n014",
+        "generated:n008"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n002",
+        "generated:n009",
+        "generated:n001",
+        "generated:n011",
+        "generated:n003",
+        "generated:n010",
+        "generated:n005",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.894
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "以旧换新购买 X7 Pro 5G 手机（12+256 石墨黑）自用",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e021",
+          "e022",
+          "e024",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e004",
+          "e006",
+          "e007",
+          "e010",
+          "e011",
+          "e016",
+          "e019",
+          "e026",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建订单 SB20261216006622，购买 X7 Pro 5G 12GB+256GB 石墨黑 1 件，商品价 3899 元，旧机 X5 抵扣 599 元，应付 3300 元，收货人为沈亦舟，收货地址为北京朝阳区望京西园三区 12 号楼 2 单元 601（家·常用收货地址）",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "2026-12-16 20:46 通过信用支付 12 期免息支付成功 3300 元，每期 275 元、手续费 0 元，商户为 X7 官方旗舰店",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "已生成旧机回收单 HS2026121600318（X5 5G 8GB+128GB，电池健康度 78%），报价抵扣 599 元，方式为送新机同时上门取旧机，状态为待上门验机",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "已预约成功 12月18日 14:00—16:00 的“送新同时取旧”上门服务，配送员现场验旧机并核对回收单 HS2026121600318",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "商家邮件通知订单已出库，运单号 YD7712006622，预计 12月18日送达，配送员同时取走旧机 X5，并提示提前备份并退出账号",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次购机是替换已使用约 3 年、电池健康度 78%、每天需充两次电的 X5 主力机，新机为本人继续使用",
+            "source_event_ids": [
+              "e011",
+              "e004",
+              "e022"
+            ]
+          },
+          {
+            "fact": "下单前进行了规格查看、多渠道比价、续航长测视频与半年后追评阅读，重点关注电池衰减与售后换电池体验",
+            "source_event_ids": [
+              "e003",
+              "e006",
+              "e007",
+              "e010"
+            ]
+          },
+          {
+            "fact": "虽第三方与合约版报价更低，最终仍选择自营旗舰渠道，看重 12 期免息与送新取旧的以旧换新服务",
+            "source_event_ids": [
+              "e006",
+              "e020",
+              "e021",
+              "e022"
+            ]
+          },
+          {
+            "fact": "先收藏并开启降价提醒、加入购物车（已选旧机抵扣 599 元），当晚完成下单与支付",
+            "source_event_ids": [
+              "e016",
+              "e019",
+              "e020",
+              "e021"
+            ]
+          },
+          {
+            "fact": "支付后仍在跟踪订单、分期计划与以旧换新进度，首期还款日为 2027年1月16日",
+            "source_event_ids": [
+              "e026",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "旧机 X5 上门验机后核定的最终抵扣金额是否仍为 599 元",
+          "新机是否已实际签收与启用（窗口结束时仅出库、待配送）",
+          "是否同时购买保护壳、延保等附加商品或服务",
+          "12月18日上午小区 1—6 号楼停水通知是否波及本次上门（通知未涉及 12 号楼且时段与 14:00—16:00 不重叠，无证据表明相关）",
+          "窗口内浏览的 Fold S 折叠屏拆解内容是否与本次购机决策存在实际关联"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "比价考虑购买 Note Pad 11 平板（8+256 深空灰 手写笔套装）",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005",
+          "e008",
+          "e013",
+          "e017"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在比价工具中比较 Note Pad 11 平板多渠道报价（自营 2199 元、第三方 2069 元、教育优惠 1999 元，叠加满减后 1949 元），并关注免息期数与近 30 天价格趋势",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "查看平板规格参数并选中“8GB+256GB 深空灰 手写笔套装”，随后按销量优先搜索并点击该套装商品",
+            "source_event_ids": [
+              "e008",
+              "e013"
+            ]
+          },
+          {
+            "fact": "评估旧平板 Note Pad 9（使用 4 年 2 个月、边角磕碰与屏幕细划痕、电池健康度 81%）邮寄回收，预估抵扣 210 元",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "截至窗口结束该平板未加入购物车也未下单，仍处于比价权衡阶段",
+            "source_event_ids": [
+              "e005",
+              "e008",
+              "e013",
+              "e017"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "平板的具体用途（学习、办公或娱乐），教育优惠通道是否为本人可用资格",
+          "是否会在近期下单、预算上限与最终选择的渠道",
+          "旧平板 Note Pad 9 是否确定参与回收"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "关注并加购轻食家 5.5L 可视空气炸锅",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e014",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "收藏轻食家 5.5L 可视空气炸锅（奶白色）到“厨房小电”收藏夹并开启降价提醒",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "约 46 分钟后将同款空气炸锅加入购物车 1 件，分组“厨房小电”，小计 429 元，未选择以旧换新",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "该商品属于家用厨房小电，尚未创建订单或支付",
+            "source_event_ids": [
+              "e014",
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否会下单、是否等待降价提醒后再买",
+          "购买时间点与是否有促销活动触发",
+          "是否为家庭日常烹饪使用以外的其他用途"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "预约 12月20日上午油烟机深度拆洗上门服务",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e009"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "预约成功：预约单 YY20261216213412055（关联订单 FW2026121600741），服务为油烟机深度拆洗，时间 12月20日 09:00—11:00，联系人沈亦舟，地址北京市朝阳区望京西园三区 12 号楼 2 单元 601",
+            "source_event_ids": [
+              "e009"
+            ]
+          },
+          {
+            "fact": "服务说明为师傅自带清洗设备，上门前需断开油烟机电源并清空灶台",
+            "source_event_ids": [
+              "e009"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该服务在本人住所进行，属于家庭厨房清洁维护安排，服务日期晚于当前窗口",
+            "source_event_ids": [
+              "e009"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "服务费用金额与支付状态（事件未显示）",
+          "服务是否最终如期完成或需要改期",
+          "是否同时安排其他家政/清洁项目"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "邀约老同学周六晚簋街小龙虾聚会",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "向老同学阿凯发起邀约：周六晚上六点半在簋街小龙虾店“老地方”碰头，并表示会叫上老赵，同时询问对方到达时间",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "消息仅显示已送达，窗口内没有对方确认或拒绝，聚会时间与人数尚未敲定",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "阿凯是否接受邀约及其到达时间",
+          "老赵是否参与",
+          "“周六”对应的具体日期与是否最终成行",
+          "是否需要提前订位"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e012",
+      "e015",
+      "e023",
+      "e025",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 6
+    }
+  },
+  "review": {
+    "sample_id": "c03-s01-6233a270",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e008",
+          "e013",
+          "e017"
+        ],
+        "description": "平板难负例簇并非纯表面匹配噪声：search（e013，选中『手写笔套装』SKU）→ view_detail（e008，selected_variant 明确）→ compare（e005，三渠道报价+教育优惠+免息期数）→ 本人旧平板 Note Pad 9 的以旧换新估价（e017，使用 4 年 2 个月、成色、预估抵扣 210 元）构成了一个语义自洽、目标独立于 X7 Pro 的购机权衡证据簇。盲标据此新建 i002（considering/medium）并非无据，但直接违反口径 D『难负例不得升格为意图』，同时与 scenario_spec 的单意图 / 15 unrelated 预算冲突。当前 Gold 把这 4 条判为 unrelated 与『unrelated=与所有当前意图均无关且非独立证据簇』的口径存在实质张力，属于样本设计缺陷而非单纯盲标错误。",
+        "suggested_action": "二选一并保持一致：(a) 重生成该簇噪声，去掉旧平板回收估价与 SKU 选定，降级为跨品类内容浏览（如平板评测视频/资讯），使其真正无可升格的证据簇；或 (b) 裁决器按真实语义承认 i002 为独立弱兴趣意图，并同步修改 scenario_spec 的意图数与 unrelated 预算。禁止保留『hard_negative=true 却构成独立决策链』的现状。"
+      },
+      {
+        "issue_type": "noise_contains_real_commitment",
+        "severity": "high",
+        "event_ids": [
+          "e009"
+        ],
+        "description": "e009 被标为 origin=noise / hard_negative=true / unrelated，但其内容是 delivery_app book_appointment『预约成功』，含独立预约单 YY20261216213412055、关联服务订单 FW2026121600741、本人姓名电话与本人住址、明确日期时段（12月20日 09:00—11:00）。这是口径 A 中的决定性承诺证据，且拥有独立证据簇，按口径 4 应可独立成意图；盲标 i004（confirmed/high）在语义上是成立的。把一条真实已确认的服务承诺当作 unrelated 噪声注入，会让 Gold 与统一口径互相矛盾，也使 D4『难负例不得升格』规则无法自洽执行。",
+        "suggested_action": "建议重生成该噪声为弱信号（例如家政服务详情页浏览、清洗价格搜索、未提交的预约表单），删除『预约成功』与关联订单号；若保留强承诺形态，则必须由裁决器承认其为独立意图并改写 scenario_spec 预算，不能继续按 unrelated 计分。"
+      },
+      {
+        "issue_type": "blind_label_error_hard_negative",
+        "severity": "medium",
+        "event_ids": [
+          "e027"
+        ],
+        "description": "盲标把 Fold S 折叠屏铰链拆解视频（e027，hard_negative=true，无任何 X7 Pro 关联字段）挂到 i001 的 related_interest，导致 i001 弱证据数 11 条与 Gold 的 10 条不符；且盲标自身在 i001.unknown_information 中又写『是否与本次购机决策存在实际关联』未知，标签与未知项自相矛盾。按口径 D，难负例不得并入意图，Gold 的 unrelated 正确。",
+        "suggested_action": "裁决器维持 e027=unrelated、intent_ids=[]，从 i001.related_interest_event_ids 中删除，并删除该条自相矛盾的 unknown_information。"
+      },
+      {
+        "issue_type": "over_split_single_weak_signal",
+        "severity": "medium",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "盲标仅凭一条 IM 发起邀约（e030，send_message，无对方回复）新建 i005 社交聚餐意图（considering/low）。口径 1 明确『单次孤立弱信号不得升格为独立意图』，发起邀约本身也只能是 related_interest。该事件与手机换新意图无关，Gold 的 unrelated 更符合口径。",
+        "suggested_action": "删除盲标 i005，e030 维持 unrelated；若希望保留社交难负例的干扰性，可保持现状但不得在评测中把其计为漏检意图。"
+      },
+      {
+        "issue_type": "intent_granularity_dispute",
+        "severity": "medium",
+        "event_ids": [
+          "e014",
+          "e018"
+        ],
+        "description": "空气炸锅收藏（e014）+ 加购（e018）被盲标拆为 i003（considering/medium，purpose=household）。两条均为弱证据、无任何承诺，Gold 判 unrelated；盲标拆意图属于边界过拆。另外 purpose=household 仅由『厨房小电』收藏夹名推得，无直接用途证据，按口径 2 应为 unknown。",
+        "suggested_action": "裁决器优先维持 unrelated（与 hard-negative 设计一致）；若承认该弱兴趣簇，则必须合并为单一弱内容/商品关注意图、confidence 降为 low、purpose 改 unknown，并同步更新预算，不得两种口径并存。"
+      },
+      {
+        "issue_type": "id_timestamp_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e009"
+        ],
+        "description": "e009 的 appointment_no『YY20261216213412055』内嵌时间为 2026-12-16 21:34:12，而事件 timestamp 为 18:26:15，相差约 3 小时；同一编号规则在 related 侧（e024 的 YY20261216210835007 对应 21:08:35、e021 的 PAY20261216204613… 对应 20:46:13）都是自洽的。该噪声事件出现『预约单号时间晚于预约动作』的不可行业务逻辑，且它落在规格声明的『16:25—20:30 纯弱信号区』内却携带 21:34 的强承诺编号，破坏时间分区设计。",
+        "suggested_action": "将 appointment_no 内嵌时间改为与 timestamp 一致（YY20261216182615xxx），或整体重生成该噪声事件。"
+      },
+      {
+        "issue_type": "metadata_field_format_violation",
+        "severity": "medium",
+        "event_ids": [
+          "e005",
+          "e008",
+          "e009",
+          "e013",
+          "e014",
+          "e015",
+          "e017",
+          "e018",
+          "e025",
+          "e027",
+          "e030"
+        ],
+        "description": "variant_note (6) 要求 surface_match_generator_event_id 使用 g00x 编号并与 surface_match_event_id 一一对应，但全部 11 条表面匹配噪声的 surface_match_generator_event_id 写成 e0xx（如 e005→\"e004\"/surface_match_event_id=e006；e008→\"e002\"/e003；e009→\"e013\"/e024）。这些字符串与真实 event_id 空间碰撞：按字面解读 e005 匹配的是以旧换新估价事件 e004，而实际镜像事件是 e006，形成错误配对；只有把前缀误读为 g 才能对上。",
+        "suggested_action": "统一改为 g001…g015 口径（e005→g004、e008→g002、e009→g013、e013→g001、e014→g008、e015→g014、e017→g003、e018→g009、e025→g015、e027→g005、e030→g007），并校验与 surface_match_event_id 的一一对应。"
+      },
+      {
+        "issue_type": "category_misassignment",
+        "severity": "low",
+        "event_ids": [
+          "e009"
+        ],
+        "description": "盲标 i004 将『油烟机深度拆洗上门』归为 category=health_service，属家政/生活服务而非健康医疗服务，领域归类错误（若该意图最终被裁决器保留则需修正）。",
+        "suggested_action": "若保留该意图，category 改为 home_service / life_service 类目；否则随意图一并删除。"
+      },
+      {
+        "issue_type": "speculative_inference",
+        "severity": "low",
+        "event_ids": [
+          "e006",
+          "e020",
+          "e021",
+          "e022"
+        ],
+        "description": "盲标 i001 的 inferred_fact『虽第三方与合约版报价更低，最终仍选择自营旗舰渠道，看重 12 期免息与送新取旧的以旧换新服务』中，渠道选择事实有证据（e006/e020），但『看重…』的动机归因无任何事件直接支持，属于用推测填补。",
+        "suggested_action": "改写为可观测事实（最终下单渠道为自营旗舰、使用 12 期免息与送新取旧），把选择动机移入 unknown_information。"
+      }
+    ],
+    "summary": "核心承诺链本身质量合格：e020 下单→e021 支付（流水号内嵌 20:46:13 与 timestamp 自洽、3300=3899−599、12×275 免息）→e022 回收单→e024 送新取旧预约→e029 出库通知，五条 supporting 判定正确；e026 view_order 正确降级为 related_interest；status=confirmed（已支付未签收）与 purpose=personal_use（e011 自述主力机自用 + 收件人本人 + 未选礼品包装/刻字）均有直接证据；停水通知（1—6 号楼、08:30—12:00）与 12 号楼 14:00—16:00 上门无冲突，判 unrelated 而非 contradicting 正确；无 intent_name 泄露或字段堆叠。主要问题在噪声层与盲标粒度：平板难负例簇（含本人旧平板回收估价）与油烟机『预约成功』噪声分别构成独立证据簇和真实强承诺，被盲标升格为 i002/i004，暴露 Gold『单意图+15 unrelated』与口径 D/口径 4 的结构性矛盾；盲标另有 e027 难负例误挂 i001、e030 单条弱邀约过度拆意图、空气炸锅 purpose 无据等问题；此外 e009 预约单号内嵌时间晚于事件时间 3 小时，11 条噪声的 surface_match_generator_event_id 误用 e0xx 前缀造成配对歧义。存在 high 问题，判定不通过，建议按上述项重生成噪声或统一改标后复审。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s01-6233a270",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "以旧换新购买 X7 Pro 5G（12GB+256GB 石墨黑）作为自用主力机",
+          "category": "shopping",
+          "purpose": "personal_use",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e021",
+            "e022",
+            "e024",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e004",
+            "e006",
+            "e007",
+            "e010",
+            "e011",
+            "e016",
+            "e019",
+            "e026"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建订单 SB20261216006622：X7 Pro 5G 12GB+256GB 石墨黑 1 件，商品价 3899 元，旧机 X5 抵扣 599 元，应付 3300 元，12 期免息每期 275 元；收件人沈亦舟，地址为北京市朝阳区望京西园三区 12 号楼 2 单元 601（家·常用收货地址），未选择礼品包装与刻字",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "2026-12-16 20:46:13 向 X7 官方旗舰店信用支付成功 3300 元，12 期免息、每期 275 元、手续费 0 元，关联订单 SB20261216006622",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "已生成以旧换新回收单 HS2026121600318（旧机 X5 5G 8GB+128GB，电池健康度 78%，报价抵扣 599 元），机主沈亦舟，取件地址与收货地址一致，方式为送新同时上门取旧，状态待上门验机",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "12月18日 14:00—16:00『送新同时取旧』上门预约成功（预约单 YY20261216210835007，关联订单 SB20261216006622），配送员现场验旧机并核对回收单 HS2026121600318",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "商家邮件通知订单 SB20261216006622 已出库，运单号 YD7712006622，预计 12月18日送达，配送员同时取走旧机 X5，并提示提前备份并退出账号",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次购机用于替换已使用约 3 年、电池健康度 78%、每天需充两次电的 X5 日常主力机，新机由本人继续使用（自述 + 收件人为本人 + 取件与收货地址一致 + 未选礼品包装/刻字）",
+              "source_event_ids": [
+                "e011",
+                "e004",
+                "e020",
+                "e022"
+              ]
+            },
+            {
+              "fact": "下单前依次进行关键词搜索、规格参数查看、旧机估价、跨渠道比价、续航长测视频与半年后追评阅读，关注点集中在电池衰减与售后换电池体验",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e004",
+                "e006",
+                "e007",
+                "e010"
+              ]
+            },
+            {
+              "fact": "最终成交渠道为自营旗舰（X7 官方旗舰店），采用 12 期免息与送新取旧的以旧换新方式，实付 3300 元与比价页『叠加以旧换新后 3300 元』一致",
+              "source_event_ids": [
+                "e006",
+                "e019",
+                "e020",
+                "e021",
+                "e022"
+              ]
+            },
+            {
+              "fact": "先收藏并开启降价提醒、加入购物车（已勾选旧机 X5 抵扣 599 元），当晚 20:38 下单、20:46 支付",
+              "source_event_ids": [
+                "e016",
+                "e019",
+                "e020",
+                "e021"
+              ]
+            },
+            {
+              "fact": "支付后仍查看订单详情、分期计划与以旧换新进度，页面显示已支付等待出库、首期 2027年1月16日、预计 12月18日 14:00—16:00 送达",
+              "source_event_ids": [
+                "e026",
+                "e021"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "新机是否已实际签收与启用（窗口结束时仅出库、待配送）",
+            "旧机 X5 上门验机后核定的最终抵扣金额是否仍为 599 元",
+            "在第三方与合约版报价更低的情况下仍选择自营旗舰的具体动机（无事件直接说明）",
+            "是否另购保护壳、贴膜、延保等附加商品或服务",
+            "小区 12月18日 08:30—12:00 停水通知（1—6 号楼）是否与本次 12 号楼 14:00—16:00 上门存在关联（无任何事件建立关联）",
+            "12月17日天气查询是否用于安排取件或出行（无任何事件建立关联）"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "预约 12月20日上午油烟机深度拆洗上门服务",
+          "category": "health_service",
+          "purpose": "household_service",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e009"
+          ],
+          "related_interest_event_ids": [],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "预约成功：预约单 YY20261216213412055，关联服务订单 FW2026121600741，服务类型为油烟机深度拆洗，时间 12月20日 09:00—11:00，联系人沈亦舟 138****6721，地址北京市朝阳区望京西园三区 12 号楼 2 单元 601",
+              "source_event_ids": [
+                "e009"
+              ]
+            },
+            {
+              "fact": "服务说明：师傅自带清洗设备，上门前需断开油烟机电源并清空灶台",
+              "source_event_ids": [
+                "e009"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该服务在本人住址上门进行，属于家庭厨房清洁维护安排，服务日期晚于当前窗口，尚未实际发生",
+              "source_event_ids": [
+                "e009"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "服务费用金额与支付状态（事件未显示）",
+            "服务是否如期完成或需要改期",
+            "预约单号内嵌时间 21:34:12 与事件时间 18:26:15 不一致，实际预约创建时刻无法确定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "supporting",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e005",
+        "e008",
+        "e012",
+        "e013",
+        "e014",
+        "e015",
+        "e017",
+        "e018",
+        "e023",
+        "e025",
+        "e027",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 14
+      },
+      "sample_id": "c03-s01-6233a270"
+    },
+    "rationale": "核心承诺链证据充分且自洽：e020 下单（3300=3899−599，收件人本人、常用住址、未选礼品包装/刻字）→ e021 支付成功（流水号内嵌 20:46:13 与 timestamp 一致，12 期免息）→ e022 回收单 HS2026121600318（机主与取件地址同一）→ e024 送新取旧预约成功 → e029 出库通知，五条 supporting 维持；e026 view_order 按动作类型降级为 related_interest；status=confirmed（已支付未签收）、purpose=personal_use（e011 自述主力机自用 + 自然业务字段）均有直接证据。修正一：e009 虽被注入为 noise/hard_negative，但内容是含独立预约单号、独立服务订单号、本人姓名住址与明确时段的『预约成功』，属真实强承诺且拥有独立证据簇，按规则 7/13（只有独立承诺证据簇才拆独立意图）必须按真实语义承认为独立意图 i002（health_service/household_service 取自 taxonomy，confirmed/high），不得为凑 15 unrelated 而伪标 unrelated；其预约单号内嵌时间与事件时间相差 3 小时属字段瑕疵，不否定预约成功事实，已记入 unknown_information，无需整体重生成。修正二：驳回盲标的 i002（Note Pad 11 平板簇 e005/e008/e013/e017）与 i003（空气炸锅 e014/e018）——均为异品类弱信号（search/view_detail/compare/collect/add_to_cart/估价），无任何订单、支付或预约，按口径 C/D 不得升格为独立意图，维持 unrelated。修正三：e027 Fold S 折叠屏拆解视频与 X7 Pro 无任何实体关联，从 i001 弱证据中剔除并删除盲标自相矛盾的未知项；e030 单条发起邀约无对方回应，属孤立弱信号，不成立社交意图，维持 unrelated。修正四：删除盲标『看重 12 期免息与送新取旧』的动机归因，改写为可观测的成交渠道与支付方式事实，动机移入 unknown_information。停水通知（1—6 号楼、08:30—12:00）与 12 号楼 14:00—16:00 上门无冲突，与天气查询一并保持 unrelated 并记录歧义。最终 2 意图、16 条相关（6 supporting / 10 related_interest）、14 条 unrelated，计数与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 14 differs from target 15",
+      "hard-negative noise labeled non-unrelated (caliber D): ['e009']"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 14,
+      "supporting": 6,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "personal_use": 1,
+        "household_service": 1
+      },
+      "statuses": {
+        "confirmed": 2
+      },
+      "categories": {
+        "shopping": 1,
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.894
+    }
+  },
+  "blind_relation_agreement": 0.733,
+  "preset_relation_agreement": 0.7,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6000,
+      "completion_tokens": 6055,
+      "total_tokens": 12055,
+      "latency_s": 63.96,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7965,
+      "completion_tokens": 28807,
+      "total_tokens": 36772,
+      "latency_s": 250.09,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 14892,
+      "completion_tokens": 26010,
+      "total_tokens": 40902,
+      "latency_s": 238.37,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 25225,
+      "completion_tokens": 15141,
+      "total_tokens": 40366,
+      "latency_s": 148.25,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 43173,
+      "completion_tokens": 11140,
+      "total_tokens": 54313,
+      "latency_s": 96.01,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 796.7
+}

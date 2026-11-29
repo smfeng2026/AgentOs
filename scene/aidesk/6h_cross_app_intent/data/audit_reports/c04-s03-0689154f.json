@@ -1,0 +1,1208 @@
+{
+  "sample_id": "c04-s03-0689154f",
+  "pipeline_version": "1.2.0",
+  "status": "NEEDS_HUMAN_REVIEW",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图 i001 证据完整且与盲标逐事件一致：e010（对方明确同意时间地点）、e015（预订成功）、e016（定金支付成功）、e017（日程创建）、e021（同日同时段赴约用车预约成功）为决定性 supporting；e001/e004/e008 属邀约与征询、e002/e003/e011/e013/e007/e026/e029 属浏览比较与辅助准备，均为 related_interest；dating 由「张姐介绍认识后首次单独吃饭」正文、情感话题博主「第一次单独吃饭聊什么」收藏与刻意选择安静靠窗双人位三条互证支撑，status=confirmed、confidence=high 成立，e004 的 mentioned_person 字段与正文不符仅为模板痕迹，不影响以正文为准的判定。噪声侧按证据优先原则裁决：origin/hard_negative 是生成侧元数据而非事件证据，e024+e014（保洁定金支付成功+上门日程）、e030+e012（涮肉店预订成功+选座）、e027+e023（体检中心用车预约成功+同行程路线）、e028（门诊前台明确确认洁牙号）各自构成独立承诺证据簇，符合「只有独立承诺证据簇才拆独立意图」的口径，若强行判 unrelated 即为把真实承诺伪标为无关，故纳入 Gold 多意图（i002–i005），并如实记录 unrelated_event_count=8、intent_count=5，不迁就 15/15 配比。同时修正盲标越界：i005 参与人身份无任何事件支撑，purpose 由 family_gathering 改为 unknown，并删除「就近家庭日常聚餐」推断；i002 仅有目的地字符串而无体检预约/项目证据，弱化为用车出行意图、category=local_transport、purpose=unknown，confirmed 仅覆盖用车承诺；i003 删除「用户此前已经提出预约请求」的无证据推断。i004 因 label_taxonomy 未设家政类目，沿用其唯一对应槽位 health_service/household_service。e020 为单条报修协同消息、无物业确认或维修订单，按「单次孤立弱信号不得升格为独立意图」删除盲标 i006 并判 unrelated；e005（国贸单人午市、异区域异场景）、e018（异日工作会议查看）、e019（快递到站通知）、e025（亲子乐园浏览，与 i005 关联纯属猜测）等歧义或异域弱信号保持 unrelated。事件本身足以支撑场景，无需重生成。",
+      "errors": [
+        "unrelated count 8 outside [10, 20]"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e012', 'e014', 'e023', 'e024']"
+      ],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n015",
+        "generated:n014",
+        "generated:n007",
+        "generated:n010",
+        "generated:n005",
+        "generated:n003",
+        "generated:n001",
+        "generated:n013",
+        "generated:n012",
+        "generated:n009",
+        "generated:n002",
+        "generated:n011",
+        "generated:n006",
+        "generated:n008"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n007",
+        "generated:n010",
+        "generated:n005",
+        "generated:n001",
+        "generated:n012",
+        "generated:n009",
+        "generated:n011",
+        "generated:n006",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.966
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月19日晚与林悦在三里屯意式小馆的首次单独晚餐约会",
+        "category": "social_dining",
+        "purpose": "dating",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e010",
+          "e015",
+          "e016",
+          "e017",
+          "e021"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e004",
+          "e007",
+          "e008",
+          "e011",
+          "e013",
+          "e026",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "林悦明确回复同意12月19日18:30在用户提议的意式小馆见面，并接受靠窗座位",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "已成功预订三里屯手工意面小馆12月19日18:30靠窗双人位，预订号RS202612147731，地址为朝阳区三里屯路19号院北区3层305",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "已支付该餐厅双人晚市套餐定金200元（零钱余额，支付成功），套餐含前菜、两份主菜与甜品，到店结清尾款",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "日历已创建12月19日18:30-20:30「与林悦晚餐」日程，地点为该意面小馆，设置提前60分钟提醒",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "已预约12月19日17:45从望京西园三区南门前往三里屯路19号院北区的舒适型用车，订单状态预约成功，预估46元",
+            "source_event_ids": [
+              "e021"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "此次晚餐是经同事张姐介绍认识后的第一次单独见面，用户带有约会/相亲性质的社交目的",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e010"
+            ]
+          },
+          {
+            "fact": "选择安静意式餐厅与靠窗双人位，是为匹配林悦清淡不吃辣、偏好意餐、希望环境安静便于聊天的要求",
+            "source_event_ids": [
+              "e002",
+              "e004",
+              "e011",
+              "e013"
+            ]
+          },
+          {
+            "fact": "用户先核查12月19日晚间日程无冲突，再提出并敲定18:30的具体时间",
+            "source_event_ids": [
+              "e007",
+              "e008",
+              "e010"
+            ]
+          },
+          {
+            "fact": "用户为赴约做了出行与天气准备：查询同日同时段驾车路线（约38分钟）并查看12月19日傍晚天气（-4℃至1℃、多云）",
+            "source_event_ids": [
+              "e026",
+              "e029",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "双方关系后续是否发展为恋爱关系",
+          "晚餐尾款金额与最终实际消费",
+          "是否已有后续见面安排",
+          "餐厅是否会因靠窗座位数量有限而调整座位"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月18日早晨前往北京朝阳医院体检中心的体检出行安排",
+        "category": "health_service",
+        "purpose": "checkup",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已预约12月18日07:40从望京西园三区南门到北京朝阳医院体检中心的经济型用车，订单状态预约成功，预估32元",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户计划12月18日清晨从自宅出发前往体检中心，驾车约26分钟、8.4公里，出发时间与该行程一致",
+            "source_event_ids": [
+              "e023",
+              "e027"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "体检是否已完成预约、具体体检项目与到院时间",
+          "是否与同日10点社区口腔门诊洁牙属于同一行程",
+          "体检费用及是否有空腹等前置要求"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月18日上午10点社区口腔门诊洁牙预约",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e028"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "社区口腔门诊前台通知12月18日上午10点洁牙号已保留，需提前十分钟到店并报手机号",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户此前已向该门诊提出洁牙预约请求，本次消息为门诊方的确认回复",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "洁牙费用与是否需预付",
+          "前往社区口腔门诊的交通安排",
+          "该门诊与朝阳医院体检中心行程是否衔接"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月20日上午全屋保洁上门服务",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014",
+          "e024"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "日历已创建12月20日09:00-12:00「保洁师傅上门打扫」日程，地点为望京西园三区自宅，参与人保洁刘姐，提前30分钟提醒",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "已向洁净到家服务部支付全屋保洁预付定金120元（绑定储蓄卡，支付成功），服务内容为三居室擦玻璃与厨房深度清洁，验收后付余款",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "支付定金的全屋保洁服务与12月20日上午自宅上门打扫日程为同一次家政服务安排",
+            "source_event_ids": [
+              "e014",
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "保洁余款金额与验收时间",
+          "是否为周期性保洁服务",
+          "保洁结束时间与当日中午外出聚餐之间的衔接安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "12月20日中午望京铜锅涮肉四人聚餐",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e012"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已成功预订望京铜锅涮肉12月20日12:00大厅四人卡座，预订号RS202612148802，地址望京街10号院商业2层208",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "选座时要求靠近取餐台、方便带小孩进出，提示本次为带孩子的家庭/亲友聚餐",
+            "source_event_ids": [
+              "e012",
+              "e030"
+            ]
+          },
+          {
+            "fact": "聚餐地点位于自宅所在望京区域、时间为周日中午，属就近的家庭日常聚餐",
+            "source_event_ids": [
+              "e012",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "同桌四人的具体身份，是否均为家人",
+          "同行儿童的人数与年龄",
+          "本次聚餐是否有特定事由（如生日、节庆）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "周六上午楼上卫生间下水管渗漏上门检修登记",
+        "category": "family",
+        "purpose": "renovation",
+        "status": "planned",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户住宅受楼上卫生间下水管渗漏影响，已请物业管家登记周六（12月19日）上午师傅上门检修，并表示家中有人配合",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "物业是否已完成登记并确认具体上门时间",
+          "检修责任方、维修方案与费用承担",
+          "渗漏是否需要后续复修"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e005",
+      "e006",
+      "e009",
+      "e018",
+      "e019",
+      "e022",
+      "e025"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 7
+    }
+  },
+  "review": {
+    "sample_id": "c04-s03-0689154f",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_noise_contains_decisive_commitment",
+        "severity": "high",
+        "event_ids": [
+          "e012",
+          "e014",
+          "e023",
+          "e024",
+          "e027",
+          "e028",
+          "e030"
+        ],
+        "description": "被标记为 hard_negative 的噪声事件并非孤立表层干扰，而是携带决定性承诺证据并自成独立证据簇：e024 保洁定金支付成功 + e014 已创建 12/20 09:00-12:00 上门日程；e030 望京铜锅涮肉预订成功 + e012 选座；e027 12/18 07:40 体检中心用车预约成功 + e023 同行程路线查询；e028 门诊前台明确确认 12/18 10:00 洁牙号。按口径 D，hard_negative 不得升格为意图，但按口径 1/3 这些又都是真实的 supporting 级承诺，规则自相矛盾。直接后果是盲标据真实语义新增 i002–i005 四个 confirmed 意图，Gold 只有 1 个意图（1 vs 6），意图覆盖与 unrelated 计数全面分歧。这不是盲标错误，而是噪声构造违规。",
+        "suggested_action": "不要丢弃样本。二选一并重出 Gold：(a) 保留这些强承诺噪声，则去掉 hard_negative 标记，按真实语义把它们纳入 Gold 多意图（i002 体检出行 / i003 洁牙 / i004 保洁 / i005 聚餐），并同步修正 related_event_budget 与 global_observations；(b) 维持单意图 Gold，则重新生成噪声，使其只含 search/browse/compare/view 类弱信号，删除 pay_deposit 支付成功、create_reservation 预订成功、create_event 日程创建与外部确认消息，使 hard_negative 回到孤立表层干扰形态。"
+      },
+      {
+        "issue_type": "single_weak_signal_promoted_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e020"
+        ],
+        "description": "盲标把唯一一条噪声消息 e020（本人向物业管家发起渗漏检修登记请求，属发起邀约/协同沟通弱证据）升格为独立意图 i006，supporting 为空、confidence=low、status=planned。违反口径 1「单次孤立弱信号不得升格为独立意图」与口径 4「独立意图必须拥有独立证据簇」；且 status=planned 无任何具体安排证据（师傅仅『说这周六上午能上门』，物业未确认）。",
+        "suggested_action": "裁决器将 e020 判为 unrelated（或并入家居事务弱兴趣，不新建意图），删除 i006；若确需保留该家务线索，须补充物业确认或维修订单等独立证据后重生成，不得凭单条消息立意图。"
+      },
+      {
+        "issue_type": "purpose_without_direct_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e012",
+          "e030",
+          "e023",
+          "e027",
+          "e020"
+        ],
+        "description": "盲标多处 purpose 超出证据：i005 purpose=family_gathering 仅由『大厅四人卡座』『靠近取餐台方便带小孩进出』推得，无任何参与人身份事件，属推测（其 inferred_facts 亦自认『同桌四人具体身份』未知）；i002 purpose=checkup 仅由目的地字符串『北京朝阳医院体检中心』推得，无体检预约/项目证据，且 status=confirmed 实际只覆盖用车而非体检本身；i006 purpose=renovation 由一条渗漏报修消息推得，无维修方案或订单。违反口径 2「purpose 必须由直接事件证据支持，证据不足一律 unknown」。",
+        "suggested_action": "i005、i006 的 purpose 改为 unknown；i002 若保留，intent_name 应弱化为『12/18 早晨前往朝阳医院体检中心的用车安排』、purpose 改 unknown 或仅标注出行目的未明，不得断言体检已确认。"
+      },
+      {
+        "issue_type": "category_misassignment",
+        "severity": "low",
+        "event_ids": [
+          "e014",
+          "e024"
+        ],
+        "description": "盲标 i004（全屋保洁上门服务）被归入 category=health_service，与事件语义（家政/生活服务）不符；i006 渗漏检修归入 category=family 亦偏离家居维修语义。类目错误会污染下游按域聚合的统计。",
+        "suggested_action": "i004 改为 household_service / life_service 类；i006 若保留改为 home_maintenance 类。"
+      },
+      {
+        "issue_type": "content_field_inconsistency_leakage_risk",
+        "severity": "low",
+        "event_ids": [
+          "e004",
+          "e001"
+        ],
+        "description": "e004 的 message_text 全文未提及张姐，却带有结构化字段 mentioned_person=\"介绍人同事张姐\"；e001 同样使用带角色注释的实体串「介绍人同事张姐」。这是 scenario key_entities 直接回填到事件字段的模板痕迹，属于非自然业务字段，且向标注者暗示『介绍人/相亲』背景，存在轻度答案泄露与证据字段不自洽。",
+        "suggested_action": "删除 e004 中与正文不符的 mentioned_person；e001 的 mentioned_person 改为正文实际称呼『张姐』，介绍人关系只保留在自然聊天文本中。"
+      },
+      {
+        "issue_type": "inferred_fact_speculation",
+        "severity": "low",
+        "event_ids": [
+          "e028",
+          "e012",
+          "e030"
+        ],
+        "description": "盲标 i003 的 inferred_fact『用户此前已向该门诊提出洁牙预约请求』无对应可观察事件（仅有前台确认消息）；i005 的 inferred_fact『属就近的家庭日常聚餐』同样为无证据推断。口径 6 要求 unknown_information 记录无法回答的问题，不得用推测填补。",
+        "suggested_action": "删除这两条推断性 fact，相关不确定点保留在 unknown_information 中。"
+      }
+    ],
+    "summary": "Gold 主意图 i001 的内部标签与盲标逐事件完全一致：e001/e004/e008 的邀约与模糊回复正确按 related_interest 处理，e010/e015/e016/e017/e021 五条强承诺（对方明确同意、预订成功、定金支付成功、日程创建、用车预约成功）判 supporting 无误，status=confirmed、confidence=high、5/10 事件配额与事实证据 ID 均自洽，dating 目的由介绍人背景+首次单独见面+安静双人环境三条互证支撑，时间线（12/14 周一筹备、12/19 周六晚餐）可行，未见 intent_name 原样泄露。核心问题在噪声侧：7 个 hard_negative 事件携带支付成功/预订成功/日程创建/外部确认等决定性证据并组成四个独立承诺簇，与口径 D 直接冲突，导致盲标合理新增 i002–i005，Gold 与盲标意图数 1 vs 6；另有 e020 单弱信号被违规升格为 i006、多处 purpose/category 无证据支撑及 e004 字段与正文不符。存在 high 问题，判定不通过，建议按上述方案由裁决器统一噪声口径后重出 Gold，而非丢弃样本。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s03-0689154f",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月19日周六晚与林悦在三里屯意式小馆的首次单独晚餐见面",
+          "category": "social_dining",
+          "purpose": "dating",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e010",
+            "e015",
+            "e016",
+            "e017",
+            "e021"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e004",
+            "e007",
+            "e008",
+            "e011",
+            "e013",
+            "e026",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "林悦明确回复同意12月19日18:30在用户提议的三里屯意式小馆见面，并认可靠窗座位，表示自行前往",
+              "source_event_ids": [
+                "e010"
+              ]
+            },
+            {
+              "fact": "三里屯手工意面小馆12月19日18:30靠窗双人位（2人）预订成功，预订号RS202612147731，地址北京市朝阳区三里屯路19号院北区3层305",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "已向该餐厅支付双人晚市套餐定金200元，支付成功（零钱余额），套餐含双人份前菜、两份主菜与甜品，到店结清尾款",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "日历已创建12月19日18:30-20:30「与林悦晚餐」日程，地点为该意面小馆，参与人林悦，提前60分钟提醒",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "已预约12月19日17:45从望京西园三区南门前往三里屯路19号院北区的舒适型用车，订单状态预约成功，预估46元",
+              "source_event_ids": [
+                "e021"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次晚餐是经同事张姐介绍认识后的第一次单独吃饭，用户带有约会性质的社交目的",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e010"
+              ]
+            },
+            {
+              "fact": "刻意筛选安静可聊天的意式餐厅并选择靠窗双人位，是为匹配林悦清淡不吃辣、偏好意餐、希望环境安静的表述",
+              "source_event_ids": [
+                "e002",
+                "e004",
+                "e011",
+                "e013"
+              ]
+            },
+            {
+              "fact": "用户先核查12月19日晚间日程无冲突，再提出18:30的具体时间并获得对方同意",
+              "source_event_ids": [
+                "e007",
+                "e008",
+                "e010"
+              ]
+            },
+            {
+              "fact": "赴约出行准备与预约用车时间一致：同日17:45驾车约38分钟、12.6公里，傍晚天气-4℃至1℃、多云",
+              "source_event_ids": [
+                "e026",
+                "e029",
+                "e021"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "餐后是否还有其他安排",
+            "是否需要接送对方或准备礼物",
+            "双人套餐是否含酒水、尾款金额与最终花费上限",
+            "双方关系后续是否发展"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "12月18日清晨前往北京朝阳医院体检中心的预约用车出行",
+          "category": "local_transport",
+          "purpose": "unknown",
+          "status": "confirmed",
+          "confidence_level": "medium",
+          "supporting_event_ids": [
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e023"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已预约12月18日07:40从望京西园三区南门到北京朝阳医院体检中心的经济型用车，订单状态预约成功，预估32元",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "用户计划12月18日清晨从自宅驾车前往体检中心，路线约26分钟、8.4公里，出发时间与用车预约一致",
+              "source_event_ids": [
+                "e023",
+                "e027"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否已完成体检预约、具体体检项目与到院时间",
+            "此次出行的实际目的（仅有目的地名称，无体检预约或项目类事件）",
+            "是否与同日10点社区口腔门诊洁牙属同一行程",
+            "费用及是否有空腹等前置要求"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i003",
+          "intent_name": "12月18日上午10点社区口腔门诊洁牙预约",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e028"
+          ],
+          "related_interest_event_ids": [],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "社区口腔门诊前台通知12月18日上午10点洁牙号已保留，需提前十分钟到店并报手机号",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "inferred_facts": [],
+          "unknown_information": [
+            "门诊具体名称与地址",
+            "洁牙费用与是否需预付",
+            "前往门诊的交通安排",
+            "是否与同日朝阳医院体检中心行程衔接",
+            "用户是否已回复确认"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i004",
+          "intent_name": "12月20日上午全屋保洁上门服务",
+          "category": "health_service",
+          "purpose": "household_service",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e014",
+            "e024"
+          ],
+          "related_interest_event_ids": [],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "日历已创建12月20日09:00-12:00「保洁师傅上门打扫」日程，地点为望京西园三区自宅，参与人保洁刘姐，提前30分钟提醒",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "已向洁净到家服务部支付全屋保洁预付定金120元（绑定储蓄卡，支付成功），内容为三居室擦玻璃与厨房深度清洁，验收后付余款",
+              "source_event_ids": [
+                "e024"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "支付定金的全屋保洁服务与12月20日上午自宅上门打扫日程指向同一次家政服务安排",
+              "source_event_ids": [
+                "e014",
+                "e024"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "保洁余款金额与验收时间",
+            "是否为周期性保洁服务",
+            "服务方与日程中「保洁刘姐」的对应关系"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i005",
+          "intent_name": "12月20日中午望京铜锅涮肉四人聚餐",
+          "category": "social_dining",
+          "purpose": "unknown",
+          "status": "confirmed",
+          "confidence_level": "medium",
+          "supporting_event_ids": [
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e012"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "望京铜锅涮肉12月20日12:00大厅四人卡座（4人）预订成功，预订号RS202612148802，地址北京市朝阳区望京街10号院商业2层208",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "选座时备注靠近取餐台、方便带小孩进出，提示同行者中可能包含儿童，但无任何事件给出参与人身份",
+              "source_event_ids": [
+                "e012",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "同桌四人的具体身份、是否为家人",
+            "同行儿童的人数与年龄",
+            "聚餐是否有特定事由",
+            "与当日上午自宅保洁服务的时间衔接"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i005"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i004"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i004"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i003"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i005"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e005",
+        "e006",
+        "e009",
+        "e018",
+        "e019",
+        "e020",
+        "e022",
+        "e025"
+      ],
+      "global_observations": {
+        "intent_count": 5,
+        "unrelated_event_count": 8
+      },
+      "sample_id": "c04-s03-0689154f"
+    },
+    "rationale": "主意图 i001 证据完整且与盲标逐事件一致：e010（对方明确同意时间地点）、e015（预订成功）、e016（定金支付成功）、e017（日程创建）、e021（同日同时段赴约用车预约成功）为决定性 supporting；e001/e004/e008 属邀约与征询、e002/e003/e011/e013/e007/e026/e029 属浏览比较与辅助准备，均为 related_interest；dating 由「张姐介绍认识后首次单独吃饭」正文、情感话题博主「第一次单独吃饭聊什么」收藏与刻意选择安静靠窗双人位三条互证支撑，status=confirmed、confidence=high 成立，e004 的 mentioned_person 字段与正文不符仅为模板痕迹，不影响以正文为准的判定。噪声侧按证据优先原则裁决：origin/hard_negative 是生成侧元数据而非事件证据，e024+e014（保洁定金支付成功+上门日程）、e030+e012（涮肉店预订成功+选座）、e027+e023（体检中心用车预约成功+同行程路线）、e028（门诊前台明确确认洁牙号）各自构成独立承诺证据簇，符合「只有独立承诺证据簇才拆独立意图」的口径，若强行判 unrelated 即为把真实承诺伪标为无关，故纳入 Gold 多意图（i002–i005），并如实记录 unrelated_event_count=8、intent_count=5，不迁就 15/15 配比。同时修正盲标越界：i005 参与人身份无任何事件支撑，purpose 由 family_gathering 改为 unknown，并删除「就近家庭日常聚餐」推断；i002 仅有目的地字符串而无体检预约/项目证据，弱化为用车出行意图、category=local_transport、purpose=unknown，confirmed 仅覆盖用车承诺；i003 删除「用户此前已经提出预约请求」的无证据推断。i004 因 label_taxonomy 未设家政类目，沿用其唯一对应槽位 health_service/household_service。e020 为单条报修协同消息、无物业确认或维修订单，按「单次孤立弱信号不得升格为独立意图」删除盲标 i006 并判 unrelated；e005（国贸单人午市、异区域异场景）、e018（异日工作会议查看）、e019（快递到站通知）、e025（亲子乐园浏览，与 i005 关联纯属猜测）等歧义或异域弱信号保持 unrelated。事件本身足以支撑场景，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [
+      "unrelated count 8 outside [10, 20]"
+    ],
+    "warnings": [
+      "hard-negative noise labeled non-unrelated (caliber D): ['e012', 'e014', 'e023', 'e024']"
+    ],
+    "stats": {
+      "intents": 5,
+      "unrelated": 8,
+      "supporting": 10,
+      "related_interest": 12,
+      "contradicting": 0,
+      "purposes": {
+        "dating": 1,
+        "unknown": 2,
+        "treatment": 1,
+        "household_service": 1
+      },
+      "statuses": {
+        "confirmed": 5
+      },
+      "categories": {
+        "social_dining": 2,
+        "local_transport": 1,
+        "health_service": 2
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.966
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.733,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2672,
+      "completion_tokens": 3028,
+      "total_tokens": 5700,
+      "latency_s": 36.68,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3302,
+      "completion_tokens": 10020,
+      "total_tokens": 13322,
+      "latency_s": 90.45,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6402,
+      "completion_tokens": 12108,
+      "total_tokens": 18510,
+      "latency_s": 114.97,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10802,
+      "completion_tokens": 6023,
+      "total_tokens": 16825,
+      "latency_s": 65.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17904,
+      "completion_tokens": 9572,
+      "total_tokens": 27476,
+      "latency_s": 90.75,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 398.56
+}

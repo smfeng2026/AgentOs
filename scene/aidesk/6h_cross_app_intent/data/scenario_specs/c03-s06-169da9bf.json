@@ -1,0 +1,68 @@
+{
+  "title": "家用洗碗机订单取消与退款闭环",
+  "scenario_category": "shopping",
+  "subscenario": "取消购买",
+  "template_id": "C03-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "嵌入式洗碗机 13套（订单尾号8842）",
+      "台式洗碗机 8套（仅浏览比价）",
+      "洗碗机专用洗碗块（仅浏览）"
+    ],
+    "people": [
+      "配偶李女士",
+      "商家客服小周"
+    ],
+    "dates": [
+      "12月05日"
+    ],
+    "other": [
+      "唯一收货地址：北京市朝阳区家中（同一住址，无第二收货地址）",
+      "厨房橱柜预留洞口尺寸 595mm",
+      "退款金额与原支付金额一致，退回同一张银行卡"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "家用洗碗机购置计划取消",
+      "category": "shopping",
+      "purpose": "household",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中订单尾号8842的取消申请提交记录",
+        "im_app 中客服小周确认该订单已关闭的消息",
+        "退款成功通知（shopping_app 或 payment_app）",
+        "banking_app 中同额退款入账通知",
+        "本人在 im_app 向配偶李女士说明该订单已取消、款项已退回"
+      ],
+      "optional_evidence": [
+        "原订单创建与原支付记录（历史证据）",
+        "订单物流详情显示原预计12月05日送达家中",
+        "与配偶讨论厨房橱柜预留洞口尺寸与家里摆放位置的消息",
+        "取消后对台式小容量机型的浏览、收藏与比价",
+        "退款进度查看记录"
+      ],
+      "unknown_information": [
+        "是否会改买台式机型或彻底放弃该品类",
+        "取消的直接原因是尺寸不合还是预算调整（事件未明确说明）",
+        "退款是否包含此前购买的安装服务费用"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 8,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 8,
+    "contradicting": 1
+  },
+  "time_profile": "窗口前段（08:35—10:30）只有历史与弱证据：查看原订单与物流（原预计12月05日送达）、回看原支付记录、配偶发来橱柜洞口实测尺寸的消息、以及商家客服早前回复『已出库无法取消』（唯一反向证据，出现在10:00前后）；中段（10:30—12:30）为退款进度查看与替代机型浏览比价等弱信号；决定性的取消闭环全部集中在窗口最后约100分钟（12:50—14:30）且时间严格单向：提交取消申请 → 客服确认关单 → 退款成功通知 → 银行同额入账 → 本人告知配偶，末尾仅留一条替代款浏览作为弱余波。",
+  "variant_note": "针对 regeneration_hint 重做噪声与时间线：1) 全场仅保留一条取消退款闭环（洗碗机订单尾号8842），办公耗材簇整体降级为 shopping_app 搜索/浏览详情/查看历史已完成订单的纯弱信号，不含任何 create_order/pay/cancel/refund 或客服确认，彻底消除第二条同构取消链与状态机回退；2) 猫砂盆、窗帘安装、绘本三簇改写为搜索/浏览/收藏类弱信号（pet_app browse_content、furniture_app view_detail、reader_app collect），不出现下单、支付、上门安装确认或对方明确拒绝，因此不构成独立意图，intent_count 保持 1、unrelated_events 保持 15；3) 噪声层禁止出现任何决定性承诺动作（pay/book/create_event/对方确认或拒绝），仅允许 search/view_detail/browse_content/collect/compare/view_order/set_reminder 类弱动作与生活提醒；4) 天气类噪声只涉及12月02日降温与通勤提示，删除与12月05日配送日的任何日期耦合；5) 收货地址统一声明为北京朝阳区家中，全窗口不出现第二处地址；6) 按完全取消口径分配关系：取消申请/客服关单/退款成功/银行入账/本人告知配偶为 supporting，原下单与原支付计 related_interest（历史），配偶实测尺寸消息按弱证据计 related_interest 并将其内容仅用于 inferred_facts，商家『已出库无法取消』作为与最终取消结果真实冲突的信息保留为唯一 contradicting；7) 与同模板其他样本的差异点：品类为大家电而非办公耗材，反向证据来自商家出库口径而非官方活动取消，App 组合为 shopping_app+payment_app+banking_app+im_app+price_compare_app，取消后仍留有替代机型比较的弱余波但不另立意图。",
+  "scenario_id": "c03-s06-169da9bf"
+}

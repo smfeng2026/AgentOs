@@ -1,0 +1,69 @@
+{
+  "title": "北京海淀区体检中心上午号预约与到院安排",
+  "scenario_category": "health_service",
+  "subscenario": "体检预约",
+  "template_id": "C05-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "成人全面体检套餐（含空腹抽血项目）"
+    ],
+    "people": [
+      "体检中心客服",
+      "同事小周"
+    ],
+    "dates": [
+      "12月19日"
+    ],
+    "other": [
+      "海淀区健康管理中心",
+      "上午号源A037",
+      "07:30到院",
+      "电子体检凭证",
+      "空腹8小时提醒",
+      "12月20日洁牙号源（仅浏览未预约）"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "海淀区健康管理中心体检安排",
+      "category": "health_service",
+      "purpose": "checkup",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 内锁定 12月19日上午号源A037",
+        "hospital_app 内成人体检套餐订单创建",
+        "payment_app 内该体检套餐费用支付成功（事件时间与支付时间一致）",
+        "im_app 中体检中心客服明确确认 12月19日 07:30 到院及注意事项",
+        "mail_app 收到机构发出的电子体检凭证/预约成功通知",
+        "calendar_app 已创建 12月19日 07:30 到院日程"
+      ],
+      "optional_evidence": [
+        "calendar_app 中体检前禁食与携带证件的后勤提醒",
+        "map_app 查看机构位置与早间路线耗时",
+        "review_app / health_app 浏览机构评价与套餐项目说明",
+        "im_app 向同事询问该机构排队与流程的模糊交流"
+      ],
+      "unknown_information": [
+        "体检报告出具时间与领取方式",
+        "是否需要在套餐外加做自费项目",
+        "是否有人陪同到院"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "15:45–18:15 只有含蓄弱信号：不含精确日期的模糊机构搜索、套餐项目说明与评价浏览、地图路线查看、向同事的模糊询问，以及对其他机构号源的单纯浏览；18:30–19:10 出现锁号A037→创建体检套餐订单→支付成功的连续承诺链；20:00–20:40 客服明确确认到院日期时段并收到电子凭证；21:00 之后创建 12月19日 07:30 到院日程，窗口末仅剩一条禁食后勤提醒（弱证据）。",
+  "variant_note": "App 组合为 hospital_app + payment_app + im_app + mail_app + calendar_app + map_app + review_app + health_app，不使用 price_compare_app 与 fitness_app。按 regeneration_hint 重生成：所有背景噪声（含难负例）一律降级为弱信号——洁牙仅保留号源 search、动物医院仅保留术前须知 view_notice 与未确认咨询，餐厅/话剧/购物类噪声改为 view_detail、browse_content、compare，不出现定金、已付订单或已创建日程，避免形成独立承诺簇；首个弱信号去掉“海淀区+空腹项目+上午号源+12月19日”的堆叠，改为模糊搜索；支付类事件的 timestamp 与内容中的支付时间严格对齐，不再出现事件早于支付时间的情况；禁食提醒固定为 related_interest，目标标注为 1 意图 / 6 supporting / 9 related_interest / 0 contradicting / 15 unrelated。",
+  "scenario_id": "c05-s01-08c706d6"
+}

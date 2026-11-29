@@ -1,0 +1,1107 @@
+{
+  "sample_id": "c05-s01-f5b44214",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图证据链完整（e014 下单 / e015 预约提交 / e017 支付成功 / e026 预约成功通知 / e027 确认邮件 / e029 到院日程），purpose=checkup、status=confirmed、confidence=high 成立，无需重生成。修正如下：①e030 为 12月18日晚禁食的辅助后勤提醒，按口径 A 改回 related_interest，相应事实降级为 inferred_fact，i001 supporting 恢复 6 条；②e025 为 view_order，按动作类型保持 related_interest；③删除盲标 i002（宠物疫苗）：e008/e011/e018 为 hard_negative，e009 仅台账浏览，全簇无本人预约/登记/支付/日程，不得升格为意图，四事件恢复 unrelated；④删除盲标 i003（超声洁牙）：e020/e024/e028 为 hard_negative 且 e020 明写需本人自行抢约、无任何本人动作，e021 为异品类商品搜索（未加购），不构成独立证据簇，四事件恢复 unrelated；⑤e019 为通用体脂科普 feed（hard_negative、未关注未收藏），无机构/套餐/报告指向，恢复 unrelated 并删除相关动机推断；⑥保留盲标 i004：e022 是已创建的日历归还提醒（决定性证据，非 hard_negative），e023 为同日同域到馆路线查询，构成独立于体检的证据簇，按证据优先原则承认为真实次意图（learning/unknown/planned/medium），其与 e023 的时间与馆名不自洽已写入 unknown_information；scenario_spec 的「单意图 + 纯噪声」声明与 related_event_budget 与事件事实不符，以事件为准。实际 unrelated 13 条、相关 17 条，已如实写入 global_observations。生成侧建议（非阻塞）：修正 surface_match 字段错位、对齐 e022/e023 时间线、调整 e027 中腹部超声与憋尿的表述张力，并同步规格中的次意图声明。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n004",
+        "generated:n005",
+        "generated:n014",
+        "generated:n009",
+        "generated:n003",
+        "generated:n013",
+        "generated:n006",
+        "generated:n012",
+        "generated:n008",
+        "generated:n015",
+        "generated:n010",
+        "generated:n007",
+        "generated:n001",
+        "generated:n002"
+      ],
+      "hard_negative_ids": [
+        "generated:n005",
+        "generated:n009",
+        "generated:n006",
+        "generated:n012",
+        "generated:n008",
+        "generated:n001",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.765
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月19日市三院健康管理中心朝阳区体检分院年度全面体检",
+        "category": "health_service",
+        "purpose": "checkup",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014",
+          "e015",
+          "e017",
+          "e026",
+          "e027",
+          "e029",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e005",
+          "e007",
+          "e010",
+          "e013",
+          "e019",
+          "e025"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建体检订单 TJ202612120731，套餐为年度全面体检（含肝功、腹部超声），机构为市三院健康管理中心朝阳区体检分院，金额 1280 元，创建时状态为待支付",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "已提交本人体检预约，日期 12月19日，时段为上午 07:50—08:10 到院，提交时等待机构确认",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "订单 TJ202612120731 于 22:06 支付成功，金额 1280 元，储蓄卡尾号 4409，交易号 PAY202612122206148837",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "机构发出预约成功通知：12月19日 07:50 到院，需空腹 8 小时并携带身份证原件到一楼登记台",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "收到市三院健康管理中心预约确认单邮件，预约号 A072，07:50 前到院登记，检查前禁食禁水 8 小时，超声项目需憋尿",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "已在日历创建 2026年12月19日 07:50—10:30 的到院日程，地点为该体检分院，提前 60 分钟提醒，备注带身份证原件、前一晚十点后不再进食",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "已创建 12月18日 21:30 的「晚十点后不再进食」空腹准备提醒",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "下单前比较了 1280 元含腹部超声的全面套餐与 498 元基础套餐，差价集中在超声、甲功五项、肿瘤标志物，最终选择了价格更高的全面套餐",
+            "source_event_ids": [
+              "e004",
+              "e014",
+              "e017"
+            ]
+          },
+          {
+            "fact": "机构选择兼顾距离与口碑：按距离优先搜索朝阳区体检机构，查看 4.6 分/312 条评价，注意到「八点半前到基本不用等」，与最终 07:50 早间时段一致",
+            "source_event_ids": [
+              "e001",
+              "e005",
+              "e015",
+              "e026"
+            ]
+          },
+          {
+            "fact": "套餐详情显示 26 项、需空腹 8 小时、约 2.5 小时，与日程 07:50—10:30 的时长安排吻合",
+            "source_event_ids": [
+              "e002",
+              "e029"
+            ]
+          },
+          {
+            "fact": "通过姐姐了解报告出具方式：三天可在手机查询，纸质报告需自行到院领取",
+            "source_event_ids": [
+              "e007",
+              "e010"
+            ]
+          },
+          {
+            "fact": "计划 12月19日 07:10 从望京西园三区驾车前往体检分院，约 27 分钟、11.4 公里，属于该体检的出行准备",
+            "source_event_ids": [
+              "e013",
+              "e029"
+            ]
+          },
+          {
+            "fact": "支付后回看订单费用明细与退改说明，并浏览体脂率、内脏脂肪与报告单指标科普，属于对本次体检结果解读的关注",
+            "source_event_ids": [
+              "e025",
+              "e019"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "体检的具体健康动机（是否因症状、既往异常指标或单位要求）无证据",
+          "是否安排纸质报告领取或后续复诊，未见相关事件",
+          "确认单中「禁食禁水 8 小时」与「超声需憋尿」的具体执行细节未见进一步说明",
+          "是否有同行人或家属陪同体检，无证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "宠物猫花卷猫三联第三针接种安排（城西宠物医院）",
+        "category": "health_service",
+        "purpose": "pet_care",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e008",
+          "e009",
+          "e011",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "花卷（英短）疫苗台账显示猫三联第二针为 11月08日，第三针建议 12月下旬，登记机构为城西宠物医院",
+            "source_event_ids": [
+              "e009"
+            ]
+          },
+          {
+            "fact": "向表姐询问上次接种机构、周末是否有苗及是否需提前打电话，属于接种前的信息征询",
+            "source_event_ids": [
+              "e008"
+            ]
+          },
+          {
+            "fact": "城西宠物医院订阅邮件告知本周六到苗、需提前电话登记、接种前三天观察食欲与精神状况",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "表姐回复确认是城西那家宠物医院，并提示带疫苗本、去之前一天先电话登记",
+            "source_event_ids": [
+              "e018",
+              "e008"
+            ]
+          },
+          {
+            "fact": "窗口内未见电话登记、预约提交或接种凭证，接种时间尚未敲定",
+            "source_event_ids": [
+              "e009",
+              "e011",
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已完成电话登记或预约，无证据",
+          "具体接种日期与时段（周六到苗仅为机构通知，非本人承诺）",
+          "接种费用、是否本人带猫前往，无证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "周末超声洁牙口腔服务的了解与机构比选",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e020",
+          "e021",
+          "e024",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "收到海淀区口腔医院周末号源提醒：12月21日上午 09:00 起放号，项目为超声洁牙加抛光，需本人自行抢约，平台不代预约",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "随后按评价优先搜索「朝阳区 超声洁牙 周末号」，并查看朝阳区亮马桥口腔门诊部洁牙加抛光套餐（4 项、约 50 分钟、无需空腹），显示在海淀与朝阳两个机构之间比选",
+            "source_event_ids": [
+              "e024",
+              "e028",
+              "e020"
+            ]
+          },
+          {
+            "fact": "同一时间段搜索电动牙刷软毛替换刷头（30–80 元、点开 2 款、未加购），属同域口腔护理的弱关联兴趣",
+            "source_event_ids": [
+              "e021",
+              "e020"
+            ]
+          },
+          {
+            "fact": "窗口内未见洁牙预约提交、支付或号源抢约成功证据",
+            "source_event_ids": [
+              "e020",
+              "e024",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终是否预约、选择哪家机构及具体就诊日期",
+          "洁牙是常规保健还是因牙齿症状驱动，无证据",
+          "替换刷头是否会购买（未加购、无订单）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月20日图书馆借阅绘本到期归还安排",
+        "category": "learning",
+        "purpose": "unknown",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e022"
+        ],
+        "related_interest_event_ids": [
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建 12月20日 18:30 触发的「图书馆借书到期归还」提醒，不重复，备注两本绘本逾期按天计费、可线上续借一次",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "查询 12月20日 09:30 从望京西园三区乘地铁到首都图书馆东馆的路线（42 分钟、16.2 公里），与同日归还借书安排时间一致，可能为归还出行准备",
+            "source_event_ids": [
+              "e023",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "提醒未写明具体馆名，是否即为首都图书馆东馆无法确认",
+          "提醒触发时间 18:30 与路线出发时间 09:30 不一致，实际归还时段不明",
+          "是否改为线上续借、是否实际到馆归还，无后续证据",
+          "借阅人及阅读用途（绘本是否为孩子借阅）无证据"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e006",
+      "e012",
+      "e016"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 4
+    }
+  },
+  "review": {
+    "sample_id": "c05-s01-f5b44214",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "supporting_misuse_weak_evidence",
+        "severity": "high",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "盲标把 e030（calendar_app create_reminder「晚十点后不再进食」，12月18日 21:30 触发）标为 supporting 并写入 confirmed_facts。按口径 A，禁食/出发类辅助后勤提醒属 related_interest，只有核心承诺事件本身的提醒（e029 的 07:50 到院日程）才是 supporting。Gold 的 related_interest 正确；盲标使 supporting 由 6 膨胀到 7，且与 scenario_spec 中「12月18日晚禁食的后勤提醒」被列为 optional_evidence 冲突。",
+        "suggested_action": "裁决器将 e030 改回 related_interest（i001），并把对应 confirmed_fact 降级为 inferred_fact；i001 supporting 恢复为 e014/e015/e017/e026/e027/e029 六条。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e008",
+          "e009",
+          "e011",
+          "e018"
+        ],
+        "description": "盲标新建 i002「宠物猫花卷猫三联第三针接种安排」。其中 e008、e011、e018 均被显式标记 hard_negative=true，e009 为宠物台账浏览，全簇无本人预约、电话登记、支付或日程。按口径 D，难负例不得升格为独立意图；scenario_spec/variant_note 也明确该簇为同域干扰、不构成独立意图。盲标还给它 purpose=pet_care、confidence=medium，属于把干扰簇当作真实计划。",
+        "suggested_action": "裁决器删除 i002，将 e008/e009/e011/e018 恢复 unrelated（intent_ids 置空）。若生成侧希望保留该簇为真实次意图，必须去掉 hard_negative 标记并补一条本人承诺证据后重生成，而不是由盲标就地升格。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e020",
+          "e021",
+          "e024",
+          "e028"
+        ],
+        "description": "盲标新建 i003「周末超声洁牙口腔服务的了解与机构比选」。e020/e024/e028 为 hard_negative=true 的口腔干扰（且 e020 明写「号源需本人自行抢约，平台不代为预约」，无任何本人动作），e021 是 shopping_app 电动牙刷刷头搜索（未加购），与 health_service 洁牙服务并非同一证据域，被强行并入同一意图，违反口径 D 与口径 4 的独立证据簇要求。",
+        "suggested_action": "裁决器删除 i003，e020/e021/e024/e028 恢复 unrelated；不得以「同域口腔护理」为由把商品浏览与服务号源通知拼成意图。"
+      },
+      {
+        "issue_type": "noise_design_inconsistency",
+        "severity": "high",
+        "event_ids": [
+          "e022",
+          "e023"
+        ],
+        "description": "variant_note 声称所有注入干扰「均无订单或日程支撑」，但 e022 是 calendar_app create_reminder（12月20日 18:30 图书馆归还，不重复，含逾期计费备注），按口径 A「已创建的日程」即为决定性证据，天然可支撑一个 planned 意图——盲标据此建 i004 并非无据。此外 e023 的到馆出发计划为 12月20日 09:30，与 e022 的 18:30 提醒时间不自洽（盲标自己在 unknown_information 中指出该矛盾），属噪声内部时间线缺陷。",
+        "suggested_action": "二选一：①生成侧把 e022 改为 browse/view 类弱动作（或对齐 e023 的时间），使噪声确无日程支撑，裁决器随之删除 i004；②若保留 create_reminder，则承认 i004 为真实次意图并同步修改 scenario_spec 的 intents/related_event_budget 与 variant_note，不能维持「单意图 + 纯噪声」的声明。"
+      },
+      {
+        "issue_type": "hard_negative_absorbed_with_speculation",
+        "severity": "medium",
+        "event_ids": [
+          "e019"
+        ],
+        "description": "e019（fitness_app 体脂率/内脏脂肪科普 feed，hard_negative=true，未关注未收藏）被盲标挂到 i001 related_interest，并生成推断事实「属于对本次体检结果解读的关注」。事件内容无任何体检机构、套餐或报告单指向，是通用健康科普，属典型同域难负例；该推断为无证据的动机补造。",
+        "suggested_action": "裁决器将 e019 恢复 unrelated，并删除 i001 中引用 e019 的 inferred_fact（该条其余部分 e025 可单独保留）。"
+      },
+      {
+        "issue_type": "metadata_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e006",
+          "e008",
+          "e011",
+          "e012",
+          "e018",
+          "e020",
+          "e022",
+          "e023"
+        ],
+        "description": "多条噪声的 surface_match_generator_event_id 与 surface_match_event_id 不一致且疑似整体错位（如 e006 指向 g 字段 'e004' 但实际表面对齐 e005；e008 为 'e005' vs e007；e011 为 'e013' vs e027；e022 为 'e015' vs e030），且该字段填的是 event_id 而非 generator_event_id（g00x）。不影响标签本身，但破坏难负例配对的可审计性。",
+        "suggested_action": "生成侧修正 surface_match_generator_event_id 为对应的 g00x 并使其与 surface_match_event_id 指向同一相关事件。"
+      },
+      {
+        "issue_type": "content_realism",
+        "severity": "low",
+        "event_ids": [
+          "e027"
+        ],
+        "description": "确认邮件同时写「检查前禁食禁水 8 小时」与「超声项目需憋尿」，而套餐中的超声为腹部超声（e002 明示肝功+腹部超声，通常需空腹而非憋尿），指令内部张力偏大，盲标已将其列为 unknown。属轻微业务合理性瑕疵，非标签错误。",
+        "suggested_action": "改为「腹部超声需空腹；如加做泌尿系超声需另行憋尿」或删去憋尿表述，避免制造无证据的未知项。"
+      }
+    ],
+    "summary": "Gold 侧 i001 的核心链条（e014 下单 / e015 预约提交 / e017 支付 / e026 通知 / e027 确认邮件 / e029 到院日程 = supporting，e025 view_order 与 e030 禁食提醒 = related_interest，status=confirmed、purpose=checkup）证据充分且符合口径 A/E，无答案泄露。主要问题集中在盲标与噪声设计：盲标把后勤提醒 e030 误升为 supporting，把三簇 hard_negative/噪声（宠物疫苗、口腔洁牙、图书馆归还）升格为 i002–i004，并把通用健身科普 e019 吸收进 i001 且补造动机推断；同时噪声 e022 竟为已创建日程，直接违反 variant_note「干扰均无日程支撑」的前提，并与 e023 时间不自洽。存在 4 项 high 问题，样本不予通过，需按上述建议裁决并对噪声簇做降相干性或规格同步修正后重生成。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s01-f5b44214",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月19日市三院健康管理中心朝阳区体检分院年度全面体检",
+          "category": "health_service",
+          "purpose": "checkup",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e014",
+            "e015",
+            "e017",
+            "e026",
+            "e027",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e005",
+            "e007",
+            "e010",
+            "e013",
+            "e025",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建体检订单 TJ202612120731，套餐为年度全面体检（含肝功、腹部超声），机构为市三院健康管理中心朝阳区体检分院，金额 1280 元，创建时状态待支付",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "已提交本人体检预约，日期 12月19日，时段上午 07:50—08:10 到院，提交时等待机构确认",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "订单 TJ202612120731 于 22:06 支付成功，金额 1280 元，储蓄卡尾号 4409，交易号 PAY202612122206148837",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "机构发出预约成功通知：12月19日 07:50 到院，需空腹 8 小时并携带身份证原件到一楼登记台，附体检须知",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "收到市三院健康管理中心预约确认单邮件，预约号 A072，07:50 前到院登记，检查前禁食禁水 8 小时，附件体检须知.pdf",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "日历已创建 2026年12月19日 07:50—10:30 到院日程，地点为该体检分院，提前 60 分钟提醒，备注带身份证原件、前一晚十点后不再进食",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "下单前比较 1280 元含腹部超声的全面套餐与 498 元基础套餐，差价集中在腹部超声、甲功五项、肿瘤标志物，最终选择价格更高的全面套餐",
+              "source_event_ids": [
+                "e004",
+                "e014"
+              ]
+            },
+            {
+              "fact": "机构选择兼顾距离与口碑：按距离优先搜索朝阳区体检机构，浏览 4.6 分/312 条评价并注意到「八点半前到基本不用等」，与最终 07:50 早间时段一致",
+              "source_event_ids": [
+                "e001",
+                "e005",
+                "e026"
+              ]
+            },
+            {
+              "fact": "套餐明细 26 项、需空腹 8 小时、约 2.5 小时，与日程 07:50—10:30 的时长安排吻合",
+              "source_event_ids": [
+                "e002",
+                "e029"
+              ]
+            },
+            {
+              "fact": "向姐姐询问报告出具时间，得到「三天可在手机查询、纸质报告需自行到院取」的信息",
+              "source_event_ids": [
+                "e007",
+                "e010"
+              ]
+            },
+            {
+              "fact": "计划 12月19日 07:10 从望京西园三区驾车前往体检分院，约 27 分钟、11.4 公里，属本次体检的出行准备",
+              "source_event_ids": [
+                "e013",
+                "e029"
+              ]
+            },
+            {
+              "fact": "12月18日 21:30「晚十点后不再进食」提醒是配合确认单空腹 8 小时要求的体检前后勤准备，非核心承诺事件本身",
+              "source_event_ids": [
+                "e030",
+                "e027"
+              ]
+            },
+            {
+              "fact": "支付完成后回看订单费用明细与退改说明，属对已完成交易的信息复核",
+              "source_event_ids": [
+                "e025",
+                "e017"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "本次体检的具体健康动机（症状、既往异常指标或单位要求）无证据",
+            "当天是否有人陪同前往",
+            "费用是否可由单位报销",
+            "是否会现场加做胃肠镜等自费项目",
+            "纸质报告是否安排到院领取或后续复诊",
+            "确认单中「禁食禁水 8 小时」与「超声需憋尿」的具体执行细节未见进一步说明"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i004",
+          "intent_name": "12月20日图书馆借阅图书到期归还安排",
+          "category": "learning",
+          "purpose": "unknown",
+          "status": "planned",
+          "confidence_level": "medium",
+          "supporting_event_ids": [
+            "e022"
+          ],
+          "related_interest_event_ids": [
+            "e023"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建 12月20日 18:30 触发的「图书馆借书到期归还」提醒，不重复，备注两本绘本逾期按天计费、可线上续借一次",
+              "source_event_ids": [
+                "e022"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "同日查询 12月20日 09:30 从望京西园三区乘地铁到首都图书馆东馆的路线（42 分钟、16.2 公里），与归还借书安排同日，可能为到馆归还的出行准备",
+              "source_event_ids": [
+                "e023",
+                "e022"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "提醒未写明具体馆名，是否即首都图书馆东馆无法确认",
+            "提醒触发 18:30 与路线出发 09:30 不一致，实际到馆归还时段不明",
+            "是否改为线上续借、是否实际到馆归还，无后续证据",
+            "借阅人及阅读用途（绘本是否为孩子借阅）无证据"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i004"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i004"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e006",
+        "e008",
+        "e009",
+        "e011",
+        "e012",
+        "e016",
+        "e018",
+        "e019",
+        "e020",
+        "e021",
+        "e024",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c05-s01-f5b44214"
+    },
+    "rationale": "主意图证据链完整（e014 下单 / e015 预约提交 / e017 支付成功 / e026 预约成功通知 / e027 确认邮件 / e029 到院日程），purpose=checkup、status=confirmed、confidence=high 成立，无需重生成。修正如下：①e030 为 12月18日晚禁食的辅助后勤提醒，按口径 A 改回 related_interest，相应事实降级为 inferred_fact，i001 supporting 恢复 6 条；②e025 为 view_order，按动作类型保持 related_interest；③删除盲标 i002（宠物疫苗）：e008/e011/e018 为 hard_negative，e009 仅台账浏览，全簇无本人预约/登记/支付/日程，不得升格为意图，四事件恢复 unrelated；④删除盲标 i003（超声洁牙）：e020/e024/e028 为 hard_negative 且 e020 明写需本人自行抢约、无任何本人动作，e021 为异品类商品搜索（未加购），不构成独立证据簇，四事件恢复 unrelated；⑤e019 为通用体脂科普 feed（hard_negative、未关注未收藏），无机构/套餐/报告指向，恢复 unrelated 并删除相关动机推断；⑥保留盲标 i004：e022 是已创建的日历归还提醒（决定性证据，非 hard_negative），e023 为同日同域到馆路线查询，构成独立于体检的证据簇，按证据优先原则承认为真实次意图（learning/unknown/planned/medium），其与 e023 的时间与馆名不自洽已写入 unknown_information；scenario_spec 的「单意图 + 纯噪声」声明与 related_event_budget 与事件事实不符，以事件为准。实际 unrelated 13 条、相关 17 条，已如实写入 global_observations。生成侧建议（非阻塞）：修正 surface_match 字段错位、对齐 e022/e023 时间线、调整 e027 中腹部超声与憋尿的表述张力，并同步规格中的次意图声明。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 13,
+      "supporting": 7,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "checkup": 1,
+        "unknown": 1
+      },
+      "statuses": {
+        "confirmed": 1,
+        "planned": 1
+      },
+      "categories": {
+        "health_service": 1,
+        "learning": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.765
+    }
+  },
+  "blind_relation_agreement": 0.667,
+  "preset_relation_agreement": 0.6,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2670,
+      "completion_tokens": 1945,
+      "total_tokens": 4615,
+      "latency_s": 22.39,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3213,
+      "completion_tokens": 9989,
+      "total_tokens": 13202,
+      "latency_s": 99.04,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6298,
+      "completion_tokens": 9170,
+      "total_tokens": 15468,
+      "latency_s": 90.13,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10818,
+      "completion_tokens": 5516,
+      "total_tokens": 16334,
+      "latency_s": 62.17,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17922,
+      "completion_tokens": 5766,
+      "total_tokens": 23688,
+      "latency_s": 54.86,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 328.59
+}

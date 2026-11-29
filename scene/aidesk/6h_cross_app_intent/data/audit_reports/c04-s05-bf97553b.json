@@ -1,0 +1,884 @@
+{
+  "sample_id": "c04-s05-bf97553b",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图 i001 本身证据自洽：15 条全部为模糊邀约、搜索、浏览、收藏、比价、看路线、问时间，无支付/预订/敲定，故 supporting=0、status=considering、purpose=socializing 有据；盲标 confidence_level=high 属膨胀，按口径2（多条一致但非决定性证据）回调为 medium；盲标「所有门店均未预订未下单」越证据，已限定为云岭/潮牛记详情未预订与外卖未下单，江南灶订位状态移入 unknown_information。但样本存在无法靠改标修复的构造缺陷：在 0 supporting 的 D3 弱证据样本中，噪声被写成三条与主意图同强度、结构闭环的簇——(1) e027+e022 构成完整的「邀约+本人模糊回应」对，与 e001+e002 结构完全同构，仅靠 hard_negative 标记压制为 unrelated，违反「只依据事件内容与业务语义、不按来源判标」；(2) e008→e015/e011→e006/e020→e017 构成搜索-详情-评价-收藏闭环的单人午餐链，语义上已是独立弱兴趣簇，同样只能靠 hard_negative 强行压制；(3) e003+e013+e024 为 hard_negative=false 的普通噪声，却在人物（刘师傅/物业小刘/家政阿姨）与时间约束（13号上午、工作日白天没人在家）上互相印证，构成真实的家中上门服务排期簇，按口径7/13 不应一律 unrelated（且其 health_service+household_service 组合在 taxonomy 中是合法槽位，审查报告的类目指责不成立）。若接受这些簇则样本变成 4 意图、与 spec 及预算完全不符；若压制则同类语义得到相反标签，Gold 无法自洽。故判定需要重新生成：把每条背景线索削减为 1–2 个孤立弱信号（去掉详情/评价/收藏闭环与「邀约+回应」成对结构），或显式改为多意图 spec 并同步 hard_negative 与 related_event_budget；同时修复 e028 群聊 reply_to 引用单聊消息的跨会话瑕疵。此处给出的 gold_label 仅为按现行 spec 的临时一致版本，不作为最终交付。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n010",
+        "generated:n014",
+        "generated:n006",
+        "generated:n011",
+        "generated:n005",
+        "generated:n003",
+        "generated:n007",
+        "generated:n009",
+        "generated:n012",
+        "generated:n008",
+        "generated:n002",
+        "generated:n004",
+        "generated:n001",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n014",
+        "generated:n006",
+        "generated:n011",
+        "generated:n007",
+        "generated:n009",
+        "generated:n002",
+        "generated:n004",
+        "generated:n001",
+        "generated:n013"
+      ],
+      "surface_alignment": {
+        "paired": 15,
+        "paired_fraction": 1.0,
+        "median_length_ratio": 1.0
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图证据充分且与规格一致：e001/e003 为无日期的模糊邀约与模糊回应，e027/e028 提出候选日期但对方以排班未定，全窗口无支付、预订、订位或日程创建，故 supporting=0、status=considering；purpose=socializing 由老同学叙旧聚餐的直接聊天内容支持。三处修正：(1) 撤销盲标 i002——e006（木作榫卯视频）与 e011（皮具打磨图文，hard_negative）均为 origin=noise 的单次孤立浏览，分属不同技艺、不同 App，无人物/门店/时间/材料购买等共享约束，也无收藏、关注、评论等升级动作，按规则13不得升格为独立意图，二者回归 unrelated；(2) confidence_level 由 high 回调为 medium——多条一致但全为非决定性弱证据，不存在强承诺或决定性互证；(3) 从 i001.unknown_information 删除关于 e025 拾光咖啡的归属疑问，该事件与候选门店无实体/地域/时间关联，按口径B保持 unrelated，不在意图未知项中记录无关噪声。e007（南京图书馆路线）、e019（果切外卖）、e021（净化器比价）、e022（汽养评价）等表层同构噪声均按内容判 unrelated，未凭 App 或动作类型归并。修正后 intent_count=1、unrelated_event_count=15，各意图三类事件列表与 event_labels 完全镜像。审计提出的 surface_match 元数据错位、「下周/12月12-13日」周次瑕疵与会话命名模板痕迹属生成侧轻度问题，不改变证据语义与标签结论，无需重生成。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n006",
+        "generated:n013",
+        "generated:n015",
+        "generated:n005",
+        "generated:n014",
+        "generated:n009",
+        "generated:n012",
+        "generated:n010",
+        "generated:n008",
+        "generated:n004",
+        "generated:n003",
+        "generated:n011",
+        "generated:n002",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n006",
+        "generated:n005",
+        "generated:n009",
+        "generated:n008",
+        "generated:n004",
+        "generated:n003",
+        "generated:n002",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.887
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "与南京老同学陈皓的火锅聚餐选店与约期",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e008",
+          "e010",
+          "e012",
+          "e013",
+          "e015",
+          "e017",
+          "e018",
+          "e020",
+          "e024",
+          "e027",
+          "e028",
+          "e029",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "老同学陈皓先提出改天一起吃饭，用户回应愿意但只说回头约，双方进入模糊邀约阶段",
+            "source_event_ids": [
+              "e001",
+              "e003"
+            ]
+          },
+          {
+            "fact": "用户在南京秦淮区筛选适合多人聚餐、有包间的火锅店，候选门店为云岭菌汤锅(秦淮店)与潮牛记牛肉火锅(新街口店)",
+            "source_event_ids": [
+              "e008",
+              "e010",
+              "e012"
+            ]
+          },
+          {
+            "fact": "用户对两家候选火锅店做了口碑与人均消费比较（98元 vs 118元，云岭有满200减30券）",
+            "source_event_ids": [
+              "e013",
+              "e015",
+              "e017"
+            ]
+          },
+          {
+            "fact": "用户目前更倾向云岭菌汤锅(秦淮店)：收藏到想去的店、查询从住所到该店的公交路线、并把门店链接分享给陈皓",
+            "source_event_ids": [
+              "e018",
+              "e020",
+              "e024"
+            ]
+          },
+          {
+            "fact": "用户向陈皓提出12月12日或13日两个候选日期，陈皓以需看排班为由未确定，聚餐时间仍未敲定",
+            "source_event_ids": [
+              "e027",
+              "e028"
+            ]
+          },
+          {
+            "fact": "用户还查看了潮牛记的外卖菜单但未加购未下单，同时浏览陈皓的同学聚会合影动态，社交聚餐语境一致",
+            "source_event_ids": [
+              "e029",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "聚餐最终日期与具体时间（12月12日还是13日，陈皓排班结果未知）",
+          "是否已完成餐厅订座或包间预订（各门店详情页均未点击预订入口，收藏时也未创建预订）",
+          "实际参与人数与是否还有其他同学参加",
+          "最终选择云岭菌汤锅还是潮牛记牛肉火锅",
+          "e025 拾光咖啡(奥体大街店)浏览是否与本次聚餐或其他计划相关，缺乏实体或地点关联"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "手工制作技艺教程内容关注",
+        "category": "learning",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e006",
+          "e011"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在同一时段消费了两条手工技艺教程类内容：木作榫卯划线开槽视频（观看6分12秒，完成度78%）与皮具边油打磨步骤图文（含工具清单）",
+            "source_event_ids": [
+              "e006",
+              "e011"
+            ]
+          },
+          {
+            "fact": "两次内容消费均为纯浏览，无关注创作者、点赞评论或收藏等进一步动作",
+            "source_event_ids": [
+              "e006",
+              "e011"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是兴趣消遣、 hobby 手作还是技能提升需求，无直接证据",
+          "是否有购买工具材料或实际动手制作的后续计划",
+          "是否存在报名课程等更强承诺"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e005",
+      "e007",
+      "e009",
+      "e014",
+      "e016",
+      "e019",
+      "e021",
+      "e022",
+      "e023",
+      "e025",
+      "e026"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 13
+    }
+  },
+  "review": {
+    "sample_id": "c04-s05-bf97553b",
+    "passed": false,
+    "summary": "主意图 i001 的 15 条弱证据、considering 状态、supporting=0 与 purpose=socializing 在预设与盲标间完全一致，无 supporting 误用、无答案泄露、无状态口径违规。核心分歧在盲标新增的 i002：它把设计为孤立弱噪声的 e006 与被标记 hard_negative=true 的 e011 合并升格为独立内容意图，违反口径 D 与孤立弱信号不得立项的规定（同时也暴露生成器噪声设计留下了可合并的『手工技艺教程』语义簇）。其余为置信度校准（high vs 规格 medium）、unknown_information 混入无关噪声事件、surface_match 元数据错位与『下周/12月12-13日』的周内口径瑕疵。存在 1 个 high 问题，判定不通过。",
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e006",
+          "e011"
+        ],
+        "description": "盲标凭空新增 i002『手工制作技艺教程内容关注』，证据仅为 e006（木作榫卯视频，noise，孤立单次浏览）与 e011（皮具边油打磨图文，origin=noise 且 hard_negative=true，surface_match 指向 e030）。口径 D 明确禁止 hard_negative 升格为意图；口径 1 亦规定单次孤立弱信号不得立项。两条事件分属木作与皮具两个不同技艺、不同 App，无人物/门店/时间/材料购买等任何共享约束，无收藏、关注、评论等升级动作，不构成独立证据簇。规格 variant_note 也明示背景兴趣一律削减为每条 1 个孤立弱信号。另一方面，生成器把两条噪声都做成『手工技艺教程』同题材内容，客观上给口径 4『同域弱内容兴趣合并』留了口子，这是噪声设计缺陷而非盲标完全无据。",
+        "suggested_action": "裁决器优先按口径 D 撤销 i002，将 e006、e011 回归 unrelated（unrelated_event_count 应为 15、intent_count=1）；若裁决器认定二者确属同域内容兴趣簇而保留 i002，则必须同步修订规格：显式声明该内容意图、去除 e011 的 hard_negative 标记，并重做噪声题材使其彼此不同域，避免同一模板下裁决口径漂移。不要为凑簇补造事件。"
+      },
+      {
+        "issue_type": "confidence_calibration_mismatch",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e003",
+          "e027",
+          "e028"
+        ],
+        "description": "i001 盲标 confidence_level=high，规格为 medium。全窗口 supporting=0，无任何支付/预订/订位/日历/对方确认；e028『还得看排班，晚点跟你说』是典型未敲定回复。按口径 2，多条一致但非决定性证据应为 medium，high 需强承诺或决定性互证。盲标把『证据条数多』误当作『证据充分度高』，与 D3_weak_evidence 难度设定冲突。",
+        "suggested_action": "将 i001 的 confidence_level 改回 medium；若裁决器坚持 high，需在裁决理由中明确指出哪条事件构成决定性互证，否则以 medium 为准。"
+      },
+      {
+        "issue_type": "unknown_information_misuse",
+        "severity": "low",
+        "event_ids": [
+          "e025"
+        ],
+        "description": "盲标 i001 的 unknown_information 写入『e025 拾光咖啡(奥体大街店)浏览是否与本次聚餐或其他计划相关』。e025 已被同一份盲标判为 unrelated 且 intent_ids 为空，把无关噪声的归属疑问塞进主意图的未知项，属于口径 6 的字段误用（unknown_information 应记录该意图自身证据无法回答的重要问题），也造成标签与叙述自相矛盾。",
+        "suggested_action": "从 i001.unknown_information 中删除该条；e025 与候选门店无实体/地域/时间关联，保持 unrelated 即可，如需记录可放入 global_observations 的备注而非意图未知项。"
+      },
+      {
+        "issue_type": "metadata_surface_match_inconsistent",
+        "severity": "low",
+        "event_ids": [
+          "e004",
+          "e007",
+          "e011",
+          "e019",
+          "e021",
+          "e022",
+          "e025",
+          "e026"
+        ],
+        "description": "多条噪声的 surface_match_generator_event_id 与 surface_match_event_id 指向不同事件，且前者填的是 event_id 而非 generator_event_id：e004(e011 vs e024)、e007(e010 vs e020)、e011(e015 vs e030)、e019(e014 vs e029)、e021(e008 vs e017)、e022(e006 vs e013)、e025(e004 vs e010)、e026(e012 vs e027)。按语义，正确的表层对照应为后者（同 app+action）。该错位不影响本次标签判定，但会污染难负例审计与表层泄露检查。",
+        "suggested_action": "修正 surface_match_generator_event_id 字段：或填真正的 generator_event_id（g0xx），或与 surface_match_event_id 对齐；重新跑一遍 hard_negative 表层对照校验。"
+      },
+      {
+        "issue_type": "timeline_naturalness",
+        "severity": "low",
+        "event_ids": [
+          "e027",
+          "e028"
+        ],
+        "description": "事件日期 2026-12-08 为周二，12月12日为本周六、13日为本周日，而 e027 措辞为『下周你哪天方便？12月12号还是13号』，周次与日期不自洽（规格 time_profile 同样沿用『下周哪天方便』）。属轻度不自然业务/语言逻辑，可能干扰对『近期/未定时间』的解读。",
+        "suggested_action": "将消息改为『这周末你哪天方便？12月12号还是13号』，或把候选日期改为 12月19/20日并同步 key_entities 与 time_profile；无需新增事件。"
+      },
+      {
+        "issue_type": "unnatural_field_naming",
+        "severity": "low",
+        "event_ids": [
+          "e001",
+          "e003",
+          "e024",
+          "e027",
+          "e028"
+        ],
+        "description": "单聊会话名统一为『南京老同学单聊会话』，带有场景标签式命名（真实 IM 单聊通常直接显示联系人名『陈皓』），且『南京+老同学』与意图名高度同构，虽未逐字泄露 intent_name，仍属轻度模板痕迹。",
+        "suggested_action": "将 conversation_name 改为『陈皓』或备注名（如『陈皓(高中同学)』），把城市信息留在门店/地图等自然字段中；同步更新 key_entities.other。"
+      }
+    ]
+  },
+  "adjudication": {
+    "sample_id": "c04-s05-bf97553b",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "与老同学陈皓近期小聚（火锅选店中，时间未定）",
+          "category": "social_dining",
+          "purpose": "socializing",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e008",
+            "e010",
+            "e012",
+            "e013",
+            "e015",
+            "e017",
+            "e018",
+            "e020",
+            "e024",
+            "e027",
+            "e028",
+            "e029",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "老同学陈皓提出「改天一起吃个饭」的无日期邀约，本人回应「行啊，回头约」，双方停留在模糊邀约阶段",
+              "source_event_ids": [
+                "e001",
+                "e003"
+              ]
+            },
+            {
+              "fact": "本人在南京秦淮区按「适合多人聚餐、有包间」筛选火锅店，候选门店为云岭菌汤锅(秦淮店)与潮牛记牛肉火锅(新街口店)，两家详情页均未点击预订入口",
+              "source_event_ids": [
+                "e008",
+                "e010",
+                "e012"
+              ]
+            },
+            {
+              "fact": "本人对两家候选门店做了口碑与人均消费比较（98元 vs 118元，云岭有满200减30代金券）",
+              "source_event_ids": [
+                "e013",
+                "e015",
+                "e017"
+              ]
+            },
+            {
+              "fact": "本人当前更偏向云岭菌汤锅(秦淮店)：收藏至「想去的店」、查询住所到该店公交路线（38分钟）、并把门店链接发给陈皓附「这家看着还行」",
+              "source_event_ids": [
+                "e018",
+                "e020",
+                "e024"
+              ]
+            },
+            {
+              "fact": "本人提出12月12日或13日两个候选日期，陈皓回复「还得看排班，晚点跟你说」，日期未落定",
+              "source_event_ids": [
+                "e027",
+                "e028"
+              ]
+            },
+            {
+              "fact": "本人另查看潮牛记外卖菜单但未加购未下单，并浏览陈皓发布的同学聚会合影动态，社交聚餐语境一致",
+              "source_event_ids": [
+                "e029",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终聚餐日期与具体时间（12月12日/13日仅为口头备选，取决于陈皓排班，双方均未确认）",
+            "是否已在任一候选门店订位或预订包间（窗口内无订位页、无预订结果）",
+            "最终选择云岭菌汤锅还是潮牛记牛肉火锅",
+            "是否还有其他同学参加、最终人数",
+            "人均预算上限",
+            "该模糊邀约是否会真正成行"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e005",
+        "e006",
+        "e007",
+        "e009",
+        "e011",
+        "e014",
+        "e016",
+        "e019",
+        "e021",
+        "e022",
+        "e023",
+        "e025",
+        "e026"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s05-bf97553b"
+    },
+    "rationale": "主意图证据充分且与规格一致：e001/e003 为无日期的模糊邀约与模糊回应，e027/e028 提出候选日期但对方以排班未定，全窗口无支付、预订、订位或日程创建，故 supporting=0、status=considering；purpose=socializing 由老同学叙旧聚餐的直接聊天内容支持。三处修正：(1) 撤销盲标 i002——e006（木作榫卯视频）与 e011（皮具打磨图文，hard_negative）均为 origin=noise 的单次孤立浏览，分属不同技艺、不同 App，无人物/门店/时间/材料购买等共享约束，也无收藏、关注、评论等升级动作，按规则13不得升格为独立意图，二者回归 unrelated；(2) confidence_level 由 high 回调为 medium——多条一致但全为非决定性弱证据，不存在强承诺或决定性互证；(3) 从 i001.unknown_information 删除关于 e025 拾光咖啡的归属疑问，该事件与候选门店无实体/地域/时间关联，按口径B保持 unrelated，不在意图未知项中记录无关噪声。e007（南京图书馆路线）、e019（果切外卖）、e021（净化器比价）、e022（汽养评价）等表层同构噪声均按内容判 unrelated，未凭 App 或动作类型归并。修正后 intent_count=1、unrelated_event_count=15，各意图三类事件列表与 event_labels 完全镜像。审计提出的 surface_match 元数据错位、「下周/12月12-13日」周次瑕疵与会话命名模板痕迹属生成侧轻度问题，不改变证据语义与标签结论，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "socializing": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.887
+    }
+  },
+  "blind_relation_agreement": 0.933,
+  "preset_relation_agreement": 0.933,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5889,
+      "completion_tokens": 4726,
+      "total_tokens": 10615,
+      "latency_s": 66.93,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7222,
+      "completion_tokens": 22717,
+      "total_tokens": 29939,
+      "latency_s": 213.46,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12924,
+      "completion_tokens": 12569,
+      "total_tokens": 25493,
+      "latency_s": 121.98,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 20113,
+      "completion_tokens": 11928,
+      "total_tokens": 32041,
+      "latency_s": 125.0,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34496,
+      "completion_tokens": 6420,
+      "total_tokens": 40916,
+      "latency_s": 58.72,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 586.11
+}

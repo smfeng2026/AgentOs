@@ -1,0 +1,997 @@
+{
+  "sample_id": "c03-s06-b12d8e38",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "目标意图 i001 证据充分且盲标与内部标签一致：e022 取消成功、e023 退款申请、e024 安装预约取消、e025 本人明确敲定告知、e030 外部退款受理通知为决定性 supporting；e001/e003（view_order、view_delivery_status 即使含已支付仍按动作类型判弱）、e005/e007/e008/e013（尺寸参数、家人核对、评价与详情页）、e011/e012（窄款搜索与对比，无新下单）、e016（向客服发起拦截请求）均为 related_interest；e019 客服称已出库不支持取消与最终取消成功形成真实冲突，按 D6 口径标 contradicting。状态框架为『被取消的购置计划』，status=cancelled，purpose=household 由厨房地柜与同住配偶证据支持，confidence=high。驳回盲标新增的 i002–i005：e004（话剧退款）、e010/e015（窗帘尺寸）、e014（跑鞋取消）、e028（空调清洗取消）均为 hard_negative 背景噪声，与尾号 4821 洗碗机无任何实体或证据簇交集（订单 9027/6093/3308、不同商品与服务），且各自最多为单事件或无独立承诺簇的孤立信号，按规范 13 不得升格为独立意图，一律恢复 unrelated；e010 与 e015 无共同订单/商品标识，按口径 B 保持 unrelated 并不做实体合并推断。修正后 intent_count=1、unrelated_event_count=15，各意图三类事件列表与 event_labels 完全镜像。噪声偏强的设计风险已在审查报告记录，但事件本身足以支持场景，无需重生成。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n012",
+        "generated:n005",
+        "generated:n007",
+        "generated:n004",
+        "generated:n010",
+        "generated:n009",
+        "generated:n015",
+        "generated:n006",
+        "generated:n014",
+        "generated:n001",
+        "generated:n013",
+        "generated:n002",
+        "generated:n011",
+        "generated:n008"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n012",
+        "generated:n004",
+        "generated:n010",
+        "generated:n009",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.957
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "因橱柜洞口尺寸不符取消已购嵌入式洗碗机订单及安装预约",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e022",
+          "e023",
+          "e024",
+          "e025",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e007",
+          "e008",
+          "e011",
+          "e012",
+          "e013",
+          "e016"
+        ],
+        "contradicting_event_ids": [
+          "e019"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "尾号 4821 的 60cm 标准款嵌入式洗碗机订单于 12月20日 17:35 由本人在订单页取消成功，订单已关闭，退款金额 3299 元，取消理由为橱柜预留洞口宽度不足",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "同一订单已提交『仅退款（未出库）』申请，金额 3299 元原支付渠道退回，状态为等待商家审核，理由写明预留洞口 55cm 与机身 60cm 不符",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "12月26日上午的洗碗机上门安装预约（王师傅）已取消，师傅已收到通知，未产生上门费，取消理由为机器订单已取消",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "本人已明确告知配偶洗碗机已退掉、款项原路退回、26 号安装已取消、暂时先不买，配偶回复知道了",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "家电商城厨电旗舰店 3299 元退款已受理，原路退回尾号 6612 银行卡，预计 1-3 个工作日到账，关联订单尾号 4821",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "16:40 店铺人工客服答复该订单已进入出库流程、暂不支持取消，建议签收后走七天无理由退货",
+            "source_event_ids": [
+              "e019"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "取消的根本原因是厨房地柜预留洞口净宽 55cm（深 58cm）小于机身 59.8cm/标称 60cm，且商品要求洞口 ≥60cm，无法嵌入安装",
+            "source_event_ids": [
+              "e005",
+              "e007",
+              "e008",
+              "e013",
+              "e022"
+            ]
+          },
+          {
+            "fact": "该洗碗机原为已支付 3299 元、含上门安装、预计 12月23日送达的大件送装一体厨房家电，取消前处于商家仓待发货状态",
+            "source_event_ids": [
+              "e001",
+              "e003"
+            ]
+          },
+          {
+            "fact": "过程中曾评估改用 45cm 窄机身机型作为替代方案，但窄款贵 600 元且餐具容量少 4 套，最终未下单，选择先不购买、待橱柜洞口问题确定后再说",
+            "source_event_ids": [
+              "e011",
+              "e012",
+              "e025"
+            ]
+          },
+          {
+            "fact": "本人曾先尝试请客服拦截发货以避免出库，未果后才走订单取消与退款流程",
+            "source_event_ids": [
+              "e016",
+              "e019",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "退款是否已实际到账（事件仅显示已受理/待审核）",
+          "是否会改造橱柜洞口后重新购买洗碗机或改选 45cm 窄体机型",
+          "客服所称『已进入出库流程』与订单页『取消成功、未出库仅退款』之间的真实发货状态",
+          "配偶提到的洞口预留失误后续如何整改"
+        ],
+        "conflicts": [
+          {
+            "conflict": "客服 16:40 明确答复不支持取消、建议签收后退货，但 17:35 订单页取消成功并按未出库仅退款受理，两者对订单可取消性/出库状态的说法相互矛盾",
+            "event_ids": [
+              "e019",
+              "e022",
+              "e023"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "处理窗帘尺寸与窗帘轨道不匹配问题（改尺寸受阻，考虑收货后换货）",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e015"
+        ],
+        "related_interest_event_ids": [
+          "e010"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "窗帘定制店人工客服答复尾号 6093 订单已进入裁剪流程，暂不支持修改尺寸，建议收货后申请换货",
+            "source_event_ids": [
+              "e015"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "客厅窗帘轨道实测 2.6m，而所购窗帘为 2.4m，挂上后两侧会漏光，存在尺寸不匹配问题",
+            "source_event_ids": [
+              "e010",
+              "e015"
+            ]
+          },
+          {
+            "fact": "配偶提议周末去建材市场重新测量，尺寸解决方案尚未确定，也未承诺换货",
+            "source_event_ids": [
+              "e010",
+              "e015"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "e010 中所说的 2.4m 成品帘是否即客服所指的定制订单尾号 6093",
+          "是否最终会走收货后换货流程或重新定制",
+          "周末重新测量是否成行及测量结果"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "取消重复下单且尺码错误的男士跑鞋订单",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "尾号 3308 的男士缓震跑鞋 42 码订单由本人在订单页提交取消，取消成功、订单已关闭，退款 458 元，理由为同款重复下了两单且尺码选错",
+            "source_event_ids": [
+              "e014"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次取消属于纠错性取消，用户仍有同款跑鞋的另一笔订单存在",
+            "source_event_ids": [
+              "e014"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "保留的另一笔同款订单号、尺码是否已更正",
+          "458 元退款到账时间"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "取消 12月27日挂式空调深度清洗上门预约",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e028"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月27日下午的挂式空调深度清洗预约（刘师傅）已取消，师傅已收到通知，未产生上门费，取消理由为当天要回老家、家里没人开门",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户 12月27日预计不在本地住所，故无法安排上门服务",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否会改约其他时间清洗空调",
+          "回老家的具体行程、交通与住宿安排（窗口内无相关证据）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "话剧场次票务订单退款（观演计划已取消）",
+        "category": "entertainment",
+        "purpose": "unknown",
+        "status": "cancelled",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e004"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "城市票务服务平台（话剧场次）280 元退款已受理，原路退回尾号 6612 银行卡，预计 1-3 个工作日到账，关联订单尾号 9027",
+            "source_event_ids": [
+              "e004"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "对应的话剧观演安排已不再推进，票款进入退款流程",
+            "source_event_ids": [
+              "e004"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "话剧演出时间、场次与票价构成",
+          "退款是本人主动退票还是演出方取消所致",
+          "观演目的（休闲/社交）及是否有同行人"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e006",
+      "e009",
+      "e017",
+      "e018",
+      "e020",
+      "e021",
+      "e026",
+      "e027",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 10
+    }
+  },
+  "review": {
+    "sample_id": "c03-s06-b12d8e38",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "blind_intent_overgeneration_hard_negative",
+        "severity": "high",
+        "event_ids": [
+          "e004",
+          "e010",
+          "e014",
+          "e015",
+          "e028"
+        ],
+        "description": "盲标把 5 条 origin=noise 且 hard_negative=true 的事件升格为 4 个独立意图（i002 窗帘尺寸、i003 跑鞋取消、i004 空调清洗取消、i005 话剧退款），违反口径 D「难负例不得升格为意图」。这些事件与目标意图 i001（尾号 4821 洗碗机）无任何实体或证据簇交集（不同订单号 3308/6093/9027、不同商品、不同服务），Gold 判 unrelated 正确。结果 global_observations.intent_count=5 与场景规格 1 个意图严重不符，且 unrelated_event_count 由 15 降为 10。i003/i004/i005 均为单事件意图，属典型噪声升格。",
+        "suggested_action": "裁决器按口径 D 驳回 i002–i005，将 e004/e010/e014/e015/e028 恢复为 unrelated（intent_ids 置空），intent_count 修正为 1、unrelated_event_count 修正为 15；保留 Gold 的 i001 标签不变。"
+      },
+      {
+        "issue_type": "noise_design_too_strong",
+        "severity": "medium",
+        "event_ids": [
+          "e004",
+          "e014",
+          "e015",
+          "e028"
+        ],
+        "description": "难负例设计过强：e014（取消成功+退款 458 元+本人提交）、e028（预约已取消+师傅已通知）、e004（退款受理+原路退回，且银行卡尾号 6612 与目标 e030 完全一致）、e015（人工客服明确拒绝改尺寸）各自构成完整的强承诺/外部确认簇，语义上与独立 cancelled 意图无法区分，而非「表面相似但证据不足」的难负例。这是盲标系统性升格的直接诱因，属于生成侧口径风险，而非单纯盲标失误。",
+        "suggested_action": "生成侧弱化这批干扰事件：改为 view_order 查看他单退款进度、browse 窗帘/跑鞋商品、view_schedule 查看清洗预约等弱证据，去掉「取消成功/退款受理/客服明确拒绝」等决定性字段；或若确需保留强噪声，则在规格中显式声明其为独立背景意图并同步扩充 intents，避免 D 与规范 4 相互冲突。"
+      },
+      {
+        "issue_type": "category_purpose_misassignment",
+        "severity": "low",
+        "event_ids": [
+          "e028"
+        ],
+        "description": "盲标 i004 将「挂式空调深度清洗上门预约取消」归为 category=health_service、purpose=household_service，与家电清洗上门服务的实际语义不符（应为 home/life service 域），purpose 取值亦非规范枚举。该意图本身应被驳回，此处仅记录派生错误。",
+        "suggested_action": "随 i004 一并删除；若裁决器保留该背景意图，须修正 category 与 purpose 枚举取值。"
+      },
+      {
+        "issue_type": "inferred_fact_unsupported_linkage",
+        "severity": "low",
+        "event_ids": [
+          "e010",
+          "e015"
+        ],
+        "description": "盲标 i002 的 inferred_fact「客厅窗帘轨道 2.6m 而所购窗帘 2.4m」同时引用 e010 与 e015，隐含把 e010 的「成品帘 2.4m」与 e015 的「定制窗帘订单尾号 6093」认定为同一物品，但两条事件无任何共同订单/商品标识；盲标虽在 unknown_information 中自陈该不确定性，却仍在事实层做了合并引用。",
+        "suggested_action": "该事实仅引用 e010，删除 e015 引用；随 i002 驳回后一并清理。"
+      }
+    ],
+    "summary": "目标意图 i001 的 Gold 标签质量良好且与盲标完全一致：5 条 supporting（e022 取消成功、e023 退款申请、e024 安装预约取消、e025 本人敲定告知、e030 外部退款受理通知）均为决定性证据；9 条弱证据（view_order/view_delivery_status/尺寸参数/家人核对/评价浏览/窄款搜索与对比/详情页/向客服发起拦截请求）正确归为 related_interest，未被误升为 supporting；e019 客服称已出库不支持取消属真实冲突信息，按口径 F 标 contradicting 正确；status=cancelled、purpose=household（e005/e007 厨柜与同住配偶证据）、confidence=high 均有据；窄款对比发生在取消前且无新下单，未被误拆为 considering 意图，粒度处理正确；无答案泄露或非自然字段。全部问题集中在噪声侧：盲标违反口径 D 将 4 条 hard_negative 升格为独立意图，导致意图数与 unrelated 计数失真；根因是噪声被写成完整取消/退款承诺簇，与目标意图证据结构同构。建议裁决器驳回 i002–i005 并恢复 unrelated，同时要求生成侧弱化该批干扰事件后重出，故 passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s06-b12d8e38",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "因橱柜预留洞口尺寸不符取消已购嵌入式洗碗机订单与上门安装",
+          "category": "shopping",
+          "purpose": "household",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e022",
+            "e023",
+            "e024",
+            "e025",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e007",
+            "e008",
+            "e011",
+            "e012",
+            "e013",
+            "e016"
+          ],
+          "contradicting_event_ids": [
+            "e019"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "尾号 4821 的 60cm 标准款嵌入式洗碗机订单于 12月20日 17:35 由本人在订单页取消成功、订单已关闭，退款金额 3299 元，取消理由为橱柜预留洞口宽度不足",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "同一订单已提交『仅退款（未出库）』申请，3299 元原支付渠道退回，状态为等待商家审核，理由为预留洞口 55cm 与机身 60cm 不符",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "12月26日上午的洗碗机上门安装预约（王师傅）已取消，师傅已收到通知，未产生上门费，理由为机器订单已取消",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "本人明确告知配偶洗碗机已退掉、款项原路退回、26 号安装已取消、先不买了，配偶回复知道了",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "家电商城厨电旗舰店 3299 元退款已受理，原路退回尾号 6612 银行卡，预计 1-3 个工作日到账，关联订单尾号 4821",
+              "source_event_ids": [
+                "e030"
+              ]
+            },
+            {
+              "fact": "16:40 店铺人工客服答复该订单已进入出库流程、暂不支持取消，建议签收后走七天无理由退货",
+              "source_event_ids": [
+                "e019"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "取消动因是厨房地柜预留洞口净宽 55cm（深 58cm）小于机身 59.8cm/标称 60cm，而商品要求洞口 ≥60cm，无法嵌入安装",
+              "source_event_ids": [
+                "e005",
+                "e007",
+                "e008",
+                "e013",
+                "e022"
+              ]
+            },
+            {
+              "fact": "该洗碗机原为已支付 3299 元、含上门安装、预计 12月23日送达的大件送装一体厨房家电，取消前处于商家仓待发货状态",
+              "source_event_ids": [
+                "e001",
+                "e003"
+              ]
+            },
+            {
+              "fact": "取消前曾评估改用 45cm 窄机身机型，但窄款贵 600 元且餐具容量少 4 套，窗口内无任何新下单，最终选择先不买、待橱柜洞口问题定了再说",
+              "source_event_ids": [
+                "e011",
+                "e012",
+                "e025"
+              ]
+            },
+            {
+              "fact": "本人先尝试请客服拦截发货未果，随后才走订单取消与退款流程",
+              "source_event_ids": [
+                "e016",
+                "e019",
+                "e022"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "退款是否已实际到账（仅显示已受理/待商家审核）",
+            "是否会改造橱柜洞口后重新购买或改选 45cm 窄体机型",
+            "客服所称『已进入出库流程』与订单页『取消成功、未出库仅退款』之间的真实发货状态",
+            "橱柜洞口预留失误后续如何整改",
+            "是否存在替代品牌的线下购买安排"
+          ],
+          "conflicts": [
+            {
+              "conflict": "客服 16:40 明确答复已进入出库流程、不支持取消，但 17:35 订单页取消成功并按未出库仅退款受理，两者对可取消性与出库状态的说法矛盾；最终以取消成功与退款受理通知确立 cancelled",
+              "event_ids": [
+                "e019",
+                "e022",
+                "e023"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e006",
+        "e009",
+        "e010",
+        "e014",
+        "e015",
+        "e017",
+        "e018",
+        "e020",
+        "e021",
+        "e026",
+        "e027",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s06-b12d8e38"
+    },
+    "rationale": "目标意图 i001 证据充分且盲标与内部标签一致：e022 取消成功、e023 退款申请、e024 安装预约取消、e025 本人明确敲定告知、e030 外部退款受理通知为决定性 supporting；e001/e003（view_order、view_delivery_status 即使含已支付仍按动作类型判弱）、e005/e007/e008/e013（尺寸参数、家人核对、评价与详情页）、e011/e012（窄款搜索与对比，无新下单）、e016（向客服发起拦截请求）均为 related_interest；e019 客服称已出库不支持取消与最终取消成功形成真实冲突，按 D6 口径标 contradicting。状态框架为『被取消的购置计划』，status=cancelled，purpose=household 由厨房地柜与同住配偶证据支持，confidence=high。驳回盲标新增的 i002–i005：e004（话剧退款）、e010/e015（窗帘尺寸）、e014（跑鞋取消）、e028（空调清洗取消）均为 hard_negative 背景噪声，与尾号 4821 洗碗机无任何实体或证据簇交集（订单 9027/6093/3308、不同商品与服务），且各自最多为单事件或无独立承诺簇的孤立信号，按规范 13 不得升格为独立意图，一律恢复 unrelated；e010 与 e015 无共同订单/商品标识，按口径 B 保持 unrelated 并不做实体合并推断。修正后 intent_count=1、unrelated_event_count=15，各意图三类事件列表与 event_labels 完全镜像。噪声偏强的设计风险已在审查报告记录，但事件本身足以支持场景，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 9,
+      "contradicting": 1,
+      "purposes": {
+        "household": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.957
+    }
+  },
+  "blind_relation_agreement": 0.833,
+  "preset_relation_agreement": 0.833,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2671,
+      "completion_tokens": 3448,
+      "total_tokens": 6119,
+      "latency_s": 47.27,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3134,
+      "completion_tokens": 8167,
+      "total_tokens": 11301,
+      "latency_s": 82.51,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6402,
+      "completion_tokens": 10773,
+      "total_tokens": 17175,
+      "latency_s": 120.3,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10610,
+      "completion_tokens": 4521,
+      "total_tokens": 15131,
+      "latency_s": 55.57,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17249,
+      "completion_tokens": 2665,
+      "total_tokens": 19914,
+      "latency_s": 24.91,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 330.57
+}

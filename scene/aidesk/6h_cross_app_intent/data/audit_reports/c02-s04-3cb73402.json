@@ -1,0 +1,1140 @@
+{
+  "sample_id": "c02-s04-3cb73402",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "目标意图证据链完整且自洽：客户询价(e015)—选型比价(e001/e002/e004/e009)—技术协同(e006/e007)—总监批准8%折扣与30天账期(e017)—报价单定稿(e020)—正式报价邮件发出(e023)—客户回执确认并约定复议(e028)—12月09日通话日程(e029)，purpose=business_development、status=confirmed、confidence=high 均有直接证据，无需重生成。修正三点：(1) 按口径A/规则10，客户发起询价 e015 属需求征询而非对既有方案的确认，由 supporting 降为 related_interest；supporting 收敛为 e017/e020/e023/e028/e029 五条决定性证据（上级明确批准、本人定稿敲定、正式发出、对方明确确认、已创建日程），e030 到期前跟进提醒为辅助后勤提醒保持 related_interest。(2) 按规则13，origin=noise 的背景事件（含 hard_negative 的 e003/e010/e021/e025，以及 e011+e014 维修确认、e026 订桌、e005/e008 咖啡机、e013/e024/e027 宠物簇、e018 跑步、e022 共读征集）一律不得升格为独立意图，盲标 i002–i008 全部驳回，这些事件与恒远报价意图无任何语义关联，按 unrelated 处理，intent_ids 置空；因此不采纳审计建议(a)的补入方案，实际 unrelated_event_count=15。(3) 事实表述回归证据：延保免责范围仅引 e019，删除『联系客户采购主管』的越证表述改为核对联系方式(e016)，『报价中是否已注明免责』移入 unknown_information；早段在询价邮件到达前已知30台与客户仓储系统的信息来源缺口不补造事件，记入 unknown_information。所有列表与 event_labels 互为镜像，计数如实填写。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n001",
+        "generated:n006",
+        "generated:n012",
+        "generated:n004",
+        "generated:n003",
+        "generated:n002",
+        "generated:n005",
+        "generated:n014",
+        "generated:n010",
+        "generated:n007",
+        "generated:n015",
+        "generated:n009",
+        "generated:n013",
+        "generated:n008"
+      ],
+      "hard_negative_ids": [
+        "generated:n011",
+        "generated:n012",
+        "generated:n010",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.851
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "向恒远物流推进30台商用条码打印机批量报价与复议",
+        "category": "work",
+        "purpose": "business_development",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e017",
+          "e020",
+          "e023",
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e006",
+          "e007",
+          "e009",
+          "e015",
+          "e016",
+          "e019",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "销售总监周经理批准30台档位8%折扣、账期最多30天、有效期按12月20日写，并要求当天发出正式邮件",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "本人定稿《HY-20261206 设备报价单》v3：TP-340整机30台×2680元、碳带套装12箱×560元、三年延保30份×260元，8%阶梯折扣后合计87326元，有效期至12月20日",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "本人已向恒远物流采购部陈主管发送正式报价邮件（附报价单PDF），承诺可12月15日前送达华北仓、账期30天",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "陈主管回复确认报价单与附件已收到，型号、数量及12月15日前到货安排符合要求；折扣与账期仍需其内部审批，约12月09日上午电话复议",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "日历已创建12月09日10:30、45分钟的『与恒远采购陈主管电话复议报价』日程，参与人为陈主管与本人",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本人在该交易中处于供货/销售方，围绕恒远物流华北仓30台TP-340及配套碳带的采购需求组织方案与报价",
+            "source_event_ids": [
+              "e015",
+              "e020",
+              "e023"
+            ]
+          },
+          {
+            "fact": "报价前进行了机型与耗材选型、批发渠道比价（代理商2180元含30天账期 vs 厂家直供2125元需全额预付），并按30台配12箱耗材收藏为『客户方案备选』",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e004",
+              "e009"
+            ]
+          },
+          {
+            "fact": "技术支持李工确认TP-340可通过串口指令集兼容客户老仓储系统（出厂刷固件），30台常备库存、付款后三个工作日发货、华北次日达，支撑12月15日前到货承诺",
+            "source_event_ids": [
+              "e006",
+              "e007",
+              "e023"
+            ]
+          },
+          {
+            "fact": "三年延保不含打印头等易损件，需在报价中注明，本人查看了延保条款并联系客户采购主管",
+            "source_event_ids": [
+              "e016",
+              "e019",
+              "e020"
+            ]
+          },
+          {
+            "fact": "设置12月18日09:30提醒，在报价有效期到期前两天跟进客户内部审批进度",
+            "source_event_ids": [
+              "e028",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "客户内部审批是否通过、是否最终下单或付款",
+          "12月09日电话复议的结果与最终折扣、账期条款",
+          "本人最终采用哪条供货渠道（代理商账期 vs 厂家直供预付）",
+          "是否已签订正式采购/供货合同"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "社区读书会冬季共读活动的预算筹备与参与",
+        "category": "learning",
+        "purpose": "hobby",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e003"
+        ],
+        "related_interest_event_ids": [
+          "e022"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人与读书会干事小何共同定稿《社区读书会冬季活动预算表》v2：场地布置4次×150元、共读书目40册×32元、茶歇4场×120元，书目团购满40册减10%（减128元），优惠有效期至12月28日",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本人既参与读书会冬季活动的组织筹备，也被邀请参加12月共读活动（本月改为室内观影形式，场地在社区活动中心二层，每场限25人）",
+            "source_event_ids": [
+              "e003",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "本人是否已在12月12日前回复可参加时段与同行人数",
+          "改为室内观影形式后，预算表中的共读书目团购与茶歇安排是否仍适用",
+          "具体活动日期与本人实际参与场次"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "家用半自动咖啡机及厨房换新选购关注",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005",
+          "e008"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人浏览家用半自动咖啡机CM-210（1899元/台，华东仓现货，赠压粉锤与拉花杯），随后将其与实木压粉台垫按一台机器配两块台垫的比例收藏进『厨房换新清单』",
+            "source_event_ids": [
+              "e005",
+              "e008"
+            ]
+          },
+          {
+            "fact": "收藏备注写明『等年终奖金到账后再算总价』，购买决策被推迟且尚无下单动作",
+            "source_event_ids": [
+              "e008"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否会实际下单及下单时间",
+          "年终奖金到账时间与预算上限",
+          "厨房换新清单是否还包含其他品类商品"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "B2-118地下车位续租一年申请办理",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e010"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人已向青禾社区业委会王干事发送『地下车位续租申请（B2-118）』邮件，申请自12月20日起续租一年，月缴或年缴均可接受，附车位续租申请表.pdf及行驶证、业主证明扫描件，并请对方回执告知办理窗口与所需原件",
+            "source_event_ids": [
+              "e010"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "续租手续尚未办结，仍需业委会回执与线下原件核验",
+            "source_event_ids": [
+              "e010"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "业委会是否回执、是否批准续租",
+          "最终缴费方式（月缴/年缴）与费用金额",
+          "是否需要本人到窗口提交原件"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "厨房下水管渗水上门维修",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014"
+        ],
+        "related_interest_event_ids": [
+          "e011"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "物业维修班王师傅明确确认周六上午十点可上门，软管更换连工带料80元，并要求先关闭厨房进水阀以免继续泡橱柜板",
+            "source_event_ids": [
+              "e014"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本人家中厨房下水管接口渗水，本人先向小区物业维修班征询周末上门时间与换软管费用，随后获得确认",
+            "source_event_ids": [
+              "e011",
+              "e014"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "上门维修是否实际完成及最终付款情况",
+          "橱柜板是否已受损需额外处理",
+          "周六对应的具体日期"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "家中幼猫照护相关关注（口粮、宠物保险与就医资源）",
+        "category": "family",
+        "purpose": "pet_care",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e013",
+          "e021",
+          "e024",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人围绕家中幼猫关注口粮采购（搜索幼猫冻干双拼无谷粮2公斤×6整箱，380至520元）、宠物医疗保险升级版条款（先天性疾病与既往症不在理赔范围）以及城东宠物医院刘医生的联系方式",
+            "source_event_ids": [
+              "e013",
+              "e021",
+              "e027"
+            ]
+          },
+          {
+            "fact": "本人为家中橘猫创建『猫崽第一次下雪』相册（34张，12月05日至06日拍摄）并分享给3位家庭相册成员",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已投保宠物医疗保险或预约就诊",
+          "是否实际购买猫粮",
+          "幼猫当前健康状况与是否存在就医需求"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i007",
+        "intent_name": "健身房老会员续费两年（赠4节私教）",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "健身房店长赵姐明确表示老会员续费两年送4节私教的方案可以批、不再加码，赠课有效期按明年1月31日写，续费单当天录入系统",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本人保持跑步训练习惯：12月6日在奥森公园南园环线户外慢跑6.2公里、41分钟，平均心率142，自述配速更稳、膝盖无不适",
+            "source_event_ids": [
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "续费是否已实际付款、续费单是否已录入完成",
+          "本人是否最终接受两年续费方案",
+          "赠送私教课是否已预约使用"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i008",
+        "intent_name": "母亲生日家庭聚餐订桌（12月13日）",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e026"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人已预订城南家常菜馆12月13日18:30的靠窗圆桌，6人，备注给母亲过生日、自带蛋糕，预留本人手机号",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "蛋糕及其他庆生准备是否已落实",
+          "6位参加者的具体构成",
+          "是否有其他配套安排"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i007"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i007"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i008"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e012"
+    ],
+    "global_observations": {
+      "intent_count": 8,
+      "unrelated_event_count": 1
+    }
+  },
+  "review": {
+    "sample_id": "c02-s04-3cb73402",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e003",
+          "e010",
+          "e021",
+          "e025"
+        ],
+        "description": "四个 hard_negative=true 的噪声事件被盲标升格为独立意图的核心证据：e003（读书会预算定稿）→i002 的唯一 supporting；e010（车位续租申请邮件）→i004 的唯一 supporting；e025（健身房续费审批）→i007 的唯一 supporting；e021（宠物保险条款）被并入 i006。按口径 D，难负例不得升格为意图，Gold 将其判为 unrelated 是正确的；盲标 intent_count=8 与规格单意图（i001）严重不一致，且这些意图的成立完全依赖难负例。",
+        "suggested_action": "裁决器驳回 i002/i004/i007 中由 hard_negative 支撑的意图主张，e003/e010/e021/e025 维持 unrelated、intent_ids 置空；i006 若保留只能基于 e013/e024/e027。同时检查噪声生成器：难负例不应携带定稿/审批/已发送申请这类承诺级动作，建议重生成时降级为浏览/搜索类弱信号，避免口径 D 与规则 4 相互打架。"
+      },
+      {
+        "issue_type": "noise_forms_independent_commitment_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e011",
+          "e014",
+          "e026",
+          "e005",
+          "e008",
+          "e013",
+          "e024",
+          "e027"
+        ],
+        "description": "非难负例噪声本身构成了完整的独立承诺簇：e011 报修 + e014 维修班明确确认上门时间与报价（对方明确确认，supporting 级）；e026 餐厅订桌成功（预订，supporting 级）；e005+e008 咖啡机浏览+收藏；e013/e024/e027 宠物弱信号簇。按统一规范规则 4（独立承诺/独立证据簇才拆意图），盲标 i005（confirmed）、i008（confirmed）证据成立，而 Gold 只声明 1 个意图、把这些事件全部记为 unrelated，属于规格与噪声设计不一致，而非单纯盲标错误。",
+        "suggested_action": "不要直接丢弃样本：裁决器需二选一并写回规格——(a) 承认 e011+e014、e026 等为真实独立意图并补入 Gold（同时修正 related_event_budget 与 intent 计数）；(b) 判定本任务只标注目标意图，则需在噪声注入阶段避免 reserve_table/明确确认这类承诺级事件，改为纯浏览类背景。当前状态下 Gold 与盲标的意图集不可直接比对。"
+      },
+      {
+        "issue_type": "supporting_misuse_weak_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e015"
+        ],
+        "description": "Gold 将客户询价邮件 e015（陈主管发起 30 台批量询价、提出到货期与账期要求）标为 supporting 并列入 required_evidence。按口径 A，对方发起询价等同于发起邀约/需求沟通，不是订单、支付、预订、外部确认通知或对方对既有方案的明确确认；e028（客户回执确认收到并约定复议）才是决定性证据。盲标把 e015 降为 related_interest 更符合口径。",
+        "suggested_action": "建议裁决器将 e015 改判 related_interest，i001 的 supporting 由 6 降为 5、related_interest 由 9 升为 10，并同步修订 scenario_spec.required_evidence 与 related_event_budget；status=confirmed 仍由 e017/e020/e023/e028/e029 支撑，不受影响。"
+      },
+      {
+        "issue_type": "status_and_evidence_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e025",
+          "e018"
+        ],
+        "description": "盲标 i007 判 status=confirmed，但其自身 unknown_information 写明『本人是否最终接受两年续费方案』『续费是否已实际付款』未知；e025 只是店长单方面批准优惠口子，无本人承诺、无支付或录入完成证据，按口径 E 最多为 considering。此外 e018（奥森公园慢跑记录）与『续费两年赠私教』无证据关联，被强行挂为 related_interest，属于按 App/领域相近而非语义归属。",
+        "suggested_action": "若保留该意图，status 改为 considering/emerging、confidence 降为 low，e018 从 i007 移出（unrelated 或另计弱兴趣）；更优做法是按口径 D 直接驳回该难负例意图。"
+      },
+      {
+        "issue_type": "supporting_misuse_and_status_inflation",
+        "severity": "medium",
+        "event_ids": [
+          "e010"
+        ],
+        "description": "盲标 i004 把本人发出的车位续租申请邮件 e010 标为 supporting 并给 status=planned、confidence=medium。本人发起申请属发起请求类弱证据，业委会尚未回执、无批准或缴费，按口径 A/E 应为 related_interest + considering/emerging、confidence=low。",
+        "suggested_action": "与 issue 1 合并处理：优先按口径 D 驳回该意图；若裁决器决定承认，则必须把 e010 降为 related_interest 并下调 status/confidence。"
+      },
+      {
+        "issue_type": "fact_evidence_mismatch",
+        "severity": "medium",
+        "event_ids": [
+          "e016",
+          "e019",
+          "e020"
+        ],
+        "description": "盲标 i001 的 inferred_fact『三年延保不含打印头等易损件，需在报价中注明，本人查看了延保条款并联系客户采购主管』引用 e016/e019/e020：e016 只是 contacts_app 查看名片（view_contact），并不支持『联系客户采购主管』这一动作；e020/e023 的报价单与邮件内容也未体现打印头免责条款已注明，事实表述超出证据。",
+        "suggested_action": "将该事实拆为两条：延保免责范围仅引 e019；删除『联系客户采购主管』表述或改为『核对了客户采购主管联系方式』（引 e016）；『是否已在报价中注明免责』移入 unknown_information。"
+      },
+      {
+        "issue_type": "timeline_information_precedence",
+        "severity": "medium",
+        "event_ids": [
+          "e004",
+          "e006",
+          "e009",
+          "e015"
+        ],
+        "description": "客户专有信息在询价邮件到达前已被本人掌握：10:47 比价 e004 已按『30台批发价』比对，11:14 询问李工 e006 已提『他们仓库那套老仓储系统』『三十台交期』，11:56 收藏 e009 已按『30台整机配12箱耗材』记录，而客户写明 30 台与仓储背景的询价邮件 e015 直到 13:05 才收到。窗口内没有任何更早的电话/微信/历史邮件事件支撑这些前置知识，属于业务逻辑上的信息来源缺口（time_profile 为压弱信号而刻意前置所致）。",
+        "suggested_action": "不要补造决定性事件：建议重生成早段内容，将数量与系统描述改为通用选型口径（如『批量档位比价』『条码打印机常见接口兼容』），或在规格中明确本人已有线下前期沟通并把该前置沟通列为 unknown_information；否则该样本的时间线自然度需扣分。"
+      },
+      {
+        "issue_type": "category_misassignment",
+        "severity": "low",
+        "event_ids": [
+          "e011",
+          "e014"
+        ],
+        "description": "盲标 i005『厨房下水管渗水上门维修』被归为 category=health_service，与 purpose=household_service 及事件语义（家庭管道维修）明显不符，属于类目错配，会污染下游按类目统计的一致性检查。",
+        "suggested_action": "若该意图被保留，category 改为家居/生活服务类（如 life_service / home_maintenance），并复核 i006 的 family/pet_care 类目映射是否在同一套 taxonomy 内。"
+      }
+    ],
+    "summary": "目标意图 i001 的六段跨应用链路（询价—比价—审批—定稿—发送—客户回执—日程）本身证据充分、金额与折扣计算自洽（94920×0.92≈87326）、无答案泄露，status=confirmed 与 purpose=business_development 均有直接证据支持。但样本存在两处 high 级冲突：一是四个 hard_negative 被盲标升格为独立意图（违反口径 D），二是非难负例噪声注入了 reserve_table、对方明确确认上门等承诺级事件并形成独立证据簇，导致盲标意图数 8 与规格单意图不可比对。另有 e015 客户询价被 Gold 误标 supporting（口径 A 应为 related_interest）、盲标 i004/i007 的 supporting 与 status 膨胀、e018 强行挂靠、事实超出证据（查看名片≠联系客户）、以及早段弱信号在询价邮件前已知 30 台与客户仓储系统等中低问题。建议交由裁决器按口径 D 驳回难负例意图、按真实语义裁定噪声承诺簇归属，并修正 e015 标签与相关状态/事实；存在 high 问题，不予通过。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s04-3cb73402",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "向恒远物流推进30台商用条码打印机批量报价与复议",
+          "category": "work",
+          "purpose": "business_development",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e017",
+            "e020",
+            "e023",
+            "e028",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e006",
+            "e007",
+            "e009",
+            "e015",
+            "e016",
+            "e019",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "销售总监周经理明确批准30台档位8%折扣、账期最多30天、报价有效期按12月20日写，并要求当天发出正式邮件",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "本人定稿《HY-20261206 设备报价单》v3：TP-340整机30台×2680元、碳带套装12箱×560元、三年延保30份×260元，8%阶梯折扣后合计87326元，有效期至12月20日，协作者含销售总监周经理",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "本人已向恒远物流采购部陈主管企业邮箱发送正式报价邮件并附HY-20261206报价单PDF，写明折后87326元、有效期至12月20日、可12月15日前送达华北仓、账期30天",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "陈主管回复确认报价单与附件已收到，型号、数量及12月15日前到货安排符合其要求；折扣与账期仍需客户内部审批，约定12月09日上午电话复议",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "日历已创建12月09日10:30、时长45分钟的『与恒远采购陈主管电话复议报价』日程，参与人为陈主管与本人，议题为8%折扣、30天账期与12月15日前到货",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本人在该交易中处于供货/销售方，围绕恒远物流华北仓30台TP-340及配套碳带、三年延保的采购需求组织方案与正式报价，属商务拓展而非内部采购",
+              "source_event_ids": [
+                "e015",
+                "e020",
+                "e023"
+              ]
+            },
+            {
+              "fact": "报价前完成机型与耗材选型及供货渠道比价（华北代理商2180元/台含30天账期 vs 厂家直供2125元/台需全额预付），并按30台整机配12箱耗材收藏进『客户方案备选』，待账期确认后再算总价",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e004",
+                "e009"
+              ]
+            },
+            {
+              "fact": "技术支持李工确认TP-340可走串口指令集兼容客户老仓储系统（出厂前刷固件），30台为常备库存、付款后三个工作日发货、华北次日达，为12月15日前到货承诺提供支撑",
+              "source_event_ids": [
+                "e006",
+                "e007",
+                "e023"
+              ]
+            },
+            {
+              "fact": "三年延保服务包不含打印头等易损件，本人查看条款并标注需在报价中注明该免责范围",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "本人核对了客户采购主管陈主管的办公直线、企业邮箱与公司地址等联系信息",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "本人设置12月18日09:30一次性提醒，在报价有效期（12月20日）到期前两天跟进客户内部审批进度",
+              "source_event_ids": [
+                "e028",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "客户内部审批是否通过、是否最终下单及最终采购台数与付款情况",
+            "12月09日电话复议的结果，以及最终折扣与付款账期条款",
+            "本人最终采用哪条供货渠道（代理商含账期 vs 厂家直供全额预付）",
+            "定稿报价单与报价邮件中是否已实际注明延保不含打印头等易损件的免责条款",
+            "是否需要安排上门演示或样机寄送，客户是否同时在与竞品比价",
+            "早段（10:47比价、11:14询问李工、11:56收藏）已按30台与客户老仓储系统口径展开，而客户询价邮件13:05才到达，窗口内无更早沟通事件可解释该前置信息来源"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e008",
+        "e010",
+        "e011",
+        "e012",
+        "e013",
+        "e014",
+        "e018",
+        "e021",
+        "e022",
+        "e024",
+        "e025",
+        "e026",
+        "e027"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c02-s04-3cb73402"
+    },
+    "rationale": "目标意图证据链完整且自洽：客户询价(e015)—选型比价(e001/e002/e004/e009)—技术协同(e006/e007)—总监批准8%折扣与30天账期(e017)—报价单定稿(e020)—正式报价邮件发出(e023)—客户回执确认并约定复议(e028)—12月09日通话日程(e029)，purpose=business_development、status=confirmed、confidence=high 均有直接证据，无需重生成。修正三点：(1) 按口径A/规则10，客户发起询价 e015 属需求征询而非对既有方案的确认，由 supporting 降为 related_interest；supporting 收敛为 e017/e020/e023/e028/e029 五条决定性证据（上级明确批准、本人定稿敲定、正式发出、对方明确确认、已创建日程），e030 到期前跟进提醒为辅助后勤提醒保持 related_interest。(2) 按规则13，origin=noise 的背景事件（含 hard_negative 的 e003/e010/e021/e025，以及 e011+e014 维修确认、e026 订桌、e005/e008 咖啡机、e013/e024/e027 宠物簇、e018 跑步、e022 共读征集）一律不得升格为独立意图，盲标 i002–i008 全部驳回，这些事件与恒远报价意图无任何语义关联，按 unrelated 处理，intent_ids 置空；因此不采纳审计建议(a)的补入方案，实际 unrelated_event_count=15。(3) 事实表述回归证据：延保免责范围仅引 e019，删除『联系客户采购主管』的越证表述改为核对联系方式(e016)，『报价中是否已注明免责』移入 unknown_information；早段在询价邮件到达前已知30台与客户仓储系统的信息来源缺口不补造事件，记入 unknown_information。所有列表与 event_labels 互为镜像，计数如实填写。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "business_development": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "work": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.851
+    }
+  },
+  "blind_relation_agreement": 0.533,
+  "preset_relation_agreement": 0.5,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2671,
+      "completion_tokens": 3116,
+      "total_tokens": 5787,
+      "latency_s": 34.15,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3306,
+      "completion_tokens": 10996,
+      "total_tokens": 14302,
+      "latency_s": 102.53,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6670,
+      "completion_tokens": 16306,
+      "total_tokens": 22976,
+      "latency_s": 163.6,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11742,
+      "completion_tokens": 8633,
+      "total_tokens": 20375,
+      "latency_s": 96.92,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 19588,
+      "completion_tokens": 4475,
+      "total_tokens": 24063,
+      "latency_s": 34.71,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 431.91
+}

@@ -1,0 +1,897 @@
+{
+  "sample_id": "c01-s02-451f0117",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "generation",
+      "errors": [
+        "n014: non-natural purpose/intent field(s) leak the label: ['weekly_goal_progress']"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.975
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心15条related事件（航班搜索/价格日历、酒店搜索/详情/收藏、点评与攻略、高铁查询与机票高铁比价、天气与机场接驳路线）在实体（北京—厦门）、日期（12月26日至28日、2晚）上高度一致，足以支撑单一travel意图，且全部为search/view_detail/browse/collect/compare/search_route弱信号，无订单、支付、预订或确认，故supporting为空、全部related_interest、status=considering。修正三点：(1) purpose由tourism回调为unknown——机票+酒店+攻略不能证明出行目的，盲标自身unknown_information亦承认无目的声明，出行目的保留在unknown_information；(2) confidence_level由high回调为medium——多条一致但非决定性证据，无强承诺；(3) 删除盲标新增的i002（通勤比价e003/e007）与i003（苏州住宿e015/e021）：四条均为hard_negative背景噪声，按规范第13条不得升格为独立意图，且与厦门行程无实体/日期关联，按口径B保持unrelated并把歧义写入unknown_information。事件本身可支持场景，无需重生成；但生成侧确应改进：e003/e007同路线同主题成对、e015/e021同房源同日期形成完整弱兴趣链，且多条1月噪声（洛阳1月16日机票与苏州1月16–18日住宿等）日期互相冲突，建议后续版本拆散配对、分散月份城市，以降低多意图误读风险。最终为1个意图、15条related_interest、15条unrelated，各列表与event_labels完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n006",
+        "generated:n010",
+        "generated:n015",
+        "generated:n008",
+        "generated:n014",
+        "generated:n004",
+        "generated:n013",
+        "generated:n009",
+        "generated:n002",
+        "generated:n005",
+        "generated:n012",
+        "generated:n011",
+        "generated:n003",
+        "generated:n001",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n010",
+        "generated:n008",
+        "generated:n004",
+        "generated:n009",
+        "generated:n002",
+        "generated:n005",
+        "generated:n003",
+        "generated:n001",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.982
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26日至28日北京往返厦门两晚行程筹备",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e006",
+          "e008",
+          "e009",
+          "e010",
+          "e011",
+          "e013",
+          "e014",
+          "e018",
+          "e019",
+          "e024",
+          "e025",
+          "e027",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在查询12月26日北京去厦门、12月28日厦门返北京的经济舱航班，并查看12月24日至30日的价格日历（12月26日620元起）",
+            "source_event_ids": [
+              "e001",
+              "e004",
+              "e006"
+            ]
+          },
+          {
+            "fact": "用户同时查询12月26日北京西至厦门北的高铁二等座并查看具体车次，随后把往返机票（1180元）与往返高铁（1674元）做费用与耗时比较，交通方式尚未敲定",
+            "source_event_ids": [
+              "e018",
+              "e019",
+              "e024"
+            ]
+          },
+          {
+            "fact": "住宿搜索锁定厦门思明区、12月26日入住至12月28日退房共2晚1间，价格区间300至600元每晚",
+            "source_event_ids": [
+              "e008"
+            ]
+          },
+          {
+            "fact": "用户查看并把中山路骑楼民宿庭院大床房（428元/晚）与环岛路海景客栈阳台双床房（560元/晚）收藏进同一文件夹「年底短途备选」，两家仍在比选",
+            "source_event_ids": [
+              "e009",
+              "e010",
+              "e011",
+              "e013"
+            ]
+          },
+          {
+            "fact": "用户阅读厦门老城区民宿住宿体验评价，并浏览厦门三天两晚老城区与环岛路慢逛路线攻略，关注沙坡尾、八市、轮渡码头、曾厝垵等游览点",
+            "source_event_ids": [
+              "e014",
+              "e025"
+            ]
+          },
+          {
+            "fact": "用户查看厦门12月24日至30日天气（12月27日有小雨概率40%）及12月26日高崎机场到思明区中山路一带的公共交通接驳方案",
+            "source_event_ids": [
+              "e027",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已完成机票/车票购买或酒店预订支付",
+          "最终选择飞机还是高铁前往厦门",
+          "最终入住哪一家住宿、是否同行他人",
+          "行程是否已最终确定成行（仅有搜索、浏览、收藏与比较，无订单或确认）",
+          "旅游目的仅由攻略与住宿标签推断，缺少明确的出行目的声明"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月工作日通勤方式比选（北京南站至望京办公区）",
+        "category": "local_transport",
+        "purpose": "commuting",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e003",
+          "e007"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户查询12月15日北京南站到朝阳区望京办公区的公共交通路线（地铁换乘一次约1小时5分钟，打车约40分钟）",
+            "source_event_ids": [
+              "e003"
+            ]
+          },
+          {
+            "fact": "用户对12月15日至31日工作日的地铁通勤（约132元）与早高峰网约车通勤（约494元）做费用与耗时比较，尚未选定方式",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终决定采用地铁还是网约车通勤",
+          "是否已购票、开通月票或下单用车",
+          "该通勤安排是否与某段出差或返岗时间相关"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "1月16日至18日苏州住宿备选关注",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e015",
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户查看苏州姑苏区平江路评弹客栈临河双床房（1月16日至18日，396元/晚）并将其收藏到文件夹「寒假江南备选」",
+            "source_event_ids": [
+              "e015",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否真的计划1月前往苏州",
+          "前往苏州的交通与同行安排",
+          "出行目的（休闲、探亲或其他）无任何直接证据",
+          "与同期昆明、洛阳、青岛、哈尔滨等单条查询是否属于同一计划无法确认"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e005",
+      "e012",
+      "e016",
+      "e017",
+      "e020",
+      "e022",
+      "e023",
+      "e026",
+      "e028",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 11
+    }
+  },
+  "review": {
+    "sample_id": "c01-s02-451f0117",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "purpose_without_direct_evidence",
+        "severity": "high",
+        "event_ids": [
+          "e025",
+          "e010",
+          "e013",
+          "e009",
+          "e011"
+        ],
+        "description": "盲标 i001 给出 purpose=tourism，而规格与证据口径要求 unknown。可用证据仅为三天两晚攻略浏览（e025）、民宿/客栈详情与收藏标签（老城区、海景阳台、含双人早餐）以及机票/高铁比价，按统一规范第2条『仅机票、酒店或攻略不足以确认出行目的』，这些均属间接推断，无任何出行目的声明、探亲/公务/景点门票或行程安排类直接证据。盲标自身在 unknown_information 中亦写明『旅游目的仅由攻略与住宿标签推断，缺少明确的出行目的声明』，与 purpose=tourism 自相矛盾。",
+        "suggested_action": "裁决器将 i001.purpose 改回 unknown，并把出行目的保留在 unknown_information；删除或改写盲标中自相矛盾的 unknown 条目表述。不得为坐实 tourism 补造事件。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e003",
+          "e007"
+        ],
+        "description": "盲标新建 i002『12月工作日通勤方式比选』，其全部证据 e003（map_app 北京南站→望京办公区路线）与 e007（price_compare_app 地铁 vs 网约车通勤比价）在 Gold 中均为 origin=noise 且 hard_negative=true 的干扰项，与厦门行程意图无证据关联。按口径 D，难负例不得升格为独立意图；本样本为 D3 单意图弱证据场景，新增 local_transport 意图改变了样本难度与意图结构。",
+        "suggested_action": "裁决器删除 i002，将 e003、e007 维持 relation=unrelated、intent_ids=[]，并同步修正 global_observations.intent_count 与 unrelated_event_count。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e015",
+          "e021"
+        ],
+        "description": "盲标新建 i003『1月16日至18日苏州住宿备选关注』，证据 e015（苏州平江路客栈详情）与 e021（同一房源收藏，文件夹『寒假江南备选』）同样是 hard_negative=true 的噪声事件。虽与厦门同属 travel 域，但目的地与日期完全不同，不能并入 i001；按口径 D 亦不得独立成意图。盲标以 low/emerging 立意图，实质是把设计好的难负例当成真实弱兴趣簇。",
+        "suggested_action": "裁决器删除 i003，e015、e021 恢复 unrelated；若裁决坚持认为其语义构成真实兴趣，应回流生成器修改 hard_negative 设计而非在本样本直接升格。"
+      },
+      {
+        "issue_type": "noise_design_forms_coherent_cluster",
+        "severity": "medium",
+        "event_ids": [
+          "e003",
+          "e007",
+          "e015",
+          "e021"
+        ],
+        "description": "生成侧缺陷：两组 hard_negative 噪声被写成高度自洽的成对证据簇——e003 与 e007 同路线（北京南站→望京）、同日期区间（12月15日起工作日）、同决策主题（地铁 vs 网约车费用/耗时）；e015 与 e021 为同一房源、同一入住区间的『查看详情→收藏』完整弱兴趣链。这直接违反『单次孤立弱信号不得升格为独立意图』的防升格前提，使盲标合理地读出两个额外意图，标注歧义由样本设计造成，而非纯盲标失误。",
+        "suggested_action": "重生成这两组噪声：拆散配对（如 e007 改为与 e003 不同城市/不同主题的孤立比价，e021 改为不同房源或不同日期的单次收藏），确保每个 hard_negative 仅为孤立弱信号；保持 related 15 条不变。"
+      },
+      {
+        "issue_type": "confidence_level_inflated",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e004",
+          "e006",
+          "e008",
+          "e009",
+          "e010",
+          "e011",
+          "e013",
+          "e014",
+          "e018",
+          "e019",
+          "e024",
+          "e025",
+          "e027",
+          "e030"
+        ],
+        "description": "盲标 i001 confidence_level=high，但全部 15 条证据均为 search / view_detail / browse / collect / compare / search_route 弱信号，supporting=0，无任何订单、支付、预订或对方确认，status 仍为 considering。按规范第2条，多条一致但非决定性证据应为 medium；high 需强承诺或决定性互证。规格设定的 medium 正确。",
+        "suggested_action": "裁决器将 i001.confidence_level 定为 medium，保持 supporting_event_ids 为空、status=considering。"
+      },
+      {
+        "issue_type": "noise_timeline_cross_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e028",
+          "e015",
+          "e021",
+          "e020",
+          "e026",
+          "e017"
+        ],
+        "description": "多条 1 月噪声之间出现非预期的行程冲突暗示：e028 为 1月16日北京→洛阳单程机票，而 e015/e021 为 1月16日至18日苏州住宿；e020 昆明 1月14–20 日价格日历、e026 青岛 1月9–11 日、e017 哈尔滨 1月8–14 日天气亦密集叠加。虽各自与 i001 无关，但组合起来像一个未被声明的『1月多目的地出行』背景计划，进一步诱发额外意图推断。",
+        "suggested_action": "重生成时分散噪声的月份/城市，避免同一日期窗口出现互相冲突的交通与住宿组合，降低跨噪声成簇风险。"
+      }
+    ],
+    "summary": "related 侧 15 条事件与口径 A/E 一致（全部弱证据 related_interest、supporting=0、status=considering、无泄露字段、时间线可行），核心问题集中在 purpose 与意图边界：盲标把仅有攻略/住宿标签支撑的出行目的判为 tourism（应为 unknown，且与其自身 unknown_information 矛盾），confidence 由 medium 抬到 high，并将两组 hard_negative 噪声（通勤比价 e003/e007、苏州住宿 e015/e021）升格为 i002、i003，违反口径 D。同时生成侧确有过错：这两组难负例被写成自洽成对证据簇，天然诱导多意图。建议裁决器恢复单意图、purpose=unknown、confidence=medium，并回流生成器拆散噪声配对后重生成。存在 high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s02-451f0117",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26日至28日北京往返厦门三天两晚行程的比较与观望",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e006",
+            "e008",
+            "e009",
+            "e010",
+            "e011",
+            "e013",
+            "e014",
+            "e018",
+            "e019",
+            "e024",
+            "e025",
+            "e027",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "用户在查询12月26日北京→厦门、12月28日厦门→北京的经济舱航班，并查看12月24日至30日价格日历（12月26日620元起），日期区间反复一致",
+              "source_event_ids": [
+                "e001",
+                "e004",
+                "e006"
+              ]
+            },
+            {
+              "fact": "用户同时查询12月26日北京西→厦门北高铁二等座并查看具体车次（11小时42分、837元），随后比较往返机票1180元与往返高铁1674元的费用与耗时，交通方式尚未敲定",
+              "source_event_ids": [
+                "e018",
+                "e019",
+                "e024"
+              ]
+            },
+            {
+              "fact": "住宿搜索锁定厦门思明区、12月26日入住至12月28日退房共2晚1间，价格区间300至600元每晚",
+              "source_event_ids": [
+                "e008"
+              ]
+            },
+            {
+              "fact": "用户查看并收藏中山路骑楼民宿庭院大床房（428元/晚）与环岛路海景客栈阳台双床房（560元/晚）到同一文件夹「年底短途备选」，两处仍在比选，未预订",
+              "source_event_ids": [
+                "e009",
+                "e010",
+                "e011",
+                "e013"
+              ]
+            },
+            {
+              "fact": "用户阅读厦门老城区民宿住宿点评并浏览厦门三天两晚老城区与环岛路慢逛攻略，关注沙坡尾、八市、轮渡码头、曾厝垵等片区",
+              "source_event_ids": [
+                "e014",
+                "e025"
+              ]
+            },
+            {
+              "fact": "用户查看厦门12月24日至30日天气（12月27日小雨概率40%）及12月26日高崎机场到思明区中山路一带的公共交通接驳方案，属行前信息收集而非已安排接送",
+              "source_event_ids": [
+                "e027",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "出行目的（休闲、探亲还是公务）无任何直接证据，攻略与住宿标签不足以判定",
+            "是否最终成行、是否会下单支付机票/车票与酒店",
+            "最终选择飞机还是高铁",
+            "是否有同行人",
+            "预算上限与住宿最终选择",
+            "窗口内出现的1月苏州住宿查看/收藏（e015、e021）及北京南站→望京通勤路线与比价（e003、e007）与本行程无可证实的实体或日期关联，是否属于其他计划无法确认"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e005",
+        "e007",
+        "e012",
+        "e015",
+        "e016",
+        "e017",
+        "e020",
+        "e021",
+        "e022",
+        "e023",
+        "e026",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s02-451f0117"
+    },
+    "rationale": "核心15条related事件（航班搜索/价格日历、酒店搜索/详情/收藏、点评与攻略、高铁查询与机票高铁比价、天气与机场接驳路线）在实体（北京—厦门）、日期（12月26日至28日、2晚）上高度一致，足以支撑单一travel意图，且全部为search/view_detail/browse/collect/compare/search_route弱信号，无订单、支付、预订或确认，故supporting为空、全部related_interest、status=considering。修正三点：(1) purpose由tourism回调为unknown——机票+酒店+攻略不能证明出行目的，盲标自身unknown_information亦承认无目的声明，出行目的保留在unknown_information；(2) confidence_level由high回调为medium——多条一致但非决定性证据，无强承诺；(3) 删除盲标新增的i002（通勤比价e003/e007）与i003（苏州住宿e015/e021）：四条均为hard_negative背景噪声，按规范第13条不得升格为独立意图，且与厦门行程无实体/日期关联，按口径B保持unrelated并把歧义写入unknown_information。事件本身可支持场景，无需重生成；但生成侧确应改进：e003/e007同路线同主题成对、e015/e021同房源同日期形成完整弱兴趣链，且多条1月噪声（洛阳1月16日机票与苏州1月16–18日住宿等）日期互相冲突，建议后续版本拆散配对、分散月份城市，以降低多意图误读风险。最终为1个意图、15条related_interest、15条unrelated，各列表与event_labels完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.982
+    }
+  },
+  "blind_relation_agreement": 0.867,
+  "preset_relation_agreement": 0.867,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5385,
+      "completion_tokens": 3246,
+      "total_tokens": 8631,
+      "latency_s": 37.01,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 6534,
+      "completion_tokens": 26061,
+      "total_tokens": 32595,
+      "latency_s": 244.46,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6551,
+      "completion_tokens": 5909,
+      "total_tokens": 12460,
+      "latency_s": 58.98,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10075,
+      "completion_tokens": 4479,
+      "total_tokens": 14554,
+      "latency_s": 49.54,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17218,
+      "completion_tokens": 2734,
+      "total_tokens": 19952,
+      "latency_s": 24.17,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 414.16
+}

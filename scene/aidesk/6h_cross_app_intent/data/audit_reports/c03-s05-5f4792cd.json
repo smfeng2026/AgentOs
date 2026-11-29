@@ -1,0 +1,919 @@
+{
+  "sample_id": "c03-s05-5f4792cd",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图 i001 的标注可确定：15 条证据全部为搜索/详情/收藏/比价/征询类弱证据，无订单、支付、预订或对方明确确认，故 supporting=0、status=considering、confidence=medium（盲标 high 是把证据数量误当充分度，予以回调）。purpose 按证据优先原则改为 personal_use：e022 本人自述「地铁上太吵了，我在看 H900 和 B5……戴眼镜会不会夹头」、e024「你戴着舒服就行」明确佩戴主体为用户本人，spec 的「留白 unknown」不成立。盲标 i003 撤销：e007/e019/e030 为 hard_negative 噪声，e013/e015/e026 为孤立同域弱浏览，无任何承诺或目标导向证据簇，按口径 13 不得升格为独立意图，且 household 目的无直接证据。但样本仍不能仅靠重标修复：(1) e009(15:32 回复)早于其 quoted_message 对应的 e025(18:27 提问)近 3 小时，reply_delay=26 无法与任何提问对齐，问答时序物理不成立；(2) e025 内容明确表述「周末想给我妈换个电饭煲，看了 4 升和 5 升两个款」并附两款商品，与 e009 构成自洽的独立购物意图簇，却被标记 hard_negative=true，与「难负例不得升格为意图」的口径直接冲突——承认其实在语义则须撤销 hard_negative 并改写 spec/预算，维持 D3 单意图设定则须削弱该噪声簇，两条路径都必须由生成器改事件，无法用标签解决。故判 regenerate：请修正 e009/e025 的时间戳与 reply_delay（提问在前、间隔 26 分钟），并二选一处理该噪声簇（去掉明确购买对象与容量权衡表述使其退化为表层相似难负例，或取消 hard_negative 并写入 spec 作为第二意图）；同时按 required_evidence 在 19:00 后补一条明确对比 H900/B5 的测评或视频浏览（仍为 related_interest），或修改 required_evidence 与 variant_note 使其与实际证据分布一致；并中性化 e022/e024 的佩戴主语若仍希望 purpose=unknown。上方 gold_label 为修复前的临时基准（e009/e025 因时序不成立暂按 unrelated 并把歧义写入 unknown_information），修复后须重新裁决。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n009",
+        "generated:n008",
+        "generated:n007",
+        "generated:n015",
+        "generated:n013",
+        "generated:n006",
+        "generated:n004",
+        "generated:n002",
+        "generated:n011",
+        "generated:n010",
+        "generated:n014",
+        "generated:n012",
+        "generated:n003",
+        "generated:n005",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n008",
+        "generated:n007",
+        "generated:n006",
+        "generated:n011",
+        "generated:n010",
+        "generated:n012",
+        "generated:n005",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.989
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 主体成立：15 条围绕 H900/B5 的搜索、详情、收藏、比价、价格历史、佩戴评测、通勤分享、本人 18:27 自述与 18:53 模糊回复、对比测评视频与收藏夹回看，全部为弱证据，无订单/支付/预订/对方确认，故 supporting=0、全部 related_interest、status=considering；purpose=personal_use 由 e021 本人自述（地铁太吵、我平时戴眼镜）与 e023「你戴着舒服就行」直接支撑，非仅凭品类推断。置信度回调为 medium：多条一致但无决定性承诺，本人明确「一直没定下来」，不符合 high 判据。删除盲标 i002：e004/e019/e022/e026 为 hard_negative 背景噪声，与 e005/e008/e011 跨厨房用品、杯具、家纺、净化耗材、小家电等互不相干品类，无共同购买对象、无规格权衡表述、无征询、无任何承诺证据簇，按口径 D 与粒度规则不得升格为独立意图，purpose=household 亦无直接证据；这些事件与耳机挑选意图无语义关联，恢复 unrelated。e030 仅因收藏夹列表出现「亚麻四件套」一行文本被挂双意图，去除 i002，仅保留 i001（B5 在列，属耳机意图弱证据）。e007 手机扬声器听歌与 e027 便携蓝牙音箱浏览无耳机实体、无降噪/佩戴线索，按歧义噪声口径保持 unrelated，并删除盲标在 unknown_information 中引用 event_id 的标注元评论。confirmed_facts 置空（无 supporting/contradicting 事件），全部事实以 inferred_facts 形式引用真实相关事件。最终 15 相关 / 15 无关，intent_count=1。噪声簇动作强度偏高（收藏、比价、价格历史、持久家居收藏夹）与 variant_note 声明不符，属生成侧可优化点，但不影响本窗口单意图判定的证据充分性，故不需重生成。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n001",
+        "generated:n005",
+        "generated:n014",
+        "generated:n012",
+        "generated:n008",
+        "generated:n004",
+        "generated:n003",
+        "generated:n015",
+        "generated:n007",
+        "generated:n006",
+        "generated:n010",
+        "generated:n011",
+        "generated:n002",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n003",
+        "generated:n007",
+        "generated:n006",
+        "generated:n011",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.854
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "选购头戴式降噪耳机（H900 与 B5 之间权衡）",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e006",
+          "e010",
+          "e012",
+          "e013",
+          "e014",
+          "e016",
+          "e018",
+          "e020",
+          "e021",
+          "e023",
+          "e024",
+          "e028",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在 H900（1299 元）与 B5（899 元）两款头戴式降噪耳机之间反复比较，跨购物、评测、比价、视频多个渠道收集信息",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e010",
+              "e014",
+              "e016",
+              "e018",
+              "e028"
+            ]
+          },
+          {
+            "fact": "用户本人戴眼镜，核心顾虑是头梁夹持力与长时间佩戴的舒适性",
+            "source_event_ids": [
+              "e006",
+              "e012",
+              "e020",
+              "e021",
+              "e028"
+            ]
+          },
+          {
+            "fact": "预期使用场景是地铁通勤中的噪声环境，属本人自用",
+            "source_event_ids": [
+              "e020",
+              "e021",
+              "e024",
+              "e028"
+            ]
+          },
+          {
+            "fact": "已将 B5 加入收藏并回看收藏夹，但截至窗口结束无任何下单或支付动作",
+            "source_event_ids": [
+              "e013",
+              "e030"
+            ]
+          },
+          {
+            "fact": "向朋友阿哲征询佩戴意见，对方未给出明确推荐，用户自述“一直没定下来”",
+            "source_event_ids": [
+              "e021",
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终是否会购买、选择哪一款以及购买时间",
+          "预算上限与可接受价位（是否等待降价，H900 当前价高于 90 天最低价）",
+          "是否还在考虑清单外的其他型号",
+          "e007 的音乐播放（手机扬声器）与 e027 的便携音箱浏览是否与本次耳机选购相关，事件未给出实体关联"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "家居生活用品的泛选购关注",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e004",
+          "e005",
+          "e008",
+          "e011",
+          "e019",
+          "e022",
+          "e026",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在同一时段内分散浏览多个家居品类商品（厨房沥水篮、马克杯、保温壶、羽绒被、净化器滤芯、早餐机、床品），停留时长普遍较短",
+            "source_event_ids": [
+              "e004",
+              "e005",
+              "e011",
+              "e019",
+              "e022",
+              "e026",
+              "e030"
+            ]
+          },
+          {
+            "fact": "用户维护有“家居灵感”收藏夹（8 件，含藤编收纳筐、棉麻遮光窗帘），并收藏了粗陶马克杯，显示持续的家居用品兴趣",
+            "source_event_ids": [
+              "e005",
+              "e008"
+            ]
+          },
+          {
+            "fact": "对净化器滤芯单支/双支装做过跨平台比价，对羽绒被查看过 90 天价格历史，但均未产生下单或支付",
+            "source_event_ids": [
+              "e019",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否有明确要购买的具体家居商品及购买时间",
+          "是否与搬家、装修或季节换季等具体家庭计划相关",
+          "这些分散浏览是随手闲逛还是同一批采购清单的一部分"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e007",
+      "e009",
+      "e015",
+      "e017",
+      "e025",
+      "e027",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 8
+    }
+  },
+  "review": {
+    "sample_id": "c03-s05-5f4792cd",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e004",
+          "e005",
+          "e008",
+          "e011",
+          "e019",
+          "e022",
+          "e026",
+          "e030"
+        ],
+        "description": "盲标新建 i002「家居生活用品的泛选购关注」，把预设 origin=noise 且 hard_negative=true 的 e004（厨房沥水篮搜索）、e019（羽绒被价格历史）、e022（净化器滤芯比价）、e026（早餐机短视频）连同 e005/e008/e011 一起升格为独立意图。这些事件跨厨房、家纺、净化耗材、小家电四个互不相干的品类，无共同购买对象、无规格权衡、无征询、无任何订单/支付/确认，不构成独立承诺簇或独立证据簇，违反口径 D（难负例不得升格为意图）与粒度规则「单次孤立弱信号不得升格为独立意图」。e030 因此被错误挂上双意图（其唯一家居线索仅为收藏夹列表中的「亚麻四件套」一行文本，不足以支撑第二意图）。",
+        "suggested_action": "裁决器删除 i002，将 e004/e005/e008/e011/e019/e022/e026 恢复 relation=unrelated、intent_ids=[]，e030 仅保留 i001；同步删除 i002 的全部 inferred_facts/unknown_information，并把 global_observations.intent_count 改回 1、unrelated_event_count 改为 15。"
+      },
+      {
+        "issue_type": "noise_cluster_contradicts_scenario_design",
+        "severity": "medium",
+        "event_ids": [
+          "e005",
+          "e008",
+          "e019",
+          "e022",
+          "e026"
+        ],
+        "description": "variant_note 声称噪声已削弱为「不同品类的孤立表层相似浏览……无收藏/比价/征询」，但实际注入的噪声包含 add_to_favorites（e005 马克杯）、view_price_comparison（e022 滤芯，含 3 个对比维度）、view_price_history（e019 羽绒被 90 天）、以及一个含 8 件家居品的持久「家居灵感」收藏夹（e008）。这些动作强度高于「随手划过」，客观上给盲标提供了聚簇理由，是本次分歧的诱因；噪声设计与 D3 单意图路径自相矛盾。",
+        "suggested_action": "重生成该噪声簇：去掉 add_to_favorites / view_price_comparison / view_price_history 与家居收藏夹语义，改为纯 search / 短停留 view_product_detail / 低完播率 watch_video 的孤立事件；若确要保留家居弱簇，则必须在 scenario_spec 中显式声明第二意图及其证据预算，不能靠噪声默认 unrelated 掩盖。"
+      },
+      {
+        "issue_type": "purpose_without_direct_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e004",
+          "e005",
+          "e008",
+          "e011",
+          "e019",
+          "e022",
+          "e026"
+        ],
+        "description": "盲标 i002 的 purpose=household 无任何直接事件证据：全窗口无家庭成员、无搬家/装修/换季表述、无家用场景自述，仅凭商品品类推断家庭用途，违反「purpose 必须由直接事件证据支持，证据不足一律 unknown」。",
+        "suggested_action": "随 i002 删除一并移除；若裁决器保留该簇，purpose 必须改为 unknown，并在 unknown_information 中记录「用途与使用者不明」。"
+      },
+      {
+        "issue_type": "confidence_level_inflation",
+        "severity": "low",
+        "event_ids": [
+          "e001",
+          "e013",
+          "e014",
+          "e021",
+          "e023",
+          "e028"
+        ],
+        "description": "i001 预设置信度 medium，盲标改为 high。全部 15 条均为搜索/详情/收藏/比价/模糊征询类弱证据，supporting=0，朋友回复明确模糊（e023「你戴着舒服就行」），本人自述「一直没定下来」（e021），不存在强承诺。D3 弱证据场景下 medium 更贴合「多条一致但非决定性证据」的判据。",
+        "suggested_action": "裁决器采用 confidence_level=medium，保持 status=considering、supporting_event_ids=[]。"
+      },
+      {
+        "issue_type": "unknown_information_contains_annotation_meta",
+        "severity": "low",
+        "event_ids": [
+          "e007",
+          "e027"
+        ],
+        "description": "盲标 i001 的 unknown_information 写入「e007 的音乐播放（手机扬声器）与 e027 的便携音箱浏览是否与本次耳机选购相关，事件未给出实体关联」——这是标注者对噪声归属的内部推敲，不是用户层面无法回答的业务问题，且在 unknown 字段直接引用 event_id，属非自然输出。e007/e027 本身无耳机实体、无降噪/佩戴线索，保持 unrelated 是正确的，不需要以 unknown 形式记录。",
+        "suggested_action": "删除该条 unknown_information；e007/e027 维持 unrelated、intent_ids=[]，不得据此把音频同域浏览并入 i001。"
+      },
+      {
+        "issue_type": "fact_evidence_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e005",
+          "e008"
+        ],
+        "description": "盲标 i002 的事实「用户维护有『家居灵感』收藏夹（8 件…），并收藏了粗陶马克杯」引用 e005+e008，但 e005 的 favorite_folder 明确为「默认收藏夹」，与 e008 的「家居灵感」并非同一文件夹，事实表述把两者混为一体，超出证据支持范围。",
+        "suggested_action": "随 i002 删除；若保留，须拆成两条并各自只引用对应证据，不得暗示马克杯位于家居灵感收藏夹。"
+      }
+    ],
+    "summary": "i001 主体判定与预设一致：15 条全部 related_interest、supporting=0、status=considering、purpose=personal_use 由 e021 本人自述与 e023「你戴着舒服就行」直接支撑；问答时序 18:27→18:53（26 分钟）自洽，视频时长/完播率、价格与比价数值均可核对，无 intent_name 泄露或关键词堆叠。核心分歧在于盲标把设计为难负例的跨品类家居噪声（含 4 条 hard_negative）升格为第二意图 i002，并给出无证据的 purpose=household，违反口径 D 与意图粒度规则；同时注入噪声实际含收藏、比价与持久家居收藏夹，与 variant_note 的「孤立表层浏览、无收藏/比价」声明不符，是分歧的结构性诱因。另有置信度抬高、unknown_information 混入标注元评论、事实与证据文件夹不符等轻微问题。建议裁决器删除 i002 并恢复相关噪声为 unrelated，置信度取 medium，同时要求生成侧重生成真正孤立的噪声簇后复检；存在 high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s05-5f4792cd",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "头戴式降噪耳机挑选关注（H900 与 B5 之间权衡）",
+          "category": "shopping",
+          "purpose": "personal_use",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e006",
+            "e010",
+            "e012",
+            "e013",
+            "e014",
+            "e016",
+            "e018",
+            "e020",
+            "e021",
+            "e023",
+            "e024",
+            "e028",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "用户在 H900（1299 元）与 B5（899 元）两款头戴式降噪耳机之间反复搜索、看详情并做跨平台价格与参数对比",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e010",
+                "e014",
+                "e016",
+                "e018"
+              ]
+            },
+            {
+              "fact": "用户本人平时戴眼镜，主要顾虑是头梁夹持与长时间佩戴舒适度，并专门检索与查看相关评测和实测视频",
+              "source_event_ids": [
+                "e006",
+                "e012",
+                "e018",
+                "e020",
+                "e021",
+                "e028"
+              ]
+            },
+            {
+              "fact": "使用场景为本人地铁通勤降噪，属自用而非赠礼或工作用途",
+              "source_event_ids": [
+                "e021",
+                "e023",
+                "e024",
+                "e028"
+              ]
+            },
+            {
+              "fact": "已把 B5 加入默认收藏夹并在窗口尾部回看收藏夹，但全程无创建订单、无支付",
+              "source_event_ids": [
+                "e013",
+                "e030"
+              ]
+            },
+            {
+              "fact": "18:27 向朋友阿哲征询佩戴意见，18:53 对方仅给出「你戴着舒服就行」的模糊建议，用户自述「一直没定下来」，未形成任何决定",
+              "source_event_ids": [
+                "e021",
+                "e023"
+              ]
+            },
+            {
+              "fact": "关注价格波动：H900 当前 1299 元高于近 90 天最低价 1099 元，两款最低报价差 430 元",
+              "source_event_ids": [
+                "e014",
+                "e016"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终是否购买、选择 H900 还是 B5，以及决定的时间",
+            "可接受的价格上限与预算",
+            "是否会等待促销或降价节点再下单",
+            "是否还在考虑这两款之外的其他型号",
+            "除自用外是否存在赠礼打算"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e004",
+        "e005",
+        "e007",
+        "e008",
+        "e009",
+        "e011",
+        "e015",
+        "e017",
+        "e019",
+        "e022",
+        "e025",
+        "e026",
+        "e027",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s05-5f4792cd"
+    },
+    "rationale": "i001 主体成立：15 条围绕 H900/B5 的搜索、详情、收藏、比价、价格历史、佩戴评测、通勤分享、本人 18:27 自述与 18:53 模糊回复、对比测评视频与收藏夹回看，全部为弱证据，无订单/支付/预订/对方确认，故 supporting=0、全部 related_interest、status=considering；purpose=personal_use 由 e021 本人自述（地铁太吵、我平时戴眼镜）与 e023「你戴着舒服就行」直接支撑，非仅凭品类推断。置信度回调为 medium：多条一致但无决定性承诺，本人明确「一直没定下来」，不符合 high 判据。删除盲标 i002：e004/e019/e022/e026 为 hard_negative 背景噪声，与 e005/e008/e011 跨厨房用品、杯具、家纺、净化耗材、小家电等互不相干品类，无共同购买对象、无规格权衡表述、无征询、无任何承诺证据簇，按口径 D 与粒度规则不得升格为独立意图，purpose=household 亦无直接证据；这些事件与耳机挑选意图无语义关联，恢复 unrelated。e030 仅因收藏夹列表出现「亚麻四件套」一行文本被挂双意图，去除 i002，仅保留 i001（B5 在列，属耳机意图弱证据）。e007 手机扬声器听歌与 e027 便携蓝牙音箱浏览无耳机实体、无降噪/佩戴线索，按歧义噪声口径保持 unrelated，并删除盲标在 unknown_information 中引用 event_id 的标注元评论。confirmed_facts 置空（无 supporting/contradicting 事件），全部事实以 inferred_facts 形式引用真实相关事件。最终 15 相关 / 15 无关，intent_count=1。噪声簇动作强度偏高（收藏、比价、价格历史、持久家居收藏夹）与 variant_note 声明不符，属生成侧可优化点，但不影响本窗口单意图判定的证据充分性，故不需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "personal_use": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.854
+    }
+  },
+  "blind_relation_agreement": 0.767,
+  "preset_relation_agreement": 0.767,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5936,
+      "completion_tokens": 4627,
+      "total_tokens": 10563,
+      "latency_s": 58.42,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7251,
+      "completion_tokens": 23146,
+      "total_tokens": 30397,
+      "latency_s": 210.51,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12943,
+      "completion_tokens": 14087,
+      "total_tokens": 27030,
+      "latency_s": 151.32,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 19887,
+      "completion_tokens": 11532,
+      "total_tokens": 31419,
+      "latency_s": 125.55,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34331,
+      "completion_tokens": 5892,
+      "total_tokens": 40223,
+      "latency_s": 60.22,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 606.02
+}

@@ -1,0 +1,1048 @@
+{
+  "sample_id": "c03-s03-f0161b79",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图证据充分且无需重生成：e001 妹妹提起母亲12月14日生日并商量分工、e009 妹妹明确敲定米色款、e011 订单收货人李秀兰/石家庄地址/礼盒不放价签备注、e012 698元支付成功、e015 商家付款确认、e018 发货通知预计13日送达，三处融合足以支撑 purpose=gift；已支付未签收按口径E判 confirmed，confidence=high。修正三处：(1) 盲标新增的 i002–i006 全部撤销。e002/e005/e010/e013/e014/e019/e024/e026 均为 origin=noise（多条 hard_negative=true）的背景事件，按统一规范§13 难负例与背景噪声不得升格为独立意图；它们与母亲生日礼物意图无实体、人物或地点关联，故按真实语义标 unrelated（并非为凑数伪标），实际 unrelated_event_count=15。审查指出的噪声偏强（自带支付/订单/日程）与 e002 时间戳与 received_time 矛盾属噪声生成质量问题，建议后续把难负例降级为 search/view_detail/collect 等弱信号，但不影响本样本核心意图的可判定性，故事件无需重生成。(2) e027 为本人 create_event 创建的12月14日生日送礼/确认日程，按优先级更高的统一规范§1「已创建或确认的日程」判 supporting（非单纯出发/路程类后勤提醒），相关计数由5强10弱调整为6强9弱，配比非硬约束。(3) e029 为支付完成后的协同告知与代收安排，属弱证据，改回 related_interest，对应事实由 confirmed_facts 移入 inferred_facts；e020 view_order 虽显示已发货已支付，仍按动作类型判 related_interest。所有事实均带 source_event_ids，confirmed_facts 仅引用 supporting 事件，三类事件列表与 event_labels 完全互为镜像，e028 等歧义噪声的关联疑问写入 unknown_information。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n009",
+        "generated:n001",
+        "generated:n011",
+        "generated:n004",
+        "generated:n008",
+        "generated:n002",
+        "generated:n012",
+        "generated:n006",
+        "generated:n015",
+        "generated:n014",
+        "generated:n013",
+        "generated:n005",
+        "generated:n007",
+        "generated:n010",
+        "generated:n003"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n001",
+        "generated:n011",
+        "generated:n007",
+        "generated:n010"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.882
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "为母亲12月14日生日购买羊绒围巾礼物",
+        "category": "shopping",
+        "purpose": "gift",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e009",
+          "e011",
+          "e012",
+          "e015",
+          "e018",
+          "e027",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e004",
+          "e006",
+          "e007",
+          "e008",
+          "e016",
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建订单RJ202612100937并支付成功698元，商品为100%山羊绒双面围巾米色180×35共1件，收货人李秀兰，地址为河北省石家庄市裕华区槐底小区",
+            "source_event_ids": [
+              "e011",
+              "e012",
+              "e015"
+            ]
+          },
+          {
+            "fact": "订单备注送长辈、需礼盒包装且不放价签，要求12月13日前送达；商家付款确认邮件确认礼盒包装已备注",
+            "source_event_ids": [
+              "e011",
+              "e015"
+            ]
+          },
+          {
+            "fact": "包裹已于12月10日17:50从北京仓揽收发出，运单号JJ8842013765，预计12月13日送达石家庄收件人李秀兰",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "妹妹明确回复选定米色款、否掉真丝方巾，并表示会转一半钱",
+            "source_event_ids": [
+              "e009"
+            ]
+          },
+          {
+            "fact": "已创建12月14日09:00日程（提前1天提醒），生日当天视频确认母亲是否收到围巾，并备注让妹妹先帮着收、别提前拆礼盒",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "用户已告知妹妹围巾买好（698元、寄妈家、商家称13号到），请其14号在家代收",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该围巾是为母亲12月14日生日准备的礼物，用户与妹妹分工避免买重（妹妹原打算买护手霜套装）",
+            "source_event_ids": [
+              "e001",
+              "e009",
+              "e027"
+            ]
+          },
+          {
+            "fact": "购买前经历搜索妈妈款羊绒围巾、看详情、三家比价、核查起球与色差评价，并在“给妈的备选”收藏夹中比较驼色与真丝方巾后收敛到米色款",
+            "source_event_ids": [
+              "e003",
+              "e004",
+              "e006",
+              "e007",
+              "e008",
+              "e009"
+            ]
+          },
+          {
+            "fact": "用户持续关注北京→石家庄的快递时效与物流节点，以确保礼物在生日前送达",
+            "source_event_ids": [
+              "e016",
+              "e018",
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "妹妹是否已实际转账一半费用",
+          "包裹是否已在12月13日实际送达、母亲是否签收（窗口内仅到已发货节点）",
+          "母亲对礼物的最终反馈"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "购买家用净化器H13滤芯",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e002"
+        ],
+        "related_interest_event_ids": [
+          "e013"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已收到订单JD202612100231付款确认通知，支付176元购买H13滤芯1件，收货人陈默，地址北京市朝阳区望京西园四区，预计12月11日出库，附电子发票",
+            "source_event_ids": [
+              "e002"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "围绕同款H13级净化器滤芯进行了三家比价，最低价176元与实际支付金额一致，属家用耗材补货",
+            "source_event_ids": [
+              "e002",
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "滤芯适配的具体净化器机型与更换周期",
+          "是否已出库/签收",
+          "20:11北京→沈阳的退货寄件时效查询是否与本订单存在关联，事件中无实体或地点关联可确认"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "参加12月16日部门团建并统集团建费用",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e019"
+        ],
+        "related_interest_event_ids": [
+          "e005"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "用户向同事小周表示团建费已收齐，12人共360元并已转给行政，同时要求周五下班前提交车牌号用于园区登记（附收款汇总截图）",
+            "source_event_ids": [
+              "e019"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "团建安排在12月16日（下周三），报名当日截止，用户承担人数与费用统计、转交行政的组织角色",
+            "source_event_ids": [
+              "e005",
+              "e019"
+            ]
+          },
+          {
+            "fact": "团建地点为需登记车牌的园区，活动含聚餐（凑一桌）",
+            "source_event_ids": [
+              "e005",
+              "e019"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "用户本人选择的场地及报名是否最终完成",
+          "团建当天的具体时间与活动形式",
+          "360元（12人×30元）与12月18日生日凑份子的每人30元金额相同，但消息明确写为“团建费”，两笔款项是否独立无法从事件确认"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月18日部门为小周生日凑份子吃蛋糕",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e010"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月18日12:30在公司3楼茶水间的日程“小周生日，部门凑份子吃蛋糕”，提前2小时提醒，备注每人30元、蛋糕由行政统一订、本人负责收钱和买蜡烛",
+            "source_event_ids": [
+              "e010"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "蛋糕是否已由行政下单",
+          "份子钱是否已收齐、参与人数",
+          "蜡烛是否已购买"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "健身训练投入（健身工作室付费与冬训单车训练）",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e014"
+        ],
+        "related_interest_event_ids": [
+          "e024"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月10日17:11以储蓄卡(尾号3082)向云动健身工作室支付成功1280元，关联订单JS202612100416",
+            "source_event_ids": [
+              "e014"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户处于“冬训基础期第3周”的持续训练节奏，当晚记录45分钟室内动感单车训练（均心率132次/分、410千卡，含教练踏频建议）",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "该笔健身工作室支出与正在进行的冬训训练属同一健身目标下的投入",
+            "source_event_ids": [
+              "e014",
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "1280元对应的具体服务或商品（会员卡、私教课包或装备）",
+          "当晚动感单车训练是否在该工作室进行，事件未给出地点或实体关联",
+          "课程/会员的有效期与后续使用安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "下单低敏冻干猫粮补货",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e026"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建订单CW202612101442，低敏冻干猫粮鸡肉味2kg共2件、336元（用20元品类券），收货人陈默，地址北京市朝阳区望京西园四区，备注放楼下快递柜、周末前送到，订单状态为待付款",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户家中养猫，本次属家庭宠物口粮的日常补货",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "该订单是否已完成支付（窗口内仅见待付款状态）",
+          "是否已发货或签收"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e017",
+      "e021",
+      "e022",
+      "e023",
+      "e025",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 7
+    }
+  },
+  "review": {
+    "sample_id": "c03-s03-f0161b79",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_design_contamination / hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e002",
+          "e005",
+          "e010",
+          "e013",
+          "e014",
+          "e019",
+          "e024",
+          "e026"
+        ],
+        "description": "注入的噪声不是弱信号，而是多个完整的独立承诺簇：e002（滤芯付款确认邮件，176元，含发票）+e013（同款滤芯三家比价）；e005（团建报名截止邀约）+e019（团建费收齐并已转行政）；e010（已创建的12月18日凑份子日程）；e014（健身工作室1280元支付成功）+e024（冬训单车训练记录）；e026（猫粮订单创建）。其中 e002/e005/e010/e026 均被标记 hard_negative=true，却携带口径§1 的决定性证据（支付/付款确认/订单创建/已创建日程），盲标据此正当地新增 i002–i006 五个意图，直接违反口径 D「hard_negative 不得升格为意图」，也使 scenario_spec 声称的单意图（15条=5强+10弱）与可观察证据不符。这不是盲标错误，而是噪声生成缺陷：难负例应只做表面相似（同 app/同 action/同价位）的弱信号，不应自带支付与订单承诺。",
+        "suggested_action": "二选一并按真实语义裁决，不要丢弃样本：(1) 重生成噪声，把 e002/e010/e014/e019/e026 降级为 search/view_detail/browse/collect/view_order 等弱信号并去除跨事件实体串联，使 hard_negative 无法形成承诺簇；(2) 若保留现有事件，则必须把样本重新声明为多意图样本，将 i002–i006 写入 gold 并同步 related_event_budget 与 global_observations，同时取消这些事件的 hard_negative 标记。"
+      },
+      {
+        "issue_type": "label_boundary_disagreement (supporting vs related_interest)",
+        "severity": "medium",
+        "event_ids": [
+          "e027"
+        ],
+        "description": "预设 related_interest，盲标 supporting。e027 是本人 create_event 创建的 12月14日 09:00「妈生日，视频时问她围巾收到没」日程，统一规范§1 将「已创建或确认的日程」列为 supporting，而口径 A 将「辅助后勤提醒」列为 related_interest；scenario_spec 又明确 calendar_app 只承担辅助日程并把它算进 10 条弱证据。三处口径互相冲突，导致该事件标签不可判定。",
+        "suggested_action": "由裁决器统一口径：若按统一规范§1（本人创建的指向日程=承诺）则改判 supporting 并把 related_event_budget 调为 6强+9弱；若坚持辅助日程例外，需在规范中显式写明「非核心承诺的跟进/代收类日程创建仍为 related_interest」，并保留预设标签。同时盲标 confirmed_facts 中引用 e027 的那条须随判定同步改为 inferred_facts（§6）。"
+      },
+      {
+        "issue_type": "blind_over_upgrade (协同告知误判 supporting)",
+        "severity": "medium",
+        "event_ids": [
+          "e029"
+        ],
+        "description": "预设 related_interest，盲标 supporting。e029 是下单支付完成后向妹妹告知「买好了、698、填妈家地址、14号帮收」的协同沟通消息，决定性强承诺已由 e011/e012/e015/e018 提供；按口径 A，协同沟通/事后告知属弱证据，本人「敲定」应发生在承诺形成之前（如 e009 之后的下单），此处不构成新的决定性证据。",
+        "suggested_action": "维持 related_interest；把盲标 i001 中「已告知妹妹围巾买好并请其代收」这条从 confirmed_facts 移到 inferred_facts（引用 e029 合法），并修正 supporting/related 计数为 5/10（或 6/9，视 e027 裁决）。"
+      },
+      {
+        "issue_type": "timeline_inconsistency / unnatural_business_logic",
+        "severity": "medium",
+        "event_ids": [
+          "e002",
+          "e013",
+          "e014"
+        ],
+        "description": "e002 事件 timestamp 为 12-10T14:59:22，但 content.received_time 写「12月10日 17:35」，相差约2.5小时；且付款确认（14:59）早于同款滤芯比价 e013（16:59:54），形成「先付款后比价」的不自然顺序，盲标却把 e013 推断为购买前的比价证据。e014 timestamp 17:09:58 与 paid_time「17:11」亦不一致（次要）。",
+        "suggested_action": "修正噪声事件的时间字段使 timestamp 与 content 内时间一致，并让比价早于付款确认；若无法修正则删除 e013 与 e002 的实体串联，避免盲标生成时序错误的 inferred_fact。"
+      },
+      {
+        "issue_type": "status_criteria_violation (口径 E)",
+        "severity": "medium",
+        "event_ids": [
+          "e026"
+        ],
+        "description": "盲标 i006 status=confirmed，但唯一证据 e026 的 order_status 明确为「待付款」，窗口内无支付、预订确认或对方确认；按§3 应为 planned（已有具体安排但无强承诺）。盲标自身也在 unknown_information 中承认「是否已完成支付」未知，与 confirmed 自相矛盾。",
+        "suggested_action": "若保留该意图，status 改为 planned，confidence 保持 medium；不得因存在订单号就判 confirmed。"
+      },
+      {
+        "issue_type": "status_and_relation_violation (口径 A/E)",
+        "severity": "medium",
+        "event_ids": [
+          "e005",
+          "e019"
+        ],
+        "description": "盲标 i003 status=confirmed，但证据仅有同事的报名截止询问（e005，模糊邀约/协同）与本人告知费用已收齐转交行政（e019，后勤协同）；无任何本人报名完成、场地确认或支付证据，盲标 unknown_information 亦承认「本人报名是否完成」未知。按§3 应为 considering/planned。同时 e019 属后勤协同沟通，按口径 A 应为 related_interest 而非 supporting。",
+        "suggested_action": "若保留该意图：e019 改 related_interest、status 改 considering（或 planned，若认为费用统集已构成具体安排），并把对应 confirmed_fact 降为 inferred_fact；confidence 维持 medium 或降 low。"
+      },
+      {
+        "issue_type": "intent_merge_without_entity_link / purpose_evidence",
+        "severity": "low",
+        "event_ids": [
+          "e014",
+          "e024"
+        ],
+        "description": "盲标 i005 将 1280元健身工作室支付与当晚室内动感单车记录合并为单一 training 意图，但两事件无地点、订单或实体关联（盲标自己在 unknown_information 中指出）；1280元对应的服务/商品未知，purpose=training 部分依赖推测，且 inferred_fact「属同一健身目标下的投入」为无证据的因果合并。",
+        "suggested_action": "保留合并可接受（同域），但 purpose 若无课程内容证据宜降为 unknown 或明确标注推断；删除或弱化「同一健身目标」的断言性 inferred_fact，confidence 保持 medium。"
+      }
+    ],
+    "summary": "核心意图 i001 的判定基本成立：purpose=gift 有 e001 生日对话 + e009 妹妹敲定米色 + e011 收货人为母亲/石家庄地址/礼盒备注三处融合支撑，status=confirmed 符合「已支付未签收」口径，e020 view_order 正确按弱证据处理，无 intent_name 泄露或关键词堆叠。主要问题在噪声侧：多条 hard_negative 噪声自带支付成功、付款确认邮件、订单创建与已创建日程，并与其它噪声形成完整承诺簇，致盲标合理新增 5 个意图，样本已非单意图且违反口径 D，必须重生成弱噪声或正式改标为多意图 gold（高严重度，故不通过）。其次存在 e027 日程创建的 supporting/related_interest 三处口径冲突、盲标把事后协同告知 e029 升格为 supporting、e002 时间戳与 received_time 矛盾且付款早于比价、以及 i006/i003 在无支付/无报名证据下判 confirmed 等中等问题，需按口径 A/E 与§6 事实引用规则同步修正。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s03-f0161b79",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "为母亲12月14日生日购买并寄送羊绒围巾礼物",
+          "category": "shopping",
+          "purpose": "gift",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e009",
+            "e011",
+            "e012",
+            "e015",
+            "e018",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e004",
+            "e006",
+            "e007",
+            "e008",
+            "e016",
+            "e020",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建订单RJ202612100937（100%山羊绒双面围巾 米色 180×35，1件，698元，用30元店铺券），并于12月10日16:58支付成功；收货人李秀兰，地址河北省石家庄市裕华区槐底小区，商家付款确认邮件与订单一致",
+              "source_event_ids": [
+                "e011",
+                "e012",
+                "e015"
+              ]
+            },
+            {
+              "fact": "订单备注“送长辈的，麻烦用礼盒包装，不要放价签”，配送要求12月13日前送达；商家付款确认邮件确认礼盒包装已备注",
+              "source_event_ids": [
+                "e011",
+                "e015"
+              ]
+            },
+            {
+              "fact": "包裹已于12月10日17:50从北京仓揽收发出，运单号JJ8842013765，收件人李秀兰、派送地址石家庄市裕华区槐底小区，预计12月13日送达",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "妹妹明确回复“就米色那款”，否掉驼色与真丝方巾，并让本人直接下单、表示会转一半钱",
+              "source_event_ids": [
+                "e009"
+              ]
+            },
+            {
+              "fact": "已创建12月14日09:00日程“妈生日，视频时问她围巾收到没”，地点石家庄母亲家，提前1天提醒，备注快递预计13号到、让妹妹先帮着收、别提前拆礼盒",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该围巾是为母亲12月14日生日准备的礼物，用户与妹妹分工避免买重（妹妹原打算买护手霜套装）；收货人与用户所在城市分离（北京下单、石家庄收货）进一步指向送礼而非自用",
+              "source_event_ids": [
+                "e001",
+                "e009",
+                "e011",
+                "e027"
+              ]
+            },
+            {
+              "fact": "购买前经历搜索“妈妈款”羊绒围巾、看详情、三家比价、核查起球与色差评价，并在“给妈的备选”收藏夹中比较驼色围巾与真丝方巾后收敛到米色款",
+              "source_event_ids": [
+                "e003",
+                "e004",
+                "e006",
+                "e007",
+                "e008",
+                "e009"
+              ]
+            },
+            {
+              "fact": "用户持续关注北京→石家庄的快递时效与物流节点，以确保礼物在生日前送达",
+              "source_event_ids": [
+                "e016",
+                "e018",
+                "e020"
+              ]
+            },
+            {
+              "fact": "下单支付后已告知妹妹围巾买好（698元、填妈家地址、商家称13号到），请其14号在家代收并不透露价格",
+              "source_event_ids": [
+                "e029",
+                "e011"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "妹妹是否已实际转账一半费用",
+            "包裹是否已在12月13日实际送达、母亲是否签收（窗口内仅到已发货节点）",
+            "是否另外准备蛋糕或贺卡",
+            "用户本人是否会回石家庄当面送礼",
+            "母亲是否已提前知道这份礼物、对礼物的最终反馈",
+            "20:11 北京→沈阳退货寄件时效查询（e028）与哪笔订单相关，事件未给出实体或地点关联，无法确认",
+            "背景中的滤芯付款、健身工作室付费、猫粮订单、团建与凑份子安排是否与本人其他计划相关，缺少与礼物意图的实体关联，无法判定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e005",
+        "e010",
+        "e013",
+        "e014",
+        "e017",
+        "e019",
+        "e021",
+        "e022",
+        "e023",
+        "e024",
+        "e025",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s03-f0161b79"
+    },
+    "rationale": "核心意图证据充分且无需重生成：e001 妹妹提起母亲12月14日生日并商量分工、e009 妹妹明确敲定米色款、e011 订单收货人李秀兰/石家庄地址/礼盒不放价签备注、e012 698元支付成功、e015 商家付款确认、e018 发货通知预计13日送达，三处融合足以支撑 purpose=gift；已支付未签收按口径E判 confirmed，confidence=high。修正三处：(1) 盲标新增的 i002–i006 全部撤销。e002/e005/e010/e013/e014/e019/e024/e026 均为 origin=noise（多条 hard_negative=true）的背景事件，按统一规范§13 难负例与背景噪声不得升格为独立意图；它们与母亲生日礼物意图无实体、人物或地点关联，故按真实语义标 unrelated（并非为凑数伪标），实际 unrelated_event_count=15。审查指出的噪声偏强（自带支付/订单/日程）与 e002 时间戳与 received_time 矛盾属噪声生成质量问题，建议后续把难负例降级为 search/view_detail/collect 等弱信号，但不影响本样本核心意图的可判定性，故事件无需重生成。(2) e027 为本人 create_event 创建的12月14日生日送礼/确认日程，按优先级更高的统一规范§1「已创建或确认的日程」判 supporting（非单纯出发/路程类后勤提醒），相关计数由5强10弱调整为6强9弱，配比非硬约束。(3) e029 为支付完成后的协同告知与代收安排，属弱证据，改回 related_interest，对应事实由 confirmed_facts 移入 inferred_facts；e020 view_order 虽显示已发货已支付，仍按动作类型判 related_interest。所有事实均带 source_event_ids，confirmed_facts 仅引用 supporting 事件，三类事件列表与 event_labels 完全互为镜像，e028 等歧义噪声的关联疑问写入 unknown_information。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "gift": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.882
+    }
+  },
+  "blind_relation_agreement": 0.7,
+  "preset_relation_agreement": 0.667,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2668,
+      "completion_tokens": 2209,
+      "total_tokens": 4877,
+      "latency_s": 23.29,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3160,
+      "completion_tokens": 12570,
+      "total_tokens": 15730,
+      "latency_s": 85.96,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 7131,
+      "completion_tokens": 12566,
+      "total_tokens": 19697,
+      "latency_s": 124.51,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11544,
+      "completion_tokens": 6691,
+      "total_tokens": 18235,
+      "latency_s": 73.43,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 19669,
+      "completion_tokens": 5439,
+      "total_tokens": 25108,
+      "latency_s": 56.52,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 363.71
+}

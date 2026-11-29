@@ -1,0 +1,74 @@
+{
+  "title": "簋街同学小聚临时取消",
+  "scenario_category": "social_dining",
+  "subscenario": "活动取消",
+  "template_id": "C04-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "铜锅涮肉四人包间订座",
+      "200元包间定金"
+    ],
+    "people": [
+      "同学李哲",
+      "同学张倩",
+      "同学王越",
+      "餐厅客服小周"
+    ],
+    "dates": [
+      "12月20日"
+    ],
+    "other": [
+      "簋街",
+      "老铜锅涮肉簋街店",
+      "高中同学群",
+      "包间最低消费",
+      "定金原路退回30分钟内到账"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "年末同学小聚",
+      "category": "social_dining",
+      "purpose": "socializing",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "高中同学群中有人提出明晚聚餐办不成，其他同学明确回复同意取消（双向敲定，两条消息）",
+        "restaurant_app 中对12月20日18:30四人包间订座提交取消申请",
+        "餐厅端取消成功通知，注明包间已释放、200元定金原路退回预计30分钟内到账",
+        "payment_app 中200元定金退款到账记录，关联原订座支付单",
+        "calendar_app 中12月20日聚餐日程被更新为已取消",
+        "im_app 中本人向未看群的同学转达聚餐已取消、定金已退"
+      ],
+      "optional_evidence": [
+        "查看原订座订单详情（含已付定金）",
+        "查看原定金支付流水",
+        "查看聚餐原日程",
+        "群内关于时间/人数/是否换地方的协调讨论",
+        "浏览该店菜单与包间最低消费说明",
+        "查询前往簋街的夜间路线",
+        "次日大风降温与簋街周边交通管制提示"
+      ],
+      "unknown_information": [
+        "是否会改期到其他日期或换一家店",
+        "未到场的其他同学是否都已收到取消通知",
+        "取消的具体起因是谁的行程变动（群里只说各自有事）"
+      ],
+      "supporting_event_count": 7,
+      "related_interest_event_count": 7,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 7,
+    "related_interest": 7,
+    "contradicting": 1
+  },
+  "time_profile": "18:30–20:10 为弱证据段：查看原订座订单、原定金流水与原日程，群里零散协调人数与时间，浏览菜单、查夜间路线、收到大风降温与交通管制提示，均无承诺变更；20:12 群内首次提出明晚聚不成，20:40–21:05 两位同学先后明确回复同意取消，形成双向敲定；21:40 在餐厅端提交取消，21:52 收到取消成功通知（包间释放、定金原路退回预计30分钟内到账），22:18 退款200元到账并关联原支付单；22:35 日程更新为已取消，22:48 本人向未看群的同学转达结果；23:20 出现唯一反向信息——门店客服称明晚照常营业、包间还留着，与已完成的取消与退款冲突，但不改变 cancelled 状态。全部事件 timestamp 按内容业务时间回填，严格晚于其内部 notice_time/message_time 且在窗口内单调递增。",
+  "variant_note": "与同模板其他样本的差异：实体锁定北京簋街铜锅涮肉四人包间与200元定金（非烤肉/火锅外卖或场地拼场），取消链条为群内双向敲定→餐厅端取消→取消确认→退款到账→日程置取消→本人转达，共7条 supporting；退款时效文本在取消确认与到账记录中统一为“原路退回预计30分钟内到账”，实际26分钟后到账，消除时效矛盾。噪声全部降级为孤立弱信号：羽毛球线仅保留一条 venue_booking_app 场地页浏览（不含取消确认、退款与组织性群消息），烤肉店仅 browse_menu/view_order，车辆保养仅一条 view_schedule（无门店确认与参与人通知），避免形成第二个独立证据簇。唯一 contradicting 为门店客服“照常营业、包间保留”的真实冲突信息，而非取消/退款操作本身。App 组合以 im_app + restaurant_app + payment_app + calendar_app 为主，map_app/weather_app 仅作弱旁证。",
+  "scenario_id": "c04-s06-7648b6be"
+}

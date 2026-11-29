@@ -1,0 +1,974 @@
+{
+  "sample_id": "c04-s06-6f722d1e",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心 D6 意图（12月05日室友聚会取消并退订金）证据链本身成立且口径正确：e020/e022/e024/e025/e026/e027 为取消与退款的决定性落地证据（supporting），e001/e003/e004/e006/e009/e010/e011/e014/e016 为历史与筹备弱证据（related_interest），contradicting=0，status=cancelled、purpose=socializing 有室友群毕业五年未聚的直接证据。但样本存在两处无法通过改标签修复的事件级缺陷：(1) 内部时间线自相矛盾——e006（12-03 18:46 查看订单 XY202611280731，订金已支付、订座保留中）与 e014（备注「订金已付」）表明订座与订金在窗口前已敲定，而 e001（17:53「我先把地方看起来」）与 e009（19:07「大家没意见我就按周六晚上订了」）却把选店与下单写成尚未决定，同一窗口内先看到已付订金订单再宣称准备下单，属不可行业务逻辑，直接干扰承诺时点与状态判断，必须改写聊天文案而非搬动下单事件。(2) 被标记 hard_negative=true 的麦禾面档噪声簇 e018→e023（38元套餐已支付）→e029（商家接单确认）构成完整、独立、带强承诺的证据簇，按真实语义应成立 confirmed 次意图，但按标注规范 hard_negative 不得升格为意图；同时 e007（本人明确敲定顶替12月04日夜班）与 e028（已支付墨盒订单）也是决定性承诺型噪声。若按语义保留这些次意图则违反难负例约束并稀释 D6 考点，若为凑 Gold 单意图而把它们伪标 unrelated 又违反证据优先与不得凑数的规定——形成无法两全的标注死结，只能重新生成事件。整改要求：删除或弱化 e023/e029 的支付与商家确认（仅保留 e018 浏览类弱信号），把 e007/e028 改为弱信号（值班排班浏览、耗材浏览/比价）或在 spec 中显式登记为合法次意图并调整预算与计数；改写 e001/e009 使其与「窗口前已订好并付订金」一致；从 spec.unknown_information 删除已被 e026 全额200元退款回答的「是否扣手续费」；调整 e025 退款时效文案或 e026 时间戳使18分钟到账自洽；若保留麦禾面档链条，其类目应为日常用餐而非 social_dining，墨盒采购 purpose 在无办公用途直接证据时应为 unknown。场景主题本身合适，无需 reject。",
+      "errors": [
+        "intents must be a list",
+        "event_labels must be a list",
+        "event_labels must cover every event exactly once",
+        "unrelated_event_ids must be a list",
+        "unrelated count 0 outside [10, 20]",
+        "global_observations missing"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e002', 'e008', 'e012', 'e017']"
+      ],
+      "noise_pool_ids": [
+        "generated:n007",
+        "generated:n015",
+        "generated:n011",
+        "generated:n006",
+        "generated:n005",
+        "generated:n003",
+        "generated:n012",
+        "generated:n001",
+        "generated:n002",
+        "generated:n014",
+        "generated:n010",
+        "generated:n004",
+        "generated:n013",
+        "generated:n008",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n006",
+        "generated:n005",
+        "generated:n001",
+        "generated:n002",
+        "generated:n010",
+        "generated:n004",
+        "generated:n008",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.994
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心 D6 口径维持不变：意图为「被取消的12月05日室友聚餐计划」，e019（本人明确宣布取消+室友确认）、e020（取消提交）、e021（商家取消确认）、e022/e023（退款受理与全额到账）、e024（日历置为已取消）为决定性 supporting；窗口前已付订金的 view_order（e002）与筹备沟通、路线/评价/菜单/合照浏览为历史与弱证据 related_interest；无真实反向冲突，contradicting=0；status=cancelled、purpose=socializing 有直接群聊证据。修正三处：(1) 删除盲标 i003——e030 仅一条本人发起的羽毛球邀约、场地未订、人数待回，属孤立弱信号且为硬负例，不得升格为独立意图（更不得判 planned），恢复 unrelated；(2) e029 麦禾面档双人套餐浏览与已取消聚餐无人员、订单、日期关联（工作日2人散台 vs 周六6人包间，且发生在取消与全额退款之后），按口径B保持 unrelated，并删除盲标据此写出的“取消后仍在同区域浏览其它餐厅”推测性 inferred_fact，仅将歧义记入 unknown_information；(3) 采纳盲标 i002 但回调口径——e006 比价与 e008 详情浏览指向同一具体商品，构成两条一致的独立弱证据簇（非单次孤立信号），可成立 shopping 兴趣意图，status=emerging、supporting 为空；“家用”仅为商品属性，不足以证明使用目的，purpose 由 household 回调为 unknown，confidence=medium。e019 会话快照时间倒置、宿舍人数与星期指代等为文本级瑕疵，不影响关系判定与状态口径，无需重生成。最终 2 个意图、13 条 unrelated，各意图三类事件列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n008",
+        "generated:n011",
+        "generated:n010",
+        "generated:n002",
+        "generated:n004",
+        "generated:n003",
+        "generated:n013",
+        "generated:n005",
+        "generated:n006",
+        "generated:n014",
+        "generated:n015",
+        "generated:n012",
+        "generated:n007",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n002",
+        "generated:n004",
+        "generated:n006",
+        "generated:n007",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.751
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "405宿舍毕业五年聚餐（12月05日双井老院子包间）已取消",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e019",
+          "e020",
+          "e021",
+          "e022",
+          "e023",
+          "e024"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e005",
+          "e007",
+          "e009",
+          "e012",
+          "e014",
+          "e015",
+          "e016",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人于12月03日21:05在405宿舍群宣布取消12月05日的包间聚餐，原因是赵一鸣临时出差、陈曦需陪护，到店人数凑不齐",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "李哲、张然在群内明确回复同意取消并只要求退回订金",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "订单XY202611280731（老院子私房菜朝阳区双井店，12月05日18:30竹里厅）已提交取消申请，取消原因为到店人数不足",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "商家已确认取消，竹里厅包间释放不再保留，订金200元原路退回且不收手续费",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "200元退款已受理并于12月03日21:51全额到账至尾号6417储蓄卡",
+            "source_event_ids": [
+              "e022",
+              "e023"
+            ]
+          },
+          {
+            "fact": "日历事件「405宿舍毕业五年聚餐」（12月05日18:30–21:00）已改为已取消，提前2小时提醒关闭，备注改期再约",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该聚餐为405宿舍同学毕业五年的社交聚会，原计划6人（含张然家属）于12月05日18:30到店，订金200元于11月28日已支付",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e016",
+              "e024"
+            ]
+          },
+          {
+            "fact": "取消前已完成按六人配菜单、查看包间六人套餐、查询劲松到双井的地铁路线、查找2021年毕业合照等筹备动作",
+            "source_event_ids": [
+              "e005",
+              "e007",
+              "e009",
+              "e012",
+              "e014",
+              "e015"
+            ]
+          },
+          {
+            "fact": "取消并退款完成后仍在同区域（双井）浏览其他餐厅套餐，但未形成任何新的订座或聚餐承诺",
+            "source_event_ids": [
+              "e021",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否会改期重新聚餐以及新的时间、餐厅均未确定",
+          "23:05浏览的麦禾面档38元双人套餐（限周一至周五）是否与后续替代安排有关，缺乏实体或人员关联证据",
+          "陈曦、赵一鸣后续何时有空未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "家用喷墨打印机黑色墨盒选购了解",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e006",
+          "e008"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户先比价家用喷墨打印机黑色墨盒（69–119元，近30天价格持平），随后查看69元单支装兼容墨盒（约300页、有货48小时内发出）",
+            "source_event_ids": [
+              "e006",
+              "e008"
+            ]
+          },
+          {
+            "fact": "商品定位均为家用喷墨机型耗材，指向家庭自用耗材补充",
+            "source_event_ids": [
+              "e006",
+              "e008"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否下单购买、购买哪一规格未知",
+          "墨盒具体用途（文档打印还是照片打印）无证据",
+          "是否与群内提到的照片冲印需求相关无法确认"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "周日下午羽毛球固定场地约球",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "planned",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "周日15:00–17:00沿用原有羽毛球场地，本人已报名，老刘带同事参加，小谭与阿凯尚未回复，场地费按人数分摊",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "场地是否已预订或付费无证据",
+          "最终参加人数与具体场地名称未知",
+          "仅有单条群消息，缺少后续确认或支付证据"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e004",
+      "e010",
+      "e011",
+      "e013",
+      "e017",
+      "e018",
+      "e025",
+      "e026",
+      "e027",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 11
+    }
+  },
+  "review": {
+    "sample_id": "c04-s06-6f722d1e",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "盲标将 hard_negative 噪声 e030（周末羽毛球搭子群单条发起邀约消息，surface_match=e016）升格为独立意图 i003，违反口径 D「难负例不得升格为意图」与规范 1/4「单次孤立弱信号不得升格为独立意图」。该意图仅 1 条事件、无支付/无预订/无对方直接确认，全部证据均为本人发起邀约与人数待回。此外 status=planned 也不符合口径 E：场地未预订、人数未定、属发起/模糊邀约，最多为 considering。Gold 将其判为 unrelated 更符合口径。",
+        "suggested_action": "裁决器删除 i003，将 e030 恢复为 unrelated（intent_ids 置空）；若裁决器认为确有独立约球簇，也必须补充独立证据后再生成，且状态改为 considering、confidence=low，不得保留 planned。"
+      },
+      {
+        "issue_type": "weak_evidence_forced_attachment",
+        "severity": "medium",
+        "event_ids": [
+          "e029",
+          "e021"
+        ],
+        "description": "盲标把 hard_negative 噪声 e029（麦禾面档 38 元双人套餐详情浏览，仅大厅散台、限周一至周五）挂到已取消的 i001 作为 related_interest，并据此写出 inferred_fact「取消并退款完成后仍在同区域浏览其他餐厅套餐」。该事件与 i001 无人员、无订单、无日期关联（周六 6 人包间 vs 工作日 2 人散台），且发生在取消与全额退款完成之后，盲标自身在 unknown_information 中亦承认缺乏关联证据，属牵强归属+推测性事实。",
+        "suggested_action": "建议裁决器按真实语义裁定：优先恢复 e029 为 unrelated（设计即为硬负例）；若判定为同域弱浏览而保留 related_interest，必须删除该条 inferred_fact 与相关 unknown 推测，不得暗示存在替代聚餐安排。"
+      },
+      {
+        "issue_type": "intent_granularity_divergence",
+        "severity": "medium",
+        "event_ids": [
+          "e006",
+          "e008"
+        ],
+        "description": "Gold 将墨盒比价 e006 与商品详情浏览 e008 判为 unrelated（场景声明为降级弱噪声以保证单意图），盲标则拆出独立购物意图 i002（emerging/medium）。两条事件确为同一商品的连续弱信号，是否构成规范 4 所指「独立证据簇」存在口径分歧；场景设计说明不能替代标注口径，但仅比价+浏览、无收藏无下单的承诺强度也确实处于边界。",
+        "suggested_action": "交裁决器统一裁定：若认定两条同商品弱信号构成独立内容/选购兴趣簇，则同步修订 Gold（新增 emerging/medium 意图，supporting 为空）；若认定不足以独立成意图，则盲标删除 i002 并将 e006/e008 恢复 unrelated。禁止两版并存。"
+      },
+      {
+        "issue_type": "timeline_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e019"
+        ],
+        "description": "e019 事件时间为 21:05 的 send_message，但 content.recent_messages 内含 21:07 李哲、21:09 张然的回复，晚于事件时间戳；盲标又以此单事件作为「室友明确确认取消」的 confirmed_fact 唯一证据源。虽可解释为会话快照，但事件级时间线不自洽，且决定性确认证据被压缩进本人发言事件内。",
+        "suggested_action": "将 e019 时间戳后移至最后一条回复之后（如 21:10），或把室友确认拆为独立 receive_message 事件；保持 supporting 判定不变。"
+      },
+      {
+        "issue_type": "entity_and_content_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e012",
+          "e015",
+          "e011"
+        ],
+        "description": "实体口径不一致：405 宿舍群 member_count=5 人（本人+李哲/张然/陈曦/赵一鸣），但 e012、e015 反复称「2021 年毕业那张四人合照」「宿舍四人」，与宿舍人数矛盾。另 e011 噪声消息发生在周四 19:14，却写「周三中午…我把今天的菜品拍下来」，日期指代自相矛盾。",
+        "suggested_action": "将合照口径统一为「宿舍五人合照」或明确说明四人合影为部分室友；修正 e011 的星期/今天指代。均为文本级修订，不影响标签。"
+      }
+    ],
+    "summary": "Gold 侧核心口径基本正确：完全取消场景下 e019–e024（群内明确取消+室友确认、取消提交、商家取消确认、退款受理与到账、日历置为取消）判 supporting，历史已付 view_order 与筹备沟通判 related_interest，contradicting=0，符合 D6 与口径 A/E/F；purpose=socializing 有直接群聊证据，计数与镜像一致。主要问题在盲标侧：把单条 hard_negative 邀约 e030 升格为 planned 独立意图（high，违反口径 D/E），把无关联的硬负例 e029 牵强挂到已取消意图并生成推测事实（medium），以及墨盒弱信号是否独立成意图的粒度分歧（medium）。另有 e019 会话快照时间倒置与宿舍人数/星期指代等轻微瑕疵。存在 high 问题，需裁决器裁定后回归。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s06-6f722d1e",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "405宿舍毕业五年聚餐（12月05日双井老院子包间）已取消并退回订金",
+          "category": "social_dining",
+          "purpose": "socializing",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e019",
+            "e020",
+            "e021",
+            "e022",
+            "e023",
+            "e024"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e005",
+            "e007",
+            "e009",
+            "e012",
+            "e014",
+            "e015",
+            "e016"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "本人于12月03日21:05在405宿舍群明确宣布取消12月05日的包间聚餐，理由为赵一鸣临时出差、陈曦需陪护导致人数凑不齐，李哲、张然在群内回复确认取消",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "订单XY202611280731（老院子私房菜朝阳区双井店，12月05日18:30竹里厅）已提交订座取消申请，取消原因为到店人数不足",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "商家已确认取消，竹里厅包间释放不再保留，订金200元原路退回且不收手续费",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "200元退款于21:34受理，并于12月03日21:51全额到账至尾号6417储蓄卡，与原支付金额一致",
+              "source_event_ids": [
+                "e022",
+                "e023"
+              ]
+            },
+            {
+              "fact": "日历事件「405宿舍毕业五年聚餐」（12月05日18:30–21:00，老院子双井店竹里厅）已改为已取消，提前2小时提醒关闭，备注改期再约",
+              "source_event_ids": [
+                "e024"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该聚餐为大学室友毕业五年的社交聚会，原计划6人（含张然家属）于12月05日18:30到店，包间与200元订金在11月28日窗口前已敲定并支付",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e016",
+                "e024"
+              ]
+            },
+            {
+              "fact": "取消前窗口内进行的是筹备类弱动作：核对到店时间与人数、按六人配菜单、查看包间六人套餐与餐厅评价、查询劲松到双井地铁路线、查找2021年毕业合照",
+              "source_event_ids": [
+                "e001",
+                "e005",
+                "e007",
+                "e009",
+                "e012",
+                "e014",
+                "e015",
+                "e016"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否改期重新聚餐以及新的日期、餐厅均未确定，群里只说“等大家都有空再约”",
+            "陈曦、赵一鸣后续何时有空未知",
+            "23:05浏览的麦禾面档38元双人套餐（仅大厅散台、限周一至周五）与本次已取消聚餐无人员、订单或日期关联，是否属其它就餐打算无法判定，故保持 unrelated",
+            "群成员5人与「宿舍四人合照」口径不一致，具体参与合影人数无法确定"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "家用喷墨打印机黑色墨盒选购了解",
+          "category": "shopping",
+          "purpose": "unknown",
+          "status": "emerging",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e006",
+            "e008"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "同一商品（家用喷墨打印机黑色墨盒）出现连续两条一致的兴趣信号：先比价69–119元三个规格（近30天价格持平），随后查看69元单支装兼容墨盒详情（约300页、有货48小时内发出）",
+              "source_event_ids": [
+                "e006",
+                "e008"
+              ]
+            },
+            {
+              "fact": "全程仅比价与详情浏览，无收藏、下单或支付，购买决策尚未形成",
+              "source_event_ids": [
+                "e006",
+                "e008"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否最终下单、选择哪个规格未知",
+            "墨盒的具体用途（家庭自用还是工作打印）无直接证据，purpose 保持 unknown",
+            "是否与群内提到的照片冲印需求相关无法确认"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e004",
+        "e010",
+        "e011",
+        "e013",
+        "e017",
+        "e018",
+        "e025",
+        "e026",
+        "e027",
+        "e028",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c04-s06-6f722d1e"
+    },
+    "rationale": "核心 D6 口径维持不变：意图为「被取消的12月05日室友聚餐计划」，e019（本人明确宣布取消+室友确认）、e020（取消提交）、e021（商家取消确认）、e022/e023（退款受理与全额到账）、e024（日历置为已取消）为决定性 supporting；窗口前已付订金的 view_order（e002）与筹备沟通、路线/评价/菜单/合照浏览为历史与弱证据 related_interest；无真实反向冲突，contradicting=0；status=cancelled、purpose=socializing 有直接群聊证据。修正三处：(1) 删除盲标 i003——e030 仅一条本人发起的羽毛球邀约、场地未订、人数待回，属孤立弱信号且为硬负例，不得升格为独立意图（更不得判 planned），恢复 unrelated；(2) e029 麦禾面档双人套餐浏览与已取消聚餐无人员、订单、日期关联（工作日2人散台 vs 周六6人包间，且发生在取消与全额退款之后），按口径B保持 unrelated，并删除盲标据此写出的“取消后仍在同区域浏览其它餐厅”推测性 inferred_fact，仅将歧义记入 unknown_information；(3) 采纳盲标 i002 但回调口径——e006 比价与 e008 详情浏览指向同一具体商品，构成两条一致的独立弱证据簇（非单次孤立信号），可成立 shopping 兴趣意图，status=emerging、supporting 为空；“家用”仅为商品属性，不足以证明使用目的，purpose 由 household 回调为 unknown，confidence=medium。e019 会话快照时间倒置、宿舍人数与星期指代等为文本级瑕疵，不影响关系判定与状态口径，无需重生成。最终 2 个意图、13 条 unrelated，各意图三类事件列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 13,
+      "supporting": 6,
+      "related_interest": 11,
+      "contradicting": 0,
+      "purposes": {
+        "socializing": 1,
+        "unknown": 1
+      },
+      "statuses": {
+        "cancelled": 1,
+        "emerging": 1
+      },
+      "categories": {
+        "social_dining": 1,
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.751
+    }
+  },
+  "blind_relation_agreement": 0.933,
+  "preset_relation_agreement": 0.867,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6034,
+      "completion_tokens": 4641,
+      "total_tokens": 10675,
+      "latency_s": 52.33,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7405,
+      "completion_tokens": 24983,
+      "total_tokens": 32388,
+      "latency_s": 240.18,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13527,
+      "completion_tokens": 20338,
+      "total_tokens": 33865,
+      "latency_s": 184.58,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21081,
+      "completion_tokens": 11712,
+      "total_tokens": 32793,
+      "latency_s": 131.85,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 35698,
+      "completion_tokens": 5949,
+      "total_tokens": 41647,
+      "latency_s": 59.58,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 668.54
+}

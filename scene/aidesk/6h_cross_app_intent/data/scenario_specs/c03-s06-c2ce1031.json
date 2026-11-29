@@ -1,0 +1,69 @@
+{
+  "title": "洗地机订单当日取消并退款",
+  "scenario_category": "shopping",
+  "subscenario": "取消购买",
+  "template_id": "C03-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "家用洗地机（双滚刷款，1899元）"
+    ],
+    "people": [
+      "配偶（家人）",
+      "购物平台客服小周"
+    ],
+    "dates": [
+      "12月04日"
+    ],
+    "other": [
+      "主订单号 SD202612025188",
+      "住宅收货地址（北京朝阳区某小区）",
+      "原定12月04日上午送装一体的配送预约",
+      "退款受理金额1899元",
+      "银行卡尾号6621，扣款356元后余额6207.30元，退款入账1899元后余额8106.30元"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "被取消的家用洗地机购置",
+      "category": "shopping",
+      "purpose": "household",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中对订单 SD202612025188 提交取消申请的操作记录",
+        "im_app 中客服明确答复已同意拦截发货、订单将作废",
+        "payment_app 中1899元退款受理通知（对应同一订单）",
+        "delivery_app 中取消12月04日送装配送预约的操作记录",
+        "mail_app 中平台发来的订单取消确认邮件",
+        "im_app 中家人明确指出家里已有一台、两台没地方放，且该机器是送到家里自用（收货地址为住宅）"
+      ],
+      "optional_evidence": [
+        "原订单创建与支付成功记录（历史证据）",
+        "商品详情页与同类机型的浏览、比较",
+        "向客服发起拦截请求的消息",
+        "取消生效后向家人告知已取消的消息",
+        "view_order 查看订单状态、view_transaction_detail 查看银行流水中的退款入账"
+      ],
+      "unknown_information": [
+        "退款是否已最终到账（仅见受理通知与流水查看，未见银行入账确认回执）",
+        "是否会改买其他型号或改期重新下单",
+        "家中已有那台洗地机的型号与购买时间"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 8,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 8,
+    "contradicting": 1
+  },
+  "time_profile": "16:40–17:40 以历史与弱证据为主：回看数日前的原下单与支付记录、浏览商品详情与同类机型比较；17:45 家人消息点明家里已有一台、两台没地方放且是送到家里自用（确立 household 用途）；18:05 提交取消申请；18:30 物流已揽收通知与拦截结论形成真实冲突（唯一 contradicting）；18:50–19:10 客服同意拦截与退款受理构成决定性证据；19:40 取消12月04日配送预约，20:20 平台取消确认邮件把 cancelled 状态钉死；21:00 之后的事后告知消息与22:00 银行流水查看仅为弱证据，不改变结论。",
+  "variant_note": "与同模板其他样本的差异：商品为家用洗地机而非数码/服饰，取消动因来自家人指出重复购买（household 由住宅收货地址＋家人消息直接支撑），冲突证据选用『已揽收通知』而非官方缺货或降价。按 regeneration_hint 修正噪声：原 e007/e022 同订单号、同金额、同商户且支付先于创建的倒置噪声对已废弃，改为另一商户、另一订单号、金额明显不同的小额家居配件订单，仅保留一条前置时间戳的待支付订单浏览与一条商品详情浏览，全程不出现支付成功事件，不构成任何承诺簇，维持 unrelated 且不得升格为第二意图；银行流水侧余额自洽（扣款356元后6207.30元，退款入账1899元后8106.30元）。e028 的 view_transaction_detail 与取消生效后的事后告知消息按动作类型统一计 related_interest，相关结论只写入 inferred_facts。App 组合为 shopping_app＋im_app＋payment_app＋delivery_app＋mail_app＋banking_app，其中 delivery_app 承担取消预约的反向操作角色，banking_app 仅作弱证据旁证。",
+  "scenario_id": "c03-s06-c2ce1031"
+}

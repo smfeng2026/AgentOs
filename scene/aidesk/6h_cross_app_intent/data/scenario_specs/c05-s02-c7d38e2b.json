@@ -1,0 +1,69 @@
+{
+  "title": "口腔医院复诊挂号与到院准备",
+  "scenario_category": "health_service",
+  "subscenario": "诊疗预约",
+  "template_id": "C05-S02",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [
+      "市口腔医院东院区（北京朝阳区）"
+    ],
+    "products": [
+      "复方氯己定含漱液",
+      "布洛芬缓释胶囊"
+    ],
+    "people": [
+      "牙体牙髓科陈医生",
+      "家人李女士"
+    ],
+    "dates": [
+      "12月15日"
+    ],
+    "other": [
+      "牙体牙髓科复诊号",
+      "根管治疗第二次",
+      "挂号及预交治疗费",
+      "既往病历与影像片"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "东院区牙科复诊就诊安排",
+      "category": "health_service",
+      "purpose": "treatment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 中选定 12月15日上午牙体牙髓科复诊号并生成挂号订单",
+        "payment_app 完成挂号及预交治疗费支付",
+        "hospital_app 收到含就诊日期、时段与院区楼层的预约成功通知",
+        "im_app 中医生助手明确回复本次为根管治疗第二次并确认 12月15日 09:30 到院",
+        "calendar_app 已创建 12月15日上午的到院日程"
+      ],
+      "optional_evidence": [
+        "map_app 查询住处到东院区的早高峰路线与院区停车信息",
+        "pharmacy_app 搜索术后含漱液与止痛药",
+        "health_app 浏览根管治疗后的护理内容",
+        "calendar_app 为就诊日程设置携带病历的提前提醒"
+      ],
+      "unknown_information": [
+        "家人是否最终陪同到院",
+        "本次治疗的总费用与后续还需几次复诊",
+        "是否需要提前空腹或停用某些药物"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "13:05-15:00 仅在 hospital_app 浏览科室出诊表、查看号源详情并比较两个院区/时段，同时在 im_app 与家人商量接送；15:00-16:20 在 calendar_app 查看 12月15日上午是否空档、向医生助手询问治疗次数；决定性证据集中在 16:30-17:20（选定复诊号并下单、支付挂号及预交治疗费、收到预约成功通知、医生助手确认 09:30 到院、创建就诊日程）；18:00-19:05 为到院路线与停车查询、术后用药搜索、护理内容浏览以及携带病历的提醒设置。",
+  "variant_note": "与同模板其他样本相比：城市固定为北京本地就医（无跨城交通与住宿证据），科室选择牙体牙髓科而非体检或皮肤科，因此 purpose 由治疗过程与医生助手确认直接支撑而非体检套餐；App 组合为 hospital_app + payment_app + im_app + calendar_app + map_app + pharmacy_app + health_app，其中 im_app 承担医患确认而非家人闲聊，map_app 只作到院后勤弱证据；证据顺序为‘先比较号源—中段沟通—后段集中支付确认—末段准备’，无反向或取消证据，全部 15 条相关事件按 6 强 / 9 弱划分，另 15 条为程序注入的无关生活噪声。",
+  "scenario_id": "c05-s02-c7d38e2b"
+}

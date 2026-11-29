@@ -1,0 +1,863 @@
+{
+  "sample_id": "c01-s06-75c4df7f",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主线 i001 证据充分且完全符合 D6「完全取消」口径：7 条历史订单查看/攻略/天气/日历/聊天记录为 related_interest，林悦明确无法出行、本人明确敲定放弃、机票取消、退款受理、民宿取消、渡轮退票成功、林悦收尾确认 7 条为 supporting，唯一 contradicting 是民宿「特价房不可取消、房费不退」的真实冲突邮件；purpose=tourism 由年假、休假日历与厦门慢游攻略直接支撑，status=cancelled、confidence=high 恰当，事实与镜像列表一致。盲标新增的 i002–i005 全部建立在 origin=noise 且 hard_negative=true 的 e018/e025/e017/e005 上，按规范 13 难负例不得升格为独立意图，故予以驳回并恢复 unrelated；i004 的「场地费双方分摊」与原文「我原路转回给你」相反，purpose=social、status=planned 亦无证据，i005 的「退费被拒=课包取消」框架与事实（课时仍保留）不符，均不采纳。但本次不能仅以 revise_label 结案：这四条难负例在可观察语义上确实是完整的决定性承诺簇（cancel_order 含退款金额与取消理由、本人明确改约并退款、外部机构明确拒绝通知），其中 e005 与主线冲突证据 e030 近乎同构，若维持「决定性证据却标 unrelated」将违反证据优先原则并使样本在盲标条件下不可学。因此判定 regenerate：保留场景与主线事件，重生成 e005/e017/e018/e025 为弱信号（view_order / browse_guide / query_forecast / 未决询问 / 模糊邀约），删除退款金额、取消成功状态、外部拒绝结论等决定性字段，并避免噪声与主线冲突证据同模板；上述 gold_label 为按规范 13 得到的当前最优标签，供重生成后对齐参考。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n008",
+        "generated:n012",
+        "generated:n013",
+        "generated:n003",
+        "generated:n006",
+        "generated:n014",
+        "generated:n015",
+        "generated:n001",
+        "generated:n009",
+        "generated:n010",
+        "generated:n002",
+        "generated:n004",
+        "generated:n011",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n012",
+        "generated:n001",
+        "generated:n009",
+        "generated:n010",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.987
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "单一意图成立且证据充分：林悦明确无法出行(e018)、本人明确敲定整趟取消不改期(e021)、机票取消(e023)与退款受理(e025)、民宿取消(e027)、渡轮退票成功(e029)、对方收尾确认(e030)构成完全取消口径下的决定性证据，status=cancelled、confidence=high；purpose=tourism 由年假日历(e009)与厦门慢游攻略收藏(e005)直接支撑，非仅靠机票+民宿。原机票/民宿/渡轮订单查看、攻略、天气、日历、历史聊天按历史证据标 related_interest。唯一修正：e017 民宿方『特价房不可取消、房费不退、不支持改期』条款邮件与本人整体退订诉求构成真实反向冲突（并由 e027 房费暂未退回印证），按统一规范第5条应标 contradicting，盲标将其降为 related_interest 不当，已改回并同步镜像列表与 conflicts。其余15条噪声（异地机票/客栈/游船订单、长沙攻略、北京天气、母亲复查日程、未决询问与模糊邀约等）均为无承诺弱信号且与本意图无实体关联，保持 unrelated，不升格为独立意图。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n011",
+        "generated:n013",
+        "generated:n010",
+        "generated:n009",
+        "generated:n012",
+        "generated:n015",
+        "generated:n008",
+        "generated:n007",
+        "generated:n014",
+        "generated:n006",
+        "generated:n003",
+        "generated:n004",
+        "generated:n001",
+        "generated:n005"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n009",
+        "generated:n008",
+        "generated:n007",
+        "generated:n006",
+        "generated:n003",
+        "generated:n004",
+        "generated:n001",
+        "generated:n005"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.844
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "取消12月19—22日与林悦同行的厦门鼓浪屿年假行程并退订机票、民宿、渡轮",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e018",
+          "e021",
+          "e023",
+          "e025",
+          "e027",
+          "e029",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e005",
+          "e009",
+          "e011",
+          "e012",
+          "e017"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "同行人林悦在12月12日11:52明确告知12月19日走不了、厦门这趟去不成，要求不要按两人安排",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "本人12:04向林悦明确敲定：整趟厦门不去且不改期，机票、民宿、渡轮当天全部退掉，年假在家休息",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "北京—厦门往返机票订单HK2026120871432（12月19日去程、12月22日回程，本人+林悦）已取消，并已提交退款申请",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "航空票务平台已受理该机票退款申请，原支付渠道原路退回，手续费按航司退改规则核算",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "厦门环岛路海景民宿订单MS2026120903871（12月19日入住3晚）已取消，但按特价条款房费暂未退回，仅提交协商申请等待住宿方答复",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "鼓浪屿渡轮往返船票订单DL2026121055209（12月20日，2张）退票成功，原路退回原支付账户",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "林悦13:21回复确认机票民宿渡轮均已退订，本次厦门行程搁置，等以后有整块假期再说",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "被取消的原计划是12月19—22日与林悦同赴厦门、鼓浪屿的4天年假休闲慢游（往返机票+3晚海景民宿+20日渡轮均已支付）",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e003",
+              "e009"
+            ]
+          },
+          {
+            "fact": "出行前已完成目的地准备：收藏厦门慢游步行攻略、查询12月19—22日厦门天气、与林悦核对民宿房型与渡轮班次",
+            "source_event_ids": [
+              "e005",
+              "e011",
+              "e012"
+            ]
+          },
+          {
+            "fact": "该民宿为限时特价预付不可取消房型，取消后房费存在无法退回的实际损失风险，与「全部退掉」的预期存在落差",
+            "source_event_ids": [
+              "e017",
+              "e027"
+            ]
+          },
+          {
+            "fact": "本次取消由同行人退出触发，随后本人单方面决定整趟取消而非改期或独自前往",
+            "source_event_ids": [
+              "e018",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "机票退款的实际到账时间与手续费具体金额",
+          "民宿房费协商申请的结果，房费最终能否部分或全额退回",
+          "林悦12月19日无法出行的具体原因",
+          "12月19—22日年假在家休息期间是否会另行安排其他活动",
+          "未来是否重新规划厦门或其他目的地行程，尚无具体时间与承诺"
+        ],
+        "conflicts": [
+          {
+            "description": "本人声称机票、民宿、渡轮「全部退掉」，但民宿特价条款明确不可取消、房费不退，实际取消后房费暂未退回，仅进入协商流程",
+            "event_ids": [
+              "e017",
+              "e021",
+              "e027"
+            ]
+          }
+        ]
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e006",
+      "e007",
+      "e008",
+      "e010",
+      "e013",
+      "e014",
+      "e015",
+      "e016",
+      "e019",
+      "e020",
+      "e022",
+      "e024",
+      "e026",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c01-s06-75c4df7f",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 0.967 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c01-s06-75c4df7f",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "取消12月19—22日与林悦同行的厦门鼓浪屿年假行程并退订机票、民宿、渡轮",
+          "category": "travel",
+          "purpose": "tourism",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e018",
+            "e021",
+            "e023",
+            "e025",
+            "e027",
+            "e029",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e005",
+            "e009",
+            "e011",
+            "e012"
+          ],
+          "contradicting_event_ids": [
+            "e017"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "同行人林悦于12月12日11:52明确告知12月19日走不了、厦门这趟去不成，要求不要按两人安排",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "本人12:04向林悦明确敲定整趟厦门不去且不改期，机票、民宿、渡轮当天全部退掉，年假在家休息",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "北京—厦门往返机票订单HK2026120871432（12月19日去程、12月22日回程，本人+林悦）已取消并提交退款申请",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "航空票务平台已受理该机票退款申请，原支付渠道原路退回，手续费按航司退改规则核算",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "厦门环岛路海景民宿订单MS2026120903871（12月19日入住3晚）已取消，但按特价条款房费暂未退回，仅提交协商申请等待住宿方答复",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "鼓浪屿渡轮往返船票订单DL2026121055209（12月20日，2张）退票成功，原路退回原支付账户",
+              "source_event_ids": [
+                "e029"
+              ]
+            },
+            {
+              "fact": "林悦13:21回复确认机票民宿渡轮均已退订，本次厦门行程搁置，等以后有整块假期再说",
+              "source_event_ids": [
+                "e030"
+              ]
+            },
+            {
+              "fact": "住宿方邮件明确该12月19日特价预付房不可取消、房费不退、不支持改期，与本人整体退订诉求直接冲突",
+              "source_event_ids": [
+                "e017"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "被取消的原计划是12月19—22日与林悦同赴厦门、鼓浪屿的4天年假休闲慢游，往返机票、3晚海景民宿与20日渡轮均已支付",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e003",
+                "e009"
+              ]
+            },
+            {
+              "fact": "出行目的为年假休闲旅游而非公务：年假日历标注慢游不赶景点，并收藏厦门鼓浪屿小店步行攻略",
+              "source_event_ids": [
+                "e005",
+                "e009"
+              ]
+            },
+            {
+              "fact": "出行前已完成目的地准备：收藏慢游攻略、查询12月19—22日厦门天气、与林悦核对民宿房型与渡轮班次",
+              "source_event_ids": [
+                "e005",
+                "e011",
+                "e012"
+              ]
+            },
+            {
+              "fact": "取消后民宿房费存在无法追回的实际损失风险，与「全部退掉」的预期存在落差",
+              "source_event_ids": [
+                "e017",
+                "e027"
+              ]
+            },
+            {
+              "fact": "本次取消由同行人退出触发，本人随后决定整趟取消而非改期或独自前往",
+              "source_event_ids": [
+                "e018",
+                "e021"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "机票退款实际到账时间与手续费具体金额",
+            "民宿房费协商申请结果，最终能否部分或全额退回或改为抵扣",
+            "林悦12月19日无法出行的具体原因",
+            "是否会在春节或其他假期重新安排厦门或同一目的地",
+            "12月19—22日年假在家休息期间是否另行安排其他活动"
+          ],
+          "conflicts": [
+            {
+              "description": "本人决定并声称机票、民宿、渡轮全部退掉，但住宿方条款邮件明确特价房不可取消、房费不退，实际取消后房费暂未退回仅进入协商流程",
+              "event_ids": [
+                "e017",
+                "e021",
+                "e027"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e004",
+        "e006",
+        "e007",
+        "e008",
+        "e010",
+        "e013",
+        "e014",
+        "e015",
+        "e016",
+        "e019",
+        "e020",
+        "e022",
+        "e024",
+        "e026",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s06-75c4df7f"
+    },
+    "rationale": "单一意图成立且证据充分：林悦明确无法出行(e018)、本人明确敲定整趟取消不改期(e021)、机票取消(e023)与退款受理(e025)、民宿取消(e027)、渡轮退票成功(e029)、对方收尾确认(e030)构成完全取消口径下的决定性证据，status=cancelled、confidence=high；purpose=tourism 由年假日历(e009)与厦门慢游攻略收藏(e005)直接支撑，非仅靠机票+民宿。原机票/民宿/渡轮订单查看、攻略、天气、日历、历史聊天按历史证据标 related_interest。唯一修正：e017 民宿方『特价房不可取消、房费不退、不支持改期』条款邮件与本人整体退订诉求构成真实反向冲突（并由 e027 房费暂未退回印证），按统一规范第5条应标 contradicting，盲标将其降为 related_interest 不当，已改回并同步镜像列表与 conflicts。其余15条噪声（异地机票/客栈/游船订单、长沙攻略、北京天气、母亲复查日程、未决询问与模糊邀约等）均为无承诺弱信号且与本意图无实体关联，保持 unrelated，不升格为独立意图。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 7,
+      "related_interest": 7,
+      "contradicting": 1,
+      "purposes": {
+        "tourism": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.844
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5817,
+      "completion_tokens": 4789,
+      "total_tokens": 10606,
+      "latency_s": 56.26,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7166,
+      "completion_tokens": 18189,
+      "total_tokens": 25355,
+      "latency_s": 169.79,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12927,
+      "completion_tokens": 21121,
+      "total_tokens": 34048,
+      "latency_s": 205.15,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10477,
+      "completion_tokens": 6202,
+      "total_tokens": 16679,
+      "latency_s": 74.45,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 32732,
+      "completion_tokens": 5498,
+      "total_tokens": 38230,
+      "latency_s": 42.57,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 548.22
+}

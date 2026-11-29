@@ -1,0 +1,67 @@
+{
+  "title": "评审会取消：多方通知与残留提醒冲突",
+  "scenario_category": "work",
+  "subscenario": "会议取消或变更",
+  "template_id": "C02-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [],
+    "people": [
+      "客户方对接人周琳",
+      "主办方秘书处李老师",
+      "团队同事陈昊",
+      "团队同事苏晴"
+    ],
+    "dates": [
+      "12月15日"
+    ],
+    "other": [
+      "年度合作评审会",
+      "B301会议室",
+      "线上会议房间",
+      "评审议程文档",
+      "参会名单"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "12月15日评审会参会安排撤销",
+      "category": "work",
+      "purpose": "meeting",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "客户方对接人在IM中明确告知12月15日评审会不再举行",
+        "主办方秘书处发来的取消通知邮件（mail_app receive_message）",
+        "日历中12月15日评审会条目被取消（calendar_app update_event 标记取消）",
+        "线上会议房间被撤销（meeting_app cancel）",
+        "B301会议室场地预订被取消（venue_booking_app cancel）",
+        "本人在团队群明确转达该场评审会已取消、无需再准备"
+      ],
+      "optional_evidence": [
+        "窗口前段对旧日程、旧会议详情与议程文档的查看沟通",
+        "群内仍称“照常开”的消息与订阅提醒仍写明12月15日举行，构成与取消状态的真实对立",
+        "窗口末尾本人询问是否会另行改期"
+      ],
+      "unknown_information": [
+        "是否改期到新的日期或改为纯线上形式",
+        "B301场地费用是否退回（窗口内无退款或支付变动记录）",
+        "客户方取消的具体原因与后续替代安排"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 7,
+      "contradicting_event_count": 2
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 7,
+    "contradicting": 2
+  },
+  "time_profile": "11:50–13:40 仅有历史弱信号：查看旧日程、旧线上会议详情、翻议程文档与同事讨论议程分工（related_interest）；14:10–16:30 集中出现六路决定性取消证据，顺序为客户方IM告知→主办方取消邮件→日历条目取消→线上会议撤销→B301场地预订取消→本人向团队群明确转达；16:40–17:40 出现双冲突残留信息（项目群有人称“照常开”、订阅提醒仍写明12月15日举行）以及本人一条询问是否改期的弱信号收尾。所有事件 timestamp 落在 2026-12-11 11:50–17:50 内，正文提到的会议日期一律为未来的12月15日，与 timestamp 自洽。",
+  "variant_note": "与同模板其他样本的差异：取消由客户方IM与主办方邮件双外部来源触发，并串联日历、线上会议、场地预订三类撤销动作，共六路 supporting；冲突设计保留两条真实对立信息（群内“照常开”＋订阅提醒仍称12月15日举行），但按 regeneration_hint 删除订阅提醒中的 sync_status 等解释性字段，改由提醒正文直接声称会议仍按12月15日举行，让冲突需靠证据本身判断。噪声池全部降级为弱形态：场地订单仅 view_order、会议详情仅 view_detail、日程仅 view_schedule、用车与聚餐方案仅 browse_content/compare，去掉退款、通知报名人、删除并通知参与人、本人敲定七座车等决定性强承诺动作，避免噪声天然构成独立意图；同时不再出现单条菜单商量或被动推送式的可推测关联，保证 unrelated 保持 15 条、gold 仅 1 个意图。App 组合以 im_app / mail_app / calendar_app / meeting_app / venue_booking_app 为主，场地与用车类 App 在本样本只承担历史查看角色。",
+  "scenario_id": "c02-s06-ef3050f0"
+}

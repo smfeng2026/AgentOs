@@ -1,0 +1,874 @@
+{
+  "sample_id": "c04-s06-6a864f95",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "i001 的取消口径双方一致且正确：e021/e023/e025/e026/e027 为取消与退款的决定性证据（supporting），原订座 e001、原定金支付 e003、路线 e004、评价 e006、群内锅底/人数/到店讨论 e009/e013/e015、菜单 e017、原日程查看 e018 均为历史弱证据（related_interest），status=cancelled、purpose=socializing、confidence=high 成立。但预设的唯一 contradicting e030 不成立：周琳文本明确承认「包间退了」，只是发起一次新的模糊邀约，与 e025 取消成功、e026 退款到账不存在事实冲突，按规范应判 related_interest；因此本样本没有任何真实反向证据，D6_conflict_state_change 的冲突设计在事件层面落空，无法靠改标修复。其次噪声设计过强且自相矛盾：hard_negative 的 e008（取消成功）+e014（已预订订单）与 e029（退款已到账）+e002（支付成功出库）各自构成完整承诺级证据簇，按口径不得升格为意图，但事件语义又足以读出独立意图，形成不可判定的口径冲突；e008(14:50 取消成功) 与 e014(15:30 仍显示已预订) 时间线倒置，属数据缺陷。非 hard_negative 的 e020 为经协商确立的改期日程，与 e016 旧安排构成真实独立证据簇，按真实语义暂补为背景意图 i002（e020 supporting、e016 contradicting），但其 update_note「周四」与 12月18日 实际星期不符，需修正。综上需重生成：把 e030 改写为与 e025/e026 直接矛盾的冲突信息（如商家称包间未退成功、周六照常留位），将 e008/e029 降级为纯查看类弱信号并去掉取消成功/退款到账字段，修正 e008/e014 时序与 e020 星期表述，同时弱化或明确定位 e016/e020 背景链。此处给出的 gold_label 为按现有证据可得到的最一致修正版，仅作重生成参照。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n003",
+        "generated:n006",
+        "generated:n009",
+        "generated:n008",
+        "generated:n014",
+        "generated:n015",
+        "generated:n001",
+        "generated:n007",
+        "generated:n012",
+        "generated:n011",
+        "generated:n005",
+        "generated:n004",
+        "generated:n013",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n006",
+        "generated:n009",
+        "generated:n008",
+        "generated:n010"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.982
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "单一意图成立：取消12月12日望京蜀香居松竹厅包间老同学聚餐并退订，D6 口径正确（取消申请、取消成功回执、退款到账、组织者宣布取消与本人明确确认均为 supporting；原订座/定金账单/路线/评价/菜单/群内筹备讨论/原日程为历史弱证据 related_interest；商家客服与预订部两条「取消未生效、照常留位」为真实事实冲突，标 contradicting）。唯一修正：e030 周琳「这次先算了，等大家松快再约，日子和店到时候再说」属无日期无承诺的模糊邀约，按统一规范应为 related_interest 而非 supporting，相应事实从 confirmed_facts 移入 inferred_facts。噪声事件（异地餐厅订单、异品类商家消息、燃气缴费、家电清洗评价、中关村粥铺/汽修路线、宽带安装日程等）缺乏与本意图的实体或地点关联，保持 unrelated 并记入 unknown_information。修正后 supporting 5 / related_interest 8 / contradicting 2 / unrelated 15，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n007",
+        "generated:n003",
+        "generated:n010",
+        "generated:n011",
+        "generated:n005",
+        "generated:n015",
+        "generated:n001",
+        "generated:n012",
+        "generated:n002",
+        "generated:n008",
+        "generated:n006",
+        "generated:n009",
+        "generated:n013",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n003",
+        "generated:n010",
+        "generated:n011",
+        "generated:n005",
+        "generated:n001",
+        "generated:n002",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.837
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "取消12月12日老同学蜀香居火锅聚餐并退掉松竹厅包间订座",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014",
+          "e015",
+          "e016",
+          "e018",
+          "e019",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e005",
+          "e006",
+          "e008",
+          "e009",
+          "e012"
+        ],
+        "contradicting_event_ids": [
+          "e022",
+          "e028"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "李哲在「老同学小群」宣布12月12日周六的火锅聚餐不办了，并表示会去退掉松竹厅包间",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "用户提交了蜀香居火锅望京店松竹厅包间订座取消申请（订单号SXJ2026120900871），取消原因为聚餐不再举行，200元定金原路退回",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "商家发出「包间订座取消成功通知」（取消单号QX20261209153612），确认取消原订单SXJ2026120900871并退款200元",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "200元退款已到账储蓄卡尾号4417，退款单号TK20261209160433，关联取消单QX20261209153612",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "用户在群内明确告知包间已退、商家给了取消单号、200元定金已回卡，12月12日大家不用过去",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "周琳在群内确认本次聚餐作罢，之后再约的时间与餐厅均未确定",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "商家客服随后称后台核对显示松竹厅包间取消未生效，12月12日18:30仍保留包间并要求按时到店",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "预订部邮件通知取消审核未通过，预订单仍有效，12月12日18:30松竹厅照常保留，已付定金按到店消费抵扣",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "被取消的原安排是12月12日周六18:30在蜀香居火锅望京店松竹厅包间的8人老同学聚餐，已预付200元定金",
+            "source_event_ids": [
+              "e001",
+              "e004",
+              "e009",
+              "e012"
+            ]
+          },
+          {
+            "fact": "用户曾为该聚餐规划12月12日17:50从望京西园三区出发、地铁+步行约22分钟到店",
+            "source_event_ids": [
+              "e005",
+              "e001"
+            ]
+          },
+          {
+            "fact": "取消前用户围绕包间隔音、鸳鸯锅底与八人套餐做过查看与比较，属于聚餐筹备的历史兴趣证据",
+            "source_event_ids": [
+              "e006",
+              "e008",
+              "e009"
+            ]
+          },
+          {
+            "fact": "聚餐在参与者层面已一致取消，但商家侧订座状态与定金处理与取消结果存在未解决的冲突",
+            "source_event_ids": [
+              "e016",
+              "e018",
+              "e019",
+              "e022",
+              "e028",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "商家两次告知取消未生效后，包间订座最终是否被撤销、已到账的200元退款是否会被追回",
+          "用户是否针对取消审核未通过再次与商家交涉、申诉或到店处理",
+          "老同学后续是否重新约定聚餐日期与餐厅（目前仅有模糊表述）",
+          "e020 上海静安西湖春天菜馆4人订座、e003 宽带上门安装日程等事件与本人其他计划的关系缺乏可观察关联证据"
+        ],
+        "conflicts": [
+          {
+            "description": "商家取消成功通知与退款到账（确认取消）与随后商家客服「取消未生效、照常留位」及预订部「取消审核未通过、订单仍有效」的邮件相互矛盾，订座与定金状态未最终一致",
+            "event_ids": [
+              "e016",
+              "e018",
+              "e019",
+              "e022",
+              "e028"
+            ]
+          }
+        ]
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e003",
+      "e007",
+      "e010",
+      "e011",
+      "e013",
+      "e017",
+      "e020",
+      "e021",
+      "e023",
+      "e024",
+      "e025",
+      "e026",
+      "e027",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c04-s06-6a864f95",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 0.967 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c04-s06-6a864f95",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "取消12月12日老同学蜀香居火锅聚餐并退掉松竹厅包间订座",
+          "category": "social_dining",
+          "purpose": "socializing",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e014",
+            "e015",
+            "e016",
+            "e018",
+            "e019"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e005",
+            "e006",
+            "e008",
+            "e009",
+            "e012",
+            "e030"
+          ],
+          "contradicting_event_ids": [
+            "e022",
+            "e028"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "组织者李哲在「老同学小群」明确宣布12月12日周六的火锅聚餐不办了，并表示会去退掉松竹厅包间",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "本人提交蜀香居火锅望京店松竹厅包间订座取消申请（订单号SXJ2026120900871），取消原因为聚餐不再举行，200元定金原路退回",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "商家发出「包间订座取消成功通知」（取消单号QX20261209153612），确认取消原订单SXJ2026120900871并退款200元",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "200元退款已到账储蓄卡尾号4417，退款单号TK20261209160433，关联取消单QX20261209153612",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "本人在群内明确告知包间已退、商家给了取消单号、200元定金已回卡，12月12日大家不用过去",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "商家客服随后称后台核对显示松竹厅包间取消未生效，12月12日18:30仍保留包间并要求按时到店",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "预订部邮件通知取消审核未通过，预订单仍有效，12月12日18:30松竹厅照常保留，已付定金按到店消费抵扣",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "被取消的原安排是12月12日周六18:30在蜀香居火锅望京店松竹厅包间的8人老同学聚餐，已预付200元定金",
+              "source_event_ids": [
+                "e001",
+                "e004",
+                "e009",
+                "e012"
+              ]
+            },
+            {
+              "fact": "本人曾为该聚餐规划12月12日17:50从望京西园三区出发、地铁+步行约22分钟到店",
+              "source_event_ids": [
+                "e005",
+                "e001"
+              ]
+            },
+            {
+              "fact": "取消前本人围绕包间隔音、鸳鸯锅底与八人套餐做过查看与比较，属于聚餐筹备的历史兴趣证据",
+              "source_event_ids": [
+                "e006",
+                "e008",
+                "e009"
+              ]
+            },
+            {
+              "fact": "聚餐在参与者层面已一致作罢，周琳仅提出无日期、无餐厅的模糊重聚意向，未形成新的承诺",
+              "source_event_ids": [
+                "e014",
+                "e019",
+                "e030"
+              ]
+            },
+            {
+              "fact": "参与者侧取消口径一致，但商家侧订座状态与定金处理与取消结果存在未解决的冲突",
+              "source_event_ids": [
+                "e016",
+                "e018",
+                "e019",
+                "e022",
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "商家两次告知取消未生效后，包间订座最终是否被撤销、已到账的200元退款是否会被追回",
+            "本人是否针对取消审核未通过再次与商家交涉、申诉或到店处理",
+            "老同学后续是否重新约定聚餐日期与餐厅（目前仅有模糊表述）",
+            "e020 上海静安西湖春天菜馆4人订座、e003 望京家中宽带上门安装日程等事件与本人其他计划缺乏可观察的实体或地点关联，无法判定与本意图的关系"
+          ],
+          "conflicts": [
+            {
+              "description": "商家取消成功通知与退款到账（确认取消）与随后商家客服「取消未生效、照常留位」及预订部「取消审核未通过、订单仍有效」的邮件相互矛盾，订座与定金状态未最终一致",
+              "event_ids": [
+                "e016",
+                "e018",
+                "e019",
+                "e022",
+                "e028"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e007",
+        "e010",
+        "e011",
+        "e013",
+        "e017",
+        "e020",
+        "e021",
+        "e023",
+        "e024",
+        "e025",
+        "e026",
+        "e027",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s06-6a864f95"
+    },
+    "rationale": "单一意图成立：取消12月12日望京蜀香居松竹厅包间老同学聚餐并退订，D6 口径正确（取消申请、取消成功回执、退款到账、组织者宣布取消与本人明确确认均为 supporting；原订座/定金账单/路线/评价/菜单/群内筹备讨论/原日程为历史弱证据 related_interest；商家客服与预订部两条「取消未生效、照常留位」为真实事实冲突，标 contradicting）。唯一修正：e030 周琳「这次先算了，等大家松快再约，日子和店到时候再说」属无日期无承诺的模糊邀约，按统一规范应为 related_interest 而非 supporting，相应事实从 confirmed_facts 移入 inferred_facts。噪声事件（异地餐厅订单、异品类商家消息、燃气缴费、家电清洗评价、中关村粥铺/汽修路线、宽带安装日程等）缺乏与本意图的实体或地点关联，保持 unrelated 并记入 unknown_information。修正后 supporting 5 / related_interest 8 / contradicting 2 / unrelated 15，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 8,
+      "contradicting": 2,
+      "purposes": {
+        "socializing": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.837
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5900,
+      "completion_tokens": 5421,
+      "total_tokens": 11321,
+      "latency_s": 58.19,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7140,
+      "completion_tokens": 21590,
+      "total_tokens": 28730,
+      "latency_s": 195.03,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13092,
+      "completion_tokens": 15075,
+      "total_tokens": 28167,
+      "latency_s": 146.8,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10182,
+      "completion_tokens": 8420,
+      "total_tokens": 18602,
+      "latency_s": 87.19,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 33416,
+      "completion_tokens": 7019,
+      "total_tokens": 40435,
+      "latency_s": 65.08,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 552.32
+}

@@ -1,0 +1,996 @@
+{
+  "sample_id": "c01-s03-44726d57",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 维持盲标与 Gold 一致的判定：e013 机票支付、e015 酒店预订确认、e016 已创建出发日程、e020 门票支付、e023 对方明确确认共 5 条决定性证据，status=confirmed；tourism 由观鸥攻略浏览/石林攻略收藏与景点门票支付直接支撑，非仅靠机票+酒店；search/compare/view_guide/save_guide/send_message 邀约/路线/天气/view_bill（e029 虽显示已入账仍按动作类型降为弱证据）共 10 条 related_interest，无反向证据。删除无证据锚点的『大理/九乡延伸』unknown 项，改用返程购票、石林交通、12月28日安排等有锚点未知项；并在 inferred_facts 中显式记录 13:05/13:41 的两人预留早于 14:57 对方确认，避免早期事件证据强度被误读。关于 e009：它是 calendar_app create_event 级别的已创建日程（含时间、地点、参与人、提醒与就诊备注），按统一口径属决定性证据，并与 e026（1月8—10日东直门医院周边住宿比较，地点实体与时间窗直接对应）构成独立于昆明行程的证据簇。证据优先于场景规划，不能把真实的已确认安排强判 unrelated，故承认 i002（health_service/treatment/planned/medium：有日程安排但无挂号或缴费确认），e009=supporting、e026=related_interest，样本按双意图发布，无需重生成。关于 e014：仅 1 条本人发起的羽毛球邀约，无对方回复、无订场、与任何意图无共享实体，属孤立弱信号且为 hard_negative，不得升格意图，删除盲标 i003 并改判 unrelated。其余噪声（哈尔滨/婺源攻略、深圳与成都异地机票、耳机比价、宽带账单、猫粮快递、建材市场路线、北京天气、本地新闻、健身打卡、通勤音乐）与当前两个意图均无实体或品类关联，保持 unrelated。最终 2 个意图、13 条 unrelated，三类事件列表与 event_labels 完全互为镜像，计数如实。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15",
+        "hard-negative noise labeled non-unrelated (caliber D): ['e009', 'e026']"
+      ],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n004",
+        "generated:n001",
+        "generated:n002",
+        "generated:n007",
+        "generated:n014",
+        "generated:n006",
+        "generated:n005",
+        "generated:n009",
+        "generated:n010",
+        "generated:n008",
+        "generated:n012",
+        "generated:n013",
+        "generated:n003",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n001",
+        "generated:n007",
+        "generated:n006",
+        "generated:n008",
+        "generated:n003"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.893
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26—29日与小林同游昆明（观鸥+石林）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e013",
+          "e015",
+          "e016",
+          "e020",
+          "e023"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e006",
+          "e008",
+          "e010",
+          "e012",
+          "e025",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已支付12月26日北京大兴→昆明长水 MU5714 单程经济舱机票，08:35起飞、12:05落地，乘机人为本人，金额869元，支付成功",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "昆明翠湖北岸精品酒店湖景大床房预订确认，12月26日入住、12月29日退房共3晚，入住2人含双早，总额1260元",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "已支付12月27日石林风景区成人票2张，共350元，身份证直接入园",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "小林明确回复那几天有空、确认同行，并约定26日06:30在大兴机场出发层四号门碰面",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "已创建12月26日06:10—12:05「出发赴昆明」日程，参与人为本人与小林，地点北京大兴机场出发层，备注落地后打车去翠湖酒店",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "行程为12月26日至29日的昆明冬季休闲游，主题包括滇池观鸥、翠湖市区慢游与石林一日往返",
+            "source_event_ids": [
+              "e008",
+              "e010",
+              "e015",
+              "e020"
+            ]
+          },
+          {
+            "fact": "出行前先按价格从低到高搜索并跨平台比价，最终成交价869元与比价最低价一致，属价格敏感型选择",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e013",
+              "e029"
+            ]
+          },
+          {
+            "fact": "住宿范围锁定翠湖公园周边、含早餐且可免费取消的房型，最终选定湖景大床房",
+            "source_event_ids": [
+              "e006",
+              "e015"
+            ]
+          },
+          {
+            "fact": "返程为12月29日昆明→北京、2人同行，目前仅停留在搜索比价阶段，未见支付",
+            "source_event_ids": [
+              "e025",
+              "e015",
+              "e023"
+            ]
+          },
+          {
+            "fact": "12月27日石林当天计划07:30从翠湖酒店出发、驾车约86公里1小时35分钟抵达",
+            "source_event_ids": [
+              "e027",
+              "e020"
+            ]
+          },
+          {
+            "fact": "出行前查看昆明12月26—29日天气（4℃—17℃、早晚需羽绒）以准备衣物",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "由本人发起邀约并附航班比价截图，小林接受后形成两人同行安排",
+            "source_event_ids": [
+              "e012",
+              "e023",
+              "e015"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "返程（12月29日昆明→北京）机票是否已购买、具体航班与价格",
+          "小林的机票由谁购买、是否已出票",
+          "石林往返的交通方式（自驾/租车/包车/班车）是否已落实",
+          "12月28日的具体安排",
+          "12月29日退房后至返程航班之间的行程与接送安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "1月9日陪母亲东直门医院口腔科复诊",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e009"
+        ],
+        "related_interest_event_ids": [
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建1月9日08:40—11:00「陪母亲口腔科复诊」日程，地点东直门医院门诊三楼，参与人本人与母亲，提前1天提醒，备注带上次片子和病历本、先缴费再取号",
+            "source_event_ids": [
+              "e009"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "围绕该次复诊在比较1月8日至10日东直门医院周边2晚住宿（标准双床房/家庭房，含早餐、可加床）",
+            "source_event_ids": [
+              "e026",
+              "e009"
+            ]
+          },
+          {
+            "fact": "本次为既往就诊后的复查，需携带上次影像与病历资料",
+            "source_event_ids": [
+              "e009"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "医院号源是否已预约/挂号成功",
+          "医院周边酒店是否已预订、由谁入住",
+          "母亲是否需从外地来京因而产生住宿需求",
+          "复诊的具体项目与后续治疗安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "邀约老周周五晚打羽毛球",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e014"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人向老周发起周五下班后20:00体育馆羽毛球的邀约，并附场馆空场截图，尚未见对方回复或订场",
+            "source_event_ids": [
+              "e014"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "老周是否接受邀约",
+          "具体是哪个周五、场馆名称与地址",
+          "场地是否已预订或付费"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e005",
+      "e007",
+      "e011",
+      "e017",
+      "e018",
+      "e019",
+      "e021",
+      "e022",
+      "e024",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c01-s03-44726d57",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_forms_independent_commitment_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e009",
+          "e026"
+        ],
+        "description": "注入噪声 e009（hard_negative=true，calendar_app create_event「陪母亲口腔科复诊」1月9日 08:40—11:00，含地点、参与人、提前1天提醒、就诊备注）按统一口径属于『已创建的日程』这一决定性证据，且与 e026（1月8—10日东直门医院周边酒店房型比较）构成语义自洽的独立证据簇。这不是表层相似的难负例，而是一个真实的第二承诺型意图。盲标据此新建 i002（health_service/planned）并把 e026 归入其 related_interest，是可观察证据支持的自然读法；而 Gold 仍宣称单意图、把 e009/e026 判为 unrelated，与证据原则冲突。当前状态下 Gold 与盲标必然分歧，样本无法作为单意图 D2 样本使用。",
+        "suggested_action": "交裁决器二选一：(a) 承认 i002 为真实第二意图，同步修订 scenario_spec 的 intents/related_event_budget 与 global_observations，按多意图样本发布；或 (b) 重新生成该条噪声，将 e009 降级为弱信号（如 view_schedule 查看既有日程、浏览口腔复查科普），并让 e026 与之脱钩，恢复单意图结构。禁止直接丢弃样本，也禁止在保留 create_event 的同时强行判 unrelated。"
+      },
+      {
+        "issue_type": "isolated_weak_signal_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e014"
+        ],
+        "description": "盲标把 e014（向老周发起周五羽毛球邀约，im send_message，hard_negative=true）升格为独立意图 i003（fitness/social/considering/low），其 supporting 为空、仅 1 条 related_interest。按口径 A，发起邀约属弱证据；按口径 D 与意图粒度规则，单次孤立弱信号不得升格为独立意图，hard_negative 更不得升格。该邀约与 i001 无任何共享实体或证据簇，正确标签应为 unrelated。此错误还导致 global_observations.intent_count=3、unrelated_event_count=12 与真实结构不符。",
+        "suggested_action": "删除 i003，将 e014 改判 unrelated（intent_ids 置空），并同步修正 unrelated_event_ids 与 global_observations 计数；不得为凑多意图分布保留该意图。"
+      },
+      {
+        "issue_type": "commitment_written_before_counterparty_confirmation",
+        "severity": "low",
+        "event_ids": [
+          "e015",
+          "e016",
+          "e023"
+        ],
+        "description": "e015（13:05 酒店 guest_count=2人、含双早）与 e016（13:41 日程 attendees=本人、小林）均把尚未答复的小林写成已定同行/入住人，而小林的明确确认 e023 发生在 14:57。虽可解释为『先按两人预留、后获确认』，但与 variant_note 强调的『末段才收到同伴确认』顺序叠加后，会让标注者误以为 13:05—13:41 已存在对方确认，从而错误提高早期事件的证据强度。",
+        "suggested_action": "保留事件但弱化措辞（如酒店 guest_count 改为『2人（待同伴确认）』、日程 attendees 改为『本人；小林待确认』），或将 e023 的确认时间前移至 e015 之前，避免承诺顺序歧义。"
+      },
+      {
+        "issue_type": "unanchored_unknown_and_ungrounded_key_entity",
+        "severity": "low",
+        "event_ids": [
+          "e008",
+          "e010",
+          "e025"
+        ],
+        "description": "scenario_spec.key_entities.other 列出『九乡溶洞』，但全部 30 条事件中无任何九乡/大理相关搜索、浏览或攻略信号；Gold 的 unknown_information『是否在昆明之后延伸去大理或九乡』因此没有任何证据锚点，属于凭场景设定臆造的重要未知项，违反『unknown_information 记录证据无法回答的重要问题，不得用推测填补』。",
+        "suggested_action": "删除该 unknown 项（盲标已用返程购票、石林交通、12月28日安排等有锚点的未知项替代），或补一条自然的九乡攻略浏览弱信号后再保留；同时清理 key_entities 中未落地的实体。"
+      },
+      {
+        "issue_type": "noise_field_temporal_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e002"
+        ],
+        "description": "e002 事件时间为 12月17日 10:16，但账单 bill_date=12月19日、bill_status=待扣款。虽可用『未来待扣账单』解释，字段组合仍偏离真实 payment_app 账单查看的常见形态，属可避免的噪声瑕疵（不影响 unrelated 判定）。",
+        "suggested_action": "将 bill_date 改为不晚于事件时间的已出账日期，或明确字段语义为『下期应扣日期』，保持噪声事件的自然业务逻辑。"
+      }
+    ],
+    "summary": "i001 主意图本身质量合格：5 条 supporting（机票支付 e013、酒店预订确认 e015、日程创建 e016、门票支付 e020、对方明确确认 e023）与 10 条弱证据划分完全符合口径 A/E，purpose=tourism 有观鸥攻略收藏与景点门票支付等直接证据，confirmed 判定正确，view_bill/view_order 类已正确降为 related_interest，盲标与 Gold 在 i001 上零分歧。阻断问题集中在噪声与意图粒度：注入的 e009 是『已创建日程』级别的强承诺并与 e026 构成独立证据簇，实质上制造了 Gold 未承认的第二意图（需裁决器改标或重生成噪声）；盲标又把孤立弱邀约 e014 违规升格为 i003，导致意图数与 unrelated 计数失真。另有三处低危瑕疵（承诺早于对方确认、无锚点的 unknown 与未落地关键实体、噪声账单时间字段）。存在 high 问题，判定不通过。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s03-44726d57",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26—29日与小林同游昆明（观鸥+石林）",
+          "category": "travel",
+          "purpose": "tourism",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e013",
+            "e015",
+            "e016",
+            "e020",
+            "e023"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e006",
+            "e008",
+            "e010",
+            "e012",
+            "e025",
+            "e027",
+            "e028",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已支付12月26日北京大兴→昆明长水 MU5714 单程经济舱机票，08:35起飞、12:05落地，乘机人为本人，金额869元，支付成功",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "昆明翠湖北岸精品酒店湖景大床房预订确认，12月26日入住、12月29日退房共3晚，登记入住2人含双早，总额1260元",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "已支付12月27日石林风景区成人票2张，共350元，身份证直接入园",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "小林明确回复那几天有空、确认同行，并约定26日06:30在大兴机场出发层四号门碰面",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "已创建12月26日06:10—12:05「出发赴昆明」日程，参与人填写为本人与小林，地点北京大兴机场出发层，备注落地后打车去翠湖酒店",
+              "source_event_ids": [
+                "e016"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "行程为12月26日至29日的昆明冬季休闲观光游，主题包括滇池观鸥、翠湖市区慢游与石林一日往返，旅游属性由攻略浏览收藏与景点门票支付共同支撑",
+              "source_event_ids": [
+                "e008",
+                "e010",
+                "e015",
+                "e020"
+              ]
+            },
+            {
+              "fact": "出行前按价格从低到高搜索并跨平台比价，最终成交价869元与比价最低价一致，属价格敏感型选择",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e013",
+                "e029"
+              ]
+            },
+            {
+              "fact": "住宿范围锁定翠湖公园周边、含早餐且可免费取消的房型，最终选定湖景大床房",
+              "source_event_ids": [
+                "e006",
+                "e015"
+              ]
+            },
+            {
+              "fact": "返程方向为12月29日昆明→北京、2人，目前仅停留在搜索比价阶段，未见支付或出票",
+              "source_event_ids": [
+                "e025",
+                "e015",
+                "e023"
+              ]
+            },
+            {
+              "fact": "12月27日石林当天计划07:30从翠湖酒店出发、驾车约86公里1小时35分钟抵达",
+              "source_event_ids": [
+                "e027",
+                "e020"
+              ]
+            },
+            {
+              "fact": "出行前查看昆明12月26—29日天气（4℃—17℃、早晚需羽绒）以准备衣物",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "由本人发起邀约并附航班比价截图；13:05酒店按2人预留、13:41日程写入小林属先行安排，对方明确确认发生在14:57",
+              "source_event_ids": [
+                "e012",
+                "e015",
+                "e016",
+                "e023"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "返程（12月29日昆明→北京）机票是否已购买、具体航班与价格",
+            "小林的机票由谁购买、是否已出票",
+            "石林往返的交通方式（自驾/租车/包车/班车）是否已落实",
+            "12月28日的具体安排",
+            "12月29日退房后至返程航班之间的行程与接送安排",
+            "除小林外是否还有其他同行人"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "1月9日陪母亲东直门医院口腔科复诊",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "planned",
+          "confidence_level": "medium",
+          "supporting_event_ids": [
+            "e009"
+          ],
+          "related_interest_event_ids": [
+            "e026"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建1月9日08:40—11:00「陪母亲口腔科复诊」日程，地点东直门医院门诊三楼，参与人本人与母亲，提前1天提醒，备注带上次片子和病历本、先缴费再取号",
+              "source_event_ids": [
+                "e009"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "围绕该次复诊在比较1月8日至10日东直门医院周边2晚住宿（标准双床房/家庭房，含早餐、可加床），与复诊地点和时间窗直接对应",
+              "source_event_ids": [
+                "e026",
+                "e009"
+              ]
+            },
+            {
+              "fact": "本次为既往就诊后的复查，需携带上次影像与病历资料，尚未见挂号或缴费成功记录",
+              "source_event_ids": [
+                "e009"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "医院号源是否已预约/挂号成功",
+            "医院周边酒店是否已预订、由谁入住",
+            "母亲是否需从外地来京因而产生住宿需求",
+            "复诊的具体项目与后续治疗安排"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "supporting",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e005",
+        "e007",
+        "e011",
+        "e014",
+        "e017",
+        "e018",
+        "e019",
+        "e021",
+        "e022",
+        "e024",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c01-s03-44726d57"
+    },
+    "rationale": "i001 维持盲标与 Gold 一致的判定：e013 机票支付、e015 酒店预订确认、e016 已创建出发日程、e020 门票支付、e023 对方明确确认共 5 条决定性证据，status=confirmed；tourism 由观鸥攻略浏览/石林攻略收藏与景点门票支付直接支撑，非仅靠机票+酒店；search/compare/view_guide/save_guide/send_message 邀约/路线/天气/view_bill（e029 虽显示已入账仍按动作类型降为弱证据）共 10 条 related_interest，无反向证据。删除无证据锚点的『大理/九乡延伸』unknown 项，改用返程购票、石林交通、12月28日安排等有锚点未知项；并在 inferred_facts 中显式记录 13:05/13:41 的两人预留早于 14:57 对方确认，避免早期事件证据强度被误读。关于 e009：它是 calendar_app create_event 级别的已创建日程（含时间、地点、参与人、提醒与就诊备注），按统一口径属决定性证据，并与 e026（1月8—10日东直门医院周边住宿比较，地点实体与时间窗直接对应）构成独立于昆明行程的证据簇。证据优先于场景规划，不能把真实的已确认安排强判 unrelated，故承认 i002（health_service/treatment/planned/medium：有日程安排但无挂号或缴费确认），e009=supporting、e026=related_interest，样本按双意图发布，无需重生成。关于 e014：仅 1 条本人发起的羽毛球邀约，无对方回复、无订场、与任何意图无共享实体，属孤立弱信号且为 hard_negative，不得升格意图，删除盲标 i003 并改判 unrelated。其余噪声（哈尔滨/婺源攻略、深圳与成都异地机票、耳机比价、宽带账单、猫粮快递、建材市场路线、北京天气、本地新闻、健身打卡、通勤音乐）与当前两个意图均无实体或品类关联，保持 unrelated。最终 2 个意图、13 条 unrelated，三类事件列表与 event_labels 完全互为镜像，计数如实。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15",
+      "hard-negative noise labeled non-unrelated (caliber D): ['e009', 'e026']"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 13,
+      "supporting": 6,
+      "related_interest": 11,
+      "contradicting": 0,
+      "purposes": {
+        "tourism": 1,
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1,
+        "planned": 1
+      },
+      "categories": {
+        "travel": 1,
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.893
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.9,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2673,
+      "completion_tokens": 1846,
+      "total_tokens": 4519,
+      "latency_s": 21.4,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3222,
+      "completion_tokens": 8861,
+      "total_tokens": 12083,
+      "latency_s": 80.85,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6466,
+      "completion_tokens": 6176,
+      "total_tokens": 12642,
+      "latency_s": 61.51,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10191,
+      "completion_tokens": 4705,
+      "total_tokens": 14896,
+      "latency_s": 54.57,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17068,
+      "completion_tokens": 4905,
+      "total_tokens": 21973,
+      "latency_s": 40.11,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 258.44
+}

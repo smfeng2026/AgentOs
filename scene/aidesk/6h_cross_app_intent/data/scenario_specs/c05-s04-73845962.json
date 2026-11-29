@@ -1,0 +1,70 @@
+{
+  "title": "根管复诊预约落定",
+  "scenario_category": "health_service",
+  "subscenario": "口腔护理",
+  "template_id": "C05-S04",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "右侧后牙根管第二次处理",
+      "术后止痛布洛芬缓释胶囊",
+      "抗敏感牙膏"
+    ],
+    "people": [
+      "口腔门诊部前台李护士",
+      "主诊陈医生"
+    ],
+    "dates": [
+      "12月15日"
+    ],
+    "other": [
+      "海淀区某口腔门诊部",
+      "首次根管处理后的复诊单",
+      "地铁10号线换步行到院路线"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "右侧后牙根管复诊处理预约",
+      "category": "health_service",
+      "purpose": "treatment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "在 clinic_app 提交 12月15日 上午『右侧后牙根管第二次处理』预约并显示受理成功",
+        "payment_app 中该门诊部预约定金支付成功凭证（交易时间与事件时间一致）",
+        "im_app 中前台李护士明确回复已锁定 12月15日 上午号位、主诊陈医生",
+        "mail_app 收到门诊部发来的预约确认函（含项目名、到院时间、术前提示）",
+        "calendar_app 已创建 12月15日 到院复诊日程并设置提前提醒"
+      ],
+      "optional_evidence": [
+        "pharmacy_app 收藏布洛芬缓释胶囊并备注『根管术后止痛备用』",
+        "map_app 试算住处到门诊部的公共交通路线与耗时",
+        "clinic_app 查看该门诊部可约时段与陈医生出诊安排",
+        "im_app 询问 12月15日 上午是否还有号源",
+        "health_app 查看首次根管处理后的复诊提示与就诊记录",
+        "review_app 浏览该门诊部根管治疗相关评价"
+      ],
+      "unknown_information": [
+        "本次根管处理的总费用及医保报销比例",
+        "疗程结束后是否需要做牙冠修复",
+        "是否有人陪同到院",
+        "术后止痛药最终是否会购买（仅有收藏与备注）"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 10,
+    "contradicting": 0
+  },
+  "time_profile": "15:40–20:40 为弱证据区：health_app 复诊提示回看、clinic_app 门诊部与医生信息浏览、可约时段查看、review_app 评价浏览、im_app 号源询问与前台答复、map_app 路线试算、pharmacy_app 术后止痛药收藏（带牙科备注）、shopping_app 抗敏感牙膏比较，均为查询/浏览/沟通类；20:55–21:35 为决定性证据区，依次出现预约提交受理、定金支付成功、前台明确确认号位、门诊部确认邮件、到院日程创建，五条强证据集中在窗口最后 45 分钟且相互印证。所有支付类事件的 transaction_time 与事件时间严格一致；不涉及外卖配送等跨小时时效字段。",
+  "variant_note": "与同模板其他样本的差异：(1) 实体锚定在『右侧后牙根管第二次处理』这一具体治疗项目，purpose=treatment 由项目名与术前提示直接支撑，而非仅靠诊所名推断；(2) App 组合为 clinic_app + payment_app + im_app + mail_app + calendar_app 五类融合，弱证据侧加入 health_app / review_app / pharmacy_app / map_app，pharmacy_app 在本样本承担术后备药角色而非独立购药意图；(3) 依据 regeneration_hint 在事件层修复：所有 15 条无关噪声一律降级为无承诺弱信号（仅 browse_content / view_detail / compare / collect / search / search_route，禁止出现 pay、create_order、create_event、已完成记录），彻底移除原 e004 支付成功、e015 已创建日程、e006 已完成运动、e011 已下单外卖四类 hard_negative，避免盲标意图膨胀；(4) 时间字段自洽：支付事件 transaction_time 等于事件时间，删除跨 2.5 小时的外卖配送场景；(5) 原布洛芬收藏事件补齐牙科业务锚点（备注『根管术后止痛备用』）后计入 related_interest，使弱证据恰为 10 条、强证据 5 条、合计 15 条，无需下调预算；(6) 图书馆路线试算、鼻炎科普/鼻腔喷雾/家庭药箱等异质弱信号不再作为可采纳意图线索，仅以单条孤立浏览形式存在于噪声中或直接剔除；(7) 无取消/改期等反向证据，contradicting 预算为 0，状态稳定为 confirmed。",
+  "scenario_id": "c05-s04-73845962"
+}

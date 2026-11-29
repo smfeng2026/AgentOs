@@ -1,0 +1,70 @@
+{
+  "title": "工作日午间下单换新机，傍晚收到缺货推迟通知",
+  "scenario_category": "shopping",
+  "subscenario": "手机购买",
+  "template_id": "C03-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "杭州",
+    "destinations": [],
+    "products": [
+      "X3 手机 12GB+256GB 星灰",
+      "旧机 X1（以旧换新上门回收标的）"
+    ],
+    "people": [
+      "朋友小林",
+      "商家客服",
+      "同事老周"
+    ],
+    "dates": [
+      "12月20日",
+      "12月21日",
+      "12月24日"
+    ],
+    "other": [
+      "商家订单确认邮件",
+      "缺货推迟发货通知",
+      "上门回收预约单"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "自用换机 X3",
+      "category": "shopping",
+      "purpose": "personal_use",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中 X3 手机（12GB+256GB 星灰）订单创建成功，含金额与杭州收货地址",
+        "payment_app 中该笔手机订单支付成功回执",
+        "mail_app 收到商家订单确认邮件，写明预计 12月20日 送达",
+        "im_app 中本人向朋友小林明确表示这台是给自己换的、旧机用满三年",
+        "shopping_app 以旧换新入口提交旧机 X1 上门回收预约成功，预约上门日为 12月21日"
+      ],
+      "optional_evidence": [
+        "price_compare_app 中同型号多平台价格与到手价对比记录",
+        "shopping_app 中该型号的搜索、详情页浏览与收藏",
+        "delivery_app 中查看该订单配送时效预估",
+        "shopping_app 中回看已支付订单详情",
+        "review_app 中浏览该机型长期使用评价"
+      ],
+      "unknown_information": [
+        "实际送达日期：商家确认邮件写 12月20日，尾段缺货通知称推迟至 12月24日，窗口内未见处理结果",
+        "旧机 X1 上门验机后的最终回收抵扣金额",
+        "缺货是否会触发本人取消或改配其他版本"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 9,
+    "contradicting": 1
+  },
+  "time_profile": "08:50–11:40 为长时段弱信号区：机型搜索、详情页反复浏览、跨平台比价、收藏、向朋友征询意见，无任何承诺动作；12:10–13:25 为集中承诺区，依次出现订单创建、支付成功、商家订单确认邮件（12月20日 送达）、本人在聊天中明确「给自己换一台」、旧机上门回收预约提交（12月21日 上门）；13:40–14:20 回到弱证据，查看订单详情与配送时效预估；14:35 出现商家缺货推迟通知（改称 12月24日 发货），与已确认的 12月20日 送达构成真实冲突，窗口结束时未解决。已支付未签收，状态保持 confirmed。",
+  "variant_note": "与同模板其他样本的差异：一是实体固定为 X3 星灰 12GB+256GB + 旧机 X1 上门回收，收货城市杭州，回收上门日 12月21日 与送达日 12月20日 相邻但不同；二是时间剖面为「长弱信号—中段集中承诺—尾段缺货反向通知」，反向证据出现在窗口最后 15 分钟且仅 1 条，不支持改判 cancelled；三是按 regeneration_hint 重做噪声层：删除原先被注入为干扰项的下单、支付成功、回收预约提交、商家确认邮件等强承诺动作，改为纯弱信号干扰——同事老周在群里讲自己旧平板寄回收被压价（主体、标的、渠道均与本人上门回收 X1 不同，判 unrelated）、加湿器详情页浏览、物业缴费通知浏览、生鲜促销页浏览、手机壳与耳机种草内容浏览、他人晒机短视频浏览等，全部无 create_order/pay/book 动作；四是所有订单号与预约单号不再内嵌可解析时间编码，若保留编号则与事件 timestamp 一致；五是 App 角色分配上 shopping_app 同时承担搜索浏览与承诺下单，payment_app 只出现一次支付回执，mail_app 既出现商家确认（supporting）也出现缺货通知（contradicting），im_app 只承担本人敲定与征询，不出现任何代下单或转账承诺。",
+  "scenario_id": "c03-s01-73413361"
+}

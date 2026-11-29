@@ -1,0 +1,913 @@
+{
+  "sample_id": "c04-s04-7806184c",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "accept",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "accept",
+      "requires_regeneration": false,
+      "rationale": "维持内部标签的单意图结构：i001 由 e022（姐姐明确确认8人到场）、e023（包间预订成功）、e024（200元订金支付成功）、e025（家庭聚餐日程创建）、e026（生日蛋糕定时配送已支付）、e029（本人最终敲定并置顶群公告）六条决定性证据支撑，purpose=family_gathering 有 e001「想给妈过生日」+e025 日程标题+e026 字牌「妈 生日快乐」的直接证据，status=confirmed（订金与蛋糕均已支付、活动仍在未来，符合口径E），confidence_level=high。搜索/包间详情/评价浏览/最低消费比较/蛋糕款式浏览/日历查看/路线停车查询及早期与周雨的沟通均为弱证据，正确降级为 related_interest（e016 view_schedule 即使含既有安排也按动作类型判弱）。驳回盲标新增的 i002：e008、e018 均为 hard_negative 噪声，只有 view_private_room 与 compare_private_rooms 两条浏览/比较弱信号，无任何日期、宴请对象、工作事项、预订或支付证据，purpose=business_entertainment 属臆测；两者分属酒仙桥与亮马桥/三元桥不同商圈、不同容量业态，盲标自身也承认不确定是否同一次比选，不构成独立证据簇（违反规则13与口径D）。同时 e008（12—15人、最低消费2000元、无儿童座椅）与 e004 明确的「团结湖、8人、人均120元以内」约束冲突，e018 的对公发票/投影指向与家宴无关，按口径C（异区域/异用途）与口径B（歧义保持 unrelated）均判 unrelated，歧义已写入 unknown_information。据此 unrelated 实为15条、相关15条（6 supporting + 9 related_interest），与目标配比一致。另修正盲标事实引用错配：周雨到场事实仅引 e005/e029 并删除无证据的「家人已同意先开始」；母亲口味偏好引 e001/e013，生日目的引 e001/e025/e026，不再用 e023 预订记录佐证口味；e006「门口无台阶」与 e013「入口三级台阶」的矛盾不再用「台阶少」掩盖，改以中性表述并记入 unknown_information。事件本身足以支撑场景，无需重新生成；噪声簇过于自洽与台阶描述不一致属生成侧改进建议，不影响本样本标签可用性。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n012",
+        "generated:n007",
+        "generated:n004",
+        "generated:n002",
+        "generated:n014",
+        "generated:n010",
+        "generated:n009",
+        "generated:n008",
+        "generated:n005",
+        "generated:n001",
+        "generated:n003",
+        "generated:n006",
+        "generated:n013",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n002",
+        "generated:n010",
+        "generated:n009",
+        "generated:n008",
+        "generated:n005",
+        "generated:n001",
+        "generated:n003",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.83
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "为母亲生日安排12月26日全家聚餐（槐树院家常菜团结湖店竹语厅）",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e022",
+          "e023",
+          "e024",
+          "e025",
+          "e026",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e005",
+          "e006",
+          "e009",
+          "e013",
+          "e014",
+          "e016",
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "姐姐李晴在家庭群明确回复周六三口都到，确认总人数为8人，认可订8人包间",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "槐树院家常菜（团结湖店）竹语厅12月26日18:00、8人（含1位老人、2名儿童）包间预订成功，预订号TT20261226-0417，需订金200元",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "200元包间订金已通过储蓄卡快捷支付成功，交易号PAY20261222142905883",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "日历已创建12月26日18:00—20:30「妈妈生日 全家聚餐」日程，地点为槐树院家常菜团结湖店竹语厅，设置提前1小时提醒",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "鲜奶水果夹层8寸蛋糕198元已支付，定时12月26日17:30送至该餐厅前台，字牌为「妈 生日快乐」，备注18:30再推出",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "本人在家庭群发布并置顶最终安排：12月26日周六18:00竹语厅8人包间、订金已付、蛋糕17:30送达",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "聚餐目的是给母亲过生日，母亲希望口味清淡的家常菜、不要太辣",
+            "source_event_ids": [
+              "e001",
+              "e013",
+              "e023"
+            ]
+          },
+          {
+            "fact": "选址集中在团结湖一带、可容纳8人且有独立包间的家常菜馆，并比较了最低消费、服务费与可否自带酒水后选定槐树院",
+            "source_event_ids": [
+              "e004",
+              "e006",
+              "e009",
+              "e023"
+            ]
+          },
+          {
+            "fact": "因有老人和儿童同行，重点关注儿童座椅、台阶少、隔音与清淡口味等条件",
+            "source_event_ids": [
+              "e006",
+              "e013",
+              "e023"
+            ]
+          },
+          {
+            "fact": "表妹周雨周六可能加班，最快18:30左右到场，家人已同意先开始",
+            "source_event_ids": [
+              "e005",
+              "e026",
+              "e029"
+            ]
+          },
+          {
+            "fact": "12月26日16:00之后日历无其他安排，18:00聚餐时间可行",
+            "source_event_ids": [
+              "e016",
+              "e025"
+            ]
+          },
+          {
+            "fact": "从团结湖北二条住所驾车到餐厅约12分钟，并查询了餐厅周边停车，可能自驾前往",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "母亲生日的实际日期是否就是12月26日",
+          "父亲及其他成员是否逐一明确确认出席",
+          "表妹周雨最终能否到场及具体到达时间",
+          "是否还有酒水、菜品或礼物等未体现在事件中的安排",
+          "蛋糕配送与包间用餐之外的费用如何分摊"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "比选带投影设备、可开对公发票的大型宴请包间",
+        "category": "social_dining",
+        "purpose": "business_entertainment",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e008",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在查看和比较可容纳12—15人、配投影幕布/无线麦克风/音响或投影设备的大包间",
+            "source_event_ids": [
+              "e008",
+              "e018"
+            ]
+          },
+          {
+            "fact": "比较项包含可否开对公发票、服务费与提前三天确认要求，指向公务性质的宴请而非家庭聚餐",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "候选包间最低消费在2000—3000元区间，部分另含15%服务费，尚处于筛选阶段",
+            "source_event_ids": [
+              "e008",
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "宴请的具体日期、人数、对象与所属工作事项",
+          "是否与日历中已有的部门季度复盘会等活动相关",
+          "是否最终选定场地或完成预订（窗口内无预订或支付证据）",
+          "铜锅居（酒仙桥店）是否与亮马桥/三元桥两家属于同一次比选"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e003",
+      "e007",
+      "e010",
+      "e011",
+      "e012",
+      "e015",
+      "e017",
+      "e019",
+      "e021",
+      "e027",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 13
+    }
+  },
+  "review": {
+    "sample_id": "c04-s04-7806184c",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e008",
+          "e018"
+        ],
+        "description": "盲标把两条 hard_negative 噪声（e008 铜锅居酒仙桥店 12—15人包间/投影幕布/无线麦克风/无儿童座椅；e018 江畔鱼府·徽味楼 投影设备/可否开对公发票）合并升格为独立意图 i002「比选带投影设备、可开对公发票的大型宴请包间」，并给出 purpose=business_entertainment。违反口径 D（难负例不得升格为意图）与目的证据原则：窗口内没有任何工作事项、宴请对象、日期、预订或支付证据，仅两条浏览/比较弱信号，且分属酒仙桥与亮马桥/三元桥两个不同商圈、不同容量与业态，盲标自己在 unknown_information 中也承认不确定是否同一次比选，属无独立证据簇的强行合并+目的臆测。Gold 将两者判为 unrelated 是正确的：e008 最低消费2000元、无儿童座椅、12—15人，与 e004 明确的「8人、人均120元以内、团结湖」约束直接冲突；e018 的对公发票/投影指向与家宴无关的场景。",
+        "suggested_action": "裁决器驳回 i002，删除该意图及其全部 facts；e008、e018 维持 relation=unrelated、intent_ids=[]；不得因「同域浏览」而将其挂到 i001（约束冲突），更不得新建意图。i001 的 Gold 标签保持不变，无需重新生成事件。"
+      },
+      {
+        "issue_type": "noise_cluster_too_coherent",
+        "severity": "medium",
+        "event_ids": [
+          "e008",
+          "e018"
+        ],
+        "description": "噪声设计风险：两条难负例使用同一 app（restaurant_app）、互补的 action（view_private_room + compare_private_rooms）与互补的比较项（投影/音响 + 对公发票/服务费/提前三天确认），在 11:07 与 13:22 形成了一条看起来自洽的「商务宴请选址」证据链，客观上诱导盲标造出独立意图。难负例应保持可辨识的孤立性，而不是构成可被解读为独立承诺前簇的连续叙事。",
+        "suggested_action": "打散该噪声簇：分散到不同 app/日期间隔，或去掉「对公发票+投影设备」的强商务组合之一，或补入明显与本人无关的上下文（如他人代查、已取消的旧公司活动），降低被误读为独立意图的概率。"
+      },
+      {
+        "issue_type": "fact_evidence_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e005",
+          "e023",
+          "e026",
+          "e029"
+        ],
+        "description": "盲标 inferred_facts 的证据引用不严谨：(1)「表妹周雨…最快18:30左右到场，家人已同意先开始」引用 e026，但 e026 的 18:30 是蛋糕推出时间，与周雨到场无关；且「家人已同意先开始」无证据，e005 只是周雨本人说「你们先开始别等我」。(2)「母亲希望口味清淡的家常菜、不要太辣」引用 e023（预订记录不含口味/生日信息）与 e013（评价标签，非母亲偏好），真正证据是 e001；生日主题的直接证据应为 e026 字牌「妈 生日快乐」与 e025 日程标题。",
+        "suggested_action": "修正 source_event_ids：周雨事实仅引 e005/e029 并删去「家人已同意」这一无证据推断；口味偏好引 e001，生日目的引 e001/e025/e026。"
+      },
+      {
+        "issue_type": "content_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e006",
+          "e013"
+        ],
+        "description": "同一餐厅的设施描述前后不一致：e006 包间详情写「门口无台阶」，e013 评价摘录写「入口只有三级台阶，老人上下方便」。盲标 inferred_fact 用「台阶少」含糊掩盖了该矛盾。虽非意图判定错误，但影响适老化条件这一关键事实的可核性。",
+        "suggested_action": "统一为一种表述（如「入口三级台阶带扶手」或「无台阶平层入口」），并使评价摘录与包间详情一致；相应 inferred_fact 按修正后的证据重述。"
+      }
+    ],
+    "summary": "Gold 侧 i001 基本合规：purpose=family_gathering 有 e001/e025/e026 直接证据，status=confirmed 符合口径 E（订金已付、活动仍在未来），6 supporting / 9 related_interest 与预算及 event_labels 镜像一致，view_schedule/搜索/浏览/比较/模糊沟通均正确降级为 related_interest，e022 对方明确确认计为 supporting 合规，时间线（12月22日周二筹备、12月26日周六18:00）可行，无 intent_name 泄露或非自然目的字段。核心问题在盲标：将两条 hard_negative（e008、e018）升格为无承诺、无工作证据的 business_entertainment 意图 i002，违反口径 D 与目的证据原则，并强行合并两个不同商圈/业态的弱簇；同时噪声簇本身过于自洽，存在诱导造意图的设计风险。另有少量证据引用错配与餐厅台阶描述前后矛盾。建议裁决器保留 Gold 单意图结构、驳回 i002，并修正上述细节后放行。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s04-7806184c",
+    "decision": "accept",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26日母亲生日全家聚餐（槐树院家常菜团结湖店竹语厅8人包间）",
+          "category": "social_dining",
+          "purpose": "family_gathering",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e022",
+            "e023",
+            "e024",
+            "e025",
+            "e026",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e005",
+            "e006",
+            "e009",
+            "e013",
+            "e014",
+            "e016",
+            "e020"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "姐姐李晴在家庭群「我们家」明确回复周六三口都到，加上父母、本人与表妹周雨共8人，两个孩子由她带，认可订8人包间",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "槐树院家常菜（团结湖店）竹语厅 12月26日18:00、8人（含1位老人、2名儿童）包间预订成功，预订号 TT20261226-0417，需订金200元",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "12月26日18:00 竹语厅包间200元订金已通过储蓄卡快捷支付成功，交易号 PAY20261222142905883",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "日历已创建 12月26日18:00—20:30「妈妈生日 全家聚餐」日程，地点为槐树院家常菜（团结湖店）竹语厅，参与人含母亲、父亲、姐姐李晴、表妹周雨，提前1小时提醒",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "鲜奶水果夹层8寸蛋糕198元已支付，预约12月26日17:30送达该餐厅前台，字牌「妈 生日快乐」，备注到店冷藏、18:30再推出",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "本人在家庭群发出并置顶最终敲定通知：12月26日周六18:00 槐树院家常菜团结湖店竹语厅、8人包间订金已付、蛋糕17:30送到店，周雨晚到直接上二楼",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次聚餐是为母亲过生日的家庭聚会，而非朋友聚餐或商务宴请",
+              "source_event_ids": [
+                "e001",
+                "e025",
+                "e026"
+              ]
+            },
+            {
+              "fact": "母亲偏好清淡、不太辣的家常菜，选址与评价关注点与该口味偏好一致",
+              "source_event_ids": [
+                "e001",
+                "e013"
+              ]
+            },
+            {
+              "fact": "选址限定团结湖一带、可容纳8人且有独立包间、人均120元以内的家常菜馆，比较最低消费/服务费/可否自带酒水后选定槐树院（1200元最低消费，另一家1500元且加收10%服务费、包间只留到18:30）",
+              "source_event_ids": [
+                "e004",
+                "e006",
+                "e009",
+                "e023"
+              ]
+            },
+            {
+              "fact": "因有老人与两名儿童同行，重点核查儿童座椅、入口通行条件、包间隔音与清淡口味",
+              "source_event_ids": [
+                "e006",
+                "e013",
+                "e023"
+              ]
+            },
+            {
+              "fact": "表妹周雨周六下午可能加班、最快18:30左右到场，本人已在最终通知中安排她晚到直接上二楼",
+              "source_event_ids": [
+                "e005",
+                "e029"
+              ]
+            },
+            {
+              "fact": "12月26日16:00之后日历无其他安排，18:00开餐时间可行",
+              "source_event_ids": [
+                "e016",
+                "e025"
+              ]
+            },
+            {
+              "fact": "从朝阳区团结湖北二条住所驾车到餐厅约12分钟，并查询了路侧与商场地库车位，倾向自驾前往",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "先浏览低糖8寸生日蛋糕款式（含鲜奶水果夹层8寸），随后下单同款并预约定时配送",
+              "source_event_ids": [
+                "e014",
+                "e026"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "母亲生日的实际日期是否就是12月26日",
+            "表妹周雨是否加班、最终实到人数是否仍为8人",
+            "餐费由谁承担、是否需要提前统一付款或分摊",
+            "是否需要单独安排车辆接送母亲",
+            "餐厅入口通行条件存在描述不一致：包间详情写「门口无台阶」，评价摘录写「入口只有三级台阶」，实际适老化条件无法核实",
+            "是否另有酒水、菜品预订或生日礼物等未体现在事件中的安排",
+            "e008（铜锅居酒仙桥店12—15人包间）与 e018（江畔鱼府/徽味楼，投影设备、对公发票）是否与本人其他事项相关：缺少日期、对象、工作事项与任何预订/支付关联，且与本次8人、人均120元以内、团结湖的约束冲突，按歧义噪声保持 unrelated"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e007",
+        "e008",
+        "e010",
+        "e011",
+        "e012",
+        "e015",
+        "e017",
+        "e018",
+        "e019",
+        "e021",
+        "e027",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s04-7806184c"
+    },
+    "rationale": "维持内部标签的单意图结构：i001 由 e022（姐姐明确确认8人到场）、e023（包间预订成功）、e024（200元订金支付成功）、e025（家庭聚餐日程创建）、e026（生日蛋糕定时配送已支付）、e029（本人最终敲定并置顶群公告）六条决定性证据支撑，purpose=family_gathering 有 e001「想给妈过生日」+e025 日程标题+e026 字牌「妈 生日快乐」的直接证据，status=confirmed（订金与蛋糕均已支付、活动仍在未来，符合口径E），confidence_level=high。搜索/包间详情/评价浏览/最低消费比较/蛋糕款式浏览/日历查看/路线停车查询及早期与周雨的沟通均为弱证据，正确降级为 related_interest（e016 view_schedule 即使含既有安排也按动作类型判弱）。驳回盲标新增的 i002：e008、e018 均为 hard_negative 噪声，只有 view_private_room 与 compare_private_rooms 两条浏览/比较弱信号，无任何日期、宴请对象、工作事项、预订或支付证据，purpose=business_entertainment 属臆测；两者分属酒仙桥与亮马桥/三元桥不同商圈、不同容量业态，盲标自身也承认不确定是否同一次比选，不构成独立证据簇（违反规则13与口径D）。同时 e008（12—15人、最低消费2000元、无儿童座椅）与 e004 明确的「团结湖、8人、人均120元以内」约束冲突，e018 的对公发票/投影指向与家宴无关，按口径C（异区域/异用途）与口径B（歧义保持 unrelated）均判 unrelated，歧义已写入 unknown_information。据此 unrelated 实为15条、相关15条（6 supporting + 9 related_interest），与目标配比一致。另修正盲标事实引用错配：周雨到场事实仅引 e005/e029 并删除无证据的「家人已同意先开始」；母亲口味偏好引 e001/e013，生日目的引 e001/e025/e026，不再用 e023 预订记录佐证口味；e006「门口无台阶」与 e013「入口三级台阶」的矛盾不再用「台阶少」掩盖，改以中性表述并记入 unknown_information。事件本身足以支撑场景，无需重新生成；噪声簇过于自洽与台阶描述不一致属生成侧改进建议，不影响本样本标签可用性。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "family_gathering": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.83
+    }
+  },
+  "blind_relation_agreement": 0.933,
+  "preset_relation_agreement": 0.933,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2673,
+      "completion_tokens": 2818,
+      "total_tokens": 5491,
+      "latency_s": 30.57,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3311,
+      "completion_tokens": 9015,
+      "total_tokens": 12326,
+      "latency_s": 90.78,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6323,
+      "completion_tokens": 7280,
+      "total_tokens": 13603,
+      "latency_s": 70.36,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 9956,
+      "completion_tokens": 5785,
+      "total_tokens": 15741,
+      "latency_s": 62.32,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 16576,
+      "completion_tokens": 3617,
+      "total_tokens": 20193,
+      "latency_s": 29.27,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 283.3
+}

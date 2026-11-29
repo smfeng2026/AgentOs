@@ -1,0 +1,968 @@
+{
+  "sample_id": "c03-s04-30709c8f",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "证据支持单一 shopping 意图：两笔订单创建（e020 雪镜+护具+雪袜786元、e023 头盔M码500元）与对应支付成功（e021、e024）以及装备包裹的12月22日配送时段预约（e027）构成5条决定性证据，合计1286元与实体一致；已支付未签收按口径E判 confirmed，personal_use 由 e006『我自己换顶M码的，你不用帮我带』与 e023 买家备注直接支撑，多条互证故 high。修正盲标三处问题：(1) 删除 travel i001——崇礼行程只是本次采购的目的锚点，本人无确认、无交通/住宿/雪票等独立承诺证据，e001 群内敲定与 e002 天气对采购意图仅为背景，按弱证据判 related_interest，不得拆为独立意图，也不得据群名推断 tourism；(2) 删除 i004——e025 为 hard_negative 噪声（洗衣机进水管/地漏芯，运单、日期、联系偏好均与 e027 不同），仅 app/action 表面相似，不得升格为意图，且其 purpose/category 非标准且承诺链不闭合，维持 unrelated；(3) 删除 i003——e011 为孤立背景待支付订单，无支付/物流/后续印证，与滑雪装备无实体关联，按孤立弱信号不成立独立意图，维持 unrelated。e009 近视眼镜评价、e016 停水通知等歧义噪声按口径B保持 unrelated，相关判定说明不写入 unknown_information，仅保留真实信息缺口。e029 检查装备到齐属辅助后勤提醒，判 related_interest。最终 supporting=5、related_interest=10、unrelated=15，各列表与 event_labels 完全镜像。噪声订单号与时间不自洽属数据小瑕疵，不影响标签，无需重生成。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n014",
+        "generated:n003",
+        "generated:n008",
+        "generated:n007",
+        "generated:n010",
+        "generated:n002",
+        "generated:n006",
+        "generated:n001",
+        "generated:n004",
+        "generated:n005",
+        "generated:n011",
+        "generated:n012",
+        "generated:n013",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n008",
+        "generated:n007",
+        "generated:n001",
+        "generated:n004",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.893
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26–27日崇礼周末滑雪行程",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e001"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e006",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "雪友老周在「周末雪搭子」群中明确表示12月26日、27日两天崇礼行程已定，并称自己周六早上七点出发，同时询问用户装备是否齐备",
+            "source_event_ids": [
+              "e001"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该行程为周末结伴休闲滑雪性质，而非通勤或公务出行",
+            "source_event_ids": [
+              "e001",
+              "e006"
+            ]
+          },
+          {
+            "fact": "用户查询了行程首日（12月26日）崇礼天气：-19℃至-8℃、小雪转多云、西北风4级，说明其在为该日期出行做环境准备",
+            "source_event_ids": [
+              "e002"
+            ]
+          },
+          {
+            "fact": "用户以自有装备参与该行程，并就头盔事宜与同行者沟通，另设12月24日检查装备是否到齐的提醒",
+            "source_event_ids": [
+              "e006",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "用户本人是否已明确回复确认同行及其具体出发时间",
+          "崇礼的住宿、交通（自驾或拼车）与雪票是否已预订",
+          "行程是否包含除滑雪外的其他安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "自用滑雪装备采购（雪镜、护膝护臀、头盔、雪袜）",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e021",
+          "e023",
+          "e024",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e004",
+          "e006",
+          "e010",
+          "e014",
+          "e015",
+          "e017",
+          "e018",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "21:47创建雪线户外自营店订单2026121921470312，含柱面防雾滑雪镜（可戴近视框架）、滑雪护具套装护膝护臀L码、加厚滑雪袜两双，合计786元，收货城市北京，预计12月22日送达",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "该786元订单于21:53通过储蓄卡（尾号4321）支付成功",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "22:06创建冰盾一体成型滑雪头盔订单2026121922061145，M码（56至59厘米）哑光黑1件500元，买家备注旧头盔内衬损坏、请尽快发货、工作日晚上家里有人",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "头盔订单500元于22:12以零钱余额支付成功，收款方冰盾运动旗舰店",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "滑雪镜、护具套装、滑雪袜共3件（运单771203945612）已预约12月22日18:00至20:00送至住宅，要求到楼下先打电话",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户佩戴近视框架眼镜，因此专门筛选可容纳镜腿的柱面防雾雪镜，并比价与查看兼容性评价",
+            "source_event_ids": [
+              "e010",
+              "e014",
+              "e015"
+            ]
+          },
+          {
+            "fact": "护具按身高175厘米、体重70公斤、臀围98厘米选码，推荐L码，与最终下单的L码护具套装一致",
+            "source_event_ids": [
+              "e018",
+              "e020"
+            ]
+          },
+          {
+            "fact": "因旧头盔内衬开胶掉渣而自行更换M码头盔，先收藏后下单，并告知同行者无需代带",
+            "source_event_ids": [
+              "e006",
+              "e017",
+              "e023"
+            ]
+          },
+          {
+            "fact": "用户通过阅读双板入门护具与雪镜选购内容辅助本次装备挑选",
+            "source_event_ids": [
+              "e004"
+            ]
+          },
+          {
+            "fact": "本次装备采购服务于12月下旬的滑雪出行，用户安排12月24日20:00核对雪镜、护膝护臀、头盔M码、滑雪袜是否到齐",
+            "source_event_ids": [
+              "e029",
+              "e027"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "头盔订单的发货与签收时间，是否能在出行前到货",
+          "e009浏览的钛架防蓝光近视眼镜评价是否与本次雪镜兼容需求相关，缺乏实体关联无法判定",
+          "是否还需采购雪板、雪服等其他装备"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "猫用日常消耗品补货下单",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e011"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "19:48在喵家宠物自营店创建订单2026121920335588，含膨润土猫砂10升、宠物除臭喷雾500毫升、猫用指甲剪，合计213元，收货城市北京，预计12月21日送达，订单状态为待支付",
+            "source_event_ids": [
+              "e011"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户家中养猫，本次为猫用消耗品的家庭日常补货",
+            "source_event_ids": [
+              "e011"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "该待支付订单是否已完成支付",
+          "实际发货与签收时间"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "洗衣机进水管与地漏芯配件收件预约",
+        "category": "family",
+        "purpose": "household_purchase",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e025"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "运单771204880357（洗衣机进水管、地漏芯共2件）已预约12月21日09:00至11:00配送至住宅，联系偏好为放物业代收点，预约状态已预约",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户近期在更换或维修家中洗衣机进水管与地漏部件，属家庭日常维护类采购的收货环节",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "该批配件何时下单、是否已支付",
+          "12月21日上午楼内立管检修停水通知是否与该批配件的收件或安装相关，缺乏实体关联无法判定",
+          "是否由本人或他人上门安装"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e005",
+      "e007",
+      "e008",
+      "e009",
+      "e012",
+      "e013",
+      "e016",
+      "e019",
+      "e022",
+      "e026",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 13
+    }
+  },
+  "review": {
+    "sample_id": "c03-s04-30709c8f",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e025"
+        ],
+        "description": "盲标把 origin=noise 且 hard_negative=true 的 e025（洗衣机进水管/地漏芯配送预约，表面匹配 e027 的滑雪装备配送预约）升格为独立意图 i004，直接违反口径 D『难负例不得升格为意图』。该事件与滑雪装备采购无任何实体关联（运单号、包裹描述、日期、联系偏好均不同），只是与 e027 同 app 同 action 的表面相似难负例。附带问题：i004 的 purpose 使用了非标准值 'household_purchase'，category 标为 family 与内容（家电配件收件）不符，且仅凭一条配送预约就判 status=confirmed，而该批配件的下单/支付证据完全缺失（盲标自己也把它列入 unknown_information），承诺链不闭合。",
+        "suggested_action": "删除盲标 i004，e025 维持 relation=unrelated、intent_ids=[]；裁决器不得因 app/action 表面相似把难负例提升为意图或 supporting。若确需保留家庭维修类意图，必须有独立下单/支付证据簇，本样本不具备，不建议补造事件。"
+      },
+      {
+        "issue_type": "intent_over_split_and_unsupported_purpose",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e002",
+          "e006",
+          "e029"
+        ],
+        "description": "盲标新建 travel 意图 i001（12月26–27日崇礼滑雪行程），把本次采购的目的锚点从 shopping 意图中拆出，违反规范4『同一目标的后勤、交通和目的不拆成独立意图』。该行程侧证据只有 e001（雪友群内一句『就定崇礼了』+老周自述出发时间）与 e002（查崇礼天气），本人从未确认同行，无交通/住宿/雪票/行程日程等任何独立承诺事件；e006、e029 本质是装备采购的沟通与后勤提醒，被重复挂到行程意图上以凑证据簇。同时 purpose=tourism 缺乏直接证据（仅凭群名『周末雪搭子』与周末滑雪推断休闲性质），按口径应至少降为 unknown。另需澄清：e001 对 shopping 意图而言只是行程背景，不构成购买承诺，Gold 判 related_interest 正确，盲标将其升为 supporting 是基于错误拆分的结果。",
+        "suggested_action": "合并回单一 shopping 意图：e001、e002 保持 related_interest 归属采购意图，e006、e029 只挂采购意图；删除 travel i001。若裁决器坚持认为行程构成独立承诺簇，须有本人确认或预订类证据，当前不足，purpose 应改 unknown 并重估 status/confidence，不得靠现有弱证据维持 confirmed/high。"
+      },
+      {
+        "issue_type": "noise_event_upgraded_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e011"
+        ],
+        "description": "盲标用单条背景噪声 e011（猫砂/除臭喷雾/指甲剪，213元，order_status=待支付）建立独立意图 i003。该事件非 hard_negative，订单创建也属决定性动作，因此不是硬违规，但它是与场景目标完全无关的孤立单事件、无支付/物流/后续任何印证，Gold 判 unrelated 与单意图场景设计一致。两侧口径不一致会导致意图计数与 unrelated 计数不可比（盲标 intent_count=4 vs 规格 1）。",
+        "suggested_action": "裁决器统一口径：本样本建议维持 e011=unrelated、删除 i003；若平台允许背景订单独立成意图，则需同步修订 Gold 意图集与 related_event_budget，并明确 i003 的 status（待支付无支付证据，planned 可接受）与 confidence 不得高于单事件证据支持度。"
+      },
+      {
+        "issue_type": "unknown_information_misuse",
+        "severity": "low",
+        "event_ids": [
+          "e009",
+          "e016"
+        ],
+        "description": "盲标把标注判定说明写进 unknown_information：i002 中『e009浏览的钛架防蓝光近视眼镜评价是否与本次雪镜兼容需求相关，缺乏实体关联无法判定』、i004 中『12月21日停水通知是否与该批配件相关，缺乏实体关联无法判定』。这些是标注者对噪声事件归属的内部推理，不是用户层面的信息缺口，违反规范6中 unknown_information 的用途，且把噪声事件 ID 暴露进意图输出。",
+        "suggested_action": "删除这两条；unknown_information 只保留『头盔是否能在12月26日前发货签收』『是否还需采购雪服/手套/雪板』『崇礼具体雪场未定』等真实信息缺口。"
+      },
+      {
+        "issue_type": "noise_field_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e011"
+        ],
+        "description": "噪声订单 e011 事件时间为 2026-12-19T19:48:46，但 order_id '2026121920335588' 内嵌时间码为 20:33:55，晚于事件时间约45分钟，业务上不可能（订单号先于创建时间生成）。同批相关事件 e020/e021/e023/e024 的编号与时间均自洽，说明该噪声为程序注入时未对齐。",
+        "suggested_action": "修正噪声订单号使其与事件时间一致（如 2026121919484611），不影响标签裁决。"
+      }
+    ],
+    "summary": "Gold 侧基本合规：单意图 shopping、supporting=5（两笔订单创建+两笔支付成功+配送时段预约）与 related_interest=10 与预算镜像一致；status=confirmed 符合『已支付未签收』口径，purpose=personal_use 有 e006『我自己换顶M码的，你不用帮我带』与 e023 买家备注直接支撑，confidence=high 有多条互证；e002 目的地天气、e029 后勤提醒按弱证据处理正确，无答案泄露、无时间线硬伤（786+500=1286 与实体一致）。问题集中在盲标侧：把 hard_negative 噪声 e025 升格为独立意图 i004（high，违反口径 D），把采购目的锚点过度拆分为 travel 意图并给出无直接证据的 tourism 目的，另将孤立噪声待支付订单升格为 i003，导致意图数与 unrelated 计数与规格不可比。存在 high 问题，判定不通过，建议按上述动作裁决而非重生成。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s04-30709c8f",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "雪季首滑前补齐个人滑雪装备（雪镜/护具/头盔/雪袜）",
+          "category": "shopping",
+          "purpose": "personal_use",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e021",
+            "e023",
+            "e024",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e006",
+            "e010",
+            "e014",
+            "e015",
+            "e017",
+            "e018",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "21:47 在雪线户外自营店创建订单 2026121921470312，含柱面防雾滑雪镜（可戴近视框架）、滑雪护具套装护膝护臀 L码、加厚滑雪袜两双，合计786元，收货城市北京，预计12月22日送达",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "该786元装备订单于21:53以储蓄卡（尾号4321）支付成功，收款方雪线户外自营店",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "22:06 创建冰盾一体成型滑雪头盔订单 2026121922061145，M码（56至59厘米）哑光黑1件500元，买家备注旧头盔内衬坏了、请尽快发货、工作日晚上家里有人",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "头盔订单500元于22:12以零钱余额支付成功，收款方冰盾运动旗舰店；两笔装备支出合计1286元",
+              "source_event_ids": [
+                "e024",
+                "e021"
+              ]
+            },
+            {
+              "fact": "运单 771203945612（滑雪镜、护具套装、滑雪袜共3件）已预约12月22日18:00至20:00送至住宅，联系偏好为到楼下先打电话",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次采购为本人自用：用户明确告知雪友旧头盔内衬开胶掉渣、这次自己换一顶M码的、不用对方帮带，并在头盔订单备注中重申旧头盔损坏",
+              "source_event_ids": [
+                "e006",
+                "e023"
+              ]
+            },
+            {
+              "fact": "采购动机是12月26日至27日崇礼两天滑雪安排，雪友已在群内敲定日期地点并询问装备是否齐备",
+              "source_event_ids": [
+                "e001",
+                "e020",
+                "e027"
+              ]
+            },
+            {
+              "fact": "用户为该行程首日查看崇礼12月26日天气（-19℃至-8℃、小雪转多云、西北风4级），作为装备选择的环境背景",
+              "source_event_ids": [
+                "e002"
+              ]
+            },
+            {
+              "fact": "用户佩戴近视框架眼镜，故搜索可容纳镜腿的柱面防雾雪镜，并比价与查看近视兼容评价后下单对应款式",
+              "source_event_ids": [
+                "e010",
+                "e014",
+                "e015",
+                "e020"
+              ]
+            },
+            {
+              "fact": "护具按身高175厘米、体重70公斤、臀围98厘米查尺码表得到L码推荐，与最终下单的L码护具套装一致",
+              "source_event_ids": [
+                "e018",
+                "e020"
+              ]
+            },
+            {
+              "fact": "头盔先收藏（M码500元）后下单同款同码，属替换旧头盔的自用购买",
+              "source_event_ids": [
+                "e017",
+                "e023"
+              ]
+            },
+            {
+              "fact": "用户阅读双板入门护具与雪镜挑选科普并加入阅读清单，辅助本次装备选型",
+              "source_event_ids": [
+                "e004"
+              ]
+            },
+            {
+              "fact": "用户设置12月24日20:00提醒核对雪镜、护膝护臀、头盔M码、滑雪袜是否到齐，属采购后的到货后勤安排",
+              "source_event_ids": [
+                "e029",
+                "e027"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "头盔订单的发货与签收时间，能否在12月26日出行前到货",
+            "是否还会另外采购雪服、手套或雪板等其他装备",
+            "最终去崇礼哪家雪场尚未确定",
+            "本人是否已回复确认同行及具体出发时间，崇礼住宿与交通如何安排",
+            "是否需要替同行雪友代购装备"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e007",
+        "e008",
+        "e009",
+        "e011",
+        "e012",
+        "e013",
+        "e016",
+        "e019",
+        "e022",
+        "e025",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s04-30709c8f"
+    },
+    "rationale": "证据支持单一 shopping 意图：两笔订单创建（e020 雪镜+护具+雪袜786元、e023 头盔M码500元）与对应支付成功（e021、e024）以及装备包裹的12月22日配送时段预约（e027）构成5条决定性证据，合计1286元与实体一致；已支付未签收按口径E判 confirmed，personal_use 由 e006『我自己换顶M码的，你不用帮我带』与 e023 买家备注直接支撑，多条互证故 high。修正盲标三处问题：(1) 删除 travel i001——崇礼行程只是本次采购的目的锚点，本人无确认、无交通/住宿/雪票等独立承诺证据，e001 群内敲定与 e002 天气对采购意图仅为背景，按弱证据判 related_interest，不得拆为独立意图，也不得据群名推断 tourism；(2) 删除 i004——e025 为 hard_negative 噪声（洗衣机进水管/地漏芯，运单、日期、联系偏好均与 e027 不同），仅 app/action 表面相似，不得升格为意图，且其 purpose/category 非标准且承诺链不闭合，维持 unrelated；(3) 删除 i003——e011 为孤立背景待支付订单，无支付/物流/后续印证，与滑雪装备无实体关联，按孤立弱信号不成立独立意图，维持 unrelated。e009 近视眼镜评价、e016 停水通知等歧义噪声按口径B保持 unrelated，相关判定说明不写入 unknown_information，仅保留真实信息缺口。e029 检查装备到齐属辅助后勤提醒，判 related_interest。最终 supporting=5、related_interest=10、unrelated=15，各列表与 event_labels 完全镜像。噪声订单号与时间不自洽属数据小瑕疵，不影响标签，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "personal_use": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.893
+    }
+  },
+  "blind_relation_agreement": 0.9,
+  "preset_relation_agreement": 0.9,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2666,
+      "completion_tokens": 2921,
+      "total_tokens": 5587,
+      "latency_s": 34.51,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3257,
+      "completion_tokens": 14502,
+      "total_tokens": 17759,
+      "latency_s": 132.81,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6469,
+      "completion_tokens": 13375,
+      "total_tokens": 19844,
+      "latency_s": 122.51,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10552,
+      "completion_tokens": 8412,
+      "total_tokens": 18964,
+      "latency_s": 95.48,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17566,
+      "completion_tokens": 2838,
+      "total_tokens": 20404,
+      "latency_s": 21.18,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 406.49
+}

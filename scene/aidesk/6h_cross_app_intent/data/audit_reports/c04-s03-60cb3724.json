@@ -1,0 +1,978 @@
+{
+  "sample_id": "c04-s03-60cb3724",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 证据充分且与规范一致：对方明确确认 e017、定金支付 e019、订座成功通知 e020、本人敲定告知 e021、已创建日程 e023 为五条决定性 supporting；牵线聊天、发起邀约、搜索/看菜单/看评价/比较、路线与末班车查询、天气查看、出门提醒均为弱证据 related_interest；dating 目的由陈姐牵线「你们俩单独吃顿饭认识一下」直接支持，status=confirmed（已付定金+订座确认，尚未到店故非 completed），无取消或改期证据，contradicting 为空。删除盲标 i003：e025 为 hard_negative 的单条模糊邀约（无回复、无场地、无日期承诺），按口径13 不得升格独立意图，恢复 unrelated。删除盲标 i004：e024（12/13 清晨06:00-08:00 天气，hard_negative）与 e030（12/13 09:00 骑行路线）均为弱浏览/查询且时段不吻合，无任何承诺证据簇，purpose=outing 亦无证据，按口径2/13 恢复 unrelated；噪声在周日早晨自发近似成簇属设计瑕疵，但不构成真实承诺，不足以立意图。对 e007 的硬分歧按证据优先裁决：create_event 已确立具体日期、时段、地点、参与人与截止约束，属规范明列的决定性证据（已创建日程），且拥有独立于 i001 的证据簇，不能因 origin=noise 而否认真实语义，故纳入 i002（finance_admin/personal_admin/planned/medium，无外部确认故非 confirmed）；e016 西二旗末班车与财务室地点无实体关联，按口径16 保持 unrelated。e003 火锅等位提醒（时间线不合业务逻辑）、e013 部门聚餐、e028 团建选店、e018 单人午市面馆、e012/e015 异品类评价均与两个意图无证据关联，保持 unrelated，相关猜测已从 unknown_information 中剔除。核心场景证据链完整、可通过标签修正得到自洽 Gold，无需重生成；建议后续噪声池修复 e024/e025/e030 的日期互斥性与 e003 的排队时间线，并对 e011/e029 的到店余量做一致性微调。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 14 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n009",
+        "generated:n012",
+        "generated:n010",
+        "generated:n006",
+        "generated:n001",
+        "generated:n005",
+        "generated:n008",
+        "generated:n004",
+        "generated:n015",
+        "generated:n011",
+        "generated:n002",
+        "generated:n013",
+        "generated:n003",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n008",
+        "generated:n011",
+        "generated:n002",
+        "generated:n003"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.961
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月12日晚与林悦在云隐小馆三里屯店相亲晚餐",
+        "category": "social_dining",
+        "purpose": "dating",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e017",
+          "e019",
+          "e020",
+          "e021",
+          "e023"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e005",
+          "e008",
+          "e009",
+          "e010",
+          "e011",
+          "e014",
+          "e026",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "林悦明确回复周六18:30可以，并同意在云隐小馆三里屯店见面",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "已向云隐小馆（三里屯店）支付晚市订座定金100元，定金到店可抵扣餐费，取消需提前24小时",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "餐厅通知订座成功：12月12日18:30、2人、靠窗卡座、预付100元、状态已确认",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "本人已告知林悦位置订好、定金已付，约定12月12日周六18:30直接到店",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "日历已创建12月12日18:30-20:30「和林悦吃晚饭」日程，地点云隐小馆（三里屯店），备注订座已确认、定金100元已付",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该饭局由陈姐介绍促成，属于相亲性质的两人见面",
+            "source_event_ids": [
+              "e001",
+              "e004",
+              "e017"
+            ]
+          },
+          {
+            "fact": "选店标准为三里屯一带、环境安静便于两人聊天、晚市可订座、人均300以内；比较云隐小馆与叙时庭院后选定云隐小馆",
+            "source_event_ids": [
+              "e005",
+              "e008",
+              "e009",
+              "e010",
+              "e020"
+            ]
+          },
+          {
+            "fact": "计划12月12日17:45从望京住所乘地铁前往三里屯（约42分钟、换乘1次），并设置17:40出门提醒",
+            "source_event_ids": [
+              "e011",
+              "e029"
+            ]
+          },
+          {
+            "fact": "查询12月12日团结湖站末班车23:12及夜班公交，为晚餐后返程做准备",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "查看12月12日傍晚17:00-20:00北京天气（-3℃至1℃、多云转晴），与当晚赴约时段吻合",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "晚餐是否实际赴约、用餐是否完成（窗口内无到店或结账证据）",
+          "双方是否首次见面及后续交往意愿",
+          "浏览理发店（e012）与洗车店（e015）评价是否为本次约会做准备，缺乏明确实体或时间关联",
+          "12月11日火锅排队提醒（e003）是否与本人其他聚餐安排有关，与本意图无证据关联"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月11日上午到公司财务室提交季度报销单据",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e007"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月11日10:00-10:30「季度报销单据交财务」日程，地点公司财务室，参与人财务小李，提前15分钟提醒，备注需带发票原件和审批单、逾期本季度不再受理",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "报销金额与单据是否已备齐",
+          "是否已实际提交完成",
+          "12月11日西二旗末班车查询（e016）是否与该工作日行程相关，无明确关联证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "邀约球友老赵周日上午打羽毛球",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e025"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人向球友老赵发出周日上午打羽毛球的邀约，场地尚未确定，需查到空场后再告知",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "老赵是否回复或接受邀约",
+          "具体日期与场地是否确定",
+          "是否最终成行"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月13日上午骑行前往奥林匹克森林公园的出行打算",
+        "category": "local_transport",
+        "purpose": "outing",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e024",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "查询12月13日09:00从望京住所骑行至奥林匹克森林公园南门的路线，约35分钟、无换乘",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "查看12月13日清晨06:00-08:00北京天气（-6℃至-2℃、晴有轻雾、东北风2级），同为周日上午户外活动时段的参考",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "出行目的是晨练、休闲还是其他",
+          "是否与周日羽毛球邀约（e025）属同一安排，证据无法确认",
+          "天气查询时段（06:00-08:00）与出发时间（09:00）不完全吻合，是否指向同一活动",
+          "是否最终成行"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e003",
+      "e006",
+      "e012",
+      "e013",
+      "e015",
+      "e016",
+      "e018",
+      "e022",
+      "e027",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 11
+    }
+  },
+  "review": {
+    "sample_id": "c04-s03-60cb3724",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e025"
+        ],
+        "description": "盲标把 hard_negative 噪声 e025（向球友老赵发出的周日羽毛球模糊邀约，单条弱信号、无回复无场地）升格为独立意图 i003（fitness/social/considering/low）。违反口径1「单次孤立弱信号不得升格为独立意图」与口径D「难负例不得升格为意图」。该事件与 i001（12/12 晚三里屯相亲晚餐）在人物、日期、目标上均无交集，Gold 的 unrelated 判定正确。",
+        "suggested_action": "裁决器删除 i003，将 e025 恢复为 unrelated（intent_ids 置空），并同步修正 intent_count 与 unrelated_event_count；不要为凑意图而补造老赵回复或订场事件。"
+      },
+      {
+        "issue_type": "intent_over_split_and_unsupported_purpose",
+        "severity": "high",
+        "event_ids": [
+          "e024",
+          "e030"
+        ],
+        "description": "盲标用两条互不印证的弱噪声拼出 i004（12/13 骑行去奥森）：e024 是 hard_negative 的 12/13 清晨 06:00-08:00 天气查看，e030 是 12/13 09:00 骑行路线查询，时段不吻合（盲标自己在 unknown_information 中承认），无任何承诺或独立证据簇，违反口径1/4 与口径D。同时 purpose 直接写 outing，但仅有路线+天气不足以证明出行目的，按口径2 应为 unknown。",
+        "suggested_action": "裁决器删除 i004，e024、e030 恢复 unrelated；若因其他理由保留该簇，purpose 必须改为 unknown 且不得引用 hard_negative 作为立意图依据。"
+      },
+      {
+        "issue_type": "noise_cluster_accidentally_coherent",
+        "severity": "medium",
+        "event_ids": [
+          "e024",
+          "e025",
+          "e030"
+        ],
+        "description": "噪声设计缺陷：2026-12-13 为周日，e025（周日早上羽毛球邀约）、e030（12/13 09:00 望京→奥森骑行）、e024（12/13 清晨北京天气）在城市、日期、时段上彼此自洽，意外构成一个可辨识的「周日上午户外活动」证据簇，直接诱导盲标拆出 i003/i004。这不是盲标单方面失误，而是背景事件之间缺乏互斥设计。",
+        "suggested_action": "重生成或改写其中至少两条噪声，使其日期/城市/时段互不相干（例如 e030 改为工作日通勤路线或异地城市，e024 改为与 e030 不同日期），避免噪声自发形成第二意图簇。"
+      },
+      {
+        "issue_type": "noise_contains_decisive_commitment",
+        "severity": "medium",
+        "event_ids": [
+          "e007"
+        ],
+        "description": "Gold 标 e007 为 unrelated，盲标标为 supporting 并据此立 i002（12/11 交报销单据，planned/medium）。按口径1「已创建或确认的日程」属决定性证据，盲标的 relation 判定在语义上并非无据；分歧根源是噪声池放入了 create_event 这类强承诺动作，而规范未明确「背景强承诺是否应立为独立意图」。当前 Gold 与盲标在同一事件上出现 unrelated vs supporting 的硬分歧，需裁决而非默认采信任一方。",
+        "suggested_action": "二选一并在规范中固化：①把 e007 降级为 view_schedule / receive_reminder 等弱动作，保持 unrelated；②承认背景强承诺可立独立意图，则 Gold 需补记 i002 并调整 related_event_budget 与 global_observations。禁止在未澄清口径前直接判定盲标错误。"
+      },
+      {
+        "issue_type": "unnatural_business_logic",
+        "severity": "medium",
+        "event_ids": [
+          "e003"
+        ],
+        "description": "噪声 e003 在 2026-12-09 17:22 收到「排队进度提醒／等位中，前面还有5桌」，但 visit_date 为 12月11日 12:20。实时等位队列不可能在两天前推送并显示前方桌数，业务逻辑不可行；以及 prepay_amount=0 与等位状态组合也与真实排队通知不符。虽为 unrelated 噪声，仍会污染事件流的真实性。",
+        "suggested_action": "将 e003 改为与 visit_date 同日同时段的实时排队提醒，或改为「12月11日 12:20 订座成功/预订提醒」类通知（保持 unrelated 不变）。"
+      },
+      {
+        "issue_type": "unknown_information_scope_violation",
+        "severity": "low",
+        "event_ids": [
+          "e003",
+          "e012",
+          "e015",
+          "e016",
+          "e025"
+        ],
+        "description": "盲标把无关噪声的猜测写进各意图的 unknown_information：i001 讨论 e012 理发店、e015 洗车店、e003 火锅排队是否与约会/本人安排有关；i002 讨论 e016 西二旗末班车；i004 讨论 e025 是否同一安排。口径6 要求 unknown_information 只记录本意图证据无法回答的重要问题，不得用推测把 unrelated 事件牵引进来。",
+        "suggested_action": "删除这些跨无关事件的推测条目，unknown_information 仅保留「是否首次见面」「晚餐后是否有后续安排」「是否接送」等本意图真实缺口。"
+      },
+      {
+        "issue_type": "timeline_tightness",
+        "severity": "low",
+        "event_ids": [
+          "e011",
+          "e020",
+          "e029"
+        ],
+        "description": "e029 设 17:40 出门提醒、e011 查 17:45 出发地铁 42 分钟（终点三里屯太古里北区），到店约 18:27，与 e020 的 18:30 入座仅 3 分钟余量；而 e029 备注「团结湖地铁站下车步行八分钟到店」与 e011 的路线终点/耗时口径不一致，按备注推算约 18:35 到店，略晚于订座时间。",
+        "suggested_action": "将出发时间或提醒提前 10-15 分钟（如提醒 17:25、路线 depart_time 17:30），或统一路线终点为团结湖地铁站并使步行耗时与备注一致。"
+      }
+    ],
+    "summary": "Gold 侧 i001 的标签基本合规：5 条 supporting（对方确认 e017、定金支付 e019、订座成功 e020、本人敲定 e021、已创建日程 e023）与 10 条弱证据划分符合口径A，status=confirmed 符合口径E，dating 目的由陈姐牵线聊天直接支持，无答案泄露，镜像与计数一致。主要问题在盲标与噪声设计：盲标把 hard_negative 单条模糊邀约 e025 升格为 i003、把时段不吻合的 e024+e030 拼成 i004 并给出无证据的 purpose=outing，均属口径1/4/D 违规（high）；根因是 e024/e025/e030 三条噪声在 12/13 周日上午自洽成簇。此外 e007 为强承诺型噪声，导致 unrelated vs supporting 硬分歧需明确裁决口径；e003 排队提醒时间线不可行。存在 high 问题，判定不通过，建议先裁决删除 i003/i004、澄清背景强承诺口径并修复噪声互斥性与 e003 业务逻辑。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s03-60cb3724",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月12日18:30与林悦在云隐小馆（三里屯店）的双人晚餐见面",
+          "category": "social_dining",
+          "purpose": "dating",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e017",
+            "e019",
+            "e020",
+            "e021",
+            "e023"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e005",
+            "e008",
+            "e009",
+            "e010",
+            "e011",
+            "e014",
+            "e026",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "林悦明确回复「周六18:30可以，那就云隐小馆三里屯店，到时候见」，双方时间地点已敲定",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "已向云隐小馆（三里屯店）支付晚市订座定金100元，定金到店可抵扣餐费，取消需提前24小时",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "餐厅发出订座成功通知：12月12日18:30、2人、靠窗卡座、预付100元、状态已确认",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "本人已告知林悦位置订好、定金已付，约定12月12日周六18:30直接到店",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "日历已创建12月12日18:30-20:30「和林悦吃晚饭」日程，地点云隐小馆（三里屯店），参与人林悦，备注订座已确认、定金100元已付",
+              "source_event_ids": [
+                "e023"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该饭局由陈姐牵线介绍、安排两人单独见面认识，具有相亲/约会性质",
+              "source_event_ids": [
+                "e001",
+                "e004",
+                "e017"
+              ]
+            },
+            {
+              "fact": "选店标准为三里屯一带、环境安静便于两人聊天、晚市可订座、人均300以内；比较云隐小馆与叙时庭院后选定云隐小馆",
+              "source_event_ids": [
+                "e005",
+                "e008",
+                "e009",
+                "e010",
+                "e020"
+              ]
+            },
+            {
+              "fact": "计划12月12日17:45前后从望京住所乘地铁前往三里屯（约42分钟、换乘1次），并设置17:40出门提醒",
+              "source_event_ids": [
+                "e011",
+                "e029"
+              ]
+            },
+            {
+              "fact": "查询12月12日团结湖站10号线末班车23:12及夜班公交，为晚餐后返程做准备",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "查看12月12日傍晚17:00-20:00北京天气（-3℃至1℃、多云转晴），与赴约时段吻合",
+              "source_event_ids": [
+                "e026"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否为两人第一次线下见面",
+            "晚餐之后是否还有其他安排",
+            "是否需要接送林悦或对方自行前往",
+            "窗口内无到店或结账证据，晚餐是否实际赴约完成未知"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "12月11日上午到公司财务室提交季度报销单据",
+          "category": "finance_admin",
+          "purpose": "personal_admin",
+          "status": "planned",
+          "confidence_level": "medium",
+          "supporting_event_ids": [
+            "e007"
+          ],
+          "related_interest_event_ids": [],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建12月11日10:00-10:30「季度报销单据交财务」日程，地点公司财务室，参与人财务小李，提前15分钟提醒，备注需带发票原件和审批单、逾期本季度不再受理",
+              "source_event_ids": [
+                "e007"
+              ]
+            }
+          ],
+          "inferred_facts": [],
+          "unknown_information": [
+            "报销金额与单据是否已备齐",
+            "是否已实际提交完成"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "supporting",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e006",
+        "e012",
+        "e013",
+        "e015",
+        "e016",
+        "e018",
+        "e022",
+        "e024",
+        "e025",
+        "e027",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 14
+      },
+      "sample_id": "c04-s03-60cb3724"
+    },
+    "rationale": "i001 证据充分且与规范一致：对方明确确认 e017、定金支付 e019、订座成功通知 e020、本人敲定告知 e021、已创建日程 e023 为五条决定性 supporting；牵线聊天、发起邀约、搜索/看菜单/看评价/比较、路线与末班车查询、天气查看、出门提醒均为弱证据 related_interest；dating 目的由陈姐牵线「你们俩单独吃顿饭认识一下」直接支持，status=confirmed（已付定金+订座确认，尚未到店故非 completed），无取消或改期证据，contradicting 为空。删除盲标 i003：e025 为 hard_negative 的单条模糊邀约（无回复、无场地、无日期承诺），按口径13 不得升格独立意图，恢复 unrelated。删除盲标 i004：e024（12/13 清晨06:00-08:00 天气，hard_negative）与 e030（12/13 09:00 骑行路线）均为弱浏览/查询且时段不吻合，无任何承诺证据簇，purpose=outing 亦无证据，按口径2/13 恢复 unrelated；噪声在周日早晨自发近似成簇属设计瑕疵，但不构成真实承诺，不足以立意图。对 e007 的硬分歧按证据优先裁决：create_event 已确立具体日期、时段、地点、参与人与截止约束，属规范明列的决定性证据（已创建日程），且拥有独立于 i001 的证据簇，不能因 origin=noise 而否认真实语义，故纳入 i002（finance_admin/personal_admin/planned/medium，无外部确认故非 confirmed）；e016 西二旗末班车与财务室地点无实体关联，按口径16 保持 unrelated。e003 火锅等位提醒（时间线不合业务逻辑）、e013 部门聚餐、e028 团建选店、e018 单人午市面馆、e012/e015 异品类评价均与两个意图无证据关联，保持 unrelated，相关猜测已从 unknown_information 中剔除。核心场景证据链完整、可通过标签修正得到自洽 Gold，无需重生成；建议后续噪声池修复 e024/e025/e030 的日期互斥性与 e003 的排队时间线，并对 e011/e029 的到店余量做一致性微调。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 14 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 14,
+      "supporting": 6,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "dating": 1,
+        "personal_admin": 1
+      },
+      "statuses": {
+        "confirmed": 1,
+        "planned": 1
+      },
+      "categories": {
+        "social_dining": 1,
+        "finance_admin": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.961
+    }
+  },
+  "blind_relation_agreement": 0.9,
+  "preset_relation_agreement": 0.867,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2671,
+      "completion_tokens": 2072,
+      "total_tokens": 4743,
+      "latency_s": 27.59,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3226,
+      "completion_tokens": 11645,
+      "total_tokens": 14871,
+      "latency_s": 119.96,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6280,
+      "completion_tokens": 10869,
+      "total_tokens": 17149,
+      "latency_s": 113.09,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10103,
+      "completion_tokens": 6973,
+      "total_tokens": 17076,
+      "latency_s": 68.6,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17203,
+      "completion_tokens": 4953,
+      "total_tokens": 22156,
+      "latency_s": 41.35,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 370.59
+}

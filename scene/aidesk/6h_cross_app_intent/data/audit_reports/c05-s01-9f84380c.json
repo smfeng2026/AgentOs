@@ -1,0 +1,875 @@
+{
+  "sample_id": "c05-s01-9f84380c",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "accept",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "目标意图 i001 的证据链本身成立且判定无误：e011 预约成功、e012 支付688元成功、e014 机构到院确认函、e021 到院日程为决定性证据；e023 属规范第10条明列的「体检空腹提醒」即核心承诺事件本身的提醒，保留 supporting（不采纳审查将其降为辅助后勤的建议）；e024 含母亲明确确认＋本人敲定「7点楼下见」，按对方确认口径保留 supporting。e001/e003/e004/e005/e006/e009/e018/e028/e029 均为 search/compare/view_notice/view_report/view_schedule/view_order/打听流程等弱证据，正确判 related_interest；已支付且行程在未来，status=confirmed 符合口径E。但样本在噪声层面不可判定，必须重生成：注入噪声已超出背景干扰强度并形成独立强承诺簇——宠物簇 e007 日程创建＋e016 前一晚禁食提醒＋e030 支付320元成功（按口径E足以判 confirmed）、e019 家电售后外部安装确认函（属 supporting 类型）、洁牙簇 e008/e013/e015/e022/e026 五条同机构同服务连续证据。这些簇按第1/7条应据真实语义成立独立意图，却又全部是 hard_negative=true 的注入噪声（第13条禁止升格），两条规范在本样本上直接对撞，无法通过改标在不违规的前提下收敛意图数；同时噪声与相关事件存在事实污染：本人住址海淀（e028）与朝阳（e019/e020）矛盾、宠物种类猫（e007/e016）与犬四联（e030）冲突、12月20日10:00宠物医院与09:00—11:00上门安装完全重叠且无协调痕迹。因此给出的 gold_label 仅为按单意图口径的临时最优版本（15条噪声全部 unrelated，intent_count=1），不作为最终采纳。重生成要求：将宠物支付成功、洗衣机确认函等强承诺噪声降级为孤立弱信号（单条浏览/搜索），拆散洁牙连续簇；统一 home 地址（以 e028 海淀区为准）；统一宠物种类或错开日期；错开12月20日噪声时间占用；或显式改为多意图样本并同步 intents、required_evidence 与 related_event_budget。禁止补造事件修补。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n010",
+        "generated:n006",
+        "generated:n003",
+        "generated:n007",
+        "generated:n001",
+        "generated:n011",
+        "generated:n014",
+        "generated:n009",
+        "generated:n012",
+        "generated:n002",
+        "generated:n013",
+        "generated:n004",
+        "generated:n015",
+        "generated:n008"
+      ],
+      "hard_negative_ids": [
+        "generated:n010",
+        "generated:n006",
+        "generated:n003",
+        "generated:n007",
+        "generated:n001",
+        "generated:n011",
+        "generated:n009",
+        "generated:n002",
+        "generated:n013",
+        "generated:n004",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.895
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "accept",
+      "requires_regeneration": false,
+      "rationale": "证据链完整且自洽：e020 预约成功（受检人母亲、12月19日07:30、688元套餐）、e021 支付成功、e022 机构到院确认函、e023 已创建到院日程、e025 针对该次体检的空腹提醒、e029 本人明确敲定7点楼下见且母亲确认，均为决定性证据，标 supporting 正确；status=confirmed（已支付已预约但尚未到院，不判 completed），purpose=checkup 有直接证据，confidence=high。搜索/套餐比较/须知浏览/去年报告查看/向同事打听/机构详情/与母亲商量日期/路线查询均为弱证据，e027 view_order 虽显示已支付仍按动作类型判 related_interest，e017 属征询邀约亦为 related_interest，符合口径。噪声中带状疱疹疫苗、中医馆、洁牙比价、儿科夜诊、皮肤科已退号订单虽同为医疗健康域，但服务品类与实体、人员均与本次体检无关联，且皆为单条弱信号，按口径 B/13 保持 unrelated 并写入 unknown_information，不升格为独立意图；本人睡眠周报、汽车维修路线、天气、宠物科普、家电售后、绿植与打印机聊天同样 unrelated。无取消/改期或冲突证据，contradicting 为空。三类事件列表与 event_labels 完全互为镜像，30 条事件各一条标签，unrelated 15 条、intent_count=1 与计数一致，盲标与预设一致且审查通过，故 accept（仅补全 unknown_information 中的报告领取与报销等未决问题）。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n013",
+        "generated:n006",
+        "generated:n012",
+        "generated:n014",
+        "generated:n008",
+        "generated:n015",
+        "generated:n002",
+        "generated:n004",
+        "generated:n003",
+        "generated:n009",
+        "generated:n010",
+        "generated:n011",
+        "generated:n007",
+        "generated:n005"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n006",
+        "generated:n008",
+        "generated:n002",
+        "generated:n004",
+        "generated:n003",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.937
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "陪母亲到康检体检中心海淀中心做中老年全面体检（12月19日07:30）",
+        "category": "health_service",
+        "purpose": "checkup",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e021",
+          "e022",
+          "e023",
+          "e025",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e007",
+          "e009",
+          "e011",
+          "e012",
+          "e017",
+          "e018",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已在康检体检中心海淀中心预约成功688元中老年全面体检套餐，体检人为母亲，时段为12月19日07:30（预约号KJ20261208-7741）",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "688元套餐费已用储蓄卡（尾号4271）支付成功，交易号20261208154412887",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "体检中心客服邮件确认12月19日07:30时段，并要求12月18日22:00后禁食、携带本人身份证到前台核验",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "已创建12月19日07:30—11:00「陪母亲到康检海淀中心检查」日程，地点为海淀区北三环西路辅路甲12号，参与人为本人与母亲",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "已开启12月18日22:00「检查前禁食开始」一次性提醒",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "本人明确敲定19号07:00在楼下等母亲一同前往，母亲回复确认同行并会提前十分钟下楼",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次体检动机很可能与母亲2025年11月体检报告中总胆固醇6.4、低密度脂蛋白4.1偏高及复查血脂建议有关",
+            "source_event_ids": [
+              "e009",
+              "e001",
+              "e020"
+            ]
+          },
+          {
+            "fact": "用户在688元中老年全面套餐与458元基础套餐之间比较后选择了688元套餐，关注心脑血管筛查、肿瘤标志物等项目",
+            "source_event_ids": [
+              "e004",
+              "e020"
+            ]
+          },
+          {
+            "fact": "用户先筛选海淀区住所5公里内、可约12月中旬的体检机构，并查看机构地址与营业时间后确定康检海淀中心",
+            "source_event_ids": [
+              "e001",
+              "e012",
+              "e020"
+            ]
+          },
+          {
+            "fact": "为满足空腹8小时、09:00前完成抽血的要求，用户倾向尽早到院，并向同事了解排队经验",
+            "source_event_ids": [
+              "e007",
+              "e011",
+              "e022",
+              "e025"
+            ]
+          },
+          {
+            "fact": "日期在12月18日与19日之间与母亲商量后，最终落在19日07:30这一档",
+            "source_event_ids": [
+              "e017",
+              "e020",
+              "e029"
+            ]
+          },
+          {
+            "fact": "已查询12月19日07:05从海淀区住所到体检中心的路线（驾车约18分钟），为07:00会合出发做后勤准备",
+            "source_event_ids": [
+              "e018",
+              "e029",
+              "e023"
+            ]
+          },
+          {
+            "fact": "用户是陪同者而非受检者，并打算为此请半天假",
+            "source_event_ids": [
+              "e017",
+              "e020",
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "体检是否实际到院完成、结果如何（窗口内无到院或报告事件）",
+          "最终采用驾车还是公交前往（路线给出两种选项，聊天只说楼下会合）",
+          "套餐是否包含母亲血脂复查所需的具体项目",
+          "用户是否同时为自己安排体检",
+          "窗口内其他健康服务浏览（带状疱疹疫苗、中医馆、洁牙套餐、儿科夜诊、皮肤科已退号订单）是否与本次体检存在关联，缺乏实体或人员关联证据",
+          "12月13日前往西城区汽车维修中心的出行目的及12月12—14日天气查询的用途"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e003",
+      "e005",
+      "e006",
+      "e008",
+      "e010",
+      "e013",
+      "e014",
+      "e015",
+      "e016",
+      "e019",
+      "e024",
+      "e026",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c05-s01-9f84380c",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c05-s01-9f84380c",
+    "decision": "accept",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "陪母亲到康检体检中心海淀中心做中老年全面体检（12月19日07:30）",
+          "category": "health_service",
+          "purpose": "checkup",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e021",
+            "e022",
+            "e023",
+            "e025",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e007",
+            "e009",
+            "e011",
+            "e012",
+            "e017",
+            "e018",
+            "e027"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已在康检体检中心海淀中心预约成功688元中老年全面体检套餐，体检人为母亲，时段为12月19日07:30（预约号KJ20261208-7741）",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "688元套餐费已用储蓄卡（尾号4271）支付成功，交易号20261208154412887",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "体检中心客服邮件确认12月19日07:30时段，并要求12月18日22:00后禁食、携带本人身份证到前台核验",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "已创建12月19日07:30—11:00「陪母亲到康检海淀中心检查」日程，地点为海淀区北三环西路辅路甲12号，参与人为本人与母亲",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "已开启12月18日22:00「检查前禁食开始」一次性提醒",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "本人明确敲定19号07:00在楼下等母亲一同前往，母亲回复确认同行并会提前十分钟下楼",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次体检动机很可能与母亲2025年11月体检报告中总胆固醇6.4、低密度脂蛋白4.1偏高及复查血脂建议有关",
+              "source_event_ids": [
+                "e009",
+                "e001",
+                "e020"
+              ]
+            },
+            {
+              "fact": "用户在688元中老年全面套餐与458元基础套餐之间比较后选择了688元套餐，关注心脑血管筛查、肿瘤标志物等项目",
+              "source_event_ids": [
+                "e004",
+                "e020"
+              ]
+            },
+            {
+              "fact": "用户先筛选海淀区住所5公里内、可约12月中旬的体检机构，并查看机构地址与营业时间后确定康检海淀中心",
+              "source_event_ids": [
+                "e001",
+                "e012",
+                "e020"
+              ]
+            },
+            {
+              "fact": "为满足空腹8小时、09:00前完成抽血的要求，用户倾向尽早到院，并向同事了解排队经验",
+              "source_event_ids": [
+                "e007",
+                "e011",
+                "e022",
+                "e025"
+              ]
+            },
+            {
+              "fact": "日期在12月18日与19日之间与母亲商量后，最终落在19日07:30这一档",
+              "source_event_ids": [
+                "e017",
+                "e020",
+                "e029"
+              ]
+            },
+            {
+              "fact": "已查询12月19日07:05从海淀区住所到体检中心的路线（驾车约18分钟），为07:00会合出发做后勤准备",
+              "source_event_ids": [
+                "e018",
+                "e029",
+                "e023"
+              ]
+            },
+            {
+              "fact": "用户是陪同者而非受检者，并打算为此请半天假",
+              "source_event_ids": [
+                "e017",
+                "e020",
+                "e023"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "体检是否实际到院完成、结果如何（窗口内无到院或报告事件）",
+            "最终采用驾车还是公交前往（路线给出两种选项，聊天只说楼下会合）",
+            "套餐是否包含母亲血脂复查所需的具体项目",
+            "母亲是否同时加做自费加项，用户是否也为自己安排体检",
+            "体检报告出具时间与领取方式、费用是否走单位报销",
+            "窗口内其他健康服务浏览（带状疱疹疫苗、中医馆、洁牙套餐、儿科夜诊、皮肤科已退号订单）是否与本次体检存在关联，缺乏实体或人员关联证据",
+            "12月13日前往西城区汽车维修中心的出行目的及12月12—14日天气查询的用途"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e005",
+        "e006",
+        "e008",
+        "e010",
+        "e013",
+        "e014",
+        "e015",
+        "e016",
+        "e019",
+        "e024",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s01-9f84380c"
+    },
+    "rationale": "证据链完整且自洽：e020 预约成功（受检人母亲、12月19日07:30、688元套餐）、e021 支付成功、e022 机构到院确认函、e023 已创建到院日程、e025 针对该次体检的空腹提醒、e029 本人明确敲定7点楼下见且母亲确认，均为决定性证据，标 supporting 正确；status=confirmed（已支付已预约但尚未到院，不判 completed），purpose=checkup 有直接证据，confidence=high。搜索/套餐比较/须知浏览/去年报告查看/向同事打听/机构详情/与母亲商量日期/路线查询均为弱证据，e027 view_order 虽显示已支付仍按动作类型判 related_interest，e017 属征询邀约亦为 related_interest，符合口径。噪声中带状疱疹疫苗、中医馆、洁牙比价、儿科夜诊、皮肤科已退号订单虽同为医疗健康域，但服务品类与实体、人员均与本次体检无关联，且皆为单条弱信号，按口径 B/13 保持 unrelated 并写入 unknown_information，不升格为独立意图；本人睡眠周报、汽车维修路线、天气、宠物科普、家电售后、绿植与打印机聊天同样 unrelated。无取消/改期或冲突证据，contradicting 为空。三类事件列表与 event_labels 完全互为镜像，30 条事件各一条标签，unrelated 15 条、intent_count=1 与计数一致，盲标与预设一致且审查通过，故 accept（仅补全 unknown_information 中的报告领取与报销等未决问题）。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "checkup": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.937
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5936,
+      "completion_tokens": 5178,
+      "total_tokens": 11114,
+      "latency_s": 56.94,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7316,
+      "completion_tokens": 26148,
+      "total_tokens": 33464,
+      "latency_s": 257.71,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12647,
+      "completion_tokens": 15363,
+      "total_tokens": 28010,
+      "latency_s": 138.31,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11167,
+      "completion_tokens": 6685,
+      "total_tokens": 17852,
+      "latency_s": 79.42,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 33281,
+      "completion_tokens": 6947,
+      "total_tokens": 40228,
+      "latency_s": 62.98,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 595.36
+}

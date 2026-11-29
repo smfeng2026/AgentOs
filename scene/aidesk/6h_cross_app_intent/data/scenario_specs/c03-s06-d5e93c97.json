@@ -1,0 +1,68 @@
+{
+  "title": "洗碗机订单当日取消并退款",
+  "scenario_category": "shopping",
+  "subscenario": "取消购买",
+  "template_id": "C03-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "嵌入式洗碗机（13套/60cm宽）"
+    ],
+    "people": [
+      "配偶（陈）",
+      "店铺客服"
+    ],
+    "dates": [
+      "12月19日",
+      "12月15日"
+    ],
+    "other": [
+      "订单尾号8842",
+      "厨房预留洞口宽度55cm",
+      "订单金额3299元",
+      "退款原路退回"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "家用嵌入式洗碗机购置计划取消",
+      "category": "shopping",
+      "purpose": "household",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中尾号8842洗碗机订单的取消申请提交记录",
+        "im_app 中店铺客服明确回复已拦截发货并同意取消",
+        "payment_app 中该订单退款受理成功记录",
+        "banking_app 收到的3299元退款入账通知",
+        "mail_app 收到的商家订单取消确认邮件",
+        "calendar_app 中12月19日送装上门日程被取消更新"
+      ],
+      "optional_evidence": [
+        "同一订单早段的创建与支付记录（历史证据）",
+        "与配偶关于厨房预留洞口只有55cm的沟通",
+        "同款不同渠道价格与容量的比较浏览",
+        "出库发货通知与仍显示待履约的送装排期（与取消申请冲突）"
+      ],
+      "unknown_information": [
+        "是否会改买台式或更窄机型",
+        "是否要先改造橱柜再重新购买",
+        "退款是否包含已购买的安装服务费"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 7,
+      "contradicting_event_count": 2
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 7,
+    "contradicting": 2
+  },
+  "time_profile": "窗口前90分钟（13:50—15:15）只有下单、支付、商品规格浏览与同款比价等历史与兴趣证据；15:30—16:00 配偶在 im_app 反馈厨房洞口只有55cm，随后查看订单发货状态；16:20 提交取消申请，16:40 出现出库发货通知、17:00 送装排期仍显示12月19日待履约，构成两条冲突证据；决定性证据集中在最后两小时：17:30 客服确认拦截并同意取消、17:45 退款受理、18:50 银行入账通知、19:10 取消确认邮件、19:25 取消送装日程。",
+  "variant_note": "与同模板其他样本相比：实体选为大件家电（嵌入式洗碗机）而非服饰或数码，取消动因是可核验的尺寸不匹配（配偶实测55cm洞口）而非价格波动；App 组合为 shopping_app + price_compare_app + im_app + payment_app + banking_app + mail_app + delivery_app + calendar_app，其中 delivery_app 与 shopping_app 承担冲突信息源而非承诺源；证据顺序特意让出库发货通知与送装排期出现在取消申请之后、客服拦截确认之前，形成真实状态冲突；原下单与支付按历史证据归为弱证据，取消/退款/确认链为强证据，最终状态为 cancelled 而非 considering。",
+  "scenario_id": "c03-s06-d5e93c97"
+}

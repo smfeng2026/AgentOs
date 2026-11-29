@@ -1,0 +1,1116 @@
+{
+  "sample_id": "c02-s03-3be65382",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据充分且跨App一致：e013投递（附可到场时段）、e018 HR邮件面试通知、e019平台『企业已确认时间』通知、e021 HR明确锁定12月18日14:00、e023已创建到场日程并设提醒，五条决定性证据支撑 purpose=interview、status=confirmed、confidence=high；搜索/浏览JD/收藏/简历与作品集准备/发起时段询问/发附件邮件/存联系人/查路线与地铁班次共10条按动作类型判 related_interest，无取消或改期证据，与盲标 i001 完全一致。但样本在噪声端存在无法靠改标签修复的生成缺陷：(1) 陈师傅阳台防水簇（e004/e009/e011/e012/e016/e028）与锐驰互动代投簇（e015/e017/e020/e030）被标为 hard_negative=true，却含对方明确确认上门时段、已创建12月19日15:00日程、已完成代投等决定性承诺证据，构成与 i001 无关的独立承诺簇，既违反口径D『难负例不得升格为意图』，又与口径7『不得把语义相关事件伪标 unrelated』直接冲突，标签层无自洽解；(2) 时间线不可行：e004（10:54:41 师傅确认『12月19日下午3点我记下了』，reply_to 声称回复『本人上午的询问』）早于唯一询问 e009（12:05:12），因果链断裂且 reply_to 指向不存在的前置事件；(3) e020（14:03 收藏并备注『先存着让他自己看』）晚于 e017（13:35 已代投），行为顺序倒置；(4) e022 发件域名复用 key_entities 的『望江』词根却描述自住小区停水，造成可避免的实体命名污染。故按口径D给出单意图的目标标签（两组噪声簇暂标 unrelated，e022 歧义写入 unknown_information），同时要求重做噪声：将陈师傅簇与代投簇降级为纯弱干扰（去掉对方确认、日程创建、submit_application 等决定性动作，改为浏览/单次无回复询问），修正询问与回复的先后及 reply_to，调整 e020/e017 顺序，替换 e022 物业命名；若确需多意图样本，则应在 spec 中显式声明相应意图簇并把 origin 改为 related、hard_negative 置 false。不丢弃样本、不补造事件。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n009",
+        "generated:n015",
+        "generated:n005",
+        "generated:n010",
+        "generated:n012",
+        "generated:n002",
+        "generated:n007",
+        "generated:n006",
+        "generated:n004",
+        "generated:n008",
+        "generated:n014",
+        "generated:n003",
+        "generated:n011",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n005",
+        "generated:n010",
+        "generated:n002",
+        "generated:n007",
+        "generated:n006",
+        "generated:n004",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.966
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主证据链成立且与事件内容一致：e013 平台投递成功（含本人可到场时段）、e019 招聘负责人面试通知邮件、e020 平台『企业已确认面试时间』通知、e023 李婉明确敲定12月18日14:00并已登记、e027 已创建同时段同地点日程并设提醒，构成对方确认+平台确认+日程创建三重印证，故 i001 维持 work/interview、confirmed、high；搜索/浏览/收藏（e001/e003/e006）、材料整理（e007/e012）、本人发起询问与补充材料邮件（e014/e016）、存联系人与路线班次查询（e028/e029/e030）按动作类型均为 related_interest，共10条。盲标新增的 i002–i006 全部由 origin=noise 事件拼凑：橙苗美育少儿美术岗（e005/e008/e021/e026，hard_negative，且明确是替表弟留意，非本人求职）、代投经验帖（e015/e018）、阳台补漏（e004/e024，hard_negative，仅浏览+未获回复询价）、读书会（e010/e022）、羽毛球（e002/e025）、12月20日公交出行（e009/e017）均无独立承诺证据簇，按口径 D/规则13 不得升格为独立意图，且与 i001 无语义关联，一律 unrelated（15条），盲标的 planned/considering 状态膨胀与 health_service 品类误配随意图删除而消解。e023 的 reply_to 误指 docs_app 的 e007 属元数据缺陷，但其内容本身是对方明确锁定时间地点的决定性确认，并与 e019/e020 相互印证，不足以推翻 supporting，故不触发 regenerate，已将该不一致与住所归属歧义（知春路住处 vs 南苑西里小区，规则16）写入 unknown_information。收藏早于浏览/搜索的顺序瑕疵与 surface_match 命名空间混用不影响语义标注，建议生成侧后续修复。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n007",
+        "generated:n008",
+        "generated:n003",
+        "generated:n001",
+        "generated:n015",
+        "generated:n010",
+        "generated:n011",
+        "generated:n005",
+        "generated:n014",
+        "generated:n004",
+        "generated:n012",
+        "generated:n006",
+        "generated:n009",
+        "generated:n013",
+        "generated:n002"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n003",
+        "generated:n001",
+        "generated:n010",
+        "generated:n011",
+        "generated:n012",
+        "generated:n009",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.888
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "应聘启元数据数据分析师并参加12月18日现场面试",
+        "category": "work",
+        "purpose": "interview",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e013",
+          "e019",
+          "e020",
+          "e023",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e006",
+          "e007",
+          "e012",
+          "e014",
+          "e016",
+          "e028",
+          "e029",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已通过平台向启元数据「数据分析师」岗位投递成功，简历为简历v3.pdf，并给出12月18日下午、12月19日上午两个可到场时段",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "企业邮件与平台通知均确认面试时间为12月18日14:00，地点为海淀区中关村创业大街6号楼（3层）",
+            "source_event_ids": [
+              "e019",
+              "e020"
+            ]
+          },
+          {
+            "fact": "招聘负责人李婉在单聊中明确敲定12月18日14:00现场面试并已完成登记",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "已在日历「求职安排」中创建12月18日14:00-15:30的现场面试日程，设置提前90分钟提醒",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户在北京海淀区筛选三到五年经验的数据分析师岗位，并重点收藏了启元数据该岗位，理由之一是办公地点离住处不远",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e006"
+            ]
+          },
+          {
+            "fact": "为此次应聘准备了材料：修改简历项目经历、导出数据分析作品集，并把作品集与简历作为补充材料邮件发给招聘负责人",
+            "source_event_ids": [
+              "e007",
+              "e012",
+              "e016"
+            ]
+          },
+          {
+            "fact": "用户先主动询问哪天方便安排面试，随后才收到企业确定12月18日的答复",
+            "source_event_ids": [
+              "e014",
+              "e023"
+            ]
+          },
+          {
+            "fact": "围绕12月18日面试做了出行准备：保存招聘负责人联系方式、查询知春路住处到中关村创业大街的地铁路线及4号线班次",
+            "source_event_ids": [
+              "e028",
+              "e029",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "平台通知要求的「点击参加」是否已完成",
+          "薪资待遇（岗位显示面议）",
+          "面试结果与后续录用情况",
+          "12月19日上午备选时段是否被完全放弃"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "替表弟留意少儿美术课程顾问岗位",
+        "category": "work",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005",
+          "e008",
+          "e015",
+          "e018",
+          "e026"
+        ],
+        "contradicting_event_ids": [
+          "e021"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "平台通知显示已收藏的橙苗美育「少儿美术课程顾问」岗位已停止招聘并下线，平台另推荐5个相似岗位",
+            "source_event_ids": [
+              "e021"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户以「替表弟留意」为收藏夹保存少儿美术课程顾问岗位，并在朝阳区按距离搜索同类岗位，属于代他人留意而非本人求职",
+            "source_event_ids": [
+              "e005",
+              "e008"
+            ]
+          },
+          {
+            "fact": "用户收藏并阅读「帮表弟代投简历踩的三个坑」帖子，备注要转给表弟让其自己核对材料，说明打算让表弟本人自行投递",
+            "source_event_ids": [
+              "e015",
+              "e018"
+            ]
+          },
+          {
+            "fact": "在岗位下线通知之后仍查看了该岗位详情（薪资6000-9000元、周末需在岗），关注尚未终止",
+            "source_event_ids": [
+              "e021",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "表弟本人是否已查看或投递这些岗位",
+          "是否已选定替代岗位（平台推荐的5个相似岗位是否被查看）",
+          "表弟的求职条件与目标区域是否与所筛选条件一致",
+          "下线通知未被读取，用户是否已知悉该岗位停招"
+        ],
+        "conflicts": [
+          {
+            "description": "收藏并准备转给表弟的橙苗美育岗位被平台通知已停止招聘，与继续推荐该岗位给表弟的打算相冲突",
+            "event_ids": [
+              "e005",
+              "e021",
+              "e026"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "准备社区读书会分享稿并对接场地设备",
+        "category": "learning",
+        "purpose": "hobby",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e010",
+          "e022"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户把分享稿终稿以附件形式发给王倩，并询问活动室是否配备投影和话筒，说明分享活动已有对接人与场地待落实",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "随后又修改分享稿开场介绍，删减书评引用把时长压缩到五分钟，显示按分享时长要求在打磨内容",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "读书会分享的具体日期、时间与场地",
+          "王倩是否回复投影与话筒等设备情况",
+          "分享稿在发出终稿后又被修改，最终版本是否已同步给对方",
+          "用户在活动中的角色是主讲还是组织者"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "咨询阳台顶角渗水的上门补漏服务",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e004",
+          "e024"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户阅读了「阳台顶角渗水的常见原因与处理」文章（局部补漏、上门检测80元起），当时平台无订单",
+            "source_event_ids": [
+              "e004"
+            ]
+          },
+          {
+            "fact": "随后主动私聊陈师傅说明自家阳台顶角渗水并询问上门查看收费，处于询价阶段且对方未回复",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "上门检测的具体时间与报价",
+          "是否最终下单或达成施工约定",
+          "陈师傅是否即为所浏览文章中的服务商",
+          "渗水房屋是知春路住处还是南苑西里小区房产"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "羽毛球俱乐部相关事务与联系人整理",
+        "category": "fitness",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002",
+          "e025"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户导出包含春季联赛、暑期集训、秋季友谊赛的羽毛球俱乐部年度总结文档，并保存跃动羽毛球俱乐部场地协调人员孙悦的联系方式，显示与俱乐部事务存在关联",
+            "source_event_ids": [
+              "e002",
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "年度总结文档所属俱乐部是否即为跃动羽毛球俱乐部",
+          "是否有具体活动、比赛或场地预订计划",
+          "用户在俱乐部中的身份（成员、组织者或工作人员）",
+          "保存场地协调联系人是为了后续哪项具体安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "12月20日乘公交前往月坛体育馆的出行安排",
+        "category": "local_transport",
+        "purpose": "unknown",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e009",
+          "e017"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户按12月20日查询南苑西里站运通104路08:00-08:40班次，并规划当日从南苑西里小区到西城区月坛体育馆的公交加步行路线（运通104换15路，约55分钟）",
+            "source_event_ids": [
+              "e009",
+              "e017"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "前往月坛体育馆的具体目的与活动内容",
+          "是否与羽毛球俱乐部或场地协调联系人有关（无实体或地点关联证据）",
+          "是否有同行人员或已确定的到达时间",
+          "南苑西里小区与知春路住处哪一处为本人常住地"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e011"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 1
+    }
+  },
+  "review": {
+    "sample_id": "c02-s03-3be65382",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "broken_reply_reference",
+        "severity": "high",
+        "event_ids": [
+          "e023",
+          "e014",
+          "e007"
+        ],
+        "description": "e023（im_app 收到李婉『那就定 12月18日14:00…』）的 reply_to 指向 e007，而 e007 是 docs_app 的简历编辑事件，不是本人发起的时段询问 e014。跨 App 的无效回复指向破坏了『询问→对方确认』的因果链，且违反 time_profile 中 reply_to 只能指向窗口内前置对应事件的要求。这是 supporting 关键证据链上的结构性缺陷，不是可忽略的元数据瑕疵。",
+        "suggested_action": "将 e023.reply_to 修正为 e014（im_app send_message），并校验全样本 reply_to 的 app/会话一致性；若无法修正则重生成该确认事件。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e004",
+          "e005",
+          "e008",
+          "e010",
+          "e015",
+          "e018",
+          "e021",
+          "e022",
+          "e024",
+          "e026",
+          "e002",
+          "e009",
+          "e017",
+          "e025"
+        ],
+        "description": "盲标把全部噪声簇升格为 5 个独立意图（i002 替表弟留意岗位、i003 读书会分享、i004 阳台补漏询价、i005 羽毛球俱乐部、i006 12月20日出行），其中 e004/e005/e008/e010/e021/e024/e026 均被生成器标记 hard_negative=true，直接违反口径 D『难负例不得升格为意图』；i005（导出年度总结+存联系人）与 i006（两条路线/班次查询）也属孤立弱信号拼凑成意图。另一方面，生成器声称这些簇『可安全标 unrelated』并不成立：e010（本人发出终稿邮件并询问场地设备）、e024（本人主动私聊询价）、e005+e008+e026（收藏夹『替表弟留意』+搜索+看详情）已构成语义自洽的多事件簇，噪声设计与标注口径互相矛盾，Gold 1 意图 vs 盲标 6 意图的巨大分歧由此产生。",
+        "suggested_action": "二选一并保持一致：(a) 裁决器按口径 D 判定这些事件对 i001 无关、维持 unrelated，删除 i002–i006；同时削弱噪声簇（删除 e010/e024 等本人主动发送/邀约动作，改为纯浏览），使其不构成独立证据簇；或 (b) 承认其为真实独立弱兴趣意图，则必须写入 scenario_spec.intents 并清除 hard_negative 标记。禁止 hard_negative=true 与独立意图并存。"
+      },
+      {
+        "issue_type": "status_inflation_weak_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e010",
+          "e022",
+          "e009",
+          "e017"
+        ],
+        "description": "若保留盲标新增意图，其状态判定违反口径 E：i003 仅有『本人发稿+询问设备（协同沟通）』与文档修改两条弱证据，无任何日程/对方确认，却标 planned；i006 仅有公交班次查询与路线查询（后勤弱证据），也标 planned。弱证据只能支撑 emerging/considering。",
+        "suggested_action": "若保留这两个意图，status 降为 considering（i003）/emerging（i006），confidence 相应下调；否则随意图一并删除。"
+      },
+      {
+        "issue_type": "timeline_order_inversion",
+        "severity": "medium",
+        "event_ids": [
+          "e015",
+          "e018",
+          "e005",
+          "e008",
+          "e026"
+        ],
+        "description": "variant_note 明确声称『收藏事件排在相关浏览之后、不再出现顺序倒置』，但实际 e015（12:37 收藏『帮表弟代投简历踩的三个坑』）早于 e018（13:23 浏览同一帖）；e005（10:49 收藏橙苗美育岗位）早于 e008（11:10 搜索该岗位）与 e026（15:31 查看该岗位详情）。先收藏后首次搜索/浏览不符合自然业务逻辑，也与样本自述的修复承诺不符。",
+        "suggested_action": "调整时间戳或事件顺序为 浏览/搜索 → 收藏（e018 早于 e015；e008/e026 早于 e005），或删除重复的收藏/浏览事件。"
+      },
+      {
+        "issue_type": "entity_conflict_residence",
+        "severity": "medium",
+        "event_ids": [
+          "e006",
+          "e029",
+          "e009",
+          "e011",
+          "e017"
+        ],
+        "description": "相关事件把本人住处设为『北京海淀区知春路住处』（e029 origin，e006 备注『办公地点离住处不远』），而噪声把『北京丰台区南苑西里小区』当作本人出发地（e017 origin、e009 小区东门对面站台）并以物业停水通知『请提前储水』指向该小区（e011）。同一窗口出现两处本人住所且无解释，盲标也被迫在 i004/i006 的 unknown_information 中追问常住地，属噪声引入的实体归属歧义（variant_note 声称已消除）。",
+        "suggested_action": "统一住所实体：将噪声出行起点与物业通知小区改为非本人住宅的明确第三方地点（如『朋友家/父母家』或直接与本人无归属关系的地点），或全部对齐知春路住处；不要保留两处未解释的本人住所。"
+      },
+      {
+        "issue_type": "category_misassignment",
+        "severity": "low",
+        "event_ids": [
+          "e004",
+          "e024"
+        ],
+        "description": "盲标 i004（阳台顶角渗水补漏询价）category 标为 health_service，与家庭维修/家政服务语义不符，purpose=household_service 与 category 自相矛盾。",
+        "suggested_action": "若保留该意图，category 改为 home_service/household 类；否则随意图删除。"
+      },
+      {
+        "issue_type": "metadata_namespace_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e005",
+          "e008",
+          "e009",
+          "e010",
+          "e011",
+          "e017",
+          "e021",
+          "e022",
+          "e024",
+          "e025",
+          "e026"
+        ],
+        "description": "所有噪声事件的 surface_match_generator_event_id 填的是事件号命名空间（如 e005/e015/e003），而相关事件的 generator_event_id 为 g001–g015。虽与 surface_match_event_id 指向大体一致，但字段口径混用，易在后续自动校验中产生错配。",
+        "suggested_action": "统一为 g0xx 生成器 ID，或清空该字段只保留 surface_match_event_id。"
+      }
+    ],
+    "summary": "主证据链（e013 投递、e019 邮件通知、e020 平台确认、e023 对方敲定、e027 日程创建）与 i001 的 confirmed/high、5 supporting + 10 related_interest 计数一致，purpose=interview 有直接证据，未见答案泄露或状态反转问题。但存在两处 high：e023.reply_to 错误指向 docs_app 的 e007 而非本人询问 e014，破坏关键确认证据的因果链；噪声簇被盲标整体升格为 5 个独立意图，与 hard_negative=true 及口径 D 直接冲突，同时生成器『可安全标 unrelated』的声明因噪声中含本人主动发邮件/询价等成簇动作而不成立。另有收藏早于浏览/搜索的顺序倒置（与 variant_note 自述相反）、两处本人住所实体冲突、弱证据被标 planned 等问题。建议先修复 reply_to 与噪声设计（削弱噪声或正式纳入意图并清除 hard_negative），再重跑盲标复核。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s03-3be65382",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "启元数据数据分析师岗12月18日现场面试到场安排",
+          "category": "work",
+          "purpose": "interview",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e013",
+            "e019",
+            "e020",
+            "e023",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e006",
+            "e007",
+            "e012",
+            "e014",
+            "e016",
+            "e028",
+            "e029",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已通过平台向启元数据『数据分析师』岗位投递成功，附件为简历v3.pdf，并写明可到场时段为12月18日下午、12月19日上午",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "招聘负责人李婉邮件通知与平台『企业已确认面试时间』系统通知一致确认：12月18日14:00 现场面试，地点海淀区中关村创业大街6号楼（3层），需提前十分钟到前台登记",
+              "source_event_ids": [
+                "e019",
+                "e020"
+              ]
+            },
+            {
+              "fact": "李婉在单聊中明确敲定『那就定 12月18日14:00，中关村创业大街6号楼现场面』并称已完成登记，属对方明确确认",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "已在日历『求职安排』创建12月18日14:00-15:30『启元数据现场面试』日程，地点与通知一致，设置提前90分钟提醒",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本人以北京海淀区、三到五年经验为条件搜索数据分析师岗位，查看并收藏启元数据该岗位，收藏备注显示办公地点离住处不远、通勤可接受",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e006"
+              ]
+            },
+            {
+              "fact": "为本次应聘准备材料：修改简历v3项目经历、导出14页数据分析作品集，并将作品集与简历作为补充材料邮件发送给李婉并说明可到场时段",
+              "source_event_ids": [
+                "e007",
+                "e012",
+                "e016"
+              ]
+            },
+            {
+              "fact": "本人先主动发起可到场时段询问与补充材料说明（12:26、12:47），企业侧确认邮件与通知发生在其后（13:41 起），询问早于答复",
+              "source_event_ids": [
+                "e014",
+                "e016"
+              ]
+            },
+            {
+              "fact": "围绕12月18日面试进行后勤准备：保存李婉联系方式，查询知春路住处到中关村创业大街6号楼的地铁路线（约26分钟）及当日13:00-13:40地铁4号线中关村站班次",
+              "source_event_ids": [
+                "e028",
+                "e029",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "面试为第几轮、面试官姓名与职级",
+            "薪资范围与岗位职级（JD 仅显示面议）",
+            "是否需要携带纸质简历或身份证明",
+            "面试后是否有笔试或后续复试安排",
+            "平台通知要求的『点击参加』是否已完成",
+            "12月19日上午备选时段是否被正式放弃",
+            "e023 的 reply_to 指向 docs_app 简历编辑事件 e007 而非本人询问 e014，回复对应关系存在元数据不一致，无法据该字段确认因果链（确认内容本身仍明确）",
+            "窗口内噪声出现『南苑西里小区』作为出发地及物业停水通知对象，与 e029 的『知春路住处』存在住所归属歧义，缺乏实体关联证据，相关事件保持 unrelated"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e005",
+        "e008",
+        "e009",
+        "e010",
+        "e011",
+        "e015",
+        "e017",
+        "e018",
+        "e021",
+        "e022",
+        "e024",
+        "e025",
+        "e026"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c02-s03-3be65382"
+    },
+    "rationale": "主证据链成立且与事件内容一致：e013 平台投递成功（含本人可到场时段）、e019 招聘负责人面试通知邮件、e020 平台『企业已确认面试时间』通知、e023 李婉明确敲定12月18日14:00并已登记、e027 已创建同时段同地点日程并设提醒，构成对方确认+平台确认+日程创建三重印证，故 i001 维持 work/interview、confirmed、high；搜索/浏览/收藏（e001/e003/e006）、材料整理（e007/e012）、本人发起询问与补充材料邮件（e014/e016）、存联系人与路线班次查询（e028/e029/e030）按动作类型均为 related_interest，共10条。盲标新增的 i002–i006 全部由 origin=noise 事件拼凑：橙苗美育少儿美术岗（e005/e008/e021/e026，hard_negative，且明确是替表弟留意，非本人求职）、代投经验帖（e015/e018）、阳台补漏（e004/e024，hard_negative，仅浏览+未获回复询价）、读书会（e010/e022）、羽毛球（e002/e025）、12月20日公交出行（e009/e017）均无独立承诺证据簇，按口径 D/规则13 不得升格为独立意图，且与 i001 无语义关联，一律 unrelated（15条），盲标的 planned/considering 状态膨胀与 health_service 品类误配随意图删除而消解。e023 的 reply_to 误指 docs_app 的 e007 属元数据缺陷，但其内容本身是对方明确锁定时间地点的决定性确认，并与 e019/e020 相互印证，不足以推翻 supporting，故不触发 regenerate，已将该不一致与住所归属歧义（知春路住处 vs 南苑西里小区，规则16）写入 unknown_information。收藏早于浏览/搜索的顺序瑕疵与 surface_match 命名空间混用不影响语义标注，建议生成侧后续修复。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "interview": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "work": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.888
+    }
+  },
+  "blind_relation_agreement": 0.533,
+  "preset_relation_agreement": 0.533,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5968,
+      "completion_tokens": 4123,
+      "total_tokens": 10091,
+      "latency_s": 46.61,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7272,
+      "completion_tokens": 23349,
+      "total_tokens": 30621,
+      "latency_s": 212.14,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13181,
+      "completion_tokens": 17374,
+      "total_tokens": 30555,
+      "latency_s": 160.04,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21598,
+      "completion_tokens": 11750,
+      "total_tokens": 33348,
+      "latency_s": 123.88,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 36489,
+      "completion_tokens": 8468,
+      "total_tokens": 44957,
+      "latency_s": 77.15,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 619.83
+}

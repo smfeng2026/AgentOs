@@ -1,0 +1,1044 @@
+{
+  "sample_id": "c05-s03-98680c16",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主链 i001 质量良好且与证据完全自洽：e013 订单创建、e014 支付成功、e016 派单成功、e017 加项确认、e023 保洁师明确确认、e025 本人敲定、e027 日程创建共7条 supporting；e001/e002/e004/e006/e007/e008/e011 为搜索浏览比价收藏与客服征询，e030 view_order 按动作类型判弱证据，均为 related_interest；purpose=household_service 有直接服务品类证据，status=confirmed（已支付已派单但服务未发生，不判 completed），无取消或改期反向证据。问题在噪声侧且不可通过改标修复：注入的 hard_negative 被写成真实强承诺事件——e012 是天津河西书架安装 create_order（180元、12月27日固定时段）、e018 是燃气软管更换 confirm_addon（依附窗口内并不存在的基础订单 HS20261219-7325）、e026 是天津河东父母家维修派单成功通知，客观上形成两个与 i001 地址/服务/证据簇完全分离的独立承诺链；同时噪声链存在“16:30 下单、16:44 读评价、18:15 看详情”的业务时序倒错。按统一口径第13条，hard_negative 背景噪声不得升格为独立意图，故不能像盲标那样立 i002/i003；但保留这些事件又使任何正确读法的模型必然识别出多意图，样本与 D1_single_strong_evidence、单意图 supporting 预算7 根本不自洽，属于事件生成缺陷而非标注分歧，故判 regenerate。盲标 i004（e020 第四季度物业费486元）为单次孤立已完成缴费，无前置兴趣或后续安排证据簇，按粒度口径不立独立意图，维持 unrelated；盲标 i003 将 create_order 列 supporting 却判 planned 亦违反口径E。重生成要求：删除或降级 e012/e018/e026，使天津方向硬负例仅保留 search / view_service_detail / read_reviews / add_favorite / 客服咨询等弱信号且不构成承诺簇；若保留任何加项确认必须补齐窗口内可见的基础订单；同一服务链保持“浏览→比价→下单→确认”正序；e020 等孤立背景支付保持 unrelated。重生成后按实际语义重新统计 supporting/related/unrelated 计数。此处给出的 gold_label 为按现行口径（噪声不升格意图）对现有事件的最优标注，仅供重生成前的参考，不作为可直接采用的最终标签。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n007",
+        "generated:n012",
+        "generated:n004",
+        "generated:n006",
+        "generated:n008",
+        "generated:n003",
+        "generated:n011",
+        "generated:n002",
+        "generated:n009",
+        "generated:n005",
+        "generated:n013",
+        "generated:n015",
+        "generated:n010",
+        "generated:n001",
+        "generated:n014"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n004",
+        "generated:n006",
+        "generated:n008",
+        "generated:n003",
+        "generated:n011",
+        "generated:n002",
+        "generated:n010",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.937
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主链证据充分且与盲标一致：e010创建订单、e012支付成功、e015派单成功、e016同订单加项确认、e021保洁师明确确认、e024本人敲定、e025日程创建共7条supporting；search/view_service_detail/read_reviews/compare/add_favorite/客服咨询/view_addon_detail/view_order共8条按动作类型判related_interest（e028虽显示已支付仍按view_order计弱）。purpose=household_service有直接服务品类与上门地址证据，status=confirmed（已支付未上门，非completed），confidence=high。分歧集中于背景簇，按统一规范第13条裁决：origin=noise且hard_negative=true的事件不得升格为独立意图。盲标i002（南开区空调/油烟机拆洗5条）虽内部自洽，但服务地址（南开/红桥）与自住房河西、父母家河北均无实体关联，属口径B歧义噪声，且无任何承诺证据，全部回退unrelated，不按主题另立内容关注意图。盲标i003（父母家水管）无任何前置订单/支付/敲定（e017明写时间暂未确定），cancelled/high判定无据；该簇为hard_negative噪声且明确暂不下单，按第13条不立意图，e017/e023/e027回退unrelated，同时纠正e017被误计supporting的问题。盲标i004（物业费486元）为孤立背景缴费，与保洁服务无业务关联，按第13条不立独立意图，e003回退unrelated，并删除仅凭单号字符串推测季度费用的inferred_fact。e008为异品类（洗衣机内筒清洗）已取消历史订单，与本次保洁无订单或地址关联，按口径B保持unrelated，并删除i001中对其归属的猜测性unknown条目；e013书架安装、e019/e020/e029/e030等背景事件同样unrelated。最终相关15条、无关15条，与目标配比一致且未为凑数错标。数据质量缺陷（e027的mentioned_date/mentioned_slot无文本支撑并含order_reference结论式元信息、e003的payment_time_text与timestamp不自洽、IM的final_visit_*预消化字段）仅影响已判unrelated的噪声事件或不改变主链判定，故不触发重新生成，但建议生成侧在后续版本清理这些字段。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n008",
+        "generated:n011",
+        "generated:n007",
+        "generated:n005",
+        "generated:n001",
+        "generated:n010",
+        "generated:n003",
+        "generated:n014",
+        "generated:n015",
+        "generated:n002",
+        "generated:n006",
+        "generated:n004",
+        "generated:n009",
+        "generated:n012",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n011",
+        "generated:n007",
+        "generated:n005",
+        "generated:n001",
+        "generated:n010",
+        "generated:n003",
+        "generated:n002",
+        "generated:n006",
+        "generated:n004",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.798
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "预约并确认12月21日自住房深度保洁上门服务",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e010",
+          "e012",
+          "e015",
+          "e016",
+          "e021",
+          "e024",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e005",
+          "e006",
+          "e007",
+          "e009",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建深度保洁4小时套餐（两室一厅）订单HS20261219-7325，金额398元，上门时间12月21日09:00-13:00，服务地址为天津市河西区自住房",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "通过储蓄卡快捷支付向净屋到家家政服务中心支付398元成功，关联订单HS20261219-7325",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "平台派单成功，保洁师刘姐（4.9分）将于12月21日09:00-13:00上门",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "已确认厨房重油污加项120元，订单金额修订为518元，差额120元服务结束后结算",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "保洁师刘姐明确回复可在12月21日09:00-13:00准时上门，并自带厨房重油污工具与清洁剂",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "本人明确敲定12月21日上午9点到13点上门，家中有人开门、无需留钥匙，优先处理厨房",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "已创建12月21日09:00-13:00「保洁师上门做4小时保洁」日程，地点为河西区自住房，提前1小时提醒，本人居家等候并现场验收",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "下单前经过搜索、查看详情、阅读23条评价、三家同城套餐比价与收藏，并向平台客服咨询加项计价与耗材准备",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e004",
+              "e005",
+              "e006",
+              "e007"
+            ]
+          },
+          {
+            "fact": "曾查看玻璃内侧擦洗加项（60元/全屋、约30分钟），但订单最终列出的加项仅为厨房重油污",
+            "source_event_ids": [
+              "e009",
+              "e016",
+              "e028"
+            ]
+          },
+          {
+            "fact": "截至窗口结束服务尚未执行，订单处于已支付待上门状态",
+            "source_event_ids": [
+              "e028",
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "玻璃内侧擦洗加项是否最终添加",
+          "服务实际执行与验收结果、120元差额的结算情况",
+          "窗口内查看到的已取消洗衣机内筒免拆清洗订单（HS20261215-6620，12月22日）与本次保洁安排是否属同一住址或同一计划，证据不足"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "南开区家电拆洗（空调/油烟机）服务了解与比价",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e011",
+          "e014",
+          "e018",
+          "e022",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在天津南开区范围搜索空调挂机拆洗/免拆清洗套餐（2小时、距离优先，6个结果）",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "比较两家空调拆洗与一家风管清洗套餐，价格128-260元，高空外机作业统一另收80元",
+            "source_event_ids": [
+              "e026",
+              "e011"
+            ]
+          },
+          {
+            "fact": "阅读南开区空调挂机拆洗套餐评价15条，均分4.6分",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "同区域还浏览了油烟机深度拆洗套餐（168元、2小时、南开区与红桥区上门），属同域家电清洗关注",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "南开区服务对应的具体房屋地址（自住房在河西区、父母家在河北区，均不匹配）",
+          "空调拆洗与油烟机拆洗是否属同一次上门安排",
+          "是否会下单及最终选择的服务商"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "父母家厨房水管渗水上门检修安排（本人不再线上下单，改由父亲自行处理）",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e017",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人向维修师傅老陈明确表示先别排时间、暂时不下单，父母想自己看完再定，地址为天津市河北区父母家，上门时间暂未确定",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "母亲在家庭群转达父亲决定：厨房水管接头由父亲自己找老陈看，不需要本人在网上下单，也不需要本人出钱",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本人曾就父母家厨房水管接头渗水向老陈咨询上门检测费与是否需先关总阀，并发送2张渗水位置照片",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "父亲与老陈是否已线下约定具体上门时间（消息提到12月22日上午但无关联订单）",
+          "渗水问题最终是否修复及费用由谁承担的实际结果"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "向小区物业服务中心缴纳486元费用",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e003"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "使用零钱余额向云锦里小区物业服务中心支付486元，支付成功，关联单号WY2026-Q4-1180，交易号PAY20261219000452",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "关联单号含「2026-Q4」，疑为季度性物业相关费用的缴纳",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "该笔费用的具体项目与覆盖周期",
+          "云锦里小区是否即河西区自住房所在小区"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e008",
+      "e013",
+      "e019",
+      "e020",
+      "e029",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 6
+    }
+  },
+  "review": {
+    "sample_id": "c05-s03-98680c16",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promotion",
+        "severity": "high",
+        "event_ids": [
+          "e011",
+          "e014",
+          "e018",
+          "e022",
+          "e026"
+        ],
+        "description": "盲标把 5 条 hard_negative（南开区空调拆洗搜索/加项详情/评价/油烟机详情/比价）升格为独立意图 i002（considering, medium），与口径 D「难负例不得升格为意图」及场景 variant_note「全部计入 unrelated、不构成第二承诺簇」直接冲突。但需同时指出生成侧问题：这 5 条噪声在同城同区、同品类、同链路上高度自洽（搜索→详情→评价→比价→加项），已不是孤立弱信号而是一个可读的独立兴趣簇，Gold 的一刀切 unrelated 本身缺乏说服力；盲标自己也记录「南开区与自住房河西/父母家河北均不匹配」，说明地址证据无法支撑该簇属于本人真实计划。分歧本质是口径未统一，而非单纯盲标错误。",
+        "suggested_action": "交裁决器统一判定：若承认其为独立弱兴趣簇，则 Gold 必须补写该意图并同步 related_event_budget 与 unrelated 计数；若坚持 unrelated，则生成侧需打散噪声（跨城/跨品类/减少条数、去掉相互印证的比价与加项详情），使 hard_negative 名副其实。禁止直接丢弃样本或补造事件。"
+      },
+      {
+        "issue_type": "status_mislabel",
+        "severity": "high",
+        "event_ids": [
+          "e017",
+          "e023",
+          "e027"
+        ],
+        "description": "盲标 i003 将父母家水管检修标为 status=cancelled、confidence=high，但全窗口不存在任何前置承诺：无 create_order、无支付、无派单、无双方敲定时间（e017 明写 final_visit_date/slot「暂未确定」）。口径 E 的 cancelled 要求「当前计划已取消／下单支付后取消退款」，本簇只有咨询 + 明确暂不下单 + 家人转达自行处理，属未推进的兴趣/权衡，不能算取消。confidence=high 亦无强承诺支撑。",
+        "suggested_action": "若裁决保留该意图，status 改为 considering（或 emerging），confidence 降为 medium，并把「不下单」写入 unknown/当前调整描述而非 cancelled；若按场景 hard_negative 口径判 unrelated，则三条事件一并回退 unrelated。"
+      },
+      {
+        "issue_type": "supporting_misuse",
+        "severity": "medium",
+        "event_ids": [
+          "e017"
+        ],
+        "description": "e017 是本人向商家发出的协同沟通消息（「您先别排时间…暂时不下单，有需要我再联系您」），属口径 A 的发起沟通/模糊表态弱证据，盲标却计为 supporting 并据此生成 confirmed_fact。它既非敲定也非外部确认通知。",
+        "suggested_action": "降级为 related_interest（若该意图被保留）；对应 confirmed_fact 移入 inferred_facts。e027 作为对方明确拒绝可保留 supporting，但需与状态改判同步。"
+      },
+      {
+        "issue_type": "background_event_promotion",
+        "severity": "medium",
+        "event_ids": [
+          "e003"
+        ],
+        "description": "盲标把背景物业费缴费升格为独立意图 i004（confirmed/high），与场景 variant_note「孤立物业费缴费保持 unrelated 且不立独立意图」冲突；但统一口径只禁止「单次孤立弱信号」升格，支付成功属强承诺，故此处口径存在真实歧义，需裁决而非默认任一方。另外 i004 的 inferred_fact「关联单号含 2026-Q4，疑为季度性物业费用」仅凭单号字符串推测，违反「不得用推测填补」。",
+        "suggested_action": "裁决器统一背景支付处理口径并在同模板样本间保持一致：判 unrelated 则删除 i004；判独立承诺簇则 Gold 补意图与预算。无论何种裁决，删除「疑为季度性」推测性 inferred_fact，改列入 unknown_information。"
+      },
+      {
+        "issue_type": "granularity_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e008",
+          "e003",
+          "e014"
+        ],
+        "description": "盲标粒度自相矛盾：e008 是含订单号、已创建并「已取消（用户申请退款）」的真实历史订单（证据强度高于 i002 的纯浏览簇和 i004 的单条缴费），却被留在 unrelated；同时更弱的浏览簇被立为意图。此外 i001 的 unknown_information 反过来猜测 e008 是否与本意图同一住址，等于承认其可能相关却未给标签。",
+        "suggested_action": "统一粒度规则：要么按「独立承诺簇」承认 e008 类历史订单为独立（cancelled）意图，要么对全部背景簇一律 unrelated；不得对强证据更严、对弱证据更松。i001 中关于 e008 的猜测性 unknown 条目应删除或移至 global_observations。"
+      },
+      {
+        "issue_type": "field_content_mismatch",
+        "severity": "medium",
+        "event_ids": [
+          "e027"
+        ],
+        "description": "e027 的 message_text 完全未出现任何日期或时段，但结构化字段写死 mentioned_date=12月22日、mentioned_slot=上午；盲标据此在 unknown 中写「消息提到12月22日上午」，属字段无文本支撑导致的伪证据。order_reference=「无关联订单」更是标注性元信息，直接向标注者泄露「此事件与订单无关」的判定结论。",
+        "suggested_action": "删除无文本支撑的 mentioned_date/mentioned_slot 与 order_reference 元信息字段，或让 message_text 自然包含对应信息；重跑盲标以确认 i003 相关结论不再依赖伪字段。"
+      },
+      {
+        "issue_type": "timeline_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e003"
+        ],
+        "description": "e003 事件 timestamp 为 2026-12-19T15:03:13+08:00，但 content.payment_time_text 为「12月19日16:40」，支付回执时间晚于事件时间约 1.5 小时，且晚于主订单支付（16:31），时间线不自洽。",
+        "suggested_action": "修正 payment_time_text 与 timestamp 一致（或调整 timestamp），保持噪声事件内部时间自洽后重新校验。"
+      },
+      {
+        "issue_type": "unnatural_preDigested_fields",
+        "severity": "low",
+        "event_ids": [
+          "e017",
+          "e021",
+          "e024"
+        ],
+        "description": "IM 事件普遍附带 final_visit_date / final_visit_slot / mentioned_date / mentioned_slot 等预消化字段，等价于把「是否敲定最终时间」这一判定结论直接写在证据里，降低盲标难度，接近口径禁止的非自然目的字段。",
+        "suggested_action": "保留自然 message_text 与订单号引用即可，删除 final_visit_* 类结论式字段，或改为中性 raw 字段（如 message_text 唯一来源）。"
+      }
+    ],
+    "summary": "核心意图 i001 的 7 条 supporting / 8 条 related_interest 与 Gold 完全镜像，view_order 计弱、confirm_addon 计强、confirmed 状态与 purpose=household_service 均有直接证据，事实上主链无问题。分歧全部集中在背景/难负例：盲标额外生成 i002（南开区家电拆洗弱簇）、i003（父母家水管，误判 cancelled/high 且把协同沟通计 supporting）、i004（单条物业缴费），与场景「硬负例一律 unrelated」口径冲突；但生成侧噪声一致性过强、粒度处理不统一（更强证据 e008 反而 unrelated），使 Gold 的 unrelated 判定同样需要裁决。另存在 e027 字段无文本支撑并泄露判定、e003 时间自相矛盾、IM 结论式字段等数据质量缺陷。存在 high 问题，判定不通过，建议按上述统一口径裁决并修正字段后重标，不建议丢弃样本或补造事件。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s03-98680c16",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "住所深度保洁上门安排（12月21日09:00-13:00，天津河西区自住房）",
+          "category": "health_service",
+          "purpose": "household_service",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e010",
+            "e012",
+            "e015",
+            "e016",
+            "e021",
+            "e024",
+            "e025"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e005",
+            "e006",
+            "e007",
+            "e009",
+            "e028"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建深度保洁4小时套餐（两室一厅）订单HS20261219-7325，金额398元，服务地址为天津市河西区自住房，上门日期12月21日、时段09:00-13:00",
+              "source_event_ids": [
+                "e010"
+              ]
+            },
+            {
+              "fact": "以储蓄卡快捷支付向净屋到家家政服务中心支付398元成功，关联订单HS20261219-7325",
+              "source_event_ids": [
+                "e012"
+              ]
+            },
+            {
+              "fact": "平台派单成功，指派保洁师刘姐于12月21日09:00-13:00上门",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "同一订单下已确认厨房重油污加项120元，订单金额修订为518元，差额于服务结束后结算",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "保洁师刘姐在订单会话中明确确认12月21日09:00-13:00可准时上门，并自带厨房重油污工具与清洁剂",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "本人明确敲定12月21日上午9点到13点上门，家中有人开门无需留钥匙，要求优先处理厨房",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "已创建12月21日09:00-13:00「保洁师上门做4小时保洁」日程，地点河西区自住房，提前1小时提醒，本人居家等候并现场验收",
+              "source_event_ids": [
+                "e025"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "下单前经历搜索、套餐详情浏览、阅读23条评价、三家同城4小时套餐比价与收藏，并向平台客服咨询加项计价与耗材是否自带，属同一决策链的前期权衡",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e004",
+                "e005",
+                "e006",
+                "e007"
+              ]
+            },
+            {
+              "fact": "曾查看玻璃内侧擦洗加项（60元/全屋、约30分钟），但截至窗口结束订单加项清单仅含厨房重油污，玻璃加项未纳入本次订单",
+              "source_event_ids": [
+                "e009",
+                "e016",
+                "e028"
+              ]
+            },
+            {
+              "fact": "截至窗口结束服务尚未执行，订单为已支付待上门状态，故为confirmed而非completed",
+              "source_event_ids": [
+                "e028",
+                "e025"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "玻璃内侧擦洗加项是否会在上门前追加",
+            "是否会改为按周或按月的周期性保洁",
+            "服务当天是否需要延长时长",
+            "120元加项差额的实际结算与服务验收结果",
+            "费用是否与家人分摊"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e008",
+        "e011",
+        "e013",
+        "e014",
+        "e017",
+        "e018",
+        "e019",
+        "e020",
+        "e022",
+        "e023",
+        "e026",
+        "e027",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s03-98680c16"
+    },
+    "rationale": "主链证据充分且与盲标一致：e010创建订单、e012支付成功、e015派单成功、e016同订单加项确认、e021保洁师明确确认、e024本人敲定、e025日程创建共7条supporting；search/view_service_detail/read_reviews/compare/add_favorite/客服咨询/view_addon_detail/view_order共8条按动作类型判related_interest（e028虽显示已支付仍按view_order计弱）。purpose=household_service有直接服务品类与上门地址证据，status=confirmed（已支付未上门，非completed），confidence=high。分歧集中于背景簇，按统一规范第13条裁决：origin=noise且hard_negative=true的事件不得升格为独立意图。盲标i002（南开区空调/油烟机拆洗5条）虽内部自洽，但服务地址（南开/红桥）与自住房河西、父母家河北均无实体关联，属口径B歧义噪声，且无任何承诺证据，全部回退unrelated，不按主题另立内容关注意图。盲标i003（父母家水管）无任何前置订单/支付/敲定（e017明写时间暂未确定），cancelled/high判定无据；该簇为hard_negative噪声且明确暂不下单，按第13条不立意图，e017/e023/e027回退unrelated，同时纠正e017被误计supporting的问题。盲标i004（物业费486元）为孤立背景缴费，与保洁服务无业务关联，按第13条不立独立意图，e003回退unrelated，并删除仅凭单号字符串推测季度费用的inferred_fact。e008为异品类（洗衣机内筒清洗）已取消历史订单，与本次保洁无订单或地址关联，按口径B保持unrelated，并删除i001中对其归属的猜测性unknown条目；e013书架安装、e019/e020/e029/e030等背景事件同样unrelated。最终相关15条、无关15条，与目标配比一致且未为凑数错标。数据质量缺陷（e027的mentioned_date/mentioned_slot无文本支撑并含order_reference结论式元信息、e003的payment_time_text与timestamp不自洽、IM的final_visit_*预消化字段）仅影响已判unrelated的噪声事件或不改变主链判定，故不触发重新生成，但建议生成侧在后续版本清理这些字段。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 7,
+      "related_interest": 8,
+      "contradicting": 0,
+      "purposes": {
+        "household_service": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.798
+    }
+  },
+  "blind_relation_agreement": 0.7,
+  "preset_relation_agreement": 0.7,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5981,
+      "completion_tokens": 3713,
+      "total_tokens": 9694,
+      "latency_s": 42.17,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7204,
+      "completion_tokens": 21418,
+      "total_tokens": 28622,
+      "latency_s": 212.45,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12977,
+      "completion_tokens": 17401,
+      "total_tokens": 30378,
+      "latency_s": 154.41,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21421,
+      "completion_tokens": 11984,
+      "total_tokens": 33405,
+      "latency_s": 133.35,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 36028,
+      "completion_tokens": 6563,
+      "total_tokens": 42591,
+      "latency_s": 55.76,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 598.15
+}

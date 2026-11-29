@@ -1,0 +1,1067 @@
+{
+  "sample_id": "c05-s03-c030bc24",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图 i001 证据链完整且合规：e015 本人敲定、e017 下单、e019 支付成功、e020 时段锁定、e022 客服确认、e023 日程为 supporting；search/view_detail/compare/browse_reviews/协同咨询/view_order/view_schedule 均为 related_interest，confirmed/high 与口径 E 一致，无取消或改期证据，contradicting 为 0。但样本存在无法通过改标签修复的生成缺陷：(1) 天津空调簇 e008（13:46 lock_service_slot 引用 HS202612045188 并称锁定成功）早于同单 e018（15:07 create_order）1 小时 21 分，订单号在创建前被引用，业务时序不可行；(2) 羽毛球簇 e001（12:35 外部确认「场地已保留、240元已收到」）早于本人敲定 e027（17:16）近 4.7 小时，且窗口内无任何对应支付事件，confirmed 建立在逻辑倒置证据上；(3) 宠物寄养簇 e013 已支付 560 元并绑定订单，但无订单创建事件，且 e028 仍称「想和五天寄养一起安排」，语义倒置。这三簇被标为 noise/hard_negative，却被写成完整承诺闭环，既违反口径 D（hard_negative 不得升格为意图），又使盲标新建 i002/i003/i004 在语义上可辩护，导致 D1 单意图规格与事件证据结构性冲突；同时盲标 i002 在锁定成功强证据下判 planned、e014「空调加氟」与 e018「空调清洗」品类错配、i003 purpose=social 仅由人数推断，均暴露证据本身不可靠。按规则 1 与 9，事件自身无法自洽支持任何稳定标注，故判 regenerate：应将三簇噪声降级为孤立弱信号（仅保留 e014 搜索 / e027 模糊邀约 / e028 咨询，删除对应 create_order、lock_slot、pay、外部确认与日程），或正式改写 scenario_spec 为多意图样本并同步 difficulty 与预算，同时修正创建→支付→锁定→确认→日程的时序。此处给出的 gold_label 仅为按现行 D1 规格与口径 D 的临时版本（噪声一律 unrelated，歧义已写入 unknown_information），不作为最终入库金标。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n012",
+        "generated:n014",
+        "generated:n006",
+        "generated:n011",
+        "generated:n005",
+        "generated:n010",
+        "generated:n001",
+        "generated:n002",
+        "generated:n009",
+        "generated:n015",
+        "generated:n013",
+        "generated:n003",
+        "generated:n004",
+        "generated:n008",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n012",
+        "generated:n006",
+        "generated:n011",
+        "generated:n005",
+        "generated:n001",
+        "generated:n002",
+        "generated:n009",
+        "generated:n013",
+        "generated:n003",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 1.0
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图证据链完全可行且判定正确：15:05 本人敲定→15:12 create_order（订单号首现）→15:18 支付成功→15:24 锁定时段预约成功→15:40 客服确认→15:52 建日程，6 条 supporting 成立；搜索/详情/比价/评价/夫妻协同/view_order/view_schedule 共 9 条按动作类型降为 related_interest；已支付未上门故 status=confirmed，purpose=household_service 有直接服务证据。盲标 i003（羽毛球）应撤销：e030 为无承诺的模糊邀约、e019 为『时间说不准、先别订场地』的非确认回复，均为 hard_negative 噪声，不构成独立承诺证据簇，按口径 13 保持 unrelated。盲标 i002（石家庄马桶疏通）在语义上确实形成 search→view_detail→compare→reviews 的互证漏斗，但其城市与服务品类均与主意图无关，且属设计中的 hard_negative 噪声，按口径 13/17 不升格为意图——这正说明生成侧把噪声写成了完整研究漏斗，与 variant_note『三类噪声一律降级为孤立弱信号』直接冲突。更关键的是 e019（15:21）作为对 e030（18:21）邀约的回复却早 3 小时并引用尚未发出的球馆截图，属不可行的因果时序，标签修正无法修复事件本身；e027 已支付窗帘订单回看与 e005 含『外出拜访』暗示的既有日程也超出本 D1 样本的噪声强度约束。故不按丢弃或强行改标处理，而是要求重生成噪声：石家庄簇仅保留 1 条孤立浏览（删除 search/compare/reviews 并修正 e008/e013 先后）、羽毛球仅保留 1 条模糊邀约（删除 e019）、e027 改为未支付订单或服务商浏览、e005 去掉外出拜访暗示；主意图 15 条证据可原样保留。此处给出的 gold_label 为按现行规范的正确标注基线（1 意图 / 15 无关），供重生成后对齐校验。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n010",
+        "generated:n005",
+        "generated:n009",
+        "generated:n002",
+        "generated:n011",
+        "generated:n001",
+        "generated:n012",
+        "generated:n003",
+        "generated:n007",
+        "generated:n015",
+        "generated:n014",
+        "generated:n008",
+        "generated:n004",
+        "generated:n013",
+        "generated:n006"
+      ],
+      "hard_negative_ids": [
+        "generated:n005",
+        "generated:n009",
+        "generated:n002",
+        "generated:n011",
+        "generated:n001",
+        "generated:n003",
+        "generated:n007",
+        "generated:n008",
+        "generated:n004",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.883
+      }
+    },
+    {
+      "attempt": 2,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图 i001 证据链完整且口径正确：e016 本人明确敲定、e018 下单、e019 支付成功、e020 锁定上门时段并出回执、e021 客服外部确认、e022 日程创建共6条 supporting；search/view_detail/compare/browse/协同沟通/view_order/view_schedule 均按动作类型降为 related_interest；已支付未上门，status=confirmed，purpose=household_service 有直接证据，予以保留。修正三处：(1) 删除盲标 i003——e030 为 hard_negative 的单条模糊邀约（自述时间不定、明确先别订场、无回复无承诺），按规则13不得升格为独立意图，回退为 unrelated；(2) 保留但回调盲标 i002——e008（宽带到期续费/千兆升级征询配偶）与 e026（路由器比价）为同域两条一致弱证据、构成可辨识的家庭网络决策簇，按规则1/3/7 不能为凑单意图而伪标 unrelated，但窗口内无任何办理或购买动作，purpose 无直接证据故改为 unknown，仅两条弱信号且存在三室/两居室户型不符，confidence 降为 low，status=considering，supporting 为空；(3) 换锁芯簇 e014/e025 与石家庄疏通 e024 维持 unrelated：二者均为 hard_negative 背景噪声，且与保洁属异品类（仅区域或App相同不足以关联），e025 搜索地点海淀与 e014 订单朝阳住所不一致、订单早于搜索，按口径B保持 unrelated 并把歧义写入 i001 的 unknown_information，而非凭怀疑升格。e005 延保回访、e017 搬家加项、e027 未付款窗帘订单、e007 餐饮评价、e010 无关日程、e011 驿站通知、e002/e004/e029 均为孤立无关信号。spec 的 D1 单意图定位、噪声孤立性声明与 time_profile 时间漂移属规格侧问题，按证据优先原则以实际事件为准，不为匹配规格而扭曲标签；实际 unrelated=13、intent_count=2。事件本身可支持主场景，无需重生成。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n013",
+        "generated:n009",
+        "generated:n004",
+        "generated:n006",
+        "generated:n011",
+        "generated:n008",
+        "generated:n010",
+        "generated:n007",
+        "generated:n002",
+        "generated:n001",
+        "generated:n003",
+        "generated:n012",
+        "generated:n014",
+        "generated:n005"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n010",
+        "generated:n002",
+        "generated:n001",
+        "generated:n012",
+        "generated:n005"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.866
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "预约12月06日上午两居室4小时深度保洁上门",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e016",
+          "e018",
+          "e019",
+          "e020",
+          "e021",
+          "e022"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e006",
+          "e009",
+          "e012",
+          "e013",
+          "e015",
+          "e023",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人向配偶明确敲定选用4小时深度保洁套餐，时间为12月06日09:00-13:00，并表示立即下单付款",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "已创建订单 HS202612047731，内容为4小时深度保洁套餐（含厨房油污与卫生间除垢），金额398元，服务地址为北京朝阳区两居室住所，服务日期12月06日",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "订单 HS202612047731 于12月04日15:18 通过储蓄卡（尾号6021）支付成功398元，收款方为洁净到家家政服务平台",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "已锁定12月06日09:00-13:00上门时段，预约成功回执号 YY7731-1206，上门前12小时可免费改期一次",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "家政平台客服确认订单 HS202612047731 安排为12月06日09:00-13:00 上门，保洁师信息上门前一天短信告知",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "日历已创建12月06日09:00-13:00「保洁上门（4小时深度套餐）」事件，地点北京朝阳区住所，提前30分钟提醒，备注订单号 HS202612047731",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户在下单前先按距离优先搜索望京一带两居室深度保洁服务商，并查看洁净到家（望京店）4小时深度套餐详情",
+            "source_event_ids": [
+              "e001",
+              "e003"
+            ]
+          },
+          {
+            "fact": "用户在2小时日常套餐168元与4小时深度套餐398元之间做过时长与项目比价，并浏览该商家18条深度保洁评价后倾向深度套餐",
+            "source_event_ids": [
+              "e006",
+              "e009",
+              "e016"
+            ]
+          },
+          {
+            "fact": "上门时段是与配偶沟通周六在家时间后确定的：配偶周六上午在家、下午去超市，因此定在上午9点到13点",
+            "source_event_ids": [
+              "e012",
+              "e015",
+              "e016",
+              "e020"
+            ]
+          },
+          {
+            "fact": "玻璃清洗加项（80元/扇）处于未勾选、未决定状态，配偶将决定权交给用户，用户表示到时候再看",
+            "source_event_ids": [
+              "e013",
+              "e015",
+              "e016"
+            ]
+          },
+          {
+            "fact": "下单后用户复查订单与12月06日日历，订单显示已支付、预约成功、待上门",
+            "source_event_ids": [
+              "e023",
+              "e028",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终加购玻璃清洗加项及数量",
+          "服务商是否自带保洁工具与耗材（详情页未写明）",
+          "具体上门保洁师身份与联系方式",
+          "12月06日保洁是否实际按时完成（观察窗口内尚未发生）",
+          "是否会使用免费改期机会"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "家庭宽带到期续费/千兆升级与路由器方案权衡",
+        "category": "family",
+        "purpose": "household_purchase",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e008",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "家中宽带本月到期（提及12月10日），用户就是否续原运营商或更换千兆套餐征询配偶意见，消息已发送等待回复",
+            "source_event_ids": [
+              "e008"
+            ]
+          },
+          {
+            "fact": "同日用户在北京范围比价千兆双频路由器219元、Mesh两只装549元、Wi-Fi6入门款159元，比较维度为覆盖面积与并发设备数",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "截至窗口结束未见续费办理、套餐变更或路由器下单支付等承诺性动作",
+            "source_event_ids": [
+              "e008",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "配偶是否回复及最终选择续费还是更换千兆套餐",
+          "现有宽带运营商、资费与确切到期日",
+          "路由器比价是否与宽带升级为同一决策（比价备注提到三室户型，而其他事件显示住所为两居室）",
+          "是否已实际办理续费或购买路由器"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "与球友约打羽毛球（时间待定的模糊邀约）",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在球友群发起打羽毛球的模糊邀约，自述时间说不准，明确要求先别订场地，等其确定后再说，暂无人回复",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体打球日期与时段",
+          "球友是否响应及是否成行",
+          "场地与是否需要预订"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e005",
+      "e007",
+      "e010",
+      "e011",
+      "e014",
+      "e017",
+      "e024",
+      "e025",
+      "e027",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c05-s03-c030bc24",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "盲标将 e030（球友群模糊邀约，hard_negative=true，无回复、无订场、明确说“时间说不准/先别订场地”）升格为独立意图 i003（fitness/social, considering）。该事件为单条孤立弱信号，且被生成器标记为难负例，按口径 D 与意图粒度规则不得升格为意图；spec 的 variant_note 亦明确要求其保持 unrelated。主意图 i001 之外凭空多出一个低置信意图，污染意图数与 unrelated 计数。",
+        "suggested_action": "裁决器删除 i003，e030 维持 relation=unrelated、intent_ids=[]；global_observations 的 intent_count/unrelated_event_count 相应回退。"
+      },
+      {
+        "issue_type": "noise_cluster_conflicts_with_single_intent_spec",
+        "severity": "high",
+        "event_ids": [
+          "e008",
+          "e026"
+        ],
+        "description": "Gold 将 e008（向配偶征询宽带到期续费/换千兆套餐，含12月10日节点）与 e026（千兆/Mesh/Wi-Fi6 路由器比价）标为 unrelated，盲标则合并为 i002（considering, medium）。二者确为同域两条弱证据、构成一个可辨识的决策簇，不属于 spec 声称的“孤立弱信号”，因此 Gold 的 unrelated 与 spec 的“噪声一律孤立、单意图 D1”定位存在实质冲突：若承认该簇为真实意图，则本样本不再是 D1_single_strong_evidence，intent 列表与 related_event_budget 均需改写；若判为 unrelated，则盲标 i002 必须删除。另 e026 的 saved_remark“两只装更适合三室户型”与 key_entities 的“两居室住所”自相矛盾，进一步削弱同簇归属证据。",
+        "suggested_action": "二选一并保持一致：(a) 承认为真实 considering 意图，同步更新 scenario_spec 的 intents/budget/难度标签，并修正“三室户型”矛盾；或 (b) 重生成噪声，删除 e008 或 e026 之一使其真正成为孤立弱信号，同时删除盲标 i002。不要在保留成簇证据的同时宣称单意图。"
+      },
+      {
+        "issue_type": "noise_internal_inconsistency_and_inconsistent_adjudication",
+        "severity": "medium",
+        "event_ids": [
+          "e014",
+          "e025"
+        ],
+        "description": "换锁芯噪声同样成簇：e014 为本人住所（北京朝阳区两居室）12月08日防盗门锁芯更换订单页（待支付，260元），e025 为同域“防盗门 换锁芯 上门”搜索。盲标对宽带簇（两条弱证据）承认意图，却对换锁芯簇（两条弱证据且含本人住所订单）判 unrelated，处理口径不一致。此外存在业务逻辑不自然：14:30 已存在换锁芯订单，16:45 才首次搜索该品类，且搜索 location_scope 为“北京海淀区中关村南大街”，与订单服务地址朝阳住所不符。",
+        "suggested_action": "统一噪声裁决口径；删除 e014 或 e025 之一以恢复孤立性，或修正搜索时间早于订单、并将 location_scope 统一到朝阳住所；若保留成簇则须与 e008/e026 采用同一裁决结论。"
+      },
+      {
+        "issue_type": "unnatural_defensive_content_leaking_caliber",
+        "severity": "medium",
+        "event_ids": [
+          "e003",
+          "e024",
+          "e030",
+          "e014"
+        ],
+        "description": "多处内容字段是为“坐实 unknown_information / 规避升格”而写，而非自然业务文本：e003 的 tools_provided=“页面未写明是否自带工具耗材”直接对应 unknown_information 项；e024 反向写“页面标注自带疏通机具”做对照；e030 消息正文“我时间说不准，先别订场地，等我确定了再说”是刻意的反承诺堆叠；e014 的 order_status=“待支付，未提交上门时段”把口径判据写进状态字段。这类自证式文本相当于向标注者泄露标签口径。",
+        "suggested_action": "自然化：详情页不出现 tools_provided 字段（缺失即自然形成 unknown）；e030 改为普通一句模糊邀约（如“最近有空打两局？”）；order_status 仅写“待支付”。unknown_information 应由证据缺失自然产生，不由事件文本声明。"
+      },
+      {
+        "issue_type": "purpose_without_direct_evidence",
+        "severity": "low",
+        "event_ids": [
+          "e008",
+          "e026"
+        ],
+        "description": "盲标 i002 的 purpose=household_purchase 缺乏直接证据：e008 是宽带服务续费/套餐变更征询，e026 仅为路由器比价，窗口内无任何购买或办理动作，且两者是否同一决策本身存疑（户型矛盾）。",
+        "suggested_action": "若保留该意图，purpose 改为 unknown（或 service_renewal 类），并在 unknown_information 中保留“宽带与路由器是否同一决策”；不得以比价推定购买目的。"
+      },
+      {
+        "issue_type": "spec_event_time_drift",
+        "severity": "low",
+        "event_ids": [
+          "e024",
+          "e025",
+          "e027",
+          "e030"
+        ],
+        "description": "time_profile 描述与实际事件不符：石家庄单次 view_detail 声称 13:10，实际 e024 为 16:20；羽毛球模糊邀约声称 18:21，实际 e030 为 18:15；窗帘未支付订单页声称 16:45，实际 e027 为 17:18，而 16:45 实为 e025 换锁芯搜索。spec 还声称噪声“只保留三条孤立噪声”，与实际 15 条噪声中至少两个成簇的事实不符。",
+        "suggested_action": "同步 scenario_spec 的 time_profile/variant_note 与实际事件时间和噪声结构，避免后续按错误 spec 复审。"
+      }
+    ],
+    "summary": "主意图 i001 的证据链与标签口径基本正确（6 条 supporting 均为敲定/下单/支付/锁时段/外部确认/日程创建，view_order 与 view_schedule 正确降为 related_interest，已支付未上门 status=confirmed），Gold 与盲标在此完全一致，无需复议。问题集中在噪声侧与意图粒度：盲标把 hard_negative 的单条模糊邀约 e030 违规升格为 i003；e008+e026 宽带/路由器成簇导致 Gold(unrelated) 与盲标(i002) 冲突，并动摇本样本“单意图 D1、噪声全孤立”的 spec 定位；e014+e025 换锁芯同样成簇且存在订单早于搜索、海淀/朝阳地址矛盾，盲标对两簇处理不一致；另有多处为规避升格/坐实 unknown 而写的非自然自证字段。存在 high 问题，判定不通过，需按上述建议裁决或重生成噪声后再审。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s03-c030bc24",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "预约12月06日上午两居室4小时深度保洁上门",
+          "category": "health_service",
+          "purpose": "household_service",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e016",
+            "e018",
+            "e019",
+            "e020",
+            "e021",
+            "e022"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e006",
+            "e009",
+            "e012",
+            "e013",
+            "e015",
+            "e023",
+            "e028"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "本人向配偶明确敲定选用4小时深度保洁套餐，时间为12月06日09:00-13:00，并表示立即下单付款",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "已创建家政订单 HS202612047731，内容为4小时深度保洁套餐（含厨房油污与卫生间除垢），金额398元，服务地址为北京朝阳区两居室住所，服务日期12月06日",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "订单 HS202612047731 于12月04日15:18 通过储蓄卡（尾号6021）支付成功398元，收款方为洁净到家家政服务平台",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "已锁定12月06日09:00-13:00上门时段，预约成功回执号 YY7731-1206，上门前12小时可免费改期一次",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "家政平台客服小周确认订单 HS202612047731 安排为12月06日09:00-13:00 上门，服务内容为两居室4小时深度保洁，保洁师信息上门前一天短信告知",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "日历已创建12月06日09:00-13:00「保洁上门（4小时深度套餐）」日程，地点北京朝阳区住所，提前30分钟提醒，备注订单号 HS202612047731",
+              "source_event_ids": [
+                "e022"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "下单前先按距离优先搜索望京一带两居室深度保洁服务商，并查看洁净到家（望京店）4小时深度套餐详情（398元、覆盖朝阳区）",
+              "source_event_ids": [
+                "e001",
+                "e003"
+              ]
+            },
+            {
+              "fact": "在2小时日常套餐168元与4小时深度套餐398元之间做过时长与包含项目比价，并浏览该商家18条深度保洁评价后倾向深度套餐",
+              "source_event_ids": [
+                "e006",
+                "e009",
+                "e016"
+              ]
+            },
+            {
+              "fact": "上门时段在与配偶沟通周六在家时间后确定：配偶周六上午在家、下午去超市，因此定在上午09:00-13:00",
+              "source_event_ids": [
+                "e012",
+                "e015",
+                "e016",
+                "e020"
+              ]
+            },
+            {
+              "fact": "玻璃清洗加项（80元/扇，需与主套餐同时段上门）处于未勾选、未决定状态，配偶将决定权交给用户，用户表示到时候再看",
+              "source_event_ids": [
+                "e013",
+                "e015",
+                "e016"
+              ]
+            },
+            {
+              "fact": "下单支付后回看订单页与12月06日日历，订单显示已支付、预约成功、待上门，日程与订单时段一致",
+              "source_event_ids": [
+                "e023",
+                "e028",
+                "e022"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否最终加购玻璃清洗加项及数量",
+            "服务商是否自带保洁工具与耗材（详情页未给出该信息）",
+            "具体上门保洁师姓名与联系方式",
+            "12月06日保洁是否实际按时完成（观察窗口内尚未发生）",
+            "是否会使用上门前12小时的免费改期机会",
+            "本次之后是否续签周期性保洁",
+            "同住所12月08日换锁芯待支付订单与海淀区换锁芯搜索是否与本次家政安排存在关联（品类与地址不一致，证据不足，暂按无关处理）"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "家庭宽带到期续费/千兆升级与路由器方案权衡",
+          "category": "family",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "low",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e008",
+            "e026"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "家中宽带本月到期（消息提及12月10日），用户就是否续原运营商或更换千兆套餐征询配偶意见，消息已发送、等待回复，窗口内无办理动作",
+              "source_event_ids": [
+                "e008"
+              ]
+            },
+            {
+              "fact": "同日在北京范围比价千兆双频路由器219元、Mesh两只装549元、Wi-Fi6入门款159元，比较维度为覆盖面积与并发设备数，未见下单或支付",
+              "source_event_ids": [
+                "e026"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "配偶是否回复及最终选择续费还是更换千兆套餐",
+            "现有宽带运营商、资费与确切到期日",
+            "路由器比价是否与宽带升级为同一决策（比价备注提到三室户型，而其他事件显示住所为两居室，归属存疑）",
+            "是否已实际办理续费或购买路由器",
+            "真实目的（服务续费还是设备购置）无直接证据，purpose 记为 unknown"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e005",
+        "e007",
+        "e010",
+        "e011",
+        "e014",
+        "e017",
+        "e024",
+        "e025",
+        "e027",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c05-s03-c030bc24"
+    },
+    "rationale": "主意图 i001 证据链完整且口径正确：e016 本人明确敲定、e018 下单、e019 支付成功、e020 锁定上门时段并出回执、e021 客服外部确认、e022 日程创建共6条 supporting；search/view_detail/compare/browse/协同沟通/view_order/view_schedule 均按动作类型降为 related_interest；已支付未上门，status=confirmed，purpose=household_service 有直接证据，予以保留。修正三处：(1) 删除盲标 i003——e030 为 hard_negative 的单条模糊邀约（自述时间不定、明确先别订场、无回复无承诺），按规则13不得升格为独立意图，回退为 unrelated；(2) 保留但回调盲标 i002——e008（宽带到期续费/千兆升级征询配偶）与 e026（路由器比价）为同域两条一致弱证据、构成可辨识的家庭网络决策簇，按规则1/3/7 不能为凑单意图而伪标 unrelated，但窗口内无任何办理或购买动作，purpose 无直接证据故改为 unknown，仅两条弱信号且存在三室/两居室户型不符，confidence 降为 low，status=considering，supporting 为空；(3) 换锁芯簇 e014/e025 与石家庄疏通 e024 维持 unrelated：二者均为 hard_negative 背景噪声，且与保洁属异品类（仅区域或App相同不足以关联），e025 搜索地点海淀与 e014 订单朝阳住所不一致、订单早于搜索，按口径B保持 unrelated 并把歧义写入 i001 的 unknown_information，而非凭怀疑升格。e005 延保回访、e017 搬家加项、e027 未付款窗帘订单、e007 餐饮评价、e010 无关日程、e011 驿站通知、e002/e004/e029 均为孤立无关信号。spec 的 D1 单意图定位、噪声孤立性声明与 time_profile 时间漂移属规格侧问题，按证据优先原则以实际事件为准，不为匹配规格而扭曲标签；实际 unrelated=13、intent_count=2。事件本身可支持主场景，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 13,
+      "supporting": 6,
+      "related_interest": 11,
+      "contradicting": 0,
+      "purposes": {
+        "household_service": 1,
+        "unknown": 1
+      },
+      "statuses": {
+        "confirmed": 1,
+        "considering": 1
+      },
+      "categories": {
+        "health_service": 1,
+        "family": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.866
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.9,
+  "usage": {
+    "planner": {
+      "calls": 3,
+      "prompt_tokens": 9116,
+      "completion_tokens": 6105,
+      "total_tokens": 15221,
+      "latency_s": 71.38,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 3,
+      "prompt_tokens": 11002,
+      "completion_tokens": 34870,
+      "total_tokens": 45872,
+      "latency_s": 341.24,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 3,
+      "prompt_tokens": 19301,
+      "completion_tokens": 24533,
+      "total_tokens": 43834,
+      "latency_s": 239.31,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 3,
+      "prompt_tokens": 31299,
+      "completion_tokens": 15154,
+      "total_tokens": 46453,
+      "latency_s": 192.44,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 3,
+      "prompt_tokens": 52559,
+      "completion_tokens": 12774,
+      "total_tokens": 65333,
+      "latency_s": 122.18,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 966.55
+}

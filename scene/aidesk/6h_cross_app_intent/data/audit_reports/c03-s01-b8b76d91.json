@@ -1,0 +1,1059 @@
+{
+  "sample_id": "c03-s01-b8b76d91",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "generation",
+      "errors": [
+        "n015: non-natural purpose/intent field(s) leak the label: ['weekly_goal_completion']"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.868
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 证据链完整且与事件语义一致：create_order(e021)+payment_success 5499 元(e023)+商家确认出库邮件(e027)+上门配送并回收旧机预约成功(e028)+本人明确告知母亲已下单(e029) 为 supporting；旧机电池/存储查看、两次续航搜索、评测阅读、问朋友、两款机型详情、跨渠道比价、收藏备选、view_order 均为 related_interest（view_order 按动作类型判弱证据）。已支付未签收判 confirmed，purpose=personal_use 由本人旧机 X5 回收、家中收货与家人告知支撑，confidence=high。盲标新增的 i002–i005 全部建立在 origin=noise 且 hard_negative=true 的背景事务上（物业缴费 e007、猫粮下单 e008、旧衣回收 e006、图书馆到馆通知 e026），按口径 D/规则 13 难负例不得升格为独立意图，且它们与换机意图无任何语义关联，故维持 unrelated；i006 仅凭单条模糊邀约 e020 成立，违反单次孤立弱信号不得升格意图的规定，予以删除，并去掉与旧衣回收时段冲突的无据推测；i005 按植物学主题把背景阅读 e015 与取书通知拼接、purpose=hobby 无据，亦一并驳回，e015 恢复 unrelated。e004 平板电池状态良好、e019 扫地机比价、e010 净化器详情等属异品类/异实体噪声，按口径 B/C 保持 unrelated。e027「已出库」与 e030「等待揽收」的措辞差异不构成真实反向证据，不标 contradicting，已记入 unknown_information。修正后 15 条相关 / 15 条无关，事件本身足以支撑场景，无需重新生成；噪声池将强承诺文案标为 hard_negative 的设计问题建议后续生成侧改进，但不影响本样本按统一口径给出自洽 Gold Label。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n001",
+        "generated:n011",
+        "generated:n009",
+        "generated:n008",
+        "generated:n005",
+        "generated:n015",
+        "generated:n014",
+        "generated:n012",
+        "generated:n006",
+        "generated:n004",
+        "generated:n007",
+        "generated:n002",
+        "generated:n013",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n001",
+        "generated:n011",
+        "generated:n009",
+        "generated:n008",
+        "generated:n005",
+        "generated:n006",
+        "generated:n010"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.831
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "更换主力手机：购入星耀 X7 Pro 并以旧换新回收旧机 X5",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e021",
+          "e023",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e009",
+          "e011",
+          "e012",
+          "e013",
+          "e014",
+          "e016",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建订单 SX20261222093741：星耀 X7 Pro 12+256 深空黑 1 件，原价 6099 元，以旧换新预估抵扣 600 元后应付 5499 元，收货地址为北京海淀家中",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "已向星耀官方旗舰店支付 5499 元（储蓄卡尾号 4417），交易成功并开具电子发票，订单号与 SX20261222093741 一致",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "商家客服通知订单已确认并出库，运单 SF7712045583，预计 12 月 24 日送达，回收员同步上门验机",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "已成功预约 12 月 24 日 09:00–12:00 的「新机配送并回收旧机」上门服务，需当面验机、旧机星耀 X5 提前备份并退出账号",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "本人已明确告知母亲已下单 X7 Pro 12+256 深空黑，12 月 24 日上午送到家，旧手机由师傅收走",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "换机动因与旧机星耀 X5 老化有关：已使用 26 个月、电池健康 78%、循环 612 次，随后即搜索大电池长续航手机",
+            "source_event_ids": [
+              "e001",
+              "e003"
+            ]
+          },
+          {
+            "fact": "决策路径为先按续航/电池搜索与看测评，再在 X7 Pro 与 X7 标准版之间比价比较，最终选择 Pro",
+            "source_event_ids": [
+              "e003",
+              "e005",
+              "e011",
+              "e012",
+              "e013",
+              "e014",
+              "e016",
+              "e021"
+            ]
+          },
+          {
+            "fact": "购机为本人自用：回收的旧机即本人查看电池状态的星耀 X5，新机寄往本人家中地址",
+            "source_event_ids": [
+              "e001",
+              "e021",
+              "e028"
+            ]
+          },
+          {
+            "fact": "购买前曾向朋友张倩咨询 X7 Pro 的实际续航与发热表现，属于决策前的信息收集",
+            "source_event_ids": [
+              "e009"
+            ]
+          },
+          {
+            "fact": "截至窗口结束订单仍为「已支付，等待揽收」，旧机上门验机尚未完成，新机尚未签收",
+            "source_event_ids": [
+              "e030",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "旧机星耀 X5 实际验机抵扣是否等于预估的 600 元",
+          "12 月 24 日配送与验机是否最终顺利完成（窗口内无签收证据）",
+          "被收藏的 X7 标准版是否已彻底放弃或留作他用"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "缴纳小区物业费用",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e007"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已向海淀区小区物业服务中心支付 1280 元（储蓄卡尾号 4417），交易成功，缴费凭证已发送至预留邮箱，单据参考 WY2026Q4-0387",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该笔支出属于住所相关的日常行政性缴费，单据编号指向 2026 年第四季度物业账期",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体费用项目与覆盖周期",
+          "是否为周期性固定缴纳"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "补货成猫冻干猫粮",
+        "category": "family",
+        "purpose": "pet_care",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e008"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建订单 CW20261222114508：成猫全价冻干猫粮 4kg 鸡肉三文鱼 2 袋，商品 436 元，店铺满减 40 元后应付 396 元，含逗猫棒与试吃小包赠品，寄往北京海淀家中地址",
+            "source_event_ids": [
+              "e008"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "家中饲养成年猫，本次为日常口粮囤货式补货（一次购入 2 袋 4kg 装）",
+            "source_event_ids": [
+              "e008"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "该订单是否已完成支付与发货",
+          "家中猫只数量与消耗周期"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "预约旧衣旧纺上门回收",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e006"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已成功预约 12 月 26 日 14:00–17:00 旧衣旧纺上门回收，关联单号 HS2026122200612，地址为北京海淀家中，要求旧衣装袋称重，羽绒被与鞋类不收",
+            "source_event_ids": [
+              "e006"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "属于家庭闲置纺织品的清理类上门服务安排，与手机以旧换新回收是两笔不同的回收业务",
+            "source_event_ids": [
+              "e006",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "回收是否已实际完成",
+          "待回收物品种类与重量"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "领取图书馆预约图书并延续植物学主题阅读",
+        "category": "learning",
+        "purpose": "hobby",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e026"
+        ],
+        "related_interest_event_ids": [
+          "e015"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "市图书馆通知预约图书《城市植物图鉴》已到馆，存放于三层自助取书柜 A12 格口，保留至 12 月 26 日闭馆前，需携借阅证取书",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户近期持续阅读植物学主题内容（《海边的植物学笔记》第七章读到 62% 并做摘抄），预约《城市植物图鉴》属同一兴趣方向的延伸",
+            "source_event_ids": [
+              "e015",
+              "e026"
+            ]
+          },
+          {
+            "fact": "取书需在 12 月 26 日闭馆前完成，存在明确的时间约束",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已前往图书馆取书及具体时间",
+          "借阅用途是否仅为兴趣阅读（无考试或工作证据）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "邀约周六上午与李珂打羽毛球",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人向李珂发起邀约，提议周六上午 9 点那一场、打两个小时，并询问羽毛球馆是否还有空场，消息已送达但窗口内无回复",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "按窗口日期推算，所指周六应为 12 月 26 日",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "李珂是否回复及场地是否有空",
+          "是否最终敲定时间与预订场地",
+          "是否与当日下午的旧衣回收上门时段冲突协调"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e010",
+      "e017",
+      "e018",
+      "e019",
+      "e022",
+      "e024",
+      "e025"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 9
+    }
+  },
+  "review": {
+    "sample_id": "c03-s01-b8b76d91",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent / noise_design_defect",
+        "severity": "high",
+        "event_ids": [
+          "e006",
+          "e007",
+          "e008",
+          "e026"
+        ],
+        "description": "四个被生成器标记为 hard_negative=true 的噪声事件携带的是完整强承诺语义而非弱干扰：e006 delivery_app「预约成功」的旧衣回收上门单（含关联单号 HS2026122200612）、e007 payment_app 物业费 1280 元「支付成功」（含凭证与账期单号）、e008 shopping_app 猫粮 create_order（含满减与应付金额）、e026 mail_app 图书馆「预约图书已到馆」外部确认通知。按统一口径这些恰是 supporting 级决定性证据，盲标据此新建 i002/i003/i004/i005 四个意图，直接违反口径 D「难负例不得升格为意图」，同时暴露 Gold 意图集与事件真实语义不一致。这不是盲标凭空臆造，而是噪声池把独立承诺簇伪装成 hard_negative 的设计缺陷：同 app、同 action 的表层相似（delivery/schedule_pickup、payment/payment_success、shopping/create_order、mail/receive_notification）无法抵消其独立承诺语义。",
+        "suggested_action": "二选一并保持一致：(a) 裁决器按口径 D 驳回 i002–i005，将 e006/e007/e008/e026 相对 i001 维持 unrelated，并在样本元数据中记录这些事件为「不可升格的独立事务噪声」；(b) 若认可真实语义，则必须重新生成噪声池，把这四条降级为弱信号（如仅浏览回收服务介绍、查看物业账单页、浏览猫粮详情、图书馆开馆时间查询），或取消 hard_negative 标记并把它们正式纳入 Gold 意图集。禁止在保留 hard_negative=true 的同时接受盲标升格。"
+      },
+      {
+        "issue_type": "single_weak_signal_promoted_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e020"
+        ],
+        "description": "盲标 i006「邀约周六上午与李珂打羽毛球」全部证据只有 e020 一条本人发出的模糊邀约消息（无回复、无场地预订、无其他同域事件），属口径 1/4 明令禁止的「单次孤立弱信号升格为独立意图」。其 unknown_information 中「是否与当日下午的旧衣回收上门时段冲突」也是无据推测：邀约指向 09:00–11:00，回收为 12月26日 14:00–17:00，时间上并不冲突，且该推断把两条本不相关的事务强行绑定。",
+        "suggested_action": "删除 i006，e020 保持 unrelated / intent_ids 为空；同时删除关于时段冲突的推测性 unknown 条目。"
+      },
+      {
+        "issue_type": "intent_merge_and_purpose_without_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e015",
+          "e026"
+        ],
+        "description": "盲标 i005 把 reader_app 读完《海边的植物学笔记》第七章（e015，纯背景阅读行为）与图书馆《城市植物图鉴》到馆取书通知（e026，独立承诺）合并为一个 learning 意图，唯一纽带是「植物学」主题推断，两者并非同一目标的证据簇，intent_name「领取图书馆预约图书并延续植物学主题阅读」本身就是两件事的拼接。此外 purpose=hobby 无直接证据，盲标自己在 unknown_information 中写「借阅用途是否仅为兴趣阅读（无考试或工作证据）」，与已填 hobby 自相矛盾，违反口径 2。另「取书需在 12月26日闭馆前完成」是 e026 原文直述，被放进 inferred_facts 而非 confirmed_facts，事实分层不当。",
+        "suggested_action": "若保留取书意图，则限定证据为 e026，e015 恢复 unrelated；purpose 改为 unknown；把闭馆时限移入 confirmed_facts。若按口径 D 驳回 i005，则本条随之作废，但生成器仍应避免用主题词把无关阅读与承诺通知串联。"
+      },
+      {
+        "issue_type": "status_overclaim",
+        "severity": "medium",
+        "event_ids": [
+          "e008"
+        ],
+        "description": "盲标 i003 仅凭 create_order（应付 396 元，无任何支付/商家确认事件）即判 status=confirmed、confidence=high，而其 unknown_information 又承认「该订单是否已完成支付与发货」未知，前后矛盾。按口径 E，下单未付款属「已有具体安排但无强承诺」，应为 planned；create_order 作为 supporting 可以保留，但状态与置信度被抬高。",
+        "suggested_action": "若保留该意图，status 改为 planned、confidence 降为 medium；不得为补齐 confirmed 而补造支付事件。"
+      },
+      {
+        "issue_type": "category_misassignment",
+        "severity": "low",
+        "event_ids": [
+          "e006"
+        ],
+        "description": "盲标 i004 将「旧衣旧纺上门回收」归为 category=health_service，与事件语义（家庭闲置纺织品清理/上门服务）不符，属类目误配，会污染下游按类目统计。",
+        "suggested_action": "若保留该意图，category 改为生活服务/家庭事务类；否则随 i004 一并驳回。"
+      },
+      {
+        "issue_type": "business_logic_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e027",
+          "e030"
+        ],
+        "description": "16:14 商家邮件称订单「已确认并出库」并给出运单 SF7712045583，而 17:19 的订单页仍显示「已支付，等待揽收」。虽可解释为电子面单已生成尚未揽收，但「出库」与「等待揽收」的措辞在 65 分钟内并列出现，属可避免的状态表述不一致，可能干扰对履约进度的判断。",
+        "suggested_action": "将 e027 文案统一为「已打包完成、运单已生成，等待快递揽收」，或把 e030 状态改为「已揽收/运输中」，保持同一订单状态链自洽。"
+      },
+      {
+        "issue_type": "metadata_field_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e004",
+          "e006",
+          "e007",
+          "e008",
+          "e010",
+          "e019",
+          "e026"
+        ],
+        "description": "噪声事件的 surface_match_generator_event_id 填入的是 e0xx 形式的事件号（如 e002 填 e003、e006 填 e013），而相关事件的 generator_event_id 使用 g0xx 命名，两套 ID 空间混用；同一噪声的 surface_match_generator_event_id 与 surface_match_event_id 指向不一致（e002: e003 vs e005）。这会影响表层匹配对的可追溯性。",
+        "suggested_action": "统一 surface_match_generator_event_id 使用 g0xx，surface_match_event_id 使用 e0xx，并校验二者指向同一条相关事件。"
+      }
+    ],
+    "summary": "核心意图 i001 的证据链本身合规：15 条相关事件的 relation 与盲标完全一致，search/view_detail/compare/favorite/view_order/问朋友均为 related_interest，create_order+payment+商家确认邮件+上门预约成功+本人明确告知已下单为 supporting，已支付未签收判 confirmed 正确，purpose=personal_use 有旧机 X5 回收与家中收货支撑，无意图名泄露、时间线与 time_profile 吻合。问题集中在噪声侧：e006/e007/e008/e026 四条 hard_negative 携带支付成功、订单创建、预约成功、外部确认等完整承诺语义，诱导盲标新增 4 个意图，违反口径 D 并使 Gold 意图集与真实语义脱节；盲标另有单条模糊邀约升格意图（i006）、按主题强行合并阅读与取书（i005）、purpose=hobby 无据、未付款订单判 confirmed（i003）等口径违规。建议裁决器保留 i001 原样，驳回 i002–i006，并要求生成器重构噪声池（强承诺事件不得标记为 hard_negative），本样本在噪声侧修复前不予通过。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s01-b8b76d91",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "换一部自用的主力手机（星耀 X7 Pro 12+256 深空黑，以旧换新回收旧机 X5）",
+          "category": "shopping",
+          "purpose": "personal_use",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e021",
+            "e023",
+            "e027",
+            "e028",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e009",
+            "e011",
+            "e012",
+            "e013",
+            "e014",
+            "e016",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建订单 SX20261222093741：星耀 X7 Pro 12+256 深空黑 1 件，商品价 6099 元，以旧换新（旧机星耀 X5 上门验机）预估抵扣 600 元，应付 5499 元，赠透明手机壳与钢化膜，收货地址为北京海淀家中",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "已向星耀官方旗舰店支付 5499 元（储蓄卡尾号 4417），交易状态支付成功，order_reference 与 SX20261222093741 一致，电子发票已开具",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "商家客服邮件确认该订单已确认并出库，运单 SF7712045583，预计 12 月 24 日送达，回收员同步上门验机",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "已成功预约 12 月 24 日上午 09:00–12:00「新机配送并回收旧机」上门服务，关联单号 SX20261222093741，需当面验机、旧机星耀 X5 提前备份并退出账号",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "本人已明确告知母亲已下单星耀 X7 Pro 12+256 深空黑，12 月 24 日上午送到家，旧手机由上门师傅收走",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "换机动因指向旧机老化：本人使用的星耀 X5 已 26 个月、电池健康 78%、循环 612 次、剩余存储 6GB，随后即搜索大电池长续航机型",
+              "source_event_ids": [
+                "e001",
+                "e003"
+              ]
+            },
+            {
+              "fact": "决策路径为续航导向搜索与评测阅读，再在 X7 Pro 与 X7 标准版之间查看详情、跨渠道比价并收藏备选，最终选择 Pro 版本",
+              "source_event_ids": [
+                "e003",
+                "e005",
+                "e011",
+                "e012",
+                "e013",
+                "e014",
+                "e016",
+                "e021"
+              ]
+            },
+            {
+              "fact": "购机为本人自用：被回收的旧机正是本人查看电池状态的星耀 X5，新机寄往本人家中地址并由本人告知家人",
+              "source_event_ids": [
+                "e001",
+                "e021",
+                "e028",
+                "e029"
+              ]
+            },
+            {
+              "fact": "下单前曾向朋友张倩咨询 X7 Pro 的实际续航与发热表现，属决策前的信息收集",
+              "source_event_ids": [
+                "e009"
+              ]
+            },
+            {
+              "fact": "截至窗口结束新机尚未签收，订单页显示已支付、等待揽收，旧机上门验机待完成",
+              "source_event_ids": [
+                "e030",
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否加购了延保或碎屏保等增值服务",
+            "旧机上门验机后的最终抵扣金额是否等于预估的 600 元",
+            "收藏的 X7 标准版备选是否已彻底放弃",
+            "12 月 24 日配送与验机是否最终完成（窗口内无签收证据）",
+            "订单实际物流进度存在表述差异：16:14 邮件称已出库并给出运单，17:19 订单页仍为等待揽收，无法确定是否已揽收"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e006",
+        "e007",
+        "e008",
+        "e010",
+        "e015",
+        "e017",
+        "e018",
+        "e019",
+        "e020",
+        "e022",
+        "e024",
+        "e025",
+        "e026"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s01-b8b76d91"
+    },
+    "rationale": "核心意图 i001 证据链完整且与事件语义一致：create_order(e021)+payment_success 5499 元(e023)+商家确认出库邮件(e027)+上门配送并回收旧机预约成功(e028)+本人明确告知母亲已下单(e029) 为 supporting；旧机电池/存储查看、两次续航搜索、评测阅读、问朋友、两款机型详情、跨渠道比价、收藏备选、view_order 均为 related_interest（view_order 按动作类型判弱证据）。已支付未签收判 confirmed，purpose=personal_use 由本人旧机 X5 回收、家中收货与家人告知支撑，confidence=high。盲标新增的 i002–i005 全部建立在 origin=noise 且 hard_negative=true 的背景事务上（物业缴费 e007、猫粮下单 e008、旧衣回收 e006、图书馆到馆通知 e026），按口径 D/规则 13 难负例不得升格为独立意图，且它们与换机意图无任何语义关联，故维持 unrelated；i006 仅凭单条模糊邀约 e020 成立，违反单次孤立弱信号不得升格意图的规定，予以删除，并去掉与旧衣回收时段冲突的无据推测；i005 按植物学主题把背景阅读 e015 与取书通知拼接、purpose=hobby 无据，亦一并驳回，e015 恢复 unrelated。e004 平板电池状态良好、e019 扫地机比价、e010 净化器详情等属异品类/异实体噪声，按口径 B/C 保持 unrelated。e027「已出库」与 e030「等待揽收」的措辞差异不构成真实反向证据，不标 contradicting，已记入 unknown_information。修正后 15 条相关 / 15 条无关，事件本身足以支撑场景，无需重新生成；噪声池将强承诺文案标为 hard_negative 的设计问题建议后续生成侧改进，但不影响本样本按统一口径给出自洽 Gold Label。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "personal_use": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.831
+    }
+  },
+  "blind_relation_agreement": 0.8,
+  "preset_relation_agreement": 0.8,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5389,
+      "completion_tokens": 5736,
+      "total_tokens": 11125,
+      "latency_s": 59.33,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 6864,
+      "completion_tokens": 27456,
+      "total_tokens": 34320,
+      "latency_s": 243.97,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6787,
+      "completion_tokens": 10408,
+      "total_tokens": 17195,
+      "latency_s": 96.83,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11395,
+      "completion_tokens": 7288,
+      "total_tokens": 18683,
+      "latency_s": 72.3,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 19099,
+      "completion_tokens": 3530,
+      "total_tokens": 22629,
+      "latency_s": 28.62,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 501.04
+}

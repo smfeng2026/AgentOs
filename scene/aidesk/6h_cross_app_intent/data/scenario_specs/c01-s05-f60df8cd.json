@@ -1,0 +1,80 @@
+{
+  "title": "回长春陪母亲过生日的往返安排",
+  "scenario_category": "travel",
+  "subscenario": "探亲访友",
+  "template_id": "C01-S05",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [
+      "长春"
+    ],
+    "products": [
+      "北京朝阳—长春西高铁往返车票",
+      "羊绒围巾",
+      "保暖护膝",
+      "长春餐厅包间"
+    ],
+    "people": [
+      "母亲",
+      "二姨"
+    ],
+    "dates": [
+      "12月12日",
+      "12月13日",
+      "12月14日"
+    ],
+    "other": [
+      "长春西站",
+      "G939次（北京朝阳08:05开—长春西13:38到）",
+      "G940次（长春西14:20开—北京朝阳19:52到）",
+      "12月12日13:50站口接站",
+      "12月13日12:00家宴包间"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "回长春陪母亲过生日",
+      "category": "travel",
+      "purpose": "visiting",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "rail_ticket_app 创建12月12日北京朝阳→长春西、12月14日长春西→北京朝阳的往返车票订单（含开点与到点，去程08:05—13:38，返程14:20—19:52，运行时长一致）",
+        "payment_app 车票款支付成功（金额与订单一致，流水时间戳晚于下单时间且落在窗口内）",
+        "rail_ticket_app 电子客票出票成功回执（车次、席别、乘车日期与订单一致）",
+        "im_app 母亲明确回复确认12月12日13:50在长春西站出站口接站，并确认12月13日中午在家附近餐厅过生日",
+        "restaurant_app 长春本地餐厅12月13日12:00包间预订成功回执",
+        "calendar_app 创建12月12日乘车与接站、12月13日中午家宴的日程条目"
+      ],
+      "optional_evidence": [
+        "im_app 与母亲商量哪一天回去、几点的车合适",
+        "im_app 与二姨沟通12月13日中午到场人数和包间大小",
+        "rail_ticket_app 搜索与比较12月12日北京到长春的车次时长、到站时间",
+        "rail_ticket_app 查看已出票的往返订单详情",
+        "shopping_app 搜索并收藏羊绒围巾、保暖护膝等给长辈的保暖用品（仅浏览收藏，未下单未支付）",
+        "restaurant_app 浏览长春该餐厅的包间菜单与人均价格",
+        "map_app 查询长春西站到母亲家小区的公交/驾车路线"
+      ],
+      "unknown_information": [
+        "给母亲的礼物最终是否购买、买哪一件（窗口内只有搜索与收藏，无下单或支付）",
+        "12月13日家宴的实际到场人数与费用由谁承担",
+        "是否有同行人一起回长春",
+        "在长春期间的住宿如何安排（是否住母亲家未有任何事件说明）",
+        "窗口内出现的济南西↔徐州东车次查询、杭州餐厅门店浏览是否与本人另有安排有关，缺乏日期与人物关联，无法判断"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "08:05—09:40 只有弱信号：与母亲、二姨在 im_app 商量回程日期与家宴人数，rail_ticket_app 搜索并比较12月12日北京到长春车次，shopping_app 浏览保暖礼品；09:45—10:35 出现决定性承诺簇：rail_ticket_app 创建往返订单 → payment_app 支付成功 → rail_ticket_app 出票回执（三条时间戳严格递增，单号与下单日期编码一致）；11:00—12:20 im_app 收到母亲确认13:50接站与12月13日中午过生日的回复，restaurant_app 长春包间预订成功；12:40—13:20 calendar_app 创建12月12日行程与12月13日家宴日程；最后40分钟为查看已出票订单、浏览包间菜单、查询长春西站到母亲家路线等辅助弱证据。全部事件落在 08:05—14:05 窗口内，所有出行与家宴日期（12月12日/13日/14日）均晚于 window_end。",
+  "variant_note": "与同模板其他样本的差异：(1) 目的地为长春而非成都/济南，人物为母亲与二姨，理由是12月13日母亲生日家宴，visiting 目的由母亲确认消息、包间预订与家宴日程三处直接支撑，而非仅靠车票推断；(2) App 组合为 rail_ticket_app + payment_app + im_app + restaurant_app + calendar_app + shopping_app + map_app，铁路类 App 承担核心承诺角色，restaurant_app 承担目的地家宴预订角色，shopping_app 仅作礼品备货弱证据；(3) 按 regeneration_hint 合并原礼品意图回 i001，围巾/护膝仅 search/collect，未定写入 unknown_information；(4) 修正运行时长物理一致性：去程 G939 北京朝阳08:05→长春西13:38（5h33），接站与日程统一为13:50，返程 G940 长春西14:20→北京朝阳19:52（5h32），去返程时长互相印证，去程补齐到点；(5) 原被塞入 hard_negative 的往返下单/出票/支付/预订/外部确认全部收回为 i001 的 supporting，噪声侧的济南西↔徐州东、杭州门店包间、宽带上门、供暖缴费、物业密封条、羽毛球邀约一律降级为 search/compare/view_detail/browse_content 等弱动作且无下单无支付无预订，标记为 unrelated，不再形成语义自足的独立承诺簇；(6) 修复消息时间不晚于事件 timestamp、支付流水单号日期段与时间戳一致、餐厅门店位于长春而非杭州；(7) 无取消/改期等反向证据，contradicting 计为 0，相关事件合计 15，unrelated 15。",
+  "scenario_id": "c01-s05-f60df8cd"
+}

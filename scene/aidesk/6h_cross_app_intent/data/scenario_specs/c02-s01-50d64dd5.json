@@ -1,0 +1,76 @@
+{
+  "title": "赴恒通科技现场洽谈年度框架续约（噪声弱信号版）",
+  "scenario_category": "work",
+  "subscenario": "客户会议",
+  "template_id": "C02-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [
+      "恒通国际大厦"
+    ],
+    "products": [],
+    "people": [
+      "恒通科技采购部王经理",
+      "客户方李助理",
+      "本方售前张工"
+    ],
+    "dates": [
+      "12月15日",
+      "12月14日"
+    ],
+    "other": [
+      "恒通科技",
+      "年度框架续约方案",
+      "18层第三会议室",
+      "前台访客登记",
+      "大厦地下停车场",
+      "回龙观（住所周边，仅作表层干扰上下文）"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "恒通科技年度框架续约现场洽谈",
+      "category": "work",
+      "purpose": "meeting",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "im_app 中客户方王经理明确回复确认 12月15日14:00、恒通国际大厦18层第三会议室，并列出双方参会人",
+        "mail_app 中本人向客户发出的正式到访确认邮件（含日期、时间、大厦地址与议程要点）",
+        "calendar_app 中已创建的 12月15日14:00 客户现场洽谈日程，地点填写恒通国际大厦",
+        "im_app 中本人明确敲定 “12月15日13:50 到前台、14:00 开始”，客户方回复已收到",
+        "calendar_app 中对该条已创建日程的更新确认：补充18层第三会议室、前台访客登记与联系人电话",
+        "im_app 中客户方李助理确认访客登记已提交、12月15日13:45 起闸机可放行"
+      ],
+      "optional_evidence": [
+        "mail_app 查看客户发来的议程草稿邮件（仅查看，未回复确认）",
+        "docs_app 浏览续约方案要点文档",
+        "im_app 单向询问会议室投屏与转接线是否齐备（窗口内无对方回复）",
+        "calendar_app 查看 12月15日下午的空档",
+        "map_app 查询从公司到恒通国际大厦的驾车路线与耗时",
+        "map_app 搜索恒通国际大厦周边（紧邻停车查询之后）",
+        "parking_app 查看恒通国际大厦地下停车场收费与访客车位说明",
+        "contacts_app 查看王经理的联系人卡片",
+        "taxi_app 查看当日到恒通国际大厦的预估车费（未叫车）"
+      ],
+      "unknown_information": [
+        "本方售前张工是否同行尚未确认",
+        "是否需要携带纸质合同用印版本",
+        "会谈是否会延长到晚餐时段"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "窗口 09:30–15:30。09:30–12:30 只出现弱信号：查看客户议程草稿邮件、浏览续约方案文档、查看联系人卡片、查看 12月15日下午空档、单向询问投屏设备（无回复）。13:05 客户方王经理在 IM 明确确认时间地点与参会人（第一条决定性证据）；13:20 本人发出正式到访确认邮件（邮件 received_time 早于 open/发送事件时间，禁止出现打开早于收件）；13:35 创建 12月15日14:00 客户现场洽谈日程；14:10 IM 中本人敲定 13:50 到前台、14:00 开始并获对方“已收到”；14:25–14:55 为后勤弱证据：驾车路线查询、地下停车场收费查看、15:00 恒通国际大厦周边搜索（与停车查询相邻、命中同一会议实体，计 related_interest）、预估车费查看；14:40 更新该日程补充楼层与访客登记信息；15:10 客户助理确认访客登记已提交、闸机放行。所有会议、到访、登记日期均为 12月15日，晚于 window_end；材料准备截止 12月14日。",
+  "variant_note": "与同模板其他样本的差异：(1) 噪声层全部降级为无承诺弱信号——只允许 search / search_route / search_area / view_detail / browse_content / view_schedule / 单向 send_message（无对方回复），严禁出现已创建的其他日程、外部机构确认通知、对方明确接受邀约、店家留货确认等决定性语义，也严禁在干扰事件里给出“具体日期+地点+参与人”的完整承诺组合，确保 hard_negative 不会被合理标注者升格为独立意图，全样本维持单一意图。(2) hard_negative 采用表层相似但实体/上下文不符的设计：回龙观住所周边的地图搜索与停车查询、名称相近但非恒通科技的公司联系人浏览、其他日期的空档查看，且 surface_match_generator_event_id 与 surface_match_event_id 必须指向同一条生成事件，元数据一一对齐可追溯。(3) 时间链自洽：邮件 open 时间晚于 received_time；日程查看窗口与所列条目时间范围一致；未来行程链条统一为 13:20 出发、13:40 停车、13:45 闸机、13:50 前台、14:00 开会，路线/停车/车费查询均按该链条估算，不出现到达时间互相矛盾。(4) 证据结构保持 6 supporting / 9 related_interest / 0 contradicting，其中大厦周边搜索保留为弱关联；spec 中“正式到访确认邮件”“日程楼层与访客登记细化确认”归入 required_evidence，其余后勤查询归入 optional_evidence。(5) App 组合为 mail_app + im_app + calendar_app + docs_app + contacts_app + map_app + parking_app + taxi_app，地图与停车类 App 在本样本只承担后勤弱证据角色，不承担决定性证据。",
+  "scenario_id": "c02-s01-50d64dd5"
+}

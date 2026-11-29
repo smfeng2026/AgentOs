@@ -1,0 +1,77 @@
+{
+  "title": "同学生日聚餐订座取消",
+  "scenario_category": "social_dining",
+  "subscenario": "活动取消",
+  "template_id": "C04-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "8寸生日蛋糕",
+      "餐厅订金200元"
+    ],
+    "people": [
+      "召集人同学李悦",
+      "同学张昊",
+      "餐厅订座经理",
+      "本人"
+    ],
+    "dates": [
+      "12月09日",
+      "12月01日"
+    ],
+    "other": [
+      "蜀香小院三里屯店",
+      "订座单号HD20261209-0142",
+      "大学同学群",
+      "10人包厢",
+      "三里屯商圈"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "同学生日聚餐（订座已取消）",
+      "category": "social_dining",
+      "purpose": "socializing",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "召集人在大学同学群明确发消息说12月09日这场不办了",
+        "本人在群里回复确认这次取消、订座已退",
+        "restaurant_app 中对订座单HD20261209-0142执行取消操作并显示已取消",
+        "payment_app 收到200元订金退款受理通知，关联同一订座单号",
+        "calendar_app 中12月09日包厢聚餐日程被更新为已取消",
+        "mail_app 收到餐厅发来的订座取消确认邮件，含同一单号与12月09日"
+      ],
+      "optional_evidence": [
+        "窗口前段创建的12月09日10人包厢订座单",
+        "同一单号的200元订金支付记录",
+        "最初创建的12月09日聚餐日程",
+        "同学群内报数与人数统计消息",
+        "餐厅评价与包厢照片浏览",
+        "订座单详情查看（view_order）",
+        "到三里屯商圈的路线查询",
+        "向蛋糕店咨询8寸生日蛋糕可否12月09日送达"
+      ],
+      "unknown_information": [
+        "是否会改到其它日期重办",
+        "订金退款实际到账时间",
+        "是否改为线上方式给同学过生日",
+        "蛋糕咨询是否已下单或需一并取消"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 8,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 8,
+    "contradicting": 1
+  },
+  "time_profile": "08:15-10:30 只出现历史与弱证据：08:35 创建12月09日10人包厢订座单（单号HD20261209-0142先生成），08:42 支付200元订金，08:50 创建12月09日聚餐日程，09:10-09:40 群内报数与餐厅评价浏览，10:05 查看该订座单详情（严格晚于建单，单号一致），10:20 查询前往三里屯路线，10:30 咨询8寸蛋糕配送；11:45 召集人群内明确宣布不办；12:00-13:20 依次出现本人确认取消、订座取消操作、订金退款受理、日程改为已取消、餐厅取消确认邮件，构成决定性证据簇；13:50 同学转述餐厅说仍可接待，作为唯一真实冲突信息出现在窗口末段，不改变已取消结论。所有事件 timestamp 与内容内嵌时间（operate_time / trade_time / received_time）严格一致且单调递增，取消类动作均晚于对应原订单。",
+  "variant_note": "与同模板其他样本的差异：(1) 场景实体固定为北京三里屯蜀香小院、12月09日10人包厢、单号HD20261209-0142、200元订金，人物为召集人李悦与转述消息的张昊；(2) 按 regeneration_hint 修正时间线，建单(08:35)先于 view_order(10:05)，同一单号贯穿建单/支付/查单/取消/退款/邮件，timestamp 与内容时间统一；(3) 15 条 unrelated 全部改为同域或邻域弱 surface 信号（其它餐厅浏览与收藏、菜系比较、蛋糕款式搜索、商圈路线浏览、聚餐攻略阅读等），不含任何 pay / create_order / cancel / refund / create_event 等承诺动作，也不含无原订单的孤立取消或退款；(4) 删除车辆年检改期簇，噪声侧不再出现第二套“日程改期+旧方案冲突”结构，全样本仅目标意图一处状态变化；(5) 蛋糕咨询与路线查询作为同一目标的后勤弱证据并入 i001，不另立 shopping / local_transport 意图；群内报数统一按 related_interest 处理，避免平行事件口径不一致；(6) 反向证据仅保留一条朋友转述“餐厅仍可接待”的真实冲突信息，取消与退款本身按 D6 全取消口径记为 supporting。",
+  "scenario_id": "c04-s06-7aea96d1"
+}

@@ -1,0 +1,74 @@
+{
+  "title": "口腔科复诊号源敲定与到院准备",
+  "scenario_category": "health_service",
+  "subscenario": "诊疗预约",
+  "template_id": "C05-S02",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [
+      "市口腔医院海淀院区"
+    ],
+    "products": [
+      "复方氯己定含漱液",
+      "布洛芬缓释胶囊"
+    ],
+    "people": [
+      "口腔科李医生",
+      "医生助理小周",
+      "姐姐"
+    ],
+    "dates": [
+      "12月11日",
+      "12月10日"
+    ],
+    "other": [
+      "根管治疗第二次复诊",
+      "上次的牙片",
+      "挂号费50元",
+      "上午09:30号源",
+      "牙髓炎"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "口腔医院复诊就诊安排",
+      "category": "health_service",
+      "purpose": "treatment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 中创建 12月11日 09:30 口腔科李医生复诊号源订单",
+        "payment_app 完成 50 元挂号费支付",
+        "hospital_app 返回号源锁定/预约成功凭证",
+        "im_app 收到医生助理明确说明 12月11日 09:30 做根管治疗第二次复诊并带上次牙片",
+        "im_app 本人回复确认该时间可以到场",
+        "calendar_app 创建 12月11日 09:30 到院日程"
+      ],
+      "optional_evidence": [
+        "map_app 与 commute_app 查询住处到海淀院区的路线与首班时间",
+        "pharmacy_app 查看术后含漱液与止痛药",
+        "health_app 翻看近期牙痛症状记录",
+        "calendar_app 设置 12月10日 带牙片的辅助提醒",
+        "im_app 与姐姐协调当天接送"
+      ],
+      "unknown_information": [
+        "本次是否需要重新拍牙片",
+        "治疗费用能否医保结算",
+        "姐姐最终能否陪同到院"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "15:25-17:00 只有 health_app 症状记录回看、hospital_app 医生出诊页与术后须知浏览等弱信号；17:00-19:00 集中出现决定性证据：号源下单、挂号费支付、预约成功凭证、医生助理说明治疗性质与时间的消息、本人确认回复、日历日程创建；19:00-21:25 收尾为 map_app/commute_app 路线查询、pharmacy_app 药品查看、与姐姐的接送商量以及 12月10日 带牙片提醒，均为辅助弱证据。所有就诊与提醒日期（12月10日、12月11日）均晚于窗口结束时间。",
+  "variant_note": "与同模板其他样本相比：城市固定为北京本地就医而非跨城问诊；治疗性质由医生助理消息中的『根管治疗第二次复诊』直接证明，而不是靠科室名推断；App 组合以 hospital_app + payment_app + im_app + calendar_app 为强证据四元组，map_app/commute_app 只承担到院交通的弱证据角色（不同于其他样本中由 taxi_app 下单构成强证据）；号源支付与医生确认相邻出现且无停诊、改期等反向事件，contradicting 为 0；弱证据集中在窗口两端，形成先兴趣后承诺再后勤的顺序。",
+  "scenario_id": "c05-s02-a731ef0d"
+}

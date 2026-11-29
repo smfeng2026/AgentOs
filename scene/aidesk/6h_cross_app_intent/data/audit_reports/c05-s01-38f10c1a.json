@@ -1,0 +1,922 @@
+{
+  "sample_id": "c05-s01-38f10c1a",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "accept",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据自洽：e024 预约生成 + e025 688元支付成功 + e027 机构到检确认 + e028 本人创建出发日程 + e029 本人明确敲定并获配偶回应，purpose=checkup 由 e002 血脂异常与 e004/e024 筛查套餐直接支撑，status=confirmed（活动在未来不降级），5 supporting / 10 related_interest 与盲标镜像一致，e028 为本人为核心承诺主动创建的日程故保留 supporting。盲标派生的 i002（洁牙）、i003（宠物疫苗）、i006（保健品）均建立在 hard_negative=true 噪声之上，按口径 D 不得升格为意图，予以驳回；i005 仅单条日程、i004 的 purpose=training 亦无直接证据，均不采纳。但问题不止于盲标：生成侧噪声与 variant_note 声称的『均为近似健康类弱信号』严重不符——e030 生成带订单号的预约、e012 支付成功、e016 机构到店确认通知、e023 客服明确确认、e017 booking_state=已预约（并与 e021 协同沟通印证）、e005 已创建日程，这些按口径 A 属决定性承诺证据，天然构成独立证据簇。维持『单意图 + 15 unrelated』必须把这些真实承诺断言为无关，违反证据优先与禁止伪标原则；而承认它们又违反难负例不得升格为意图的口径，样本在当前事件下无法得到自洽 Gold。此外 e012 鱼油与 e002 血脂动机语义重叠，也不是干净噪声（本次按口径 B 暂留 unrelated 并记入 unknown）。故判定 regenerate：保留 i001 的证据链与时间线，将 e005/e012/e016/e017/e021/e023/e030 等重写为真正的弱信号（browse/view_detail/compare/search，去除 order_no、支付成功、机构确认通知、明确确认回复、已预约状态），并把鱼油商品替换为与血脂无关品类；若确需保留强承诺噪声，则须正式改造为多意图样本并重算 related_event_budget 与计数。上方 gold_label 为按现行口径的临时版本，不作为最终评测标签。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n001",
+        "generated:n012",
+        "generated:n008",
+        "generated:n010",
+        "generated:n005",
+        "generated:n011",
+        "generated:n013",
+        "generated:n015",
+        "generated:n007",
+        "generated:n006",
+        "generated:n014",
+        "generated:n004",
+        "generated:n002",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n001",
+        "generated:n008",
+        "generated:n010",
+        "generated:n011",
+        "generated:n007",
+        "generated:n006",
+        "generated:n004",
+        "generated:n002",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.976
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "accept",
+      "requires_regeneration": false,
+      "rationale": "i001 证据链完整且决定性：e022 预约单生成、e023 688元支付成功、e024 机构到检时间与空腹要求确认、e025 本人创建12月26日出发日程、e028 本人明确敲定并获配偶回应，共5条 supporting；purpose=checkup 由 e001 血脂异常报告与 e004/e010 血脂肝功筛查项目直接支撑，status=confirmed（活动在未来不降级），confidence=high。e001/e002/e004/e010/e013/e014/e015/e017/e029 均为搜索/浏览/比较/路线/发起征询/查看预约详情等弱证据，按口径A归 related_interest；e020 为体检前一晚自设的断食辅助后勤提醒（规格亦列为 optional_evidence），非核心承诺事件本身的机构提醒，维持 related_interest，盲标将其升为 supporting 并据其撰写 confirmed_fact 违反口径A与事实-证据规则，已回改为 inferred_fact。盲标新增的 i002（停车费缴纳）不予采纳：e005 为 origin=noise 的单条孤立提醒事件，全窗口无任何搜索、缴费、账单或后续跟进形成独立证据簇，按统一规范第4节与规则13，背景噪声不得升格为独立意图，故保持 unrelated；其与 i001 无语义关联，也不适用规则7的改判。审查报告指出的 variant_note 与噪声措辞不一致属生成说明瑕疵，不影响事件对主场景的支持，无需重生成。硬负例（洁牙价目、儿童视力报告、窝沟封闭搜索、少儿图书馆路线、肩颈推拿比价、宠物客服、皮肤科普）均无地点/实体关联到本意图，按口径B/C保持 unrelated。删除盲标「独自前往」的过度推断，配偶是否陪同保留在 unknown_information；报告建议三个月复查与实际预约相隔约一年的时间线缺口亦记入 unknown，不臆测补证。最终 5 supporting / 10 related_interest / 0 contradicting / 15 unrelated，计数与镜像关系一致。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n007",
+        "generated:n009",
+        "generated:n008",
+        "generated:n010",
+        "generated:n003",
+        "generated:n001",
+        "generated:n002",
+        "generated:n005",
+        "generated:n014",
+        "generated:n012",
+        "generated:n015",
+        "generated:n011",
+        "generated:n006",
+        "generated:n013",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n003",
+        "generated:n001",
+        "generated:n002",
+        "generated:n005",
+        "generated:n006",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.91
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26日慧康体检中心血脂肝功复查体检",
+        "category": "health_service",
+        "purpose": "checkup",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e022",
+          "e023",
+          "e024",
+          "e025",
+          "e028"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e010",
+          "e013",
+          "e014",
+          "e015",
+          "e017",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建体检预约（预约号HK2026122100873），项目为688元血脂肝功筛查体检套餐，机构为朝阳区慧康体检中心，到检时间12月26日08:30",
+            "source_event_ids": [
+              "e022",
+              "e024"
+            ]
+          },
+          {
+            "fact": "已用尾号6021储蓄卡向朝阳区慧康体检中心支付688元，支付成功，商品为血脂肝功筛查体检套餐",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "机构发送到检时间提醒：12月26日08:30到检，需空腹8小时以上并携带身份证前台登记",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "已创建12月25日22:00「十点以后别再吃东西」提醒，备注明早要空腹、水也只喝一点",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "已创建12月26日07:45—08:30「出发去慧康体检中心」日程，地点为朝阳区慧康体检中心，备注空腹、带身份证",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "本人向李静明确敲定：26号早上去慧康做检查、八点半到、前一晚十点后不进食，对方回复知悉",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次复查动机来自2025年度体检报告低密度脂蛋白胆固醇4.31 mmol/L高于参考范围，报告建议三个月内复查血脂并关注肝功能",
+            "source_event_ids": [
+              "e001",
+              "e004"
+            ]
+          },
+          {
+            "fact": "在朝阳区搜索体检中心后，比较688元血脂肝功套餐与398元入职套餐，因入职套餐项目对不上而选择688元套餐",
+            "source_event_ids": [
+              "e002",
+              "e010",
+              "e022"
+            ]
+          },
+          {
+            "fact": "为到检做了空腹准备功课，阅读空腹8—12小时、可少量饮白开水的科普并据此设置前一晚断食提醒",
+            "source_event_ids": [
+              "e014",
+              "e020"
+            ]
+          },
+          {
+            "fact": "计划12月26日早晨驾车从望京西园三区前往慧康体检中心，路程约14.6公里、约35分钟，并预留07:45出发",
+            "source_event_ids": [
+              "e013",
+              "e025"
+            ]
+          },
+          {
+            "fact": "曾询问机构客服能否在26号早上现场加做颈动脉超声，客服仅回复会核实后答复，尚未确认",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "先以「周六早上把去年偏高的指标再看一眼」征询李静，对方未明确同行，最终由本人敲定26号独自前往",
+            "source_event_ids": [
+              "e017",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "客服是否同意现场加做颈动脉超声及是否额外收费",
+          "李静最终是否同行或另行安排",
+          "体检实际结果与后续复查/治疗安排",
+          "体检当日是否需要请假或其他工作调整"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月28日缴纳小区冬季停车费",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e005"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月28日10:00「交小区冬季停车费」单次提醒，备注带行驶证复印件、物业只收现金和刷卡",
+            "source_event_ids": [
+              "e005"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "需线下到物业办理，事前需备好行驶证复印件及现金或银行卡",
+            "source_event_ids": [
+              "e005"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "停车费具体金额与覆盖周期",
+          "是否已实际缴纳",
+          "对应车位/车辆信息"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e006",
+      "e007",
+      "e008",
+      "e009",
+      "e011",
+      "e012",
+      "e016",
+      "e018",
+      "e019",
+      "e021",
+      "e026",
+      "e027",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 14
+    }
+  },
+  "review": {
+    "sample_id": "c05-s01-38f10c1a",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "intent_coverage_miss / noise_design_inconsistency",
+        "severity": "high",
+        "event_ids": [
+          "e005"
+        ],
+        "description": "噪声 e005 是 calendar_app 的 create_reminder（12月28日10:00 交小区冬季停车费，含带行驶证复印件、物业只收现金刷卡等具体执行细节），按统一口径 1『已创建或确认的日程』属决定性证据，且目标独立于 i001，构成独立承诺簇。盲标据此新增 i002（finance_admin/planned）有规范依据，而 Gold 将其一律标 unrelated 且只输出 1 个意图，存在漏意图风险。同时 scenario_spec.variant_note 明确声称『彻底去除……噪声侧的日程创建』，但实际仍保留了噪声侧日历承诺事件，生成说明与事件事实自相矛盾，也正是本次盲标分歧的直接诱因。",
+        "suggested_action": "二选一并保持全局一致：(a) 承认该独立承诺，在 Gold 中补入 i002（supporting=[e005]，status=planned，purpose=personal_admin），并同步 related_event_budget 与 global_observations；或 (b) 按 variant_note 将 e005 改写为真弱信号（如 browse_content 物业缴费通知 / search 停车费缴纳方式），去掉 create_reminder 承诺语义后重跑盲标。不要仅在标签层把已创建日程压成 unrelated。"
+      },
+      {
+        "issue_type": "supporting_misuse_by_blind (口径A)",
+        "severity": "medium",
+        "event_ids": [
+          "e020"
+        ],
+        "description": "盲标把 e020（12月25日22:00『十点以后别再吃东西』空腹准备提醒）标为 supporting 并写入 i001.supporting_event_ids，导致 supporting 计数 6 ≠ 规格 5。该事件是体检前辅助后勤提醒，非核心承诺事件本身的提醒，scenario_spec 亦将其列入 optional_evidence；按口径 A 应为 related_interest。Gold 标注正确，分歧来自盲标越界。",
+        "suggested_action": "将盲标 e020 改回 related_interest，从 supporting_event_ids 移入 related_interest_event_ids；核心 supporting 保持 e022/e023/e024/e025/e028 五条。"
+      },
+      {
+        "issue_type": "fact_evidence_rule_violation (口径6)",
+        "severity": "medium",
+        "event_ids": [
+          "e020"
+        ],
+        "description": "盲标 confirmed_facts 中『已创建12月25日22:00「十点以后别再吃东西」提醒……』仅引用 e020。一旦 e020 按口径 A 归为 related_interest，该条 confirmed_fact 就只引用弱证据，违反『confirmed_facts 只能引用 supporting 或 contradicting』。",
+        "suggested_action": "将该条从 confirmed_facts 降级为 inferred_facts（可与 e014 空腹科普合并表述），或在 e020 关系纠正后重新校验事实-证据镜像一致性。"
+      },
+      {
+        "issue_type": "over_inference / internal_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e017",
+          "e028"
+        ],
+        "description": "盲标 inferred_facts 断言『最终由本人敲定26号独自前往』，但 e028 配偶回复仅为『那天早上我不吵你，你自己把闹钟定好』，并未明确是否陪同；同一份盲标的 unknown_information 又列出『李静最终是否同行』，前后自相矛盾，且与 Gold 的 unknown『配偶是否陪同到检』口径不一致。",
+        "suggested_action": "删除『独自前往』的断言，改为『配偶表示知悉并未承诺同行，是否陪同未知』，保留在 unknown_information 中。"
+      },
+      {
+        "issue_type": "timeline_plausibility",
+        "severity": "low",
+        "event_ids": [
+          "e001",
+          "e022"
+        ],
+        "description": "e001 报告日期为 2025年12月18日、建议『三个月内复查血脂』，而实际预约发生在 2026年12月21日（约一年后）。虽与 key_entities『去年体检报告』一致，但复查动机与报告建议在时间上明显脱节，缺少任何解释性事件（如今年提醒、单位年度体检通知）。",
+        "suggested_action": "轻微改写报告建议措辞（如『建议定期复查血脂』）或补一条自然弱信号（health_app 浏览年度复查提醒/报告年度对比），不要新增承诺类事件。"
+      }
+    ],
+    "summary": "i001 主链质量良好：预约生成→688元支付成功→机构到检确认→本人出发日程→本人明确敲定并获配偶回应五条决定性证据齐备且时间线可行，purpose=checkup 由血脂异常报告与血脂肝功套餐项目直接支撑，status=confirmed 符合口径 E（未来活动不降级），e013/e014/e015/e017/e029 等弱证据按口径 A 正确归为 related_interest，加项未获答复已进 unknown，硬负例（洁牙、儿童视力、窝沟封闭、推拿比价、宠物客服）未被升格。主要问题有两处：一是噪声 e005 为已创建的日历承诺，构成独立证据簇，盲标据此新增 i002 有规范依据，Gold 只输出单意图存在漏意图，且与 variant_note『去除噪声侧日程创建』的声明矛盾（high，需补意图或弱化该噪声后重生成）；二是盲标把空腹辅助提醒 e020 误升为 supporting 并据其撰写 confirmed_fact，违反口径 A 与事实-证据规则（medium，需回改）。另有配偶是否同行的过度推断与报告复查时限的时间线瑕疵（low）。存在 high 问题，判定不通过。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s01-38f10c1a",
+    "decision": "accept",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26日朝阳慧康体检中心血脂肝功筛查套餐到检安排",
+          "category": "health_service",
+          "purpose": "checkup",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e022",
+            "e023",
+            "e024",
+            "e025",
+            "e028"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e010",
+            "e013",
+            "e014",
+            "e015",
+            "e017",
+            "e020",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已在体检机构应用创建预约单 HK2026122100873：688元血脂肝功筛查体检套餐，机构为朝阳区慧康体检中心，到检时间12月26日08:30",
+              "source_event_ids": [
+                "e022",
+                "e024"
+              ]
+            },
+            {
+              "fact": "已用尾号6021储蓄卡向朝阳区慧康体检中心支付688元，支付成功，商品描述为血脂肝功筛查体检套餐",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "机构服务通知确认12月26日08:30到检，需空腹8小时以上并携带身份证到前台登记，通知关联预约号 HK2026122100873",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "本人已创建12月26日07:45—08:30「出发去慧康体检中心」日程，地点为朝阳区慧康体检中心，备注空腹、带身份证，提前30分钟提醒",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "本人在聊天中明确敲定26号早上去慧康做检查、八点半到、前一晚十点后不进食，配偶李静回复知悉",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次体检动机为复查血脂：2025年度体检报告低密度脂蛋白胆固醇4.31 mmol/L 高于参考范围2.07—3.10，报告建议复查血脂并关注肝功能，与所选套餐的血脂四项、肝功能十一项项目对应",
+              "source_event_ids": [
+                "e001",
+                "e004"
+              ]
+            },
+            {
+              "fact": "先在朝阳区按距离搜索体检中心，再比较688元血脂肝功套餐与398元基础入职套餐，因入职套餐不含血脂四项与腹部彩超而选定688元套餐",
+              "source_event_ids": [
+                "e002",
+                "e010",
+                "e022"
+              ]
+            },
+            {
+              "fact": "为到检做空腹准备：阅读空腹8—12小时、可少量饮白开水的科普，并设置12月25日22:00「十点以后别再吃东西」的辅助提醒",
+              "source_event_ids": [
+                "e014",
+                "e020"
+              ]
+            },
+            {
+              "fact": "计划12月26日早晨驾车从望京西园三区前往慧康体检中心，约14.6公里、约35分钟，日程预留07:45出发以衔接08:30到检",
+              "source_event_ids": [
+                "e013",
+                "e025"
+              ]
+            },
+            {
+              "fact": "曾向机构在线客服询问26号早上能否现场加做颈动脉超声，客服仅回复会核实后答复，加项尚未确定",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "先以「周六早上把去年偏高的指标再看一眼」向配偶模糊征询时间，配偶未承诺同行，随后由本人明确敲定具体到检安排；支付后再次查看预约详情属复核行为",
+              "source_event_ids": [
+                "e017",
+                "e028",
+                "e029"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "颈动脉超声加项是否被机构接受及是否额外收费（客服未给出明确答复）",
+            "配偶李静是否陪同到检（回复仅为知悉，未明确同行）",
+            "体检费用是否走医保或单位报销",
+            "报告建议三个月内复查而实际预约在约一年后，期间是否另有复查或提醒事件",
+            "体检实际结果与后续复查/治疗安排"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e006",
+        "e007",
+        "e008",
+        "e009",
+        "e011",
+        "e012",
+        "e016",
+        "e018",
+        "e019",
+        "e021",
+        "e026",
+        "e027",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s01-38f10c1a"
+    },
+    "rationale": "i001 证据链完整且决定性：e022 预约单生成、e023 688元支付成功、e024 机构到检时间与空腹要求确认、e025 本人创建12月26日出发日程、e028 本人明确敲定并获配偶回应，共5条 supporting；purpose=checkup 由 e001 血脂异常报告与 e004/e010 血脂肝功筛查项目直接支撑，status=confirmed（活动在未来不降级），confidence=high。e001/e002/e004/e010/e013/e014/e015/e017/e029 均为搜索/浏览/比较/路线/发起征询/查看预约详情等弱证据，按口径A归 related_interest；e020 为体检前一晚自设的断食辅助后勤提醒（规格亦列为 optional_evidence），非核心承诺事件本身的机构提醒，维持 related_interest，盲标将其升为 supporting 并据其撰写 confirmed_fact 违反口径A与事实-证据规则，已回改为 inferred_fact。盲标新增的 i002（停车费缴纳）不予采纳：e005 为 origin=noise 的单条孤立提醒事件，全窗口无任何搜索、缴费、账单或后续跟进形成独立证据簇，按统一规范第4节与规则13，背景噪声不得升格为独立意图，故保持 unrelated；其与 i001 无语义关联，也不适用规则7的改判。审查报告指出的 variant_note 与噪声措辞不一致属生成说明瑕疵，不影响事件对主场景的支持，无需重生成。硬负例（洁牙价目、儿童视力报告、窝沟封闭搜索、少儿图书馆路线、肩颈推拿比价、宠物客服、皮肤科普）均无地点/实体关联到本意图，按口径B/C保持 unrelated。删除盲标「独自前往」的过度推断，配偶是否陪同保留在 unknown_information；报告建议三个月复查与实际预约相隔约一年的时间线缺口亦记入 unknown，不臆测补证。最终 5 supporting / 10 related_interest / 0 contradicting / 15 unrelated，计数与镜像关系一致。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "checkup": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.91
+    }
+  },
+  "blind_relation_agreement": 0.933,
+  "preset_relation_agreement": 0.933,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5893,
+      "completion_tokens": 4981,
+      "total_tokens": 10874,
+      "latency_s": 61.62,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7266,
+      "completion_tokens": 26400,
+      "total_tokens": 33666,
+      "latency_s": 255.13,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12530,
+      "completion_tokens": 21647,
+      "total_tokens": 34177,
+      "latency_s": 215.21,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 20648,
+      "completion_tokens": 11971,
+      "total_tokens": 32619,
+      "latency_s": 137.97,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34477,
+      "completion_tokens": 8889,
+      "total_tokens": 43366,
+      "latency_s": 86.89,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 756.82
+}

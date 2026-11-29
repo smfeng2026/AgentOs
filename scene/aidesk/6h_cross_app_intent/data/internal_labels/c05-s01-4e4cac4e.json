@@ -1,0 +1,712 @@
+{
+  "sample_id": "c05-s01-4e4cac4e",
+  "spec_intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "年度健康检查到院安排",
+      "category": "health_service",
+      "purpose": "checkup",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 中提交12月12日上午建国路院区时段的基础套餐预约单",
+        "payment_app 中该套餐与加项费用的支付成功记录",
+        "hospital_app 返回的预约成功回执（含预约号与到院时段）",
+        "mail_app 收到机构检前须知（空腹8小时、携带证件、到院时间）",
+        "calendar_app 创建12月12日07:40到院日程"
+      ],
+      "optional_evidence": [
+        "im_app 中HR周敏确认团检名额与报销名单已登记",
+        "health_app 浏览去年报告中甲状腺结节随访建议",
+        "hospital_app 套餐项目与加项价格比较",
+        "im_app 向客服询问当天能否加做甲状腺彩超及模糊回复",
+        "map_app 查询住所到院区早高峰路线耗时",
+        "calendar_app 设置12月11日20:00起禁食提醒",
+        "hospital_app 查看预约单当前状态"
+      ],
+      "unknown_information": [
+        "甲状腺彩超加项最终是否会在到院当天执行",
+        "是否有人陪同前往",
+        "费用是否由公司全额报销还是个人自付部分"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "events": [
+    {
+      "event_id": "e001",
+      "origin": "related",
+      "generator_event_id": "g001",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T09:14:00+08:00",
+      "app": "health_app",
+      "action": "view_report",
+      "content": {
+        "report_period": "上一年度",
+        "report_source": "三甲医院健康管理中心",
+        "viewed_section": "甲状腺超声描述与结论",
+        "finding_text": "右侧叶低回声结节，直径约4毫米，边界清晰",
+        "followup_suggestion": "建议12个月后复查甲状腺彩超",
+        "view_duration": "停留约1分36秒"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e002",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n007",
+      "hard_negative": true,
+      "surface_match_generator_event_id": "e009",
+      "timestamp": "2026-12-02T09:27:07+08:00",
+      "app": "payment_app",
+      "action": "pay",
+      "content": {
+        "transaction_number": "PAY20261202103000417",
+        "merchant_name": "网上药房旗舰店",
+        "payment_amount": "126元",
+        "payment_method": "零钱余额支付",
+        "item_breakdown": "护膝一副89元＋外用镇痛贴37元",
+        "payment_status": "支付成功",
+        "related_order_number": "YP2026120200455"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e015"
+    },
+    {
+      "event_id": "e003",
+      "origin": "related",
+      "generator_event_id": "g002",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T09:33:00+08:00",
+      "app": "hospital_app",
+      "action": "search",
+      "content": {
+        "search_keyword": "空腹项目 建国路院区",
+        "campus_filter": "建国路院区",
+        "result_summary": "列出含空腹抽血与腹部超声的到院时段说明",
+        "sort_option": "按可约日期排序",
+        "result_count": "共6条院内说明"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e004",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n002",
+      "hard_negative": true,
+      "surface_match_generator_event_id": "e002",
+      "timestamp": "2026-12-02T09:42:48+08:00",
+      "app": "hospital_app",
+      "action": "search",
+      "content": {
+        "search_keyword": "超声波洁牙 周末号源",
+        "campus_filter": "西直门院区口腔科",
+        "result_summary": "列出洁牙与牙周检查的出诊医师排班",
+        "sort_option": "按医师职称排序",
+        "result_count": "共4条科室说明"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e003"
+    },
+    {
+      "event_id": "e005",
+      "origin": "related",
+      "generator_event_id": "g003",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T09:58:00+08:00",
+      "app": "hospital_app",
+      "action": "compare_package",
+      "content": {
+        "compared_items": "基础年度健康套餐 / 升级综合套餐",
+        "campus_name": "建国路院区",
+        "base_package_price": "688元",
+        "upgrade_package_price": "1580元",
+        "extra_item_price": "甲状腺彩超加项 120元",
+        "difference_note": "升级套餐多出肿瘤标志物与颈动脉超声"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e006",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n012",
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T10:12:44+08:00",
+      "app": "news_app",
+      "action": "read_article",
+      "content": {
+        "article_title": "社区供暖管网检修完成，室温预计回升两度",
+        "source_column": "本地民生",
+        "summary": "换热站更换循环泵后于12月3日恢复满负荷供热，涉及六个小区",
+        "reading_progress": "读完全文",
+        "publish_time_text": "今日09:05"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": null
+    },
+    {
+      "event_id": "e007",
+      "origin": "related",
+      "generator_event_id": "g004",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T10:16:00+08:00",
+      "app": "im_app",
+      "action": "send_message",
+      "content": {
+        "contact_name": "体检中心客服李护士",
+        "conversation_type": "机构客服单聊",
+        "message_text": "想约12号上午的到院时段，当天能不能现场再加做一个甲状腺彩超？",
+        "attached_item": "基础套餐项目清单截图",
+        "send_status": "已送达"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e008",
+      "origin": "related",
+      "generator_event_id": "g005",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T10:29:00+08:00",
+      "app": "im_app",
+      "action": "receive_message",
+      "content": {
+        "contact_name": "体检中心客服李护士",
+        "message_text": "加项要看当天号源情况，建议您到院后先问前台，这边不能提前保证",
+        "reply_interval": "约3分钟后回复",
+        "conversation_type": "机构客服单聊",
+        "read_status": "已读"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e009",
+      "origin": "related",
+      "generator_event_id": "g006",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T10:47:00+08:00",
+      "app": "map_app",
+      "action": "search_route",
+      "content": {
+        "origin": "朝阳区双井住所",
+        "destination": "建国路院区",
+        "travel_mode": "驾车",
+        "departure_time_setting": "工作日07:20出发",
+        "estimated_duration": "早高峰约35分钟",
+        "route_note": "东三环辅路转建国路，含两处拥堵路段"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e010",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n003",
+      "hard_negative": true,
+      "surface_match_generator_event_id": "e003",
+      "timestamp": "2026-12-02T11:02:34+08:00",
+      "app": "hospital_app",
+      "action": "compare_package",
+      "content": {
+        "compared_items": "隐形矫治基础方案 / 全周期矫治方案",
+        "campus_name": "西直门院区口腔科",
+        "base_package_price": "12800元",
+        "upgrade_package_price": "23600元",
+        "extra_item_price": "保持器制作 900元",
+        "difference_note": "全周期方案含复诊调整与两次保持器更换"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e005"
+    },
+    {
+      "event_id": "e011",
+      "origin": "related",
+      "generator_event_id": "g007",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T11:06:00+08:00",
+      "app": "hospital_app",
+      "action": "view_guide",
+      "content": {
+        "page_title": "建国路院区到院指引",
+        "campus_address": "朝阳区建国路88号门诊楼三层",
+        "opening_hours": "上午07:30开始接待",
+        "notice_items": "空腹项目需提前禁食、请携带本人身份证件",
+        "view_duration": "停留约2分钟"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e012",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n011",
+      "hard_negative": true,
+      "surface_match_generator_event_id": "e015",
+      "timestamp": "2026-12-02T11:19:00+08:00",
+      "app": "hospital_app",
+      "action": "view_order",
+      "content": {
+        "order_number": "KQ2026120200216",
+        "campus_name": "西直门院区口腔科",
+        "displayed_status": "已付定金，待到诊",
+        "visit_date": "12月19日",
+        "arrival_slot": "14:00-14:30",
+        "view_duration": "停留约25秒"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e030"
+    },
+    {
+      "event_id": "e013",
+      "origin": "related",
+      "generator_event_id": "g008",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T11:22:00+08:00",
+      "app": "hospital_app",
+      "action": "create_order",
+      "content": {
+        "order_number": "TJ2026120200871",
+        "campus_name": "建国路院区",
+        "package_name": "基础年度健康套餐",
+        "added_item": "甲状腺彩超加项",
+        "visit_date": "12月12日",
+        "arrival_slot": "08:00-08:30",
+        "order_amount": "808元",
+        "order_status": "待支付"
+      },
+      "relation": "supporting",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e014",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n006",
+      "hard_negative": false,
+      "surface_match_generator_event_id": "e006",
+      "timestamp": "2026-12-02T11:35:37+08:00",
+      "app": "map_app",
+      "action": "search_route",
+      "content": {
+        "origin": "朝阳区双井住所",
+        "destination": "奥林匹克森林公园南门",
+        "travel_mode": "骑行",
+        "departure_time_setting": "周六08:00出发",
+        "estimated_duration": "平峰约52分钟",
+        "route_note": "沿清河营东路北上，途经两段自行车专用道"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e009"
+    },
+    {
+      "event_id": "e015",
+      "origin": "related",
+      "generator_event_id": "g009",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T11:41:00+08:00",
+      "app": "payment_app",
+      "action": "pay",
+      "content": {
+        "transaction_number": "PAY20261202114100932",
+        "merchant_name": "建国路院区门诊收费处",
+        "payment_amount": "808元",
+        "payment_method": "储蓄卡快捷支付",
+        "item_breakdown": "基础套餐688元＋甲状腺彩超加项120元",
+        "payment_status": "支付成功",
+        "related_order_number": "TJ2026120200871"
+      },
+      "relation": "supporting",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e016",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n001",
+      "hard_negative": true,
+      "surface_match_generator_event_id": "e001",
+      "timestamp": "2026-12-02T11:48:23+08:00",
+      "app": "health_app",
+      "action": "view_report",
+      "content": {
+        "report_period": "三个月前",
+        "report_source": "运动康复门诊",
+        "viewed_section": "左膝磁共振描述与结论",
+        "finding_text": "髌腱轻度炎性改变，未见半月板撕裂",
+        "followup_suggestion": "建议减少跑量并加强股四头肌力量训练",
+        "view_duration": "停留约1分10秒"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e001"
+    },
+    {
+      "event_id": "e017",
+      "origin": "related",
+      "generator_event_id": "g010",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T11:57:00+08:00",
+      "app": "hospital_app",
+      "action": "book",
+      "content": {
+        "booking_number": "YY121208000317",
+        "campus_name": "建国路院区",
+        "visit_date": "12月12日",
+        "arrival_slot": "08:00-08:30",
+        "package_name": "基础年度健康套餐",
+        "booked_addon": "甲状腺彩超加项，现场执行以号源为准",
+        "booking_status": "预约成功",
+        "checkin_location": "门诊楼三层接待台"
+      },
+      "relation": "supporting",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e018",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n015",
+      "hard_negative": true,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T12:16:40+08:00",
+      "app": "video_app",
+      "action": "play_video",
+      "content": {
+        "video_title": "跑者膝痛的成因与居家康复动作演示",
+        "channel_name": "运动康复科普号",
+        "video_duration": "11分24秒",
+        "watch_progress": "看到第8分钟",
+        "interaction": "收藏并转发到跑友群"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": null
+    },
+    {
+      "event_id": "e019",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n014",
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T12:36:45+08:00",
+      "app": "fitness_app",
+      "action": "start_workout",
+      "content": {
+        "session_name": "上肢力量循环",
+        "duration": "42分钟",
+        "exercise_list": "坐姿推举、坐姿划船、俯身飞鸟",
+        "average_heart_rate": "118次/分",
+        "calorie_estimate": "约310千卡",
+        "coach_note": "膝关节不适期间跳过下肢跳跃动作"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": null
+    },
+    {
+      "event_id": "e020",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n005",
+      "hard_negative": false,
+      "surface_match_generator_event_id": "e005",
+      "timestamp": "2026-12-02T12:41:14+08:00",
+      "app": "im_app",
+      "action": "receive_message",
+      "content": {
+        "contact_name": "健身房教练小赵",
+        "message_text": "周六上午的器械区要看当天预约情况，你先来热身，我到时候再给你调",
+        "reply_interval": "约6分钟后回复",
+        "conversation_type": "私教单聊",
+        "read_status": "已读"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e008"
+    },
+    {
+      "event_id": "e021",
+      "origin": "related",
+      "generator_event_id": "g011",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T13:12:00+08:00",
+      "app": "mail_app",
+      "action": "receive_email",
+      "content": {
+        "sender_name": "建国路院区健康管理中心",
+        "subject": "12月12日到院检前须知",
+        "body_summary": "请于08:00-08:30到院，检查前空腹8小时，期间可少量饮水",
+        "attachment_name": "检前注意事项.pdf",
+        "required_documents": "本人身份证、团检编号",
+        "mail_folder": "收件箱"
+      },
+      "relation": "supporting",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e022",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n010",
+      "hard_negative": false,
+      "surface_match_generator_event_id": "e014",
+      "timestamp": "2026-12-02T13:16:17+08:00",
+      "app": "calendar_app",
+      "action": "create_reminder",
+      "content": {
+        "reminder_title": "给猫做体外驱虫",
+        "reminder_date": "12月06日",
+        "reminder_time": "21:00",
+        "repeat_rule": "每月一次",
+        "note": "滴剂后两小时内别摸毛，先和另一只猫隔开",
+        "alert_channel": "手机通知"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e028"
+    },
+    {
+      "event_id": "e023",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n009",
+      "hard_negative": false,
+      "surface_match_generator_event_id": "e013",
+      "timestamp": "2026-12-02T13:20:42+08:00",
+      "app": "calendar_app",
+      "action": "create_event",
+      "content": {
+        "event_title": "羽毛球双打局",
+        "event_date": "12月05日",
+        "start_time": "19:00",
+        "end_time": "21:00",
+        "location": "朝阳区体育馆3号场",
+        "alert_setting": "提前30分钟提醒",
+        "note": "自带球拍，场地费AA，记得换护膝"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e027"
+    },
+    {
+      "event_id": "e024",
+      "origin": "related",
+      "generator_event_id": "g012",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T13:48:00+08:00",
+      "app": "im_app",
+      "action": "receive_message",
+      "content": {
+        "contact_name": "公司HR周敏",
+        "conversation_type": "同事单聊",
+        "message_text": "你的团检名额已经登记好了，报销名单也加上了，12号按时到就行",
+        "group_check_code": "TJ-BJ-2026-118",
+        "read_status": "已读"
+      },
+      "relation": "supporting",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e025",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n008",
+      "hard_negative": true,
+      "surface_match_generator_event_id": "e011",
+      "timestamp": "2026-12-02T13:50:56+08:00",
+      "app": "mail_app",
+      "action": "receive_email",
+      "content": {
+        "sender_name": "齿科门诊会员部",
+        "subject": "年末洁牙优惠与到店提示",
+        "body_summary": "凭会员码到店可享洁牙五折，活动截至12月20日，需提前电话排号",
+        "attachment_name": "洁牙优惠说明.pdf",
+        "required_documents": "会员码、既往牙片（如有）",
+        "mail_folder": "推广邮件"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e021"
+    },
+    {
+      "event_id": "e026",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n013",
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T13:59:13+08:00",
+      "app": "shopping_app",
+      "action": "add_to_cart",
+      "content": {
+        "product_name": "轻量跑步腰包",
+        "shop_name": "运动配件优选店",
+        "spec_selected": "黑色／可放6.1英寸手机",
+        "quantity": "1件",
+        "price": "79元",
+        "cart_note": "和运动水壶一起凑单满减"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": null
+    },
+    {
+      "event_id": "e027",
+      "origin": "related",
+      "generator_event_id": "g013",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T14:20:00+08:00",
+      "app": "calendar_app",
+      "action": "create_event",
+      "content": {
+        "event_title": "建国路院区到院",
+        "event_date": "12月12日",
+        "start_time": "07:40",
+        "end_time": "11:30",
+        "location": "朝阳区建国路88号门诊楼三层",
+        "alert_setting": "提前1小时提醒",
+        "note": "携带身份证与团检编号，08:00-08:30时段"
+      },
+      "relation": "supporting",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e028",
+      "origin": "related",
+      "generator_event_id": "g014",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T14:41:00+08:00",
+      "app": "calendar_app",
+      "action": "create_reminder",
+      "content": {
+        "reminder_title": "开始禁食",
+        "reminder_date": "12月11日",
+        "reminder_time": "20:00",
+        "repeat_rule": "仅一次",
+        "note": "此后只可少量饮水，保证空腹8小时",
+        "alert_channel": "手机通知"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    },
+    {
+      "event_id": "e029",
+      "origin": "noise",
+      "generator_event_id": null,
+      "pool_id": "generated:n004",
+      "hard_negative": false,
+      "surface_match_generator_event_id": "e004",
+      "timestamp": "2026-12-02T15:00:49+08:00",
+      "app": "im_app",
+      "action": "send_message",
+      "content": {
+        "contact_name": "健身房教练小赵",
+        "conversation_type": "私教单聊",
+        "message_text": "周四晚上的力量课我想换到周六上午，膝盖还有点酸，能不能先安排上肢？",
+        "attached_item": "本周训练计划截图",
+        "send_status": "已送达"
+      },
+      "relation": "unrelated",
+      "intent_ids": [],
+      "surface_match_event_id": "e007"
+    },
+    {
+      "event_id": "e030",
+      "origin": "related",
+      "generator_event_id": "g015",
+      "pool_id": null,
+      "hard_negative": false,
+      "surface_match_generator_event_id": null,
+      "timestamp": "2026-12-02T15:02:00+08:00",
+      "app": "hospital_app",
+      "action": "view_order",
+      "content": {
+        "order_number": "TJ2026120200871",
+        "campus_name": "建国路院区",
+        "displayed_status": "已支付，待到院",
+        "visit_date": "12月12日",
+        "arrival_slot": "08:00-08:30",
+        "view_duration": "停留约40秒"
+      },
+      "relation": "related_interest",
+      "intent_ids": [
+        "i001"
+      ]
+    }
+  ]
+}

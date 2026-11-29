@@ -1,0 +1,963 @@
+{
+  "sample_id": "c04-s01-0a229987",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "目标意图侧无争议：e021（本人敲定）、e023（三位朋友明确确认、人数4）、e026（订座商家已确认）、e027（50元定金支付成功）、e028（日程已创建）为决定性 supporting，其余搜索/评价/比较/收藏/查日程/步行路线为 related_interest，purpose=socializing 有直接群聊证据，status=confirmed 正确，盲标 i001 与内部标签一致。但样本存在无法通过改标签消除的事件级缺陷，故判 regenerate：(1) 噪声侧被注入三组完整的独立强承诺簇——e019 亲子餐厅12月13日八人圆桌「商家已确认」预订 + e020 本人在家人群明确敲定；e008 净车坊精洗定金「支付成功」+ e024 带 arrive_by 的到店路线 + e007 事前评价；e015 已创建的12月07日练车日程 + e029 回看。按统一规范§1/§3，预订确认、支付成功、已创建日程均为 supporting 级证据并对应 confirmed 状态，按§4 独立承诺簇应立独立意图；而口径D 又禁止 hard_negative 噪声升格为意图，且 label_taxonomy 中并无汽车/洗车服务类目可承载该簇。两条口径在此样本上直接对撞，说明是噪声生成设计缺陷而非标注分歧：D4 干扰项不应包含已确认预订、支付成功与已创建日程。仅靠 revise_label 无论取单意图还是四意图都会违反其中一条硬口径，样本不可公平裁决。(2) 核心 supporting 证据内部存在星期与日期矛盾：2026-12-03 为周四、2026-12-05 为周六，e021 却写「周五那顿我先占位：12月05日18:30」，e017/e026/e028/e030 全部沿用该日期，噪声 e018「本周六」恰落在12月05日，进一步暴露错位；这属于事件文本与字段的不一致，必须重生成而非改标签。重生成建议：把三组噪声降级为纯弱信号（仅 search/view_menu/view_reviews/收藏、view_schedule，删除 create_reservation 的商家确认、pay_deposit 成功记录、create_event 日程与带 arrive_by 的到店计划），或正式去掉 hard_negative 并把相应意图写入 spec 与预算（洗车簇还需先补类目）；同时统一星期与日期（改12月04日或把「周五」改为「周六」，并同步所有 reserve_date/event_date/view_date/plan_date），修正 surface_match_generator_event_id 的命名空间为 g0NN。上方 gold_label 为按现行口径D（噪声不升格）给出的临时单意图版本，仅供重生成后比对，不作为最终采纳标签。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n007",
+        "generated:n006",
+        "generated:n003",
+        "generated:n011",
+        "generated:n002",
+        "generated:n012",
+        "generated:n015",
+        "generated:n001",
+        "generated:n010",
+        "generated:n014",
+        "generated:n008",
+        "generated:n013",
+        "generated:n005",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n007",
+        "generated:n006",
+        "generated:n011",
+        "generated:n002",
+        "generated:n010",
+        "generated:n014",
+        "generated:n008",
+        "generated:n013",
+        "generated:n005",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 14,
+        "paired_fraction": 0.933,
+        "median_length_ratio": 1.056
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 证据充分且分级正确：e023（本人明确敲定12月05日周六18:30四人）、e024（三位朋友明确确认）、e025（商家已确认订座）、e027（50元定金支付成功）、e028（已创建日程）为决定性 supporting；搜索/评价/菜单/收藏/查日程/查路线/发起邀约与时段征询共10条为 related_interest；status=confirmed、purpose=socializing、confidence=high 均由直接事件支撑，日期与星期一致，无口径A/E/F违规，故保留。删除盲标 i003：其全部证据仅 e010 一条模糊邀约（11人夜班同事群、无日期无人数无截止、品类未选），属单次孤立弱信号且为 hard_negative 噪声，按规则13不得升格为独立意图，e010 回落 unrelated。不采纳盲标 i002：e002/e008/e014/e016/e029 虽在店名与12月06日日期上互相呼应，但均为 origin=noise 且 hard_negative=true 的表层匹配干扰，全簇只有 view_reviews/view_menu/favorite/search 与一条『周日中午带孩子出去吃还是在家做』的模糊征询，无任何订座、支付、日程或对方确认等独立承诺证据；规则13明确此类噪声不得升格为意图，规则11要求独立意图具备独立承诺证据簇。该簇与 i001 在参与人（家人 vs 老同学）、区域（海淀西二旗 vs 朝阳三里屯）、品类（亲子简餐 vs 云南菜）、日期（12月06日 vs 12月05日）上均无交集，按规则17属异品类异区域，按规则16保持 unrelated，并把『是否为本人另一独立安排无法判定』的歧义写入 i001 的 unknown_information；e030 仅为本地周日天气、无目的地或就餐关联，同样 unrelated。修正盲标一处过度推断：删除『滇味坊因桌位挤、口味偏咸未被选中』的因果断言，改为可观察表述并将落选原因列入 unknown_information。e023/e024 的结论式结构化字段属轻度答案预消化，不改变其 supporting 判定，无需重生成。最终 1 个意图、5 supporting、10 related_interest、0 contradicting、15 unrelated，镜像列表与计数已核对一致。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n011",
+        "generated:n005",
+        "generated:n008",
+        "generated:n009",
+        "generated:n012",
+        "generated:n004",
+        "generated:n007",
+        "generated:n001",
+        "generated:n002",
+        "generated:n014",
+        "generated:n006",
+        "generated:n013",
+        "generated:n010",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n005",
+        "generated:n008",
+        "generated:n004",
+        "generated:n001",
+        "generated:n002",
+        "generated:n006",
+        "generated:n010"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.857
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月05日周六18:30与老同学四人云栖小馆（三里屯店）聚餐",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e023",
+          "e024",
+          "e025",
+          "e027",
+          "e028"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e004",
+          "e005",
+          "e007",
+          "e009",
+          "e012",
+          "e019",
+          "e021",
+          "e022"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人在老同学小群明确敲定12月05日周六18:30、四人，去订三里屯云南菜餐厅的桌子",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "林悦、周然、陈曦三人均回复确认12月05日18:30到场，确认人数四人（周然要求不放香菜）",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "在云栖小馆（三里屯店）创建12月05日周六18:30大厅四人桌订座，商家已确认，订座单尾号4T1205，定金50元",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "向云栖小馆支付50元订座定金成功，流水尾号8837，对应12月05日18:30四人桌",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "日历已创建12月05日18:30-20:30『云栖小馆 四人吃饭』日程，地点为朝阳区三里屯路19号院2号楼一层，参与人为本人与林悦、周然、陈曦，设提前一小时提醒",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "菜系选择云南菜源于群友口味反馈（云南菜呼声最高、林悦偏酸辣、周然忌香菜），并据此在三里屯筛选可订四人桌、人均150以内的晚间餐厅",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e004"
+            ]
+          },
+          {
+            "fact": "通过评价与菜单比较（云栖小馆 vs 滇味坊）并收藏云栖小馆后选定该店，滇味坊因桌位挤、口味偏咸未被选中",
+            "source_event_ids": [
+              "e005",
+              "e007",
+              "e009",
+              "e019"
+            ]
+          },
+          {
+            "fact": "先查看12月05日周六日程确认傍晚18点后整晚空闲，再就18:30/19点两个时段征询，最终选18:30以避开晚市等位",
+            "source_event_ids": [
+              "e012",
+              "e022",
+              "e005",
+              "e023"
+            ]
+          },
+          {
+            "fact": "查询了地铁团结湖站C口步行至云栖小馆约900米、12分钟的路线，作为赴约交通准备",
+            "source_event_ids": [
+              "e021",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终点餐方式（是否选328元四人套餐或单点）未确定",
+          "实际到店与履约情况在本时间窗内尚未发生",
+          "除步行路线外是否乘地铁前往未明确",
+          "晚市等位风险是否仍存在（商家已确认订座但评价提示周末排队）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月06日周日中午带孩子外出吃亲子餐（西二旗一带）待定",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002",
+          "e008",
+          "e014",
+          "e016",
+          "e029",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "关注西二旗的童趣食光亲子餐厅：查看评价（游乐区有人看护、儿童餐少油、上菜偏慢）、儿童套餐与亲子分享盘菜单，并收藏到『带娃备选』文件夹",
+            "source_event_ids": [
+              "e002",
+              "e008",
+              "e014"
+            ]
+          },
+          {
+            "fact": "按带儿童游乐区、有宝宝椅、12月06日周日午市可预约的条件搜索海淀区西二旗亲子餐厅，说明目标时段为周日中午",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "在家里人小群征询周日中午带孩子外出就餐还是在家做，出门时间未定，约定周六晚上再议，尚无承诺",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "查看12月06日周日北京天气（晴转多云、-3至6度、午后风大），与周日带娃外出时段吻合，属出行前的辅助参考",
+            "source_event_ids": [
+              "e030",
+              "e016",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终决定外出就餐而非在家做",
+          "具体餐厅与出门/用餐时间未确定",
+          "是否会有预约或支付行为",
+          "同行家庭成员人数未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "与夜班同事下周聚餐（模糊待定）",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e010"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在夜班同事群（11人）发起下周聚餐的模糊邀约，日期取决于排班，未设回复截止，也未选定烧烤/砂锅/羊汤中的任一品类",
+            "source_event_ids": [
+              "e010"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体日期、时间、餐厅与参加人数均未确定",
+          "同事是否回应、是否形成有效安排",
+          "该聚餐与老同学聚餐是否为完全不同的独立安排（群与时间范围不同，但无进一步证据）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e006",
+      "e011",
+      "e013",
+      "e015",
+      "e017",
+      "e018",
+      "e020",
+      "e026"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 8
+    }
+  },
+  "review": {
+    "sample_id": "c04-s01-0a229987",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "intent_over_split_single_weak_signal",
+        "severity": "high",
+        "event_ids": [
+          "e010"
+        ],
+        "description": "盲标把一条孤立的模糊邀约（夜班同事群11人、「下周再找时间」、无日期/无人数/无回复截止、品类未选）升格为独立意图 i003（considering）。这违反口径1「单次孤立弱信号不得升格为独立意图」与口径D「难负例不得升格为意图」；spec 亦明确该事件 intent_ids 应为空。i003 全部证据仅 e010，且其 unknown_information 里还写了「该聚餐与老同学聚餐是否为完全不同的独立安排」这类标注元问题，说明该意图本身缺乏可判定证据。",
+        "suggested_action": "裁决器删除 i003，e010 维持 relation=unrelated、intent_ids=[]（保留 hard_negative 属性）；同步删除 i003 的 inferred_facts/unknown_information，并把 global_observations.intent_count 改为与实际输出一致。"
+      },
+      {
+        "issue_type": "gold_blind_intent_set_divergence_noise_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e002",
+          "e008",
+          "e014",
+          "e016",
+          "e029",
+          "e030"
+        ],
+        "description": "被 gold 标为 unrelated 的6条噪声（其中 e002/e008/e014/e016/e029 为 hard_negative）实际构成一个语义一致、与 i001 完全分离的证据簇：同一餐厅「童趣食光（西二旗店）」的评价浏览+儿童菜单浏览+收藏到「带娃备选」（e002/e008/e014）、按「12月06日（周日）午市可预约、带游乐区、有宝宝椅、海淀西二旗」的搜索（e016）、家里人小群「周日中午带孩子出去吃还是在家做」的模糊邀约（e029）、以及12月06日周日北京天气（e030）。盲标据此建立 i002（considering、family_gathering）。spec 的 variant_note 只论证了「不构成独立承诺簇」，但口径4允许「独立证据簇」拆分，因此 gold 的单意图设定与事件真实语义不符，形成1 vs 3 意图的实质分歧；同时说明 D4 噪声设计失败（15条噪声中7条被盲标判为相关）。",
+        "suggested_action": "交裁决器按真实语义裁定，二选一并保持内部一致：(A) 承认 i002 为独立弱兴趣意图——补入 scenario_spec.intents 与 related_event_budget（related_interest +6，status=considering、confidence=medium，purpose=family_gathering 由 e029「带孩子出去吃」+e014「带娃备选」直接支撑），保留样本并同步 supporting/related 镜像列表；(B) 若必须维持单意图金标，则重新生成噪声使其真正孤立：分散亲子餐厅店名/区域、去掉12月06日日期对齐、删除家里人小群邀约与同日天气的呼应。不得丢弃样本，也不得让 gold 的 unrelated 与盲标的 related_interest 并存。"
+      },
+      {
+        "issue_type": "weak_auxiliary_evidence_linkage",
+        "severity": "low",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "e030 仅为北京本地12月06日周日天气预报，无目的地、出行或就餐表述，与带娃外出意图的关联完全依赖日期巧合，是该簇中最弱的一环。若 i002 被裁定不成立，此事件应回落 unrelated；即使成立也不得用它抬高 confidence_level。",
+        "suggested_action": "若保留 i002，e030 仅作 related_interest 弱证据、不参与 confidence 提升；若按方案(B)重生成噪声，移除该日期对齐或改为与任何意图无关的日期。"
+      },
+      {
+        "issue_type": "over_inference_in_inferred_fact",
+        "severity": "low",
+        "event_ids": [
+          "e005",
+          "e007",
+          "e009",
+          "e019"
+        ],
+        "description": "盲标 i001 的 inferred_fact 断言「滇味坊因桌位挤、口味偏咸未被选中」。事件仅显示浏览滇味坊评价（e007）与收藏/看云栖小馆菜单（e009/e019），没有任何排除、比较结论或淘汰表述，因果归因属推测填补。",
+        "suggested_action": "改写为可观察表述：「浏览过滇味坊评价（评价提及桌位挤、口味偏咸），最终订座与支付均指向云栖小馆」；把「为何未选滇味坊」放入 unknown_information 或删除该断言。"
+      },
+      {
+        "issue_type": "structured_field_answer_leakage",
+        "severity": "low",
+        "event_ids": [
+          "e023",
+          "e024"
+        ],
+        "description": "e023 的 options_listed=「日期12月05日、时间18:30、人数四人」与 e024 的 confirmed_headcount=「四人」、confirmed_time=「12月05日（周六）18:30」把结论以结构化关键词形式再复述一遍，超出自然聊天消息/群回执应有的字段形态，属轻度关键词堆叠与答案预消化（不影响 supporting 判定本身，e023 本人敲定、e024 对方明确确认均成立）。",
+        "suggested_action": "去掉结论式汇总字段，仅保留 message_text / reply_contents / reply_members 等自然字段；保持 relation=supporting 不变。"
+      }
+    ],
+    "summary": "i001 的证据分级与状态判定完全正确（5条强承诺 e023/e024/e025/e027/e028 均为 supporting，10条搜索/浏览/收藏/邀约/协同/查日程/查路线均为 related_interest，confirmed+high+socializing 有群聊与支付直接支撑，日期星期一致、时间线可行），无口径A/E/F违规。核心问题在意图集：盲标把单条模糊邀约 e010 升格为 i003，违反孤立弱信号与难负例不得升格规则（high）；同时6条被 gold 判为 unrelated 的亲子/带娃噪声实际构成独立一致证据簇，盲标 i002 有真实语义依据，暴露 gold 单意图设定与 D4 噪声设计缺陷（high），需裁决器补入意图或重生成噪声，而非丢弃样本。另有 e030 弱关联、i001 一条因果过度推断、e023/e024 结论式字段轻度泄露三处低危问题。存在 high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s01-0a229987",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月05日（周六）18:30 与老同学四人在云栖小馆（三里屯店）聚餐",
+          "category": "social_dining",
+          "purpose": "socializing",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e023",
+            "e024",
+            "e025",
+            "e027",
+            "e028"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e004",
+            "e005",
+            "e007",
+            "e009",
+            "e012",
+            "e019",
+            "e021",
+            "e022"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "本人在老同学小群明确敲定12月05日周六18:30、四个人，并表示去订三里屯那家云南菜餐厅的桌子",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "林悦、周然、陈曦分别回复确认12月05日周六18:30到场，人数四人（周然要求不放香菜）",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "云栖小馆（三里屯店）12月05日周六18:30大厅四人桌订座已创建且商家已确认，地址朝阳区三里屯路19号院2号楼一层，定金50元，订座单尾号4T1205",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "向云栖小馆（三里屯店）支付50元『12月05日18:30四人桌订座定金』成功，流水尾号8837",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "日历已创建12月05日周六18:30-20:30『云栖小馆 四人吃饭』日程，地点为餐厅地址，参与人为本人与林悦、周然、陈曦，提前一小时提醒，备注已交50元定金",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "菜系与区域筛选源自群内口味征集：群友反馈云南菜呼声最高、林悦偏酸辣、周然忌香菜，随后按朝阳区三里屯、云南菜、可订四人桌、晚间可预约、人均150以内搜索",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e004"
+              ]
+            },
+            {
+              "fact": "候选比较过程可观察：浏览云栖小馆评价（4.6分、人均110、周末等位久）与滇味坊评价（4.2分、人均85、桌位偏挤），收藏云栖小馆并查看其招牌菜与四人套餐328元，最终订座与支付均指向云栖小馆",
+              "source_event_ids": [
+                "e005",
+                "e007",
+                "e009",
+                "e019",
+                "e025",
+                "e027"
+              ]
+            },
+            {
+              "fact": "先查看12月05日周六日程确认18点后整晚空闲，再在群里就18:30/19:00两个时段征询，最终敲定18:30（本人称七点怕赶上等位）",
+              "source_event_ids": [
+                "e012",
+                "e022",
+                "e023"
+              ]
+            },
+            {
+              "fact": "查询地铁团结湖站C口步行至云栖小馆约900米、约12分钟的路线，与日程『出门前再看步行路线』呼应，属赴约交通准备",
+              "source_event_ids": [
+                "e021",
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "当晚具体点菜方式（是否选328元四人套餐或单点）未确定",
+            "餐费是AA还是有人请客未提及",
+            "餐后是否有续场安排未知",
+            "是否需要包间或安静桌位未提及（订座为大厅四人桌）",
+            "未选滇味坊的具体原因无事件说明",
+            "窗口内出现的西二旗亲子餐厅浏览/收藏、12月06日周日带娃就餐征询与同日天气，与本意图在人员、区域、日期上均无关联，是否属于本人另一独立安排无法从证据判定，故不并入本意图",
+            "实际到店履约情况在本时间窗（截至12月03日14:20）尚未发生"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e006",
+        "e008",
+        "e010",
+        "e011",
+        "e013",
+        "e014",
+        "e015",
+        "e016",
+        "e017",
+        "e018",
+        "e020",
+        "e026",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s01-0a229987"
+    },
+    "rationale": "i001 证据充分且分级正确：e023（本人明确敲定12月05日周六18:30四人）、e024（三位朋友明确确认）、e025（商家已确认订座）、e027（50元定金支付成功）、e028（已创建日程）为决定性 supporting；搜索/评价/菜单/收藏/查日程/查路线/发起邀约与时段征询共10条为 related_interest；status=confirmed、purpose=socializing、confidence=high 均由直接事件支撑，日期与星期一致，无口径A/E/F违规，故保留。删除盲标 i003：其全部证据仅 e010 一条模糊邀约（11人夜班同事群、无日期无人数无截止、品类未选），属单次孤立弱信号且为 hard_negative 噪声，按规则13不得升格为独立意图，e010 回落 unrelated。不采纳盲标 i002：e002/e008/e014/e016/e029 虽在店名与12月06日日期上互相呼应，但均为 origin=noise 且 hard_negative=true 的表层匹配干扰，全簇只有 view_reviews/view_menu/favorite/search 与一条『周日中午带孩子出去吃还是在家做』的模糊征询，无任何订座、支付、日程或对方确认等独立承诺证据；规则13明确此类噪声不得升格为意图，规则11要求独立意图具备独立承诺证据簇。该簇与 i001 在参与人（家人 vs 老同学）、区域（海淀西二旗 vs 朝阳三里屯）、品类（亲子简餐 vs 云南菜）、日期（12月06日 vs 12月05日）上均无交集，按规则17属异品类异区域，按规则16保持 unrelated，并把『是否为本人另一独立安排无法判定』的歧义写入 i001 的 unknown_information；e030 仅为本地周日天气、无目的地或就餐关联，同样 unrelated。修正盲标一处过度推断：删除『滇味坊因桌位挤、口味偏咸未被选中』的因果断言，改为可观察表述并将落选原因列入 unknown_information。e023/e024 的结论式结构化字段属轻度答案预消化，不改变其 supporting 判定，无需重生成。最终 1 个意图、5 supporting、10 related_interest、0 contradicting、15 unrelated，镜像列表与计数已核对一致。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "socializing": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.857
+    }
+  },
+  "blind_relation_agreement": 0.767,
+  "preset_relation_agreement": 0.767,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6017,
+      "completion_tokens": 4380,
+      "total_tokens": 10397,
+      "latency_s": 47.41,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7481,
+      "completion_tokens": 21739,
+      "total_tokens": 29220,
+      "latency_s": 185.78,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12956,
+      "completion_tokens": 13131,
+      "total_tokens": 26087,
+      "latency_s": 105.19,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21189,
+      "completion_tokens": 13335,
+      "total_tokens": 34524,
+      "latency_s": 110.47,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 35724,
+      "completion_tokens": 8139,
+      "total_tokens": 43863,
+      "latency_s": 66.88,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 515.74
+}

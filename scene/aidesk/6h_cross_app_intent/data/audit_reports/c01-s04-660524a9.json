@@ -1,0 +1,984 @@
+{
+  "sample_id": "c01-s04-660524a9",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "维持单一意图 i001（travel/business/confirmed/high）：e007 订单创建 + e008 同额支付成功 + e009 深圳南山两晚酒店预订确认 + e019 客户方项目管理办公室议程与到访名单确认邮件 + e020 客户园区评审日程创建 + e025 本人向同事明确陈述已敲定行程，跨六类应用互证，business 由客户方与评审的直接证据支持而非仅机票加酒店；活动仍在未来但已支付已确认，按口径 E 为 confirmed。修正盲标三处：（1）e019 属外部确认通知（对方明确确认议程、时间、地点、主持人），恢复 supporting，盲标降级为弱证据不当；（2）e025 是对已固化行程的本人明确敲定性陈述（含具体航班、住宿、评审时间与交付节点），非发起邀约或征询型协同沟通，按第 10 条保留 supporting；（3）e030 view_itinerary 虽显示已出票，仍按动作类型判 related_interest。撤销盲标新增的 i002/i003/i004：e003/e005/e006 为 origin=noise 且 hard_negative=true，e011 亦为程序注入噪声，它们与深圳 12/17-19 评审行程在城市、日期、参与人上均无交集，按第 13 条背景噪声不得升格为独立意图，且盲标 i004 的 category=health_service 与家清语义不符、purpose 用法越界，故全部恢复 unrelated 并将歧义写入 unknown_information（口径 B）。同时修正盲标事实时序错误：e009 酒店确认（17:06）先于 e010 备选浏览（17:21），改写为确认后备选浏览未改单。噪声池确实存在设计瑕疵（e005/e003/e011 为确认级动作，e006/e027/e029 的 content 时间与 timestamp 不自洽），建议后续生成时弱化这些噪声的承诺强度并对齐时间字段；但核心意图证据链完整、 Gold 可依据统一口径唯一判定，事件本身足以支撑场景，故不触发 regenerate。最终 supporting 6 / related_interest 9 / unrelated 15，计数与镜像列表一致。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n009",
+        "generated:n005",
+        "generated:n008",
+        "generated:n015",
+        "generated:n006",
+        "generated:n007",
+        "generated:n003",
+        "generated:n012",
+        "generated:n010",
+        "generated:n002",
+        "generated:n014",
+        "generated:n001",
+        "generated:n013",
+        "generated:n011",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n005",
+        "generated:n008",
+        "generated:n006",
+        "generated:n007",
+        "generated:n003",
+        "generated:n010",
+        "generated:n002",
+        "generated:n001",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.974
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月17-19日赴深圳参加 SZ 二期评审的商务出差",
+        "category": "travel",
+        "purpose": "business",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e007",
+          "e008",
+          "e009",
+          "e020"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e010",
+          "e012",
+          "e013",
+          "e019",
+          "e022",
+          "e025",
+          "e026",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建 12月17日 CA1301 北京首都T3→深圳宝安T3 机票订单 FB2026121300917（09:30 起飞、12:40 到达，经济舱，应付 1050 元），订单备注为「SZ 二期评审」",
+            "source_event_ids": [
+              "e007"
+            ]
+          },
+          {
+            "fact": "已通过储蓄卡（尾号 4417）向 CA 航空官方渠道支付 1050.00 元，支付成功，备注「SZ 二期评审」",
+            "source_event_ids": [
+              "e008"
+            ]
+          },
+          {
+            "fact": "已确认深圳南山科苑路精选酒店 12月17日入住、12月19日退房共 2 晚，高级大床房含双早，1076 元，确认号 HT66210473，距高新南七道园区 3.1 公里",
+            "source_event_ids": [
+              "e009"
+            ]
+          },
+          {
+            "fact": "已创建 12月18日 09:30-12:00「SZ 二期评审」日程，地点深圳南山客户园区 A 座 3 楼会议室，参会为客户方陈总监、周助理等 5 人，备注携带评审材料 v3 打印件 3 份、前台登记需证件",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "此次深圳之行为工作性质的项目评审出差：机票与支付备注、客户方议程邮件、评审日程与本人向同事的说明相互印证",
+            "source_event_ids": [
+              "e007",
+              "e008",
+              "e019",
+              "e020",
+              "e025"
+            ]
+          },
+          {
+            "fact": "客户方项目管理办公室通知评审于 12月18日 09:30 在南山园区 A 座 3 楼开始，需提前 15 分钟前台登记，并索要到访人员姓名与证件号",
+            "source_event_ids": [
+              "e019",
+              "e022"
+            ]
+          },
+          {
+            "fact": "去程机票已出票（票号 999-2612170931），本人查看了电子行程单与值机开放时间",
+            "source_event_ids": [
+              "e030",
+              "e007"
+            ]
+          },
+          {
+            "fact": "返程仍在比选 12月19日 20:35 深圳宝安→北京首都 CZ3157，尚未下单",
+            "source_event_ids": [
+              "e004"
+            ]
+          },
+          {
+            "fact": "住宿选择围绕客户园区展开：先按「距科苑南路最近」筛选酒店，后确认科苑南路 128 号酒店，并查询 12月18日 08:40 酒店→客户园区驾车约 12 分钟",
+            "source_event_ids": [
+              "e010",
+              "e009",
+              "e012"
+            ]
+          },
+          {
+            "fact": "行前准备包括查看评审材料 v3（接口联调结论、验收指标、遗留问题）、深圳 12/17-19 天气、机场到酒店的打车预估（未下单）",
+            "source_event_ids": [
+              "e002",
+              "e013",
+              "e026"
+            ]
+          },
+          {
+            "fact": "本人已向同事李工同步行程，并承诺明早 10 点前发送材料 v3 终稿",
+            "source_event_ids": [
+              "e025",
+              "e002"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "返程 12月19日机票是否最终购买",
+          "是否已回复客户方到访人员姓名与证件号",
+          "评审材料终稿是否按时发出、李工是否确认",
+          "出差费用报销或发票开具安排",
+          "12月19日离店后是否还有其他行程安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "参加 12月24日晚社区合唱团加排",
+        "category": "entertainment",
+        "purpose": "social",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e003"
+        ],
+        "related_interest_event_ids": [
+          "e006"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建 12月24日 19:00-21:00「社区合唱团加排」日程，地点街道文化活动中心 2 楼排练厅，参与王老师及各声部成员约 20 人，提前 30 分钟提醒，备注带谱夹、水杯、穿黑色演出鞋",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "加排由街道文化活动中心王老师发起，重点合《冬夜》第二声部，要求自带谱夹与水杯，与本人日程中的备注一致",
+            "source_event_ids": [
+              "e006",
+              "e003"
+            ]
+          },
+          {
+            "fact": "组织方要求回复是否能参加周四场次，事件流中未见本人回复",
+            "source_event_ids": [
+              "e006"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "本人是否已回复确认参加",
+          "是否有演出等后续安排",
+          "该加排是否与 12月下旬其他出行计划冲突"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月26-27日杭州住宿安排",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e005"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已确认杭州武林门轻居酒店（拱墅区体育场路 216 号）12月26日入住、12月27日退房 1 晚标准双床房，不含早，428 元，确认号 HT88213604，距地铁 1 号线武林广场站 400 米",
+            "source_event_ids": [
+              "e005"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "赴杭州的目的（旅游、探亲、工作均无证据）",
+          "往返杭州的交通方式与同行人员",
+          "同一时间窗内 12月26日北京→三亚机票搜索是否与该住宿相关（目的地不一致，无实体关联）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月21日家中油烟机深度清洗上门预约",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e011"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已预约 12月21日 10:00-12:00 油烟机深度清洗上门服务，服务地址朝阳区望京西园三区 6 号楼，价格 168 元，服务方为到家清洁服务队，订单状态「已预约」",
+            "source_event_ids": [
+              "e011"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "是否已支付服务费用",
+          "上门时段家中是否有人（本人 12/17-19 在深圳）",
+          "是否有其他家务服务安排"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e014",
+      "e015",
+      "e016",
+      "e017",
+      "e018",
+      "e021",
+      "e023",
+      "e024",
+      "e027",
+      "e028",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 11
+    }
+  },
+  "review": {
+    "sample_id": "c01-s04-660524a9",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e003",
+          "e005",
+          "e006"
+        ],
+        "description": "盲标把 origin=noise 且 hard_negative=true 的事件升格为独立意图：i002（社区合唱团加排，来自 e003 日程创建 + e006 组织方通知邮件）与 i003（杭州住宿，来自 e005 酒店确认）。这三条事件与 i001（12/17-19 深圳）在城市、日期、参与人上均无交集，按口径 D 难负例不得升格为意图，按口径 1 应维持 unrelated、intent_ids 为空。盲标 intent_count=4 与规格单意图预算直接冲突。",
+        "suggested_action": "裁决器删除 i002、i003，将 e003/e005/e006 恢复为 unrelated（intent_ids=[]），并同步修正 global_observations 计数；不要因盲标多意图而丢弃样本。"
+      },
+      {
+        "issue_type": "noise_contains_decisive_commitment",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e003",
+          "e011"
+        ],
+        "description": "噪声设计本身存在不可判定缺陷：e005 为 hotel_app.confirm_booking（booking_status=已确认、确认号 HT88213604、428 元），与决定性证据 e009 同 app 同 action 同状态；e003 为 calendar_app.create_event（完整时间/地点/参与人/提醒）；e011 为 home_service_app.book_service（order_status=已预约、时段与价格确定）。按统一口径 1/4，这些是强承诺且各自构成独立证据簇，语义上足以支撑独立意图；但按口径 D 又禁止难负例升格，两条规则在此样本上互相抵消，导致盲标与 Gold 的分歧是规格缺陷诱发而非标注失误。scenario_spec 声称干扰仅为『本地生活、健身、阅读等无关事件』，与实际注入的确认级承诺事件不符。",
+        "suggested_action": "重新生成这三条噪声：e005 改为 view_hotel_detail/view_hotel_list（去掉 confirmation_no 与已确认状态）、e003 改为 view_schedule、e011 改为 view_service_detail/estimate_price；或显式在 scenario_spec 中承认其为独立意图并扩充意图与证据预算。禁止保留『确认级噪声 + 单意图 Gold』的组合。"
+      },
+      {
+        "issue_type": "supporting_under_labeled_by_blind",
+        "severity": "medium",
+        "event_ids": [
+          "e019"
+        ],
+        "description": "e019 是客户方项目管理办公室（周助理）发来的评审议程与到访名单确认邮件，明确 12/18 09:30 南山园区 A 座 3 楼、陈总监主持、客户方 5 人参加，属口径 A/1 的『外部确认通知/对方明确确认』，应为 supporting。盲标降级为 related_interest，使 i001 supporting 由 6 降为 4，与规格 required_evidence 及强弱比 6:9 不符。Gold 标签正确。",
+        "suggested_action": "裁决器维持 e019=supporting(i001)，并将其纳入 confirmed_facts 的可用证据；向盲标器补充『外部确认通知≠普通邮件浏览』的口径提示。"
+      },
+      {
+        "issue_type": "supporting_boundary_ambiguity",
+        "severity": "medium",
+        "event_ids": [
+          "e025"
+        ],
+        "description": "e025 为本人向李工单向陈述已敲定行程（17 号 CA1301 飞深圳、住科苑南路、18 号 9:30 客户园区评审）并承诺材料终稿交付节点。Gold=supporting（本人明确敲定），盲标=related_interest（协同沟通）。该消息既非发起邀约也非模糊邀约，行程已由 e007/e008/e009/e020 固化，按口径 A 更接近『本人敲定消息』，但它同时带有协同沟通成分，口径边界未写清，属可预见的反复分歧点。",
+        "suggested_action": "建议保留 supporting，并在标注口径中明确区分『对已定行程的本人确认性陈述（supporting）』与『征求/协商型协同沟通（related_interest）』；若裁决器判定为协同沟通，则必须同步下调规格 supporting_event_count 至 5 并说明理由，不得两处口径不一致。"
+      },
+      {
+        "issue_type": "timeline_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e006",
+          "e027",
+          "e029"
+        ],
+        "description": "噪声事件内部时间线自相矛盾：e006 事件时间 15:56:04 但 content.received_time='12月13日 18:47'（收件晚于事件本身，物理不可能）；e027 事件时间 20:42:26 但 expected_arrival='12月13日 18:35'（预计送达早于下单）；e029 事件时间 20:51:25 但 payment_time='12月13日 16:41'（相差 4 小时，且与 e008 的 1 分钟延迟风格不一致）。这些不自然业务逻辑会污染时间线推理，并可能被误当作同步/延迟线索。",
+        "suggested_action": "修正三条噪声的 content 时间字段使其与 timestamp 单调一致（received_time/payment_time ≤ timestamp，expected_arrival > timestamp），或按真实语义重排 timestamp；不要新增补造事件。"
+      },
+      {
+        "issue_type": "blind_fact_temporal_error",
+        "severity": "low",
+        "event_ids": [
+          "e009",
+          "e010"
+        ],
+        "description": "盲标 i001 的 inferred_fact 写『先按「距科苑南路最近」筛选酒店，后确认科苑南路 128 号酒店』，但实际 e009 确认发生在 17:06，e010 备选酒店浏览发生在 17:21，顺序被颠倒。事实本身有证据 ID，但因果/时序推断与证据不符。",
+        "suggested_action": "改写为『已确认科苑南路 128 号酒店后仍按距离浏览备选酒店（未改单）』，保留 e009/e010/e012 作为证据。"
+      },
+      {
+        "issue_type": "category_purpose_enum_misuse",
+        "severity": "low",
+        "event_ids": [
+          "e011"
+        ],
+        "description": "盲标 i004 将『油烟机深度清洗上门预约』归为 category=health_service，明显与家清服务语义不符；purpose 填 'household_service' 也不属 purpose 枚举（business/tourism/unknown 等）用法，把服务类型当作目的。该意图本身按口径 D 也不应存在（见 issue 1/2 同类问题，e011 虽非 hard_negative 但为噪声强承诺）。",
+        "suggested_action": "若保留该意图，category 改为 life_service/household 类，purpose 证据不足填 unknown；按 issue 2 建议优先弱化 e011 噪声强度并撤销该意图。"
+      }
+    ],
+    "summary": "核心意图 i001 的证据链本身合格：机票订单 e007 + 同额支付 e008 + 酒店确认 e009 + 客户方议程确认 e019 + 评审日程 e020 + 本人敲定 IM e025 跨六类应用互证，business 有客户方/评审直接证据（非仅机票酒店），confirmed 符合口径 E（已支付已确认但活动在未来），返程未下单正确留为 unknown，e030 已出票行程单复查按弱证据处理正确，未见 intent_name 泄露或关键词堆叠。但存在两处 high 级缺陷：噪声池注入了 confirm_booking/create_event/book_service 等确认级承诺事件（其中 e005/e003 还是 hard_negative），使『unrelated 噪声』与『独立承诺簇』两条口径互相冲突，直接诱发盲标升格出 i002/i003/i004 三个额外意图，意图边界不可判定。另有盲标把外部确认邮件 e019（及边界事件 e025）降级为弱证据、三条噪声时间戳与内容时间自相矛盾、盲标事实时序颠倒与类目枚举误用。建议按 issue 1/2 弱化噪声承诺强度并撤销多余意图、按口径 A 恢复 e019（e025 建议保留）supporting、修正噪声时间字段后重审，不建议丢弃样本。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s04-660524a9",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月17-19日北京赴深圳参加 SZ 二期客户现场评审的出差行程",
+          "category": "travel",
+          "purpose": "business",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e007",
+            "e008",
+            "e009",
+            "e019",
+            "e020",
+            "e025"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e010",
+            "e012",
+            "e013",
+            "e022",
+            "e026",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建 12月17日 CA1301 北京首都T3→深圳宝安T3 机票订单 FB2026121300917（09:30 起飞、12:40 到达，经济舱，乘机人本人，应付 1050 元），订单备注「SZ 二期评审」",
+              "source_event_ids": [
+                "e007"
+              ]
+            },
+            {
+              "fact": "已用储蓄卡（尾号 4417）向 CA 航空官方渠道支付 1050.00 元并支付成功，金额与机票订单应付一致，备注「SZ 二期评审」",
+              "source_event_ids": [
+                "e008"
+              ]
+            },
+            {
+              "fact": "已确认深圳南山科苑路精选酒店（科苑南路 128 号）12月17日入住、12月19日退房共 2 晚，高级大床房含双早，1076 元，确认号 HT66210473，距高新南七道园区 3.1 公里",
+              "source_event_ids": [
+                "e009"
+              ]
+            },
+            {
+              "fact": "客户方项目管理办公室周助理发来确认邮件：12月18日 09:30 在南山园区 A 座 3 楼会议室开始 SZ 二期评审，陈总监主持、客户方 5 人参加，到访人员提前 15 分钟前台登记，并附议程 v2、要求回复到访人员姓名与证件号",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "已创建 12月18日 09:30-12:00「SZ 二期评审（客户园区 A 座 3 楼）」日程，参与人客户方陈总监、周助理等 5 人，提前 60 分钟提醒，备注携带评审材料 v3 打印件 3 份、前台登记需证件",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "本人在单聊中向同事李工明确说明已定行程：17 号上午 CA1301 飞深圳、12:40 落宝安、住科苑南路酒店、18 号上午 9:30 在客户园区 A 座过 SZ 二期评审，并承诺明早 10 点前发送材料 v3 终稿",
+              "source_event_ids": [
+                "e025"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次深圳之行为工作性质的客户现场项目评审出差：机票与支付备注「SZ 二期评审」、客户方项目管理办公室的议程与到访名单确认邮件、客户园区评审日程及本人向同事的行程说明跨应用相互印证，而非仅凭机票加酒店推断",
+              "source_event_ids": [
+                "e007",
+                "e008",
+                "e019",
+                "e020",
+                "e025"
+              ]
+            },
+            {
+              "fact": "去程机票已出票（票号 999-2612170931，行程单状态已出票），本人复查了电子行程单与值机开放时间，未下载",
+              "source_event_ids": [
+                "e030",
+                "e007"
+              ]
+            },
+            {
+              "fact": "返程仍在比选阶段：查看 12月19日 20:35 深圳宝安→北京首都 CZ3157 的行李额与准点率，booking_status 为未下单",
+              "source_event_ids": [
+                "e004"
+              ]
+            },
+            {
+              "fact": "住宿围绕客户园区选择：先确认科苑南路 128 号酒店（17:06），随后仍按「距科苑南路最近」浏览备选酒店但未改单，并查询 12月18日 08:40 酒店→客户园区驾车约 12 分钟/3.1 公里",
+              "source_event_ids": [
+                "e009",
+                "e010",
+                "e012"
+              ]
+            },
+            {
+              "fact": "行前准备包括查看 SZ 二期评审材料 v3（接口联调结论、验收指标对照表、遗留问题清单，最后编辑人李工）、深圳 12/17-19 天气与降雨概率、查看客户对接人周助理联系方式、估算 12月17日 13:10 宝安机场到酒店打车费用（未下单）",
+              "source_event_ids": [
+                "e002",
+                "e013",
+                "e022",
+                "e026"
+              ]
+            },
+            {
+              "fact": "12月17日去程航班经多时段比价后选定 CA1301（09:30-12:40，1050 元），与后续订单、支付金额一致",
+              "source_event_ids": [
+                "e001",
+                "e007",
+                "e008"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "12月19日返程机票是否最终购买出票（仅浏览详情，未见订单）",
+            "同事李工是否同行（仅单向同步行程与材料交付，未见其回复）",
+            "是否已按客户要求回复到访人员姓名与证件号",
+            "评审材料 v3 终稿是否按时发出并被李工确认",
+            "住宿与机票是否由公司统一报销、是否开发票或含接送服务",
+            "12月19日离店后是否还有其他行程安排",
+            "窗口内出现的 12月26-27日杭州住宿确认、12月26日北京→三亚航班搜索、12月24日社区合唱团加排等事件与本次深圳评审行程无城市/日期/人员交集，是否与本人其他计划相关无法判定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e006",
+        "e011",
+        "e014",
+        "e015",
+        "e016",
+        "e017",
+        "e018",
+        "e021",
+        "e023",
+        "e024",
+        "e027",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s04-660524a9"
+    },
+    "rationale": "维持单一意图 i001（travel/business/confirmed/high）：e007 订单创建 + e008 同额支付成功 + e009 深圳南山两晚酒店预订确认 + e019 客户方项目管理办公室议程与到访名单确认邮件 + e020 客户园区评审日程创建 + e025 本人向同事明确陈述已敲定行程，跨六类应用互证，business 由客户方与评审的直接证据支持而非仅机票加酒店；活动仍在未来但已支付已确认，按口径 E 为 confirmed。修正盲标三处：（1）e019 属外部确认通知（对方明确确认议程、时间、地点、主持人），恢复 supporting，盲标降级为弱证据不当；（2）e025 是对已固化行程的本人明确敲定性陈述（含具体航班、住宿、评审时间与交付节点），非发起邀约或征询型协同沟通，按第 10 条保留 supporting；（3）e030 view_itinerary 虽显示已出票，仍按动作类型判 related_interest。撤销盲标新增的 i002/i003/i004：e003/e005/e006 为 origin=noise 且 hard_negative=true，e011 亦为程序注入噪声，它们与深圳 12/17-19 评审行程在城市、日期、参与人上均无交集，按第 13 条背景噪声不得升格为独立意图，且盲标 i004 的 category=health_service 与家清语义不符、purpose 用法越界，故全部恢复 unrelated 并将歧义写入 unknown_information（口径 B）。同时修正盲标事实时序错误：e009 酒店确认（17:06）先于 e010 备选浏览（17:21），改写为确认后备选浏览未改单。噪声池确实存在设计瑕疵（e005/e003/e011 为确认级动作，e006/e027/e029 的 content 时间与 timestamp 不自洽），建议后续生成时弱化这些噪声的承诺强度并对齐时间字段；但核心意图证据链完整、 Gold 可依据统一口径唯一判定，事件本身足以支撑场景，故不触发 regenerate。最终 supporting 6 / related_interest 9 / unrelated 15，计数与镜像列表一致。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "business": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.974
+    }
+  },
+  "blind_relation_agreement": 0.8,
+  "preset_relation_agreement": 0.8,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2669,
+      "completion_tokens": 1940,
+      "total_tokens": 4609,
+      "latency_s": 20.92,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3288,
+      "completion_tokens": 11781,
+      "total_tokens": 15069,
+      "latency_s": 94.63,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 7771,
+      "completion_tokens": 10393,
+      "total_tokens": 18164,
+      "latency_s": 94.3,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11956,
+      "completion_tokens": 6498,
+      "total_tokens": 18454,
+      "latency_s": 76.04,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 20711,
+      "completion_tokens": 4152,
+      "total_tokens": 24863,
+      "latency_s": 34.9,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 320.79
+}

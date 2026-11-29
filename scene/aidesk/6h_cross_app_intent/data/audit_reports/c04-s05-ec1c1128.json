@@ -1,0 +1,933 @@
+{
+  "sample_id": "c04-s05-ec1c1128",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch",
+    "reviewer_critical_issue"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 与盲标一致且证据充分：e002/e003 的“毕业以后就没好好聊过”“大学那拨人好久没凑齐了”直接支撑 purpose=socializing；全部 15 条证据均为模糊邀约、征询、搜索/详情/评价/收藏/团购浏览/路线/探店等弱证据，无任何下单、预订、日程或明确敲定，故 supporting=0、status=considering、confidence=medium，符合 D3 弱证据口径。撤销盲标新增的三个意图：i002（江南面馆单人午餐：e006/e012/e027）、i003（上海静安咖啡馆：e001/e026/e028）、i004（热水器上门维修：e030/e020）全部由 origin=noise 且 hard_negative=true 的注入背景事件构成，按规范第 13 条不得升格为独立意图；且这些簇在人数（单人 vs 四人）、城市（上海 vs 北京）、场景（一人食/办公咖啡/居家维修 vs 老同学聚餐）上与 i001 相反，也不得改挂 i001 造成语义污染，故一律恢复 unrelated。i004 尤其不能凭一条噪声 IM 给出 supporting+confirmed，且其 category=health_service 与居家维修语义不符，e020（物业水管检修，次日上午）与 e030（热水器维修，周六上午）主体与时间不同，合并依据不足。e018（北京 12月12日天气）与提议日期 13 号不一致、无地点或实体关联，按口径 B 维持 unrelated，该歧义作为标注裁定记录于此而非写入 unknown_information；盲标 i001 中关于天气归属的元标注条目已移除。规格中“望京小腰烤串双人餐”未在事件流落地、“人均预算上限”与 e007 的“人均150以内”筛选存在张力，均不影响意图成立，已按证据把 unknown 调整为最终人均消费与是否接受套餐价，建议生成侧后续补齐实体并降低难负例簇内聚度（去掉 add_favorite 闭环与 e030 的强承诺表述），但当前事件足以支持唯一意图，无需重生成。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n008",
+        "generated:n014",
+        "generated:n010",
+        "generated:n015",
+        "generated:n005",
+        "generated:n012",
+        "generated:n013",
+        "generated:n001",
+        "generated:n004",
+        "generated:n011",
+        "generated:n003",
+        "generated:n009",
+        "generated:n006",
+        "generated:n007",
+        "generated:n002"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n010",
+        "generated:n005",
+        "generated:n012",
+        "generated:n004",
+        "generated:n011",
+        "generated:n009",
+        "generated:n006",
+        "generated:n007",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.957
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "与大学同学周末聚餐（望京/三里屯候选）",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e005",
+          "e007",
+          "e008",
+          "e009",
+          "e011",
+          "e014",
+          "e015",
+          "e016",
+          "e017",
+          "e019",
+          "e021",
+          "e025",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户与大学同学李冉、张倩等人商议毕业后重聚吃饭，并在大学同学群（06级）提议周末聚一下",
+            "source_event_ids": [
+              "e002",
+              "e003",
+              "e025"
+            ]
+          },
+          {
+            "fact": "用户在群里提出的候选日期为13号周日，候选区域为望京或三里屯",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "候选餐厅为蜀香居川菜馆（三里屯店）与望京小腰烤串（阜通店），均被收藏进「聚餐候选」文件夹",
+            "source_event_ids": [
+              "e015",
+              "e016",
+              "e008",
+              "e014"
+            ]
+          },
+          {
+            "fact": "用户按四人以上可坐、人均150以内筛选聚餐餐厅，并查看四人川菜套餐（468元）与大桌相关评价",
+            "source_event_ids": [
+              "e007",
+              "e009",
+              "e017"
+            ]
+          },
+          {
+            "fact": "李冉与张倩均表示排班未定、时间说不好，聚会时间尚未敲定",
+            "source_event_ids": [
+              "e005",
+              "e029"
+            ]
+          },
+          {
+            "fact": "用户查询了国贸写字楼到望京候选餐厅的晚高峰地铁+步行路线（约52分钟），并阅读望京烤串探店内容",
+            "source_event_ids": [
+              "e019",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "聚餐最终日期与时间是否确定（13号周日仅为提议）",
+          "最终参加人数与张倩是否到场",
+          "是否选定餐厅、是否购买团购套餐或订座",
+          "12月12日北京天气查询是否与本次周末聚餐相关（提议日期为13日，无法建立关联）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "国贸/建国门附近单人午餐（江南面馆）关注",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e006",
+          "e012",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户反复查看江南面馆（建国门店）的单人午市面套餐（39元，购买后15天内可用、未使用可随时退）、门店详情与评价",
+            "source_event_ids": [
+              "e006",
+              "e012",
+              "e027"
+            ]
+          },
+          {
+            "fact": "该店人均38元、设单人吧台，评价标签为出餐快、适合一人食，符合单人快速午餐场景",
+            "source_event_ids": [
+              "e012",
+              "e027"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否实际购买该午市套餐或到店用餐",
+          "具体用餐日期",
+          "该单人午餐是否与工作作息或其他安排相关"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "上海静安安静有插座咖啡馆候选收藏",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e026",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户查看并收藏云朵咖啡（静安寺店），收藏夹为「出差随手存」，备注插座多、适合带电脑写材料",
+            "source_event_ids": [
+              "e001",
+              "e026"
+            ]
+          },
+          {
+            "fact": "用户在上海搜索静安手冲咖啡，筛选条件为座位有插座、环境安静",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否确有上海行程或出差安排（无交通、住宿或日程证据）",
+          "到访时间",
+          "该咖啡馆关注的真实目的（办公/差旅/休闲无法证明）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "住所热水器周六上午上门维修",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "用户已约维修师傅周六上午上门修热水器，并请房东届时开门",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "上门维修需房东或合租室友小何配合开门，用户同时在考虑是否顺便更换花洒",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "同一住所另有物业水管检修安排在次日上午，需家中留人配合，属同类居家维修事务",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "周六的具体日期与上门时间段",
+          "维修服务商/师傅身份与费用",
+          "花洒是否一并更换",
+          "物业水管检修与热水器维修是否为同一事项（无法确认）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e010",
+      "e013",
+      "e018",
+      "e022",
+      "e023",
+      "e024"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 7
+    }
+  },
+  "review": {
+    "sample_id": "c04-s05-ec1c1128",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "critical",
+        "event_ids": [
+          "e030",
+          "e020"
+        ],
+        "description": "盲标把设计为难负例的 e030（hard_negative=true，给房东发消息“热水器我约了师傅周六上午上门修”）升格为独立意图 i004，并给出 supporting + status=confirmed + confidence=medium，还把 e020（物业水管检修，与热水器维修并非同一事项，盲标自己在 unknown_information 中承认无法确认）并入该意图。本样本规格为 D3_weak_evidence，related_event_budget 中 supporting=0、全场景无任何强承诺；盲标凭一条噪声 IM 消息制造出 confirmed 意图，直接破坏样本难度与标签分布，且违反口径 D（hard_negative 不得升格为意图）。附带问题：i004 的 category 被标为 health_service，与居家维修语义不符；e020 与 e030 属两个不同主体、不同时间的安排，合并依据不足。",
+        "suggested_action": "裁决器撤销 i004，将 e030、e020 恢复为 unrelated（intent_ids 置空）；不得因盲标新增 supporting 而修改 supporting_event_count=0 的预算。若认为该噪声本身没有区分度，应退回生成侧替换 e030，而不是承认该意图。"
+      },
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e006",
+          "e012",
+          "e027",
+          "e001",
+          "e026",
+          "e028"
+        ],
+        "description": "盲标另外新建 i002（江南面馆单人午餐）与 i003（上海静安咖啡馆），其全部证据事件均为 hard_negative=true 的注入噪声（e006/e012/e027、e001/e026/e028）。这两簇与 i001 的“北京·多人聚餐·望京/三里屯”在人数、城市、场景上均相反，是模板刻意设置的难负例，按口径 D 不得升格为意图。盲标据此把 intent_count 从 1 抬到 4，unrelated_event_count 从 13 降到 7，严重偏离 Gold 语义。",
+        "suggested_action": "裁决器删除 i002、i003，将上述 6 条事件恢复 unrelated；保留 i001 为唯一意图。不要把这些噪声改挂到 i001（城市/人数/场景均不匹配，改挂会造成语义污染）。"
+      },
+      {
+        "issue_type": "noise_cluster_over_coherent",
+        "severity": "high",
+        "event_ids": [
+          "e001",
+          "e026",
+          "e028",
+          "e006",
+          "e012",
+          "e027",
+          "e030"
+        ],
+        "description": "生成侧的难负例不是孤立弱信号，而是三条闭环证据簇：上海咖啡簇包含 search→view_detail→add_favorite（收藏夹“出差随手存”、备注“适合带电脑写材料”），面馆簇包含 view_group_deal→view_detail→view_reviews（同一门店、价格/退款政策自洽），e030 更是一条已敲定的上门维修承诺。按统一规范“独立意图必须拥有独立证据簇”，这些簇在纯语义上与真实弱意图不可区分，盲标升格几乎是必然结果。这是样本设计缺陷，而非单纯盲标失误。",
+        "suggested_action": "退回生成侧削弱噪声内聚度：每簇压缩到 1–2 条、去掉 add_favorite 与跨 App 闭环、去掉 e030 中“我约了师傅周六上午”这类强承诺表述；或在裁决时显式声明 hard_negative 优先于语义聚类，并在样本元数据中记录该冲突。"
+      },
+      {
+        "issue_type": "noise_semantic_link_unresolved",
+        "severity": "low",
+        "event_ids": [
+          "e018",
+          "e025"
+        ],
+        "description": "e018 为北京 12月12日（周六）天气，hard_negative=false，而 e025 提议“周末找个时间…13号周日”。Gold 与盲标均判 unrelated，但周末候选窗口尚未敲定，12日仍在候选范围内，属于“可能真实相关的噪声”边界情形，两侧都未给出可复核的判定理由。",
+        "suggested_action": "裁决器明确裁定：若认为周末候选未定则 12 日天气可作 related_interest（弱证据，不改变 considering/medium）；若维持 unrelated，需在样本中记录“候选日期为13日、天气查询指向12日”的排除理由，避免同模板样本口径漂移。"
+      },
+      {
+        "issue_type": "unknown_information_misuse",
+        "severity": "low",
+        "event_ids": [
+          "e018"
+        ],
+        "description": "盲标 i001 的 unknown_information 中写入“12月12日北京天气查询是否与本次周末聚餐相关（提议日期为13日，无法建立关联）”，这是标注自身的归属判定问题，不是用户计划中证据无法回答的重要问题，混入了元标注噪声。",
+        "suggested_action": "从 unknown_information 移除该条，改记入 conflicts/标注备注或 global_observations；unknown_information 仅保留日期、人数、餐厅、预算等计划性问题。"
+      },
+      {
+        "issue_type": "spec_event_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e017",
+          "e014",
+          "e016"
+        ],
+        "description": "scenario_spec.key_entities.products 声明了“望京小腰烤串双人餐”，但事件流中只出现“四人川菜套餐”（e017），望京侧仅有详情浏览与收藏（e014/e016），无任何双人餐套餐事件；规格实体未完全落地。此外“人均预算上限”在 spec 中列为 unknown，而 e007 已给出“人均150以内”筛选，unknown 表述与证据略有张力。",
+        "suggested_action": "生成侧补一条望京双人餐 view_group_deal（仍为 related_interest，不新增 supporting），或从 key_entities 中删除该产品；spec 的 unknown_information 改为“最终人均消费与是否接受套餐价”。"
+      }
+    ],
+    "summary": "Gold 侧核心意图 i001 无实质问题：15 条弱证据（模糊邀约、本人回复、搜索/详情/评价/收藏/团购浏览/路线/探店/群内追问与对方不确定回复）全部按口径 A 标为 related_interest，supporting=0，status=considering、confidence=medium，purpose=socializing 由 e002“毕业以后就没好好聊过”、e003“大学那拨人好久没凑齐了”直接支撑，盲标对 i001 的事件集合与 Gold 完全一致，无答案泄露、无时间线冲突（12月13日确为周日）。问题集中在噪声侧：盲标把三簇 hard_negative 升格为 i002/i003/i004，其中 i004 还凭一条噪声消息给出 supporting+confirmed，彻底破坏 D3 弱证据样本的 supporting=0 预算，属 critical/high；同时生成侧的难负例被写成三条闭环证据簇（含收藏与已敲定上门维修），设计上诱导了这种升格，需一并整改。建议裁决器恢复 6+2 条噪声为 unrelated、仅保留 i001，并将噪声簇内聚度问题退回生成侧；存在 critical/high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s05-ec1c1128",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "与大学同学聚一顿饭（时间未定，望京/三里屯候选）",
+          "category": "social_dining",
+          "purpose": "socializing",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e005",
+            "e007",
+            "e008",
+            "e009",
+            "e011",
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e019",
+            "e021",
+            "e025",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "大学同学李冉发起没有具体时间的吃饭邀约（“改天一起坐坐吃个饭”），本人回复愿意但把时间交给对方，并提议叫上张倩，属老同学叙旧性质的社交聚餐",
+              "source_event_ids": [
+                "e002",
+                "e003"
+              ]
+            },
+            {
+              "fact": "本人在大学同学群（06级）提议周末聚一下、13号周日看着还行，地点候选望京或三里屯，仅为提议而非敲定",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "李冉与张倩均表示排班未定、时间说不好，窗口结束时聚餐日期仍未确定",
+              "source_event_ids": [
+                "e005",
+                "e029"
+              ]
+            },
+            {
+              "fact": "按“四人以上可坐、人均150以内”搜索三里屯川菜聚餐，并浏览蜀香居川菜馆（三里屯店）详情、聚会相关评价与468元四人川菜套餐页面，未下单",
+              "source_event_ids": [
+                "e007",
+                "e008",
+                "e009",
+                "e017"
+              ]
+            },
+            {
+              "fact": "另一候选为望京小腰烤串（阜通店），搜索望京烤串、浏览门店详情与探店笔记，两家均收藏进「聚餐候选」文件夹形成对比",
+              "source_event_ids": [
+                "e011",
+                "e014",
+                "e015",
+                "e016",
+                "e021"
+              ]
+            },
+            {
+              "fact": "查询国贸写字楼到望京候选餐厅的晚高峰地铁+步行路线约52分钟，属聚餐可行性辅助了解",
+              "source_event_ids": [
+                "e019",
+                "e016"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终聚餐日期与时段（13号周日仅为提议，双方排班未定）",
+            "是否真的能约成",
+            "最终参加人数与张倩是否到场、是否带家属",
+            "最终选择望京烤串还是三里屯川菜",
+            "是否购买团购套餐或提前订座",
+            "最终人均消费与是否接受468元套餐价"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e004",
+        "e006",
+        "e010",
+        "e012",
+        "e013",
+        "e018",
+        "e020",
+        "e022",
+        "e023",
+        "e024",
+        "e026",
+        "e027",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s05-ec1c1128"
+    },
+    "rationale": "核心意图 i001 与盲标一致且证据充分：e002/e003 的“毕业以后就没好好聊过”“大学那拨人好久没凑齐了”直接支撑 purpose=socializing；全部 15 条证据均为模糊邀约、征询、搜索/详情/评价/收藏/团购浏览/路线/探店等弱证据，无任何下单、预订、日程或明确敲定，故 supporting=0、status=considering、confidence=medium，符合 D3 弱证据口径。撤销盲标新增的三个意图：i002（江南面馆单人午餐：e006/e012/e027）、i003（上海静安咖啡馆：e001/e026/e028）、i004（热水器上门维修：e030/e020）全部由 origin=noise 且 hard_negative=true 的注入背景事件构成，按规范第 13 条不得升格为独立意图；且这些簇在人数（单人 vs 四人）、城市（上海 vs 北京）、场景（一人食/办公咖啡/居家维修 vs 老同学聚餐）上与 i001 相反，也不得改挂 i001 造成语义污染，故一律恢复 unrelated。i004 尤其不能凭一条噪声 IM 给出 supporting+confirmed，且其 category=health_service 与居家维修语义不符，e020（物业水管检修，次日上午）与 e030（热水器维修，周六上午）主体与时间不同，合并依据不足。e018（北京 12月12日天气）与提议日期 13 号不一致、无地点或实体关联，按口径 B 维持 unrelated，该歧义作为标注裁定记录于此而非写入 unknown_information；盲标 i001 中关于天气归属的元标注条目已移除。规格中“望京小腰烤串双人餐”未在事件流落地、“人均预算上限”与 e007 的“人均150以内”筛选存在张力，均不影响意图成立，已按证据把 unknown 调整为最终人均消费与是否接受套餐价，建议生成侧后续补齐实体并降低难负例簇内聚度（去掉 add_favorite 闭环与 e030 的强承诺表述），但当前事件足以支持唯一意图，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "socializing": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.957
+    }
+  },
+  "blind_relation_agreement": 0.733,
+  "preset_relation_agreement": 0.733,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2677,
+      "completion_tokens": 1525,
+      "total_tokens": 4202,
+      "latency_s": 22.02,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3131,
+      "completion_tokens": 10772,
+      "total_tokens": 13903,
+      "latency_s": 96.55,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6129,
+      "completion_tokens": 8462,
+      "total_tokens": 14591,
+      "latency_s": 52.03,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 9686,
+      "completion_tokens": 5286,
+      "total_tokens": 14972,
+      "latency_s": 75.57,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 16499,
+      "completion_tokens": 2656,
+      "total_tokens": 19155,
+      "latency_s": 22.47,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 268.64
+}

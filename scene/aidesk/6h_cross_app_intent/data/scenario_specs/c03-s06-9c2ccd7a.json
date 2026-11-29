@@ -1,0 +1,72 @@
+{
+  "title": "家用扫地机器人下单后取消并退款",
+  "scenario_category": "shopping",
+  "subscenario": "取消购买",
+  "template_id": "C03-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "扫地机器人 X9 Pro（原价2699元，订单尾号7412）",
+      "扫地机器人 Q5 轻量款（1899元）",
+      "长毛地毯清洁刷头配件"
+    ],
+    "people": [
+      "配偶 李静",
+      "店铺客服 小柯"
+    ],
+    "dates": [
+      "12月10日",
+      "12月11日"
+    ],
+    "other": [
+      "订单尾号7412",
+      "退款金额2699元",
+      "北京朝阳家中客厅与卧室",
+      "预计12月11日送达",
+      "退款预计12月10日到账"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "家用清扫电器购置计划终止",
+      "category": "shopping",
+      "purpose": "household",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中对尾号7412的扫地机器人订单提交取消申请",
+        "shopping_app 收到客服确认订单已关闭、拦截成功的消息",
+        "payment_app 中2699元退款受理记录",
+        "banking_app 收到退款入账/入账受理通知",
+        "im_app 中本人向配偶明确表示已经退掉、不再买这款"
+      ],
+      "optional_evidence": [
+        "shopping_app 查看已支付订单详情（历史购买记录）",
+        "payment_app 查看原支付账单",
+        "price_compare_app 对同款及轻量款的比价与搜索",
+        "review_app 浏览关于长毛地毯清洁效果的差评",
+        "delivery_app 查看该订单物流出库状态",
+        "im_app 与配偶商量是否退掉的往返消息"
+      ],
+      "unknown_information": [
+        "是否会在促销期改买其他型号",
+        "退款到账后资金的具体用途",
+        "家中清扫需求最终如何解决"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 9,
+    "contradicting": 1
+  },
+  "time_profile": "12:00-14:00 只有查看已支付订单、原支付账单、比价与差评浏览等弱证据，方向不明；14:00-14:40 与配偶在 im_app 商量家里客厅长毛地毯是否适用，配偶回复含糊；15:05 提交取消申请（首个决定性证据）；15:25 客服回复已出库、取消被驳回，形成唯一反向冲突证据；16:10 客服确认拦截成功、订单关闭；17:00 支付端退款受理，17:35 银行退款入账通知（预计12月10日到账）；17:50 本人在 im_app 明确告知配偶已退掉。决定性证据集中在窗口最后两小时。",
+  "variant_note": "与同模板其他样本的差异：品类为家用清洁电器而非数码/服饰；取消动因来自 review_app 差评与 price_compare_app 比价双重弱信号，而非缺钱或买错规格；反向证据采用客服『已出库不可取消』的真实冲突消息（后被拦截成功推翻），而不是把取消/退款本身当作 contradicting；App 组合为 shopping_app + price_compare_app + review_app + delivery_app + payment_app + banking_app + im_app，其中 delivery_app 只承担物流状态查看的弱证据角色，banking_app 承担退款到账的强证据角色；原订单与原支付仅以 view_order / view_detail 形式出现，按历史弱证据处理。",
+  "scenario_id": "c03-s06-9c2ccd7a"
+}

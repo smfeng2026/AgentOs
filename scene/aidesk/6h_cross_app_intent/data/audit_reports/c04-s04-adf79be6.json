@@ -1,0 +1,941 @@
+{
+  "sample_id": "c04-s04-adf79be6",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "generation",
+      "errors": [
+        "e013: non-natural purpose/intent field(s) leak the label: ['purpose_note']"
+      ]
+    },
+    {
+      "attempt": 1,
+      "stage": "generation",
+      "errors": [
+        "n014: content keys must be snake_case English: ['生活提示']"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.935
+      }
+    },
+    {
+      "attempt": 2,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图证据链完整且与口径一致：e020（长辈明确确认时间人数）、e024（包间预订创建）、e026（定金支付成功）、e028（日程创建）、e029（本人定稿并获家人回复）为 supporting；搜索、详情/评价/菜单浏览、群内征询、忌口沟通、路线查询、日程冲突查看、联系人查看、回看预订（e030 按 view 动作类型判弱）均为 related_interest；purpose=family_gathering 由 e011/e020/e028 直接支撑，status=confirmed（已预订并付定金，活动尚未发生），confidence=high。删除盲标 i002：e007 为 hard_negative 噪声、单条孤立模糊邀约，与主意图无实体/人员交集，按规范13不得升格为独立意图，恢复 unrelated。删除盲标 i003：e012（物业水电报修联系人）与 e013（空调滤网清洗浏览）目标不同、无共同承诺证据簇，属两条孤立弱浏览强行拼合，且原类目 health_service 与内容不符，二者维持 unrelated。清理盲标 unknown_information 中关于 e010 天气、e027 护踝的自问自答式裁决元信息（按口径B保持 unrelated，不凭怀疑关联），并将预算未知项收窄为最终结账金额与是否选套餐。镜像列表、unrelated 集合与计数（1 意图 / 15 无关）均已核对一致，无需重生成。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n003",
+        "generated:n004",
+        "generated:n005",
+        "generated:n010",
+        "generated:n011",
+        "generated:n009",
+        "generated:n015",
+        "generated:n014",
+        "generated:n013",
+        "generated:n002",
+        "generated:n008",
+        "generated:n006",
+        "generated:n007",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n003",
+        "generated:n004",
+        "generated:n005",
+        "generated:n010",
+        "generated:n002",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.931
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月06日中午与奶奶等8位家人在四季小院·朝阳门店包间聚餐（奶奶生日）",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e024",
+          "e026",
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e006",
+          "e008",
+          "e011",
+          "e014",
+          "e016",
+          "e017",
+          "e019",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "家庭群中母亲明确确认12月06日中午12点连奶奶共8位可到齐，并按该时间定",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "已创建四季小院·朝阳门店12月06日12:00、8人、8—10人包间的预订（预订号SJXY1206-8R），备注少油少盐、有一位老人用餐，状态为预订成功待付定金",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "已向四季小院·朝阳门店支付200元包间定金，支付成功（交易号PAY20261201131907）",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "日历已创建12月06日12:00—14:00“和家人在四季小院吃饭”日程，地点四季小院·朝阳门店，共8位家人，提前2小时提醒",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "本人在家庭群告知包间已订、定金200已付并已向厨房说明少油少盐，母亲回复收到、父亲回复准时到",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次聚餐是为奶奶过生日的家庭聚会，时间与人数由家庭群协商后确定",
+            "source_event_ids": [
+              "e011",
+              "e020",
+              "e024"
+            ]
+          },
+          {
+            "fact": "用户先按“朝阳门 家常菜 包间 8人、有电梯”检索并比较带包间餐厅的评价与菜单，最终选定四季小院·朝阳门店",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e006",
+              "e008",
+              "e024"
+            ]
+          },
+          {
+            "fact": "计划12月06日11:20从朝阳区自家小区出发前往餐厅，驾车约35分钟、公交约55分钟",
+            "source_event_ids": [
+              "e016",
+              "e024"
+            ]
+          },
+          {
+            "fact": "12月06日中午时段无其他日程冲突，上午9点半另有物业水电检修上门",
+            "source_event_ids": [
+              "e017",
+              "e028"
+            ]
+          },
+          {
+            "fact": "长辈忌口尚未由姑姑最终确认，用户先以少油少盐备注给餐厅",
+            "source_event_ids": [
+              "e014",
+              "e024",
+              "e029"
+            ]
+          },
+          {
+            "fact": "预订详情复核显示定金200元已支付，包间保留15分钟",
+            "source_event_ids": [
+              "e030",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "奶奶的具体忌口与不能吃的食物尚未确认",
+          "最终餐费金额与到店结账方式",
+          "是否需要接送长辈或额外安排生日蛋糕",
+          "12月05日天气查询是否与本次12月06日聚餐出行有关（日期不匹配，无实体关联）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "周末与球友约羽毛球局（时间场馆待定）",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e007"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在羽毛球群发起周末约球邀约，询问周六上午或周日上午，尚未确定场馆；老周周六值班、小许未定，无明确承诺",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终打球的日期、时段与场馆",
+          "是否有人确认参加、是否预订场地",
+          "已发货的运动护踝订单是否与本次约球相关（无实体或地点关联）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "家居维修与空调滤网清洗服务的了解与考虑",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e012",
+          "e013"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户短时间内查看物业维修班值班电话（水电报修）并浏览朝阳区望京街道12月07日上午的空调滤网清洗服务（129元/台），表现为对家居维护服务的兴趣",
+            "source_event_ids": [
+              "e012",
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已下单或预约空调滤网清洗",
+          "具体报修需求与故障情况",
+          "与日历中12月06日上午物业水电检修是否为同一事项"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e005",
+      "e009",
+      "e010",
+      "e015",
+      "e018",
+      "e021",
+      "e022",
+      "e023",
+      "e025",
+      "e027"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c04-s04-adf79be6",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e007"
+        ],
+        "description": "盲标把 origin=noise、hard_negative=true 的 e007（羽毛球周末局群内约球）升格为独立意图 i002（fitness/social/considering）。该事件与 i001 无任何实体、人员、时间交集，且是单条孤立弱信号（一次模糊邀约+含糊回复），按口径 D 与规范 1『单次孤立弱信号不得升格为独立意图』，Gold 的 unrelated 判定正确，盲标属于过度生成意图。",
+        "suggested_action": "裁决器删除盲标 i002，将 e007 恢复为 unrelated（intent_ids 置空），并同步修正 intent_count 与 unrelated_event_count；不要因此丢弃样本，i001 主意图证据链完好。"
+      },
+      {
+        "issue_type": "intent_over_generation_and_wrong_merge",
+        "severity": "high",
+        "event_ids": [
+          "e012",
+          "e013"
+        ],
+        "description": "盲标 i003 将两条互不相干的噪声弱信号（e012 查看『物业维修班』联系人值班电话，指向水电报修；e013 浏览『空调滤网清洗』129元/台服务）拼成一个『家居维修与空调滤网清洗』意图。二者目标不同、无共同证据簇、无任何承诺或预约动作，属于把孤立弱浏览强行合并升格为意图，违反规范 1 与规范 4（独立意图必须拥有独立证据簇）。Gold 将两者标 unrelated 更符合口径。",
+        "suggested_action": "删除盲标 i003，e012、e013 保持 unrelated；若后续希望保留家庭维护线索，需生成器补充真实预约/下单等承诺事件后再立意图，不得靠现有弱浏览补造。"
+      },
+      {
+        "issue_type": "category_purpose_mismatch",
+        "severity": "medium",
+        "event_ids": [
+          "e012",
+          "e013"
+        ],
+        "description": "盲标 i003 的 category=health_service 与 purpose=household_service、intent_name（家居维修/空调清洗）明显不匹配，家电清洗与水电报修不属于健康服务类目；即便该意图成立，类目也判错。",
+        "suggested_action": "随 i003 一并删除；若裁决器保留该线索，须改为 home/household_service 类目，并保证 category 与 purpose 语义一致。"
+      },
+      {
+        "issue_type": "noise_design_ambiguity",
+        "severity": "medium",
+        "event_ids": [
+          "e007"
+        ],
+        "description": "生成器把 e007 设计为 hard_negative，但其内容是本人在另一个群主动发起周末约球邀约、@成员并附带回复摘要，语义上已构成一个独立的『模糊邀约/considering』计划，而非真正的表面相似难负例（对比 e002/e021 那类同 App 不同目标的浏览）。这种噪声设计天然诱导盲标新增意图，是本次分歧的根因。",
+        "suggested_action": "建议生成器将该噪声改为纯弱浏览形态（如查看球馆空场/浏览羽毛球装备），去掉主动邀约与回复摘要；或在规格中明确其归属为独立 considering 意图并相应调整预算，不要保留『主动邀约却标 unrelated』的自相矛盾设定。"
+      },
+      {
+        "issue_type": "unknown_information_misuse",
+        "severity": "low",
+        "event_ids": [
+          "e010",
+          "e027"
+        ],
+        "description": "盲标把标注过程中的噪声相关性判断写进 unknown_information：i001 的『12月05日天气查询是否与本次12月06日聚餐出行有关（日期不匹配，无实体关联）』、i002 的『已发货的运动护踝订单是否与本次约球相关（无实体或地点关联）』。这些是裁决元信息而非意图本身无法回答的重要问题，且已自行给出否定结论，属自问自答。",
+        "suggested_action": "从 unknown_information 中移除这两条，改写入 global_observations/裁决备注；unknown_information 仅保留忌口、最终餐费与结账方式、接送与蛋糕等真实缺口。"
+      },
+      {
+        "issue_type": "unknown_information_partially_answered",
+        "severity": "low",
+        "event_ids": [
+          "e003",
+          "e008"
+        ],
+        "description": "规格 i001 的 unknown_information 写『最终人均预算与是否点套餐』，但 e008 已给出人均约90元、e003 给出包间最低消费600元，人均区间实际已有证据；仅『最终消费金额/是否点套餐』未知。表述过宽，容易被误判为证据缺口。",
+        "suggested_action": "收窄为『最终结账金额与是否选套餐（现仅有人均约90元估算与600元最低消费）』，与盲标表述对齐。"
+      }
+    ],
+    "summary": "Gold 主意图 i001 的证据链与口径一致：e020（母亲明确确认）、e024（预订创建）、e026（定金支付成功）、e028（日程创建）、e029（本人定稿消息）为 supporting，搜索/浏览/对比/路线/日程查看/联系人/回看订单（含 e030 view_reservation）均为 related_interest，status=confirmed、purpose=family_gathering 有 e011/e020/e028 直接支撑，时间线（12/01 弱浏览→12:40 确认→13:06-13:33 承诺→13:51 定稿→14:01 回看，12/06 为周日）可行，无答案泄露、无中文键名、镜像与计数一致。问题集中在盲标侧过度生成：把 hard_negative e007 升格为 i002，把两条不相干噪声 e012/e013 拼成 i003 且类目误标 health_service，均违反口径 D 与意图粒度规范；另有 unknown_information 混入裁决元信息、规格未知项表述过宽。同时 e007 的噪声设计（主动邀约却要求 unrelated）本身有歧义，建议改写。裁决建议：保留 Gold 的单意图结构与全部 15 条相关标签，删除盲标 i002/i003，e007/e012/e013 维持 unrelated，无需重生成主意图。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s04-adf79be6",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月06日中午与奶奶等8位家人在四季小院·朝阳门店包间聚餐（奶奶生日）",
+          "category": "social_dining",
+          "purpose": "family_gathering",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e024",
+            "e026",
+            "e028",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e006",
+            "e008",
+            "e011",
+            "e014",
+            "e016",
+            "e017",
+            "e019",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "家庭群中母亲明确确认12月06日中午12点、连奶奶共8位可到齐，并按该时间定",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "已在四季小院·朝阳门店创建12月06日12:00、8人、8—10人包间预订（预订号SJXY1206-8R），备注少油少盐、有一位老人用餐，创建时状态为预订成功待付定金",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "已向四季小院·朝阳门店支付200元包间定金且支付成功（交易号PAY20261201131907）",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "日历已创建12月06日12:00—14:00“和家人在四季小院吃饭”日程，地点四季小院·朝阳门店，参与者含母亲、父亲、姑姑、奶奶共8位，提前2小时提醒",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "本人在家庭群发出定稿消息：包间已订、12月06日12点、8位、定金200已付、已告知厨房少油少盐；母亲回复收到、父亲回复准时到",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次聚餐是为奶奶过生日的家庭聚会，时间与人数先在家庭群征询后由长辈确认敲定",
+              "source_event_ids": [
+                "e011",
+                "e020",
+                "e024"
+              ]
+            },
+            {
+              "fact": "用户先按“朝阳门 家常菜 包间、8人、有电梯”检索，比较带包间餐厅的评价与菜单后选定四季小院·朝阳门店",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e006",
+                "e008",
+                "e024"
+              ]
+            },
+            {
+              "fact": "计划12月06日11:20从朝阳区自家小区出发前往餐厅，驾车约35分钟、公交约55分钟",
+              "source_event_ids": [
+                "e016",
+                "e024"
+              ]
+            },
+            {
+              "fact": "12月06日中午时段无其他日程冲突，当日上午9点半另有物业水电检修上门",
+              "source_event_ids": [
+                "e017",
+                "e028"
+              ]
+            },
+            {
+              "fact": "长辈忌口尚未由姑姑最终确认，用户先以少油少盐备注给餐厅并在群里说明",
+              "source_event_ids": [
+                "e014",
+                "e024",
+                "e029"
+              ]
+            },
+            {
+              "fact": "回看预订详情显示定金200元已支付、包间保留15分钟，与支付事件一致",
+              "source_event_ids": [
+                "e030",
+                "e026"
+              ]
+            },
+            {
+              "fact": "人均消费估算约90元，包间最低消费600元，可作为预算参考但非最终结账金额",
+              "source_event_ids": [
+                "e003",
+                "e008"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "奶奶的具体忌口与不能吃的食物尚未由姑姑确认",
+            "最终结账金额与是否选套餐（现仅有人均约90元估算与600元最低消费）",
+            "是否需要接送长辈",
+            "是否另订生日蛋糕"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e005",
+        "e007",
+        "e009",
+        "e010",
+        "e012",
+        "e013",
+        "e015",
+        "e018",
+        "e021",
+        "e022",
+        "e023",
+        "e025",
+        "e027"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s04-adf79be6"
+    },
+    "rationale": "主意图证据链完整且与口径一致：e020（长辈明确确认时间人数）、e024（包间预订创建）、e026（定金支付成功）、e028（日程创建）、e029（本人定稿并获家人回复）为 supporting；搜索、详情/评价/菜单浏览、群内征询、忌口沟通、路线查询、日程冲突查看、联系人查看、回看预订（e030 按 view 动作类型判弱）均为 related_interest；purpose=family_gathering 由 e011/e020/e028 直接支撑，status=confirmed（已预订并付定金，活动尚未发生），confidence=high。删除盲标 i002：e007 为 hard_negative 噪声、单条孤立模糊邀约，与主意图无实体/人员交集，按规范13不得升格为独立意图，恢复 unrelated。删除盲标 i003：e012（物业水电报修联系人）与 e013（空调滤网清洗浏览）目标不同、无共同承诺证据簇，属两条孤立弱浏览强行拼合，且原类目 health_service 与内容不符，二者维持 unrelated。清理盲标 unknown_information 中关于 e010 天气、e027 护踝的自问自答式裁决元信息（按口径B保持 unrelated，不凭怀疑关联），并将预算未知项收窄为最终结账金额与是否选套餐。镜像列表、unrelated 集合与计数（1 意图 / 15 无关）均已核对一致，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "family_gathering": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.931
+    }
+  },
+  "blind_relation_agreement": 0.9,
+  "preset_relation_agreement": 0.9,
+  "usage": {
+    "planner": {
+      "calls": 3,
+      "prompt_tokens": 8093,
+      "completion_tokens": 6582,
+      "total_tokens": 14675,
+      "latency_s": 87.5,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 3,
+      "prompt_tokens": 9718,
+      "completion_tokens": 31829,
+      "total_tokens": 41547,
+      "latency_s": 298.07,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6324,
+      "completion_tokens": 10164,
+      "total_tokens": 16488,
+      "latency_s": 112.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 9855,
+      "completion_tokens": 4819,
+      "total_tokens": 14674,
+      "latency_s": 64.63,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 16621,
+      "completion_tokens": 2576,
+      "total_tokens": 19197,
+      "latency_s": 35.58,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 598.49
+}

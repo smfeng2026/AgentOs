@@ -1,0 +1,992 @@
+{
+  "sample_id": "c01-s05-eac88b92",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图证据充分：e013/e014 去程订单+支付成功、e025 已支付返程订单、e017 母亲确认父亲接站、e020 已创建奶奶生日聚餐日程、e027 本人明确敲定来回车次，构成 confirmed/high；visiting 目的由接站沟通与庆生日程双重直接支撑，无需依赖规格预设。search/比价/路线/天气/礼盒/后勤提醒/view_order 及与妹妹的未回复邀约均为弱证据，按口径标 related_interest，与盲标一致。盲标新增的 i002（洁牙复查）、i003（宽带续费上门）、i004（津济徐行程）均建立在 origin=noise 事件上，其中 e004/e005/e007/e009 为 hard_negative=true，按规范第13条难负例与背景噪声不得升格为独立意图；这些事件在语义上与回南昌探亲无任何地点、人物或目标关联（北京口腔门诊、家庭宽带、异地线路），依第16条保持 unrelated，并把无法解释的时间线歧义写入 unknown_information，而非据此拆意图或臆造冲突。盲标 i003 的 category=health_service 与 purpose=household_service 自相矛盾、i004 supporting+planned 不自洽，进一步说明这些簇不应成立。故不采纳多意图结构，仅修订意图命名：去掉与12月28日（周一）返程不符的『周末』限定，补入日期与奶奶庆生目的。返程票缺独立支付流水、提醒时间偏紧属可容忍的表述瑕疵，不影响 i001 的强承诺判定，故事件足以支撑场景，无需重生成。最终 1 个意图、15 条相关（6 supporting + 9 related_interest）、15 条 unrelated，镜像与计数一致。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n008",
+        "generated:n007",
+        "generated:n006",
+        "generated:n005",
+        "generated:n002",
+        "generated:n003",
+        "generated:n011",
+        "generated:n014",
+        "generated:n004",
+        "generated:n012",
+        "generated:n013",
+        "generated:n010",
+        "generated:n015",
+        "generated:n001",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n006",
+        "generated:n005",
+        "generated:n002",
+        "generated:n003",
+        "generated:n011",
+        "generated:n004",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.947
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26—28日回南昌父母家探亲并为奶奶庆生",
+        "category": "travel",
+        "purpose": "visiting",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e013",
+          "e014",
+          "e017",
+          "e020",
+          "e025",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e006",
+          "e008",
+          "e021",
+          "e022",
+          "e023",
+          "e029",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建并支付12月26日G485北京南→南昌西08:05二等座车票，票价562.5元，支付成功",
+            "source_event_ids": [
+              "e013",
+              "e014"
+            ]
+          },
+          {
+            "fact": "已创建12月28日G486南昌西→北京南15:20二等座车票订单，订单状态为已支付",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "本人向母亲明确表示来回车次均已定好，并说明26号到站时间与27号中午聚餐安排",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "母亲确认票已买好，26号父亲开车到南昌西站南广场接站，家中房间已准备",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "已在日历创建12月27日12:00于南昌父母家附近酒楼包间的奶奶生日家庭聚餐，参与人为父母，设提前1天提醒",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "行程为12月26日离京、12月28日返京，在南昌父母家停留约两整天，核心目的是探亲与奶奶生日团聚",
+            "source_event_ids": [
+              "e001",
+              "e008",
+              "e020",
+              "e027"
+            ]
+          },
+          {
+            "fact": "在高铁与飞机两种出行方式间做过比较，最终选择高铁往返",
+            "source_event_ids": [
+              "e003",
+              "e006",
+              "e013",
+              "e025"
+            ]
+          },
+          {
+            "fact": "计划带京味糕点礼盒作为送长辈的伴手礼，并放入行李外层",
+            "source_event_ids": [
+              "e023",
+              "e029"
+            ]
+          },
+          {
+            "fact": "已为到站后接站与市内交通、当地天气做准备（南昌西站到父母家驾车约35分钟，26—28日3℃—11℃多云转小雨）",
+            "source_event_ids": [
+              "e021",
+              "e022"
+            ]
+          },
+          {
+            "fact": "妹妹是否同行取决于其周末排班，尚未确定；聚餐蛋糕由本人负责",
+            "source_event_ids": [
+              "e008",
+              "e020",
+              "e027"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "妹妹最终能否同行及其排班结果",
+          "酒楼包间与生日蛋糕是否已实际预订",
+          "糕点礼盒是否已下单购买",
+          "返程后是否还有其他衔接安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月22日北京口腔门诊洁牙后复查",
+        "category": "health_service",
+        "purpose": "checkup",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e002"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月22日10:30在北京朝阳区口腔门诊三层的『洁牙后复查』日程，参与人为本人，提醒提前2小时",
+            "source_event_ids": [
+              "e002"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "日程备注要求带上次拍的片子并先到前台登记，说明此前已在该门诊做过洁牙处理",
+            "source_event_ids": [
+              "e002"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已在门诊完成挂号或预约确认",
+          "门诊具体名称与接诊医生",
+          "复查后是否需要进一步治疗"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "家庭宽带年费续费并安排12月20日上门安装",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e004",
+          "e005"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "家庭宽带年费续费399元支付成功，关联订单BB20261218003355，使用零钱余额支付",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "宽带安装师傅明确告知12月20日上午到小区北门，携带光猫和跳线，需本人下楼接并登记车牌",
+            "source_event_ids": [
+              "e004"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "续费支付与师傅上门时间属于同一次家庭宽带服务安排，本人需在20日上午在家配合",
+            "source_event_ids": [
+              "e004",
+              "e005"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "上门的具体时刻",
+          "宽带运营商与套餐细节",
+          "安装是否最终完成"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月19—20日天津—济南—徐州方向的另一段行程",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e007"
+        ],
+        "related_interest_event_ids": [
+          "e009"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月19日07:12 G395天津西→济南西二等座订单（RT20261218007204），乘车人为本人，票价184.5元，订单状态待支付",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "结合次日济南西→徐州东的下午直达车次查询，可能是经济南中转前往徐州的多段行程",
+            "source_event_ids": [
+              "e007",
+              "e009"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "该行程的出行目的（无任何商务或旅游证据）",
+          "待支付订单是否最终完成支付",
+          "为何从天津西出发以及本人如何抵达天津",
+          "是否与回南昌探亲行程存在关联"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e010",
+      "e011",
+      "e012",
+      "e015",
+      "e016",
+      "e018",
+      "e019",
+      "e024",
+      "e026",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 10
+    }
+  },
+  "review": {
+    "sample_id": "c01-s05-eac88b92",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_contains_decisive_commitment / hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e002",
+          "e004",
+          "e005",
+          "e007",
+          "e009"
+        ],
+        "description": "Gold 将这些事件全部标为 unrelated（单意图样本），但它们承载的是口径 A 中的决定性证据：e002 为已创建日程（洁牙后复查，含时间/地点/提醒）、e005 为支付成功（宽带年费399元）、e004 为服务方明确确认上门时间、e007 为已创建车票订单。盲标据此合理地新建了 i002、i003、i004 三个独立承诺簇，导致 Gold(1意图) 与盲标(4意图) 结构性分歧。其中 e004/e005/e007/e009 的 hard_negative=true，按口径 D 难负例不得升格为意图，说明噪声设计与统一证据口径互相矛盾：要么这些事件不该含承诺级证据，要么 Gold 不该判为 unrelated。这不是可以靠丢弃样本解决的分歧。",
+        "suggested_action": "交裁决器裁定：若保留这些事件，必须把 Gold 扩为多意图（i001 探亲 + 独立的复查/宽带/另一段行程簇）并同步 related_event_budget 与 global_observations；若模板要求单意图，则重新生成噪声，把 e002/e004/e005/e007 降级为纯弱信号（浏览、搜索、模糊询问、未确认的意向），并去掉 hard_negative 与承诺级内容并存的设计。禁止直接删除样本或强行把承诺证据判为 unrelated。"
+      },
+      {
+        "issue_type": "noise_timeline_incoherent",
+        "severity": "medium",
+        "event_ids": [
+          "e007",
+          "e009",
+          "e004",
+          "e015",
+          "e028"
+        ],
+        "description": "噪声集合内部业务逻辑不可行：e007 显示本人 12月19日 07:12 从天津西出发去济南，e009 显示 12月20日下午济南西→徐州；但 e004 要求本人 12月20日上午在北京自家小区北门接宽带师傅并登记车牌，e015 室友约定 12月20日（周日）在北京合租屋擦玻璃/除霜，e028 是 12月19日望京→奥森的骑行路线查询。同一人不可能同时在津济徐线路上与北京家中。盲标 i004 也未识别该冲突（conflicts 为空）。",
+        "suggested_action": "重生成噪声时统一噪声人物所在地与日期，或把 e007/e009 的日期改到与北京本地安排不冲突的窗口；若保留，盲标/裁决器应在 i004 与 i003 之间记录真实时间冲突信息，不得默认无冲突。"
+      },
+      {
+        "issue_type": "category_mislabel",
+        "severity": "medium",
+        "event_ids": [
+          "e004",
+          "e005"
+        ],
+        "description": "盲标 i003『家庭宽带年费续费并安排12月20日上门安装』的 category 被标为 health_service，与宽带续费/上门安装的家庭生活服务语义完全不符（purpose=household_service 与 category 自相矛盾）。",
+        "suggested_action": "若保留 i003，category 改为 life_service/household_service 类目；同时检查盲标器是否把非医疗类日程一律落入 health_service 的映射缺陷。"
+      },
+      {
+        "issue_type": "status_vs_evidence_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e007"
+        ],
+        "description": "盲标 i004 把 e007（create_order，order_status=待支付）列为 supporting，却把 status 定为 planned。按口径 A/E，订单创建属决定性证据、已有预订即 confirmed；若认为待支付订单尚未构成强承诺，则 e007 不应放入 supporting。当前 supporting+planned 的组合两头不靠。",
+        "suggested_action": "二选一并统一：承认订单创建为强承诺则 status=confirmed（并在 unknown_information 保留是否最终支付），或将待支付订单视为弱证据标 related_interest 且 status=considering/planned。i001 因另有 e014 支付成功不受影响。"
+      },
+      {
+        "issue_type": "missing_payment_event / unnatural_business_logic",
+        "severity": "low",
+        "event_ids": [
+          "e025"
+        ],
+        "description": "scenario_spec 的 required_evidence 与 time_profile 明确要求 21:20—22:50 出现『支付返程车票』，但实际只有 e025 一条 create_order 且 order_status 直接为『已支付』，缺少与去程 e013→e014 对称的 payment_app 支付流水。返程票的『已支付』结论只能由订单字段单点承载，证据链弱于规格描述。",
+        "suggested_action": "重生成时补一条与 e025 订单号关联的支付事件（或把 e025 改为待支付并新增支付事件）；不要在现有事件上凭空断言支付流水号等未出现的字段。"
+      },
+      {
+        "issue_type": "reminder_time_tightness",
+        "severity": "low",
+        "event_ids": [
+          "e029",
+          "e013"
+        ],
+        "description": "e029 提醒触发时间为 12月26日 06:00，内容是『收拾行李并提前90分钟到北京南』，而 G485 08:05 发车即需 06:35 到站；结合 e028 显示的望京居住位置，06:00 才开始收拾行李再通勤到北京南在时间上偏紧、略显不自然。",
+        "suggested_action": "把提醒时间前移（如 05:00）或把『提前90分钟』改为『提前60分钟』，使后勤提醒与车次时刻自洽。"
+      },
+      {
+        "issue_type": "intent_name_precision",
+        "severity": "low",
+        "event_ids": [
+          "e001",
+          "e025",
+          "e027"
+        ],
+        "description": "Gold intent_name『周末回南昌与父母团聚』把 12月26（周六）—28（周一）跨工作日的行程概括为『周末』，且未覆盖 e020/e027 明确的奶奶生日庆生核心目的；盲标命名『12月26—28日回南昌父母家探亲并为奶奶庆生』更贴合证据。",
+        "suggested_action": "采用含日期与庆生目的的命名，避免『周末』这一与返程日期不完全一致的限定词。"
+      }
+    ],
+    "summary": "i001 本身质量良好：15 条相关事件的 supporting/related_interest 划分与盲标完全一致（e013/e014/e017/e020/e025/e027 为承诺级，search/view_order/模糊邀约/后勤提醒均为弱证据），visiting 目的由母亲接站消息与奶奶生日日程双重直接支撑，confirmed/high 与口径 E 相符，无答案泄露，事实证据 ID 均可核验，镜像与计数一致。主要问题在噪声侧：e002/e004/e005/e007 携带日程创建、支付成功、对方确认、订单创建等决定性证据，且部分被标为 hard_negative，直接诱发盲标新增 3 个独立意图，与 Gold 单意图结构冲突（high）；噪声之间还存在 12月19—20日『在津济徐 vs 在北京家中』的不可行时间线（medium）。此外盲标 i003 category 误落 health_service、i004 supporting 与 planned 状态不自洽（medium）。返程票缺独立支付事件、提醒时间偏紧、intent_name 概括不精确为 low。存在 high/medium 问题，判定不通过，建议按上述动作重生成噪声或修订 Gold 后复审。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s05-eac88b92",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26—28日回南昌父母家探亲并为奶奶庆生",
+          "category": "travel",
+          "purpose": "visiting",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e013",
+            "e014",
+            "e017",
+            "e020",
+            "e025",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e006",
+            "e008",
+            "e021",
+            "e022",
+            "e023",
+            "e029",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建12月26日G485北京南→南昌西08:05二等座车票订单RT20261218009371（562.5元），并通过铁路票务平台支付成功",
+              "source_event_ids": [
+                "e013",
+                "e014"
+              ]
+            },
+            {
+              "fact": "已创建12月28日G486南昌西→北京南15:20二等座返程订单RT20261218011842，订单状态为已支付",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "母亲明确回复票已买好，26号父亲开车到南昌西站南广场接站，家中房间被褥已备好",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "日历已创建12月27日12:00『奶奶生日家庭聚餐』日程，地点为南昌父母家附近酒楼包间，参与人为父亲、母亲，提前1天提醒",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "本人向母亲明确敲定来回车次与到站时间，并表示27号中午聚餐的蛋糕由自己订",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "行程为12月26日离京、12月28日返京，在南昌父母家停留约两整天，核心目的是陪父母与给奶奶过生日",
+              "source_event_ids": [
+                "e001",
+                "e008",
+                "e020",
+                "e027"
+              ]
+            },
+            {
+              "fact": "在高铁与飞机之间做过比价，最终选择高铁往返（机票最低690元且需中转）",
+              "source_event_ids": [
+                "e003",
+                "e006",
+                "e013",
+                "e025"
+              ]
+            },
+            {
+              "fact": "计划带京味糕点礼盒作为送长辈伴手礼，并放入行李外层",
+              "source_event_ids": [
+                "e023",
+                "e029"
+              ]
+            },
+            {
+              "fact": "已为接站后市内交通与当地天气做准备：南昌西站到父母家驾车约35分钟，26—28日3℃—11℃多云转小雨",
+              "source_event_ids": [
+                "e021",
+                "e022"
+              ]
+            },
+            {
+              "fact": "妹妹是否同行取决于其周末排班，尚未回复；聚餐蛋糕由本人负责",
+              "source_event_ids": [
+                "e008",
+                "e020",
+                "e027"
+              ]
+            },
+            {
+              "fact": "出发前设有12月26日06:00收拾行李并提前90分钟到北京南的后勤提醒，且反复查看去程订单状态",
+              "source_event_ids": [
+                "e029",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "妹妹最终能否同行及其排班结果",
+            "酒楼包间与生日蛋糕是否已实际预订",
+            "京味糕点礼盒是否已下单购买",
+            "是否需要在父母家之外另订住宿",
+            "返程是否会因家里安排延后",
+            "返程票缺少独立支付流水事件，支付细节仅由订单状态字段承载",
+            "背景中12月19—20日天津西→济南西待支付订单、济南西→徐州东查询与同期北京本地安排（宽带上门、室友清洁、望京骑行）之间的关系无法确定，缺乏与本次探亲行程的实体或地点关联"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e005",
+        "e007",
+        "e009",
+        "e010",
+        "e011",
+        "e012",
+        "e015",
+        "e016",
+        "e018",
+        "e019",
+        "e024",
+        "e026",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s05-eac88b92"
+    },
+    "rationale": "核心意图证据充分：e013/e014 去程订单+支付成功、e025 已支付返程订单、e017 母亲确认父亲接站、e020 已创建奶奶生日聚餐日程、e027 本人明确敲定来回车次，构成 confirmed/high；visiting 目的由接站沟通与庆生日程双重直接支撑，无需依赖规格预设。search/比价/路线/天气/礼盒/后勤提醒/view_order 及与妹妹的未回复邀约均为弱证据，按口径标 related_interest，与盲标一致。盲标新增的 i002（洁牙复查）、i003（宽带续费上门）、i004（津济徐行程）均建立在 origin=noise 事件上，其中 e004/e005/e007/e009 为 hard_negative=true，按规范第13条难负例与背景噪声不得升格为独立意图；这些事件在语义上与回南昌探亲无任何地点、人物或目标关联（北京口腔门诊、家庭宽带、异地线路），依第16条保持 unrelated，并把无法解释的时间线歧义写入 unknown_information，而非据此拆意图或臆造冲突。盲标 i003 的 category=health_service 与 purpose=household_service 自相矛盾、i004 supporting+planned 不自洽，进一步说明这些簇不应成立。故不采纳多意图结构，仅修订意图命名：去掉与12月28日（周一）返程不符的『周末』限定，补入日期与奶奶庆生目的。返程票缺独立支付流水、提醒时间偏紧属可容忍的表述瑕疵，不影响 i001 的强承诺判定，故事件足以支撑场景，无需重生成。最终 1 个意图、15 条相关（6 supporting + 9 related_interest）、15 条 unrelated，镜像与计数一致。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "visiting": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.947
+    }
+  },
+  "blind_relation_agreement": 0.833,
+  "preset_relation_agreement": 0.833,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2672,
+      "completion_tokens": 2213,
+      "total_tokens": 4885,
+      "latency_s": 27.43,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3140,
+      "completion_tokens": 8504,
+      "total_tokens": 11644,
+      "latency_s": 72.64,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6424,
+      "completion_tokens": 8686,
+      "total_tokens": 15110,
+      "latency_s": 73.89,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10157,
+      "completion_tokens": 5811,
+      "total_tokens": 15968,
+      "latency_s": 55.75,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17389,
+      "completion_tokens": 3413,
+      "total_tokens": 20802,
+      "latency_s": 26.36,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 256.06
+}

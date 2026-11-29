@@ -1,0 +1,1074 @@
+{
+  "sample_id": "c05-s02-3a89ff82",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图证据链完整且跨七类应用融合：e011 预约提交成功、e012 诊查费支付成功、e013 院方预约成功通知、e017 姐姐明确答应陪同、e018 本人明确敲定到院且助手确认报到地点、e019 已创建到院日程、e021 院方针对已确认就诊发出的就诊须知，均为决定性证据，purpose=treatment、status=confirmed、confidence=high 成立；e001/e003/e005/e009/e016/e023/e027/e029 为搜索/浏览/比较/邀约/后勤查询与个人准备提醒，判 related_interest。据此修正盲标两处：e018 恢复 supporting（本人敲定+对方确认，非单纯协同沟通），e021 维持 supporting（外部机构针对已确认核心事件的确认/须知通知，区别于个人后勤提醒）；supporting=7、related_interest=8，与预算一致。盲标新增的 i003（单条健身打卡）、i004（两条商场路线/停车查询）属孤立弱信号，i005–i008（物业缴费、业委会例会、家政上门、外卖）为与场景目标无关的一次性背景事务，均不成立独立意图，全部退回 unrelated；e020 停水通知与缴费主题不同，亦退回 unrelated，相关推断删除。但样本存在无法在标注层修复的生成缺陷：被标为 hard_negative 的骨科簇 e006（submit_appointment，预约提交成功，父亲就诊卡尾号7305）与 e030（预约成功通知，notice_status=已确认）加上 e002/e010/e028/e014 构成一个患者、院区、科室、日期均自洽的完整承诺证据簇；按证据优先原则它不能被诚实地判为 unrelated，按难负例不得升格规则又不能立为第二意图，二者直接冲突。e008+e022 同样构成自洽的商场出行簇，且噪声侧大量使用支付成功/下单/日程创建等强动作，导致 30 条事件几乎全部可被意图化，噪声区分度失效。故裁定 regenerate：请在生成侧把骨科侧降级为 view_doctor_profile / search_schedule / compare_slots 等弱信号（删除 submit_appointment 成功与预约成功通知，或改为号源已满/未提交），商场侧仅保留单条路线或单条停车查询，并避免以支付/下单类强承诺动作充当纯背景噪声，然后重跑盲标。此处给出的 gold_label 为按统一口径修正后的临时版本（仅 i001，unrelated=15），不作为最终交付标签。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n014",
+        "generated:n005",
+        "generated:n006",
+        "generated:n011",
+        "generated:n001",
+        "generated:n004",
+        "generated:n015",
+        "generated:n010",
+        "generated:n012",
+        "generated:n009",
+        "generated:n013",
+        "generated:n008",
+        "generated:n003",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n005",
+        "generated:n011",
+        "generated:n001",
+        "generated:n004",
+        "generated:n012",
+        "generated:n003",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 1.0
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图证据链自洽且充分：e012 预约提交成功、e013 诊查费支付成功并关联同一号源、e014 院方预约成功通知、e020 姐姐明确答应陪同、e023 已创建到院日程、e028 院方就诊须知邮件，构成 health_service/treatment、status=confirmed、confidence=high 的单意图，无需重生成。修正三处：（1）撤销盲标 i002–i005：骨科 e011/e021 仅有医生简介浏览与「号源已约满」的查询，就诊卡7305 非本人且无任何提交/支付/通知，属规格设计的难负例，不构成独立承诺簇；e008 单条未获回复的模糊邀约、e016 他人单方面行程告知、e024 单条个人还书提醒均为一次性孤立背景弱信号，按口径 D 不得升格为意图，全部恢复 unrelated（unrelated=15）。（2）e029「出门前带齐病历与牙片」为辅助后勤准备提醒，按口径 A 降为 related_interest，其内容移入 inferred_facts，核心到院日程证据由 e023 承担。（3）e022 主体是向客服复述已确认预约并咨询报到楼层的后勤协同沟通，新增信息为报到流程而非新的承诺或院方对预约的确认（后者已由 e014/e028 承担），按口径 A 判 related_interest，不采信规格将其列为 supporting 的预设。关于 e003 出诊日（周一/三/五）与 12月22日（周二）已确认号源的不一致：这是简介信息层面的陈旧/不一致，而非用户当前到院计划的反向证据，官方提交成功、支付成功与预约成功通知更强更晚，故 e003 仍为 related_interest，并把该差异如实写入 conflicts 与 unknown_information，不编造加诊或排班调整解释。最终 supporting=6、related_interest=9、contradicting=0、unrelated=15，各意图三类事件列表与 event_labels 完全互为镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n012",
+        "generated:n006",
+        "generated:n013",
+        "generated:n004",
+        "generated:n014",
+        "generated:n002",
+        "generated:n005",
+        "generated:n008",
+        "generated:n003",
+        "generated:n010",
+        "generated:n001",
+        "generated:n007",
+        "generated:n009",
+        "generated:n011",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n006",
+        "generated:n004",
+        "generated:n002",
+        "generated:n005",
+        "generated:n008",
+        "generated:n003",
+        "generated:n010",
+        "generated:n001",
+        "generated:n007",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.859
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月22日上午市口腔医院本部院区牙体牙髓科根管治疗第二次复诊（姐姐陪同）",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e012",
+          "e013",
+          "e014",
+          "e020",
+          "e023",
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e007",
+          "e010",
+          "e017",
+          "e022",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "以本人就诊卡（尾号2186）提交并成功预约12月22日09:30 本部院区牙体牙髓科李医生，上午第7号，备注为根管治疗第二次复诊",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "通过尾号4417储蓄卡自费支付牙体牙髓科专家门诊诊查费50元，支付成功并关联12月22日09:30该预约",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "医院发出预约成功通知，就诊时段12月22日09:30—10:00，地点本部院区门诊三楼，要求提前20分钟报到",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "姐姐明确回复22号已调休可以陪同，08:00在楼下会合并一起坐地铁前往",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "已创建12月22日09:30—10:30“到市口腔医院本部院区就诊”日程，参与人为本人与姐姐，设置提前90分钟提醒",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "医院患者服务中心邮件要求携带就诊卡（尾号2186）与既往影像资料，08:50前到门诊三楼护士站报到，就诊前正常进食避免空腹",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "已设置12月22日07:40提醒，清单为上次治疗记录单、术前牙片、就诊卡（尾号2186）",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次就诊是既有根管治疗疗程的延续，用户此前已接受治疗并关注封药期间护理",
+            "source_event_ids": [
+              "e012",
+              "e007"
+            ]
+          },
+          {
+            "fact": "用户在12月22日09:30专家号（50元）与11:00普通号（30元）之间比较后，最终选择了09:30专家号",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e005",
+              "e012",
+              "e013"
+            ]
+          },
+          {
+            "fact": "出行方式定为公共交通，计划12月22日08:05出发、约52分钟车程，与姐姐08:00会合的安排相衔接",
+            "source_event_ids": [
+              "e017",
+              "e020"
+            ]
+          },
+          {
+            "fact": "用户向线上客服核实报到地点，得到门诊三楼牙体牙髓科护士站刷就诊卡报到的指引，进一步落实已约时段",
+            "source_event_ids": [
+              "e022",
+              "e014"
+            ]
+          },
+          {
+            "fact": "用户浏览复方氯己定含漱液等口腔护理用品，属于围绕本次牙体治疗的术前术后准备关注，但尚未下单",
+            "source_event_ids": [
+              "e026",
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体患牙牙位与病情细节",
+          "本次复诊后是否还需后续疗程或再次预约",
+          "含漱液等口腔护理用品最终是否购买",
+          "姐姐陪同之外是否还有其他陪诊或接送安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "了解本部院区骨科医生与12月23日上午号源（就诊卡尾号7305）",
+        "category": "health_service",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e011",
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户查看了本部院区骨科赵医生（膝关节退变、半月板损伤方向）的出诊与评价信息",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "随后查询12月23日上午骨科号源，使用就诊卡尾号7305，结果显示上午号源已约满、可关注放号提醒",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "两次骨科相关查询指向同一院区同一科室，构成一个尚未形成挂号承诺的独立就诊了解线索",
+            "source_event_ids": [
+              "e011",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "就诊卡尾号7305对应的就诊人是谁（与本人卡2186不同）",
+          "具体症状与就诊需求，是治疗还是咨询检查",
+          "是否会等待放号或改约其他日期/医生"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "周末（12月20日）与表姐逛城南旧书市集淘菜谱的模糊邀约",
+        "category": "entertainment",
+        "purpose": "leisure",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e008"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户向表姐提出12月20日去城南旧书市集淘菜谱，并询问是否同行，上午或下午尚未确定，对方未回复",
+            "source_event_ids": [
+              "e008"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "表姐是否回复、是否同行",
+          "具体出行时段与是否最终成行",
+          "同日10:00驾车前往北五环花卉园艺市场的路线查询是否与本次周末外出属于同一安排（目的地与区域均不同，无法确认关联）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月21日表哥上门取旧收音机并帮搬阳台旧杂志（家中旧物清理）",
+        "category": "family",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e016"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "表哥明确告知12月21日15:30到小区门口，取回奶奶的旧收音机并顺路把阳台那箱旧杂志搬下楼，本人无需同行",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户存在家中旧物（旧杂志、旧收音机）清理需求，由家人上门协助完成，本人不需外出跑腿",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "旧杂志搬下楼后的处理方式（丢弃、转卖或暂存）",
+          "旧收音机取回后的用途",
+          "是否与同日小区停水或其他家庭安排相互影响"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "12月21日18:30前归还图书馆到期借阅图书的个人待办",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e024"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月21日18:30“图书馆借书到期前归还”提醒，清单包含两本小说、一本植物图鉴与借书证",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户有在借图书需按期归还，并已为归还这一事务性待办安排具体时间与物品清单",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "图书实际到期日与图书馆地点",
+          "是否已实际归还或续借",
+          "前往图书馆的交通方式"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e006",
+      "e009",
+      "e015",
+      "e018",
+      "e019",
+      "e025",
+      "e027",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 10
+    }
+  },
+  "review": {
+    "sample_id": "c05-s02-3a89ff82",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e008",
+          "e011",
+          "e016",
+          "e021",
+          "e024"
+        ],
+        "description": "盲标把 5 条 hard_negative=true / origin=noise 的背景事件升格为 4 个独立意图（i002 骨科了解、i003 旧书市集模糊邀约、i004 表哥取旧物、i005 图书馆归还），违反口径 D「难负例不得升格为意图」及「单次孤立弱信号不得升格」。e008/e016/e024 均为一次性孤立事件（单条模糊邀约、单条他人行程告知、单条个人提醒），e011+e021 是规格明确设计的骨科硬负例（仅 view_doctor_profile + search_schedule 显示已约满，无提交/支付/通知，不构成自洽承诺簇）。Gold 的 unrelated=15 被盲标压到 10，意图数由 1 膨胀到 5。",
+        "suggested_action": "裁决器删除 i002–i005，将 e008、e011、e016、e021、e024 恢复为 unrelated（intent_ids 置空），保留 Gold 单意图结构；不要因盲标发现「新意图」而改判样本。"
+      },
+      {
+        "issue_type": "supporting_misuse_weak_evidence",
+        "severity": "high",
+        "event_ids": [
+          "e029"
+        ],
+        "description": "e029 是 calendar_app 的「出门前带齐既往病历与牙片」打包准备提醒，属口径 A 明确列举的「辅助后勤提醒」，应为 related_interest；核心到院日程提醒是 e023。盲标将其升为 supporting，并据此写入 confirmed_facts（「已设置12月22日07:40提醒…」），同时违反输出一致性第 6 条（confirmed_facts 只能引用 supporting/contradicting）。Gold 的 related_interest 判定正确。",
+        "suggested_action": "e029 改回 related_interest；对应 confirmed_fact 移入 inferred_facts 或删除；重算 supporting/related_interest 计数。"
+      },
+      {
+        "issue_type": "unnatural_business_logic",
+        "severity": "high",
+        "event_ids": [
+          "e003",
+          "e012",
+          "e005",
+          "e014"
+        ],
+        "description": "生成侧时间线不自洽：2026-12-22 为周二（2026-12-19 为周六），而 e003 中李医生出诊日为「周一、周三、周五上午」，e012 却在 12月22日 09:30 成功预约李医生专家号，e014 院方通知亦确认该时段。医生出诊表与已确认号源直接冲突，属于可被读成 contradicting 的证据内部矛盾，而 Gold/盲标均标 contradicting=0。",
+        "suggested_action": "修正 e003 的 clinic_days 使其覆盖周二上午（或改为「周一至周五上午」），保持关键日期 12月22日不变；不要新增补造事件。修正后重跑一致性校验。"
+      },
+      {
+        "issue_type": "label_boundary_ambiguity",
+        "severity": "medium",
+        "event_ids": [
+          "e022"
+        ],
+        "description": "e022（im_app 向医院线上客服助手发消息「就按这个时段过去，请问到哪栋楼报到？」+ 客服回复报到楼层）Gold=supporting、盲标=related_interest。该事件主体是后勤地点咨询/协同沟通（口径 A 归 related_interest），其中「就按这个时段过去」只是复述 e012/e013/e014 已确立的承诺，并非新的敲定；客服助手回复的是报到流程而非外部机构对预约的确认通知（该角色已由 e014、e028 承担）。规格把它写入 required_evidence 并计为 supporting，存在口径 A 边界拉伸。",
+        "suggested_action": "建议裁决器按口径 A 将 e022 判为 related_interest（后勤协同沟通），或在口径中明确「本人复述已确认预约 + 客服地点答复」的归属；同时同步修正 scenario_spec 的 supporting/related_interest 预算（7/8 → 6/9 或 7/8 组成调整），避免同模板样本摇摆。"
+      },
+      {
+        "issue_type": "status_and_evidence_misuse",
+        "severity": "medium",
+        "event_ids": [
+          "e016",
+          "e024"
+        ],
+        "description": "即便暂不考虑意图合法性，盲标对这两条的强度判定也过强：e016 是表哥单方面告知自己的行程（取奶奶收音机、顺路帮搬杂志），不存在本人发起的邀约或方案，不构成口径 A 的「对方明确确认」，盲标却标 supporting 并给出 status=confirmed；e024 仅为一条个人提醒创建（辅助后勤提醒），盲标标 supporting 并判 planned。二者均把弱信号当决定性承诺。",
+        "suggested_action": "随 i004/i005 一并撤销；若裁决器保留任一，则 relation 降为 related_interest、status 降为 emerging/considering，并清空相应 confirmed_facts。"
+      },
+      {
+        "issue_type": "category_misassignment",
+        "severity": "medium",
+        "event_ids": [
+          "e024"
+        ],
+        "description": "盲标 i005「归还图书馆到期借阅图书」被归为 category=finance_admin，与事件语义（个人事务/待办）不符，无任何账单、支付或金融要素；purpose=personal_admin 与 category 自相矛盾。",
+        "suggested_action": "该意图应随硬负例撤销；若保留则 category 改为 personal_admin/life_errand 类，不得用 finance_admin。"
+      },
+      {
+        "issue_type": "label_hint_fields",
+        "severity": "low",
+        "event_ids": [
+          "e004",
+          "e006",
+          "e009",
+          "e026",
+          "e008",
+          "e010",
+          "e016",
+          "e020"
+        ],
+        "description": "多条事件携带直接提示证据强度的解释性字段：order_status=「仅浏览商品详情，未加入购物车」/「仅查看菜单，未下单」/「仅查看套餐详情，未预约」、reply_status=「对方尚未回复」、arrangement_detail=「姐姐答应陪同到院，按地铁方案一起出发」/「表哥上门取旧物，我不用跟着跑一趟」。这些字段近乎把 relation 判定写在表面上，削弱盲标难度并可能诱发按字段而非语义打标。",
+        "suggested_action": "改为自然业务字段（如 cart_status=empty、message 原文自然表达「那天我调休，可以陪你去」），删除总结式 arrangement_detail 与显式「未下单/未预约」判词。"
+      }
+    ],
+    "summary": "核心意图 i001（12月22日09:30 本部院区牙体牙髓科根管治疗复诊，purpose=treatment、status=confirmed、confidence=high）证据链完整且 Gold 标注基本正确，e012/e013/e014/e020/e023/e028 的 supporting 判定与口径 A/E 一致。但存在三处高严重度问题：盲标把 5 条 hard_negative 噪声升格为 4 个多余意图（违反口径 D，unrelated 由 15 缩到 10）；盲标把后勤打包提醒 e029 误升 supporting 并写入 confirmed_facts；生成侧李医生出诊日（周一/三/五）与 12月22日（周二）已确认号源冲突，属不可行业务逻辑。另有 e022 的 supporting/related_interest 口径边界摇摆、e016/e024 强度过强、i005 类别错配及标签提示字段等问题。建议：撤销 i002–i005、e029 降为 related_interest、修正 e003 出诊日、统一 e022 口径后重生成/重标，当前样本不予通过。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s02-3a89ff82",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月22日09:30 市口腔医院本部院区牙体牙髓科根管治疗第二次复诊的到院安排（姐姐陪同）",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e012",
+            "e013",
+            "e014",
+            "e020",
+            "e023",
+            "e028"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e007",
+            "e010",
+            "e017",
+            "e022",
+            "e026",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "以本人就诊卡（尾号2186）成功提交 12月22日 09:30 本部院区牙体牙髓科李医生号源，上午第 7 号，备注为根管治疗第二次复诊",
+              "source_event_ids": [
+                "e012"
+              ]
+            },
+            {
+              "fact": "通过尾号4417储蓄卡自费支付牙体牙髓科专家门诊诊查费 50 元，支付成功并明确关联 12月22日 09:30、就诊卡尾号2186 的该次预约",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "院方发出预约成功通知：本部院区门诊三楼牙体牙髓科，就诊时段 12月22日 09:30—10:00，就诊卡尾号2186，要求提前 20 分钟报到",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "姐姐明确答复 22 号已调休可以陪同，08:00 在楼下会合并一起坐地铁前往",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "已创建 12月22日 09:30—10:30「到市口腔医院本部院区就诊」日程，地点为门诊三楼牙体牙髓科，参与人为本人与姐姐，提前 90 分钟提醒",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "院方患者服务中心邮件发出就诊须知：携带就诊卡（尾号2186）与既往影像资料，08:50 前到本部院区门诊三楼护士站报到，就诊前正常进食避免空腹",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次到院是既有根管治疗疗程的延续，用户此前已接受治疗并在关注封药期间的护理要点",
+              "source_event_ids": [
+                "e012",
+                "e007"
+              ]
+            },
+            {
+              "fact": "用户在 12月22日 09:30 专家号（50 元）与 11:00 普通号（30 元）之间比较后，最终落定 09:30 专家号",
+              "source_event_ids": [
+                "e001",
+                "e005",
+                "e012",
+                "e013"
+              ]
+            },
+            {
+              "fact": "到院交通倾向公共交通，查询 08:05 出发、约 52 分钟含步行 900 米的地铁方案，与姐姐 08:00 楼下会合的安排相衔接",
+              "source_event_ids": [
+                "e017",
+                "e020"
+              ]
+            },
+            {
+              "fact": "用户向医院线上客服复述已约时段并咨询报到地点，得到门诊三楼牙体牙髓科护士站刷就诊卡报到的后勤指引，属对已确认预约的流程落实",
+              "source_event_ids": [
+                "e022",
+                "e014"
+              ]
+            },
+            {
+              "fact": "浏览复方氯己定含漱液等口腔护理用品，属围绕本次牙体治疗的术后用品关注，尚未下单",
+              "source_event_ids": [
+                "e026",
+                "e007"
+              ]
+            },
+            {
+              "fact": "已设置 12月22日 07:40「出门前带齐既往病历与牙片」准备提醒（上次治疗记录单、术前牙片、就诊卡2186），与院方须知中的携带要求一致，属辅助后勤准备",
+              "source_event_ids": [
+                "e029",
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "本次根管治疗是否还需后续分次完成及复诊间隔",
+            "诊查费之外的治疗费用能否医保结算（现有凭证仅显示诊查费自费支付）",
+            "姐姐是全程陪诊还是仅负责接送",
+            "治疗后是否需要请假调整工作安排",
+            "具体患牙牙位与病情细节",
+            "含漱液等术后用品最终是否购买",
+            "李医生简介列出诊日为「周一、周三、周五上午」，而 12月22日为周二且号源与院方通知均已确认，事件无法说明是临时加诊、排班调整还是简介信息未更新"
+          ],
+          "conflicts": [
+            "信息层面不一致：e003 医生简介出诊日（周一/三/五上午）与 e012/e014 已确认的 12月22日（周二）09:30 号源不符；由于院方预约提交成功、支付成功与预约成功通知为更强且更晚的官方证据，仍以已确认号源为准，该简介差异记为待澄清信息，不作为推翻当前到院计划的反向证据"
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e006",
+        "e008",
+        "e009",
+        "e011",
+        "e015",
+        "e016",
+        "e018",
+        "e019",
+        "e021",
+        "e024",
+        "e025",
+        "e027",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s02-3a89ff82"
+    },
+    "rationale": "核心意图证据链自洽且充分：e012 预约提交成功、e013 诊查费支付成功并关联同一号源、e014 院方预约成功通知、e020 姐姐明确答应陪同、e023 已创建到院日程、e028 院方就诊须知邮件，构成 health_service/treatment、status=confirmed、confidence=high 的单意图，无需重生成。修正三处：（1）撤销盲标 i002–i005：骨科 e011/e021 仅有医生简介浏览与「号源已约满」的查询，就诊卡7305 非本人且无任何提交/支付/通知，属规格设计的难负例，不构成独立承诺簇；e008 单条未获回复的模糊邀约、e016 他人单方面行程告知、e024 单条个人还书提醒均为一次性孤立背景弱信号，按口径 D 不得升格为意图，全部恢复 unrelated（unrelated=15）。（2）e029「出门前带齐病历与牙片」为辅助后勤准备提醒，按口径 A 降为 related_interest，其内容移入 inferred_facts，核心到院日程证据由 e023 承担。（3）e022 主体是向客服复述已确认预约并咨询报到楼层的后勤协同沟通，新增信息为报到流程而非新的承诺或院方对预约的确认（后者已由 e014/e028 承担），按口径 A 判 related_interest，不采信规格将其列为 supporting 的预设。关于 e003 出诊日（周一/三/五）与 12月22日（周二）已确认号源的不一致：这是简介信息层面的陈旧/不一致，而非用户当前到院计划的反向证据，官方提交成功、支付成功与预约成功通知更强更晚，故 e003 仍为 related_interest，并把该差异如实写入 conflicts 与 unknown_information，不编造加诊或排班调整解释。最终 supporting=6、related_interest=9、contradicting=0、unrelated=15，各意图三类事件列表与 event_labels 完全互为镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.859
+    }
+  },
+  "blind_relation_agreement": 0.8,
+  "preset_relation_agreement": 0.767,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5966,
+      "completion_tokens": 5614,
+      "total_tokens": 11580,
+      "latency_s": 70.66,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7399,
+      "completion_tokens": 22981,
+      "total_tokens": 30380,
+      "latency_s": 212.58,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13370,
+      "completion_tokens": 24060,
+      "total_tokens": 37430,
+      "latency_s": 216.48,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 22646,
+      "completion_tokens": 11974,
+      "total_tokens": 34620,
+      "latency_s": 123.77,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 37983,
+      "completion_tokens": 8988,
+      "total_tokens": 46971,
+      "latency_s": 77.66,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 701.15
+}

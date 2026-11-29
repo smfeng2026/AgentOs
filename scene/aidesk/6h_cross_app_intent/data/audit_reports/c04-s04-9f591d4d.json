@@ -1,0 +1,851 @@
+{
+  "sample_id": "c04-s04-9f591d4d",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图侧无争议：e016（母亲明确10人及长辈名单）、e018（10人包间预订成功）、e020（200元定金支付成功）、e021（本人明确敲定时间地点）、e022（已创建家宴日程）、e023（门店预订确认邮件）为 supporting；模糊邀约、档期询问、搜索/对比/评价/路线/回看预订/核对人数后勤提醒为 related_interest；e029 姑姑档期冲突为真实反向证据标 contradicting，当前计划仍以20日已付定金方案为准，status=confirmed、purpose=family_gathering 有直接证据，已修正盲标中把 e025 当作人数核对/加位来源的松引用。问题全部在噪声侧且属事件本身缺陷，无法靠改标签修复：(1) 多条 hard_negative 噪声携带完整决定性承诺簇——e001 外部洁牙预约确认邮件、e006 已支付药品订单、e009 预订成功、e027 定金支付成功、e030 已创建会议日程，按证据原则它们各自构成独立承诺证据簇，既不能诚实标为 unrelated，又按口径 D 不得由难负例升格为意图，样本意图集与可观察证据不自洽，盲标因此合理析出 8 个额外意图；(2) e027 事件时间 13:08:17 与 content.transaction_time 12:03 相差约一小时，时间线不可行；(3) e005 明示两家仅 2/4 人散座且偏好串巷烤肉屋，25 分钟后 e009 却在炭火烤肉一号店预订 6 人大堂长桌，噪声自带无法解释的业务矛盾；(4) e007（09:08 请求把打球改到21号）先于 e019（11:52 发起约球），改期请求早于原邀约，顺序不成立；(5) e003、e011 为单条孤立弱信号，被盲标升格为 planned/completed 意图且置信度偏高。故裁定 regenerate：保留 i001 的 15 条相关事件与证据结构不变，重生成噪声簇——将 hard_negative 降级为孤立弱信号（仅 search/view_detail/browse/compare/view_order，去除支付成功、预订成功、外部确认、已创建日程等字段），对齐 e027 交易时间与事件时间，修正 e005/e009 座位与偏好矛盾，调整 e007/e019 顺序或去掉改期语义，并使 e003/e011 保持不可升格的背景弱信号；重生成后 unrelated 目标仍为 15 条。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n009",
+        "generated:n010",
+        "generated:n003",
+        "generated:n012",
+        "generated:n011",
+        "generated:n015",
+        "generated:n006",
+        "generated:n014",
+        "generated:n002",
+        "generated:n013",
+        "generated:n001",
+        "generated:n004",
+        "generated:n007",
+        "generated:n005",
+        "generated:n008"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n010",
+        "generated:n003",
+        "generated:n011",
+        "generated:n006",
+        "generated:n002",
+        "generated:n001",
+        "generated:n004",
+        "generated:n007",
+        "generated:n005",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.932
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "单一意图成立且证据充分：母亲敲定10人名单(e020)、包间预订成功(e021)、200元定金支付成功且交易时间对齐(e023)、本人群内明确敲定时间地点(e024)、已创建家宴日程(e025)、门店确认邮件(e026)构成6条决定性证据，status=confirmed、purpose=family_gathering、confidence=high 均有直接证据支撑。模糊邀约(e002)、问档期(e004)、搜索/比价/评价浏览(e007/e010/e014)、路线查询(e027)、view_order(e028，按动作类型判弱)、座位后勤提醒(e029)共8条 related_interest，判定与规范一致。唯一修正：盲标把姑姑明确无法出席的 e030 标为 supporting，但当前意图是已付定金、仍照常推进的20日18:00十人包间方案，e030 与已确认的10位名单真正冲突且未引发取消或改期，按 D6/冲突口径应为 contradicting（盲标自身也在 conflicts 中记录了该冲突，标签与冲突记录自相矛盾）。该拒绝并非确立当前计划或使其取消的决定性证据，故不适用『对方明确拒绝=supporting』。噪声侧全部为孤立无承诺弱信号：望京双人下午茶待付款订单(e008)、朝阳区2人烤肉散座搜索(e016，异区域异人数，与10人海淀包间无业务矛盾)、洁牙评价(e011)、维生素搜索(e022)、图书馆路线(e017)、会员续费提醒(e006)、12月15-17日天气(e013，与20日无实体重叠)等，均不构成独立意图或证据簇，保持 unrelated。修正后 supporting 6 / related_interest 8 / contradicting 1 / unrelated 15，三类列表与 event_labels 完全镜像，计数如实。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n012",
+        "generated:n002",
+        "generated:n013",
+        "generated:n008",
+        "generated:n010",
+        "generated:n014",
+        "generated:n005",
+        "generated:n007",
+        "generated:n011",
+        "generated:n009",
+        "generated:n003",
+        "generated:n006",
+        "generated:n001",
+        "generated:n004",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n010",
+        "generated:n003",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.947
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月20日18:00京味家宴楼海淀店10人包间家宴",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e021",
+          "e023",
+          "e024",
+          "e025",
+          "e026",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e004",
+          "e007",
+          "e010",
+          "e014",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "母亲在家庭群确认12月20日共10位家人参加，并要求订可坐十人的包间而非大堂",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "京味家宴楼海淀店10人独立包间（圆桌）预订成功，日期2026年12月20日18:00，预订号JW20261220-1017，最低消费1200元，需30分钟内付200元定金",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "200元包间定金通过储蓄卡快捷支付成功，关联预订号JW20261220-1017",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "本人在家庭群明确敲定：20号18:00京味家宴楼海淀店10人包间，定金已付，并表示开车去接爷爷",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "日历已创建2026年12月20日18:00-20:30「家宴（10人包间）」日程，地点为京味家宴楼海淀店，提前2小时提醒",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "商家预订部邮件确认包间已确认、200元定金已收到，10位圆桌18:00开席，加位需提前一日告知",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "姑姑明确回复20号已有老同学聚会安排，无法到场，让大家先吃不等她",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "聚餐由本人在家庭群发起，目的是让久未出门的爷爷与家人热闹聚一聚，并先征询姑姑、姑父档期",
+            "source_event_ids": [
+              "e002",
+              "e004",
+              "e020"
+            ]
+          },
+          {
+            "fact": "选址经过海淀包间家宴搜索、两家包间条款比价与门店评价浏览后确定京味家宴楼海淀店（门槛较低、离西二旗近、有电梯方便老人）",
+            "source_event_ids": [
+              "e007",
+              "e010",
+              "e014",
+              "e021"
+            ]
+          },
+          {
+            "fact": "计划驾车前往门店，预计23分钟，打算12月20日17:20出发并避开施工路段，门店有地下车位",
+            "source_event_ids": [
+              "e024",
+              "e027"
+            ]
+          },
+          {
+            "fact": "围绕长辈体验做了后勤准备：提前到店把爷爷座位挪到里侧避开空调出风口，并查看已付定金的订单状态",
+            "source_event_ids": [
+              "e028",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "姑姑缺席后是否调整预订人数或最终实际到场人数",
+          "除200元定金外的实际消费金额与结算方式",
+          "是否还有其他家人档期变动或需要加位",
+          "除爷爷外是否还需接送其他长辈",
+          "聚餐结束后是否有其他后续安排"
+        ],
+        "conflicts": [
+          {
+            "description": "家庭统计与预订均按10位确认，但姑姑随后明确表示无法出席，实际到场人数可能少于预订人数，尚未见调整预订的事件",
+            "event_ids": [
+              "e020",
+              "e021",
+              "e026",
+              "e030"
+            ]
+          }
+        ]
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e003",
+      "e005",
+      "e006",
+      "e008",
+      "e009",
+      "e011",
+      "e012",
+      "e013",
+      "e015",
+      "e016",
+      "e017",
+      "e018",
+      "e019",
+      "e022"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c04-s04-9f591d4d",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 0.967 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c04-s04-9f591d4d",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月20日18:00京味家宴楼海淀店10人长辈家宴",
+          "category": "social_dining",
+          "purpose": "family_gathering",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e021",
+            "e023",
+            "e024",
+            "e025",
+            "e026"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e004",
+            "e007",
+            "e010",
+            "e014",
+            "e027",
+            "e028",
+            "e029"
+          ],
+          "contradicting_event_ids": [
+            "e030"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "母亲在家庭群确认12月20日共10位家人（含爷爷、奶奶、姑姑、姑父等长辈名单），要求订可坐十人的包间而非大堂",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "京味家宴楼海淀店10人独立包间（圆桌）预订成功，2026年12月20日18:00到店，预订号JW20261220-1017，最低消费1200元，需30分钟内支付200元定金",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "200元包间定金于2026-12-14 12:05:12通过储蓄卡快捷支付成功，关联预订号JW20261220-1017",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "本人在家庭群明确敲定20号18:00京味家宴楼海淀店10人包间、定金已付、最低消费1200元，并表示开车去接爷爷",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "日历已创建2026年12月20日18:00-20:30「家宴（10人包间）」日程，地点京味家宴楼海淀店，提前2小时提醒",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "门店预订部邮件确认包间已确认、200元定金已收到，10位圆桌18:00开席，加位需提前一日告知",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "姑姑明确回复20号已有老同学聚会安排、恐怕无法到场，让大家先吃不必等她，与已确认的10位名单相冲突",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "聚餐由本人在家庭群发起，动机是让久未出门的爷爷与家人热闹聚一聚，并先征询姑姑、姑父20号档期",
+              "source_event_ids": [
+                "e002",
+                "e004",
+                "e020"
+              ]
+            },
+            {
+              "fact": "选址经过海淀包间家宴搜索、两家包间最低消费/服务费比价与门店包间评价浏览后确定京味家宴楼海淀店（门槛较低、离西二旗近、有电梯方便老人）",
+              "source_event_ids": [
+                "e007",
+                "e010",
+                "e014",
+                "e021"
+              ]
+            },
+            {
+              "fact": "计划驾车前往门店，预计23分钟，打算12月20日17:20出发避开学院路施工路段，门店有地下车位",
+              "source_event_ids": [
+                "e024",
+                "e027"
+              ]
+            },
+            {
+              "fact": "围绕长辈体验做后勤准备：回看已付定金的包间订单状态，并设置17:15提前到店把爷爷座位挪到里侧避开空调出风口的提醒",
+              "source_event_ids": [
+                "e028",
+                "e029"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "姑姑缺席后是否调整预订人数、最终实到是否仍为10位或需要加位",
+            "是否会因长辈档期冲突而改期（当前无任何改期或取消事件）",
+            "除200元定金外的实际餐费金额、由谁承担及如何分摊",
+            "除爷爷外是否还需接送其他长辈",
+            "聚餐结束后是否有后续安排"
+          ],
+          "conflicts": [
+            {
+              "description": "家庭统计、包间预订与门店确认邮件均按10位（含姑姑、姑父）确认，但姑姑随后明确表示20号已有安排无法出席；窗口内未见调整人数或改期的事件，当前计划仍以已付200元定金的20日18:00包间方案为准",
+              "event_ids": [
+                "e020",
+                "e021",
+                "e026",
+                "e030"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e003",
+        "e005",
+        "e006",
+        "e008",
+        "e009",
+        "e011",
+        "e012",
+        "e013",
+        "e015",
+        "e016",
+        "e017",
+        "e018",
+        "e019",
+        "e022"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s04-9f591d4d"
+    },
+    "rationale": "单一意图成立且证据充分：母亲敲定10人名单(e020)、包间预订成功(e021)、200元定金支付成功且交易时间对齐(e023)、本人群内明确敲定时间地点(e024)、已创建家宴日程(e025)、门店确认邮件(e026)构成6条决定性证据，status=confirmed、purpose=family_gathering、confidence=high 均有直接证据支撑。模糊邀约(e002)、问档期(e004)、搜索/比价/评价浏览(e007/e010/e014)、路线查询(e027)、view_order(e028，按动作类型判弱)、座位后勤提醒(e029)共8条 related_interest，判定与规范一致。唯一修正：盲标把姑姑明确无法出席的 e030 标为 supporting，但当前意图是已付定金、仍照常推进的20日18:00十人包间方案，e030 与已确认的10位名单真正冲突且未引发取消或改期，按 D6/冲突口径应为 contradicting（盲标自身也在 conflicts 中记录了该冲突，标签与冲突记录自相矛盾）。该拒绝并非确立当前计划或使其取消的决定性证据，故不适用『对方明确拒绝=supporting』。噪声侧全部为孤立无承诺弱信号：望京双人下午茶待付款订单(e008)、朝阳区2人烤肉散座搜索(e016，异区域异人数，与10人海淀包间无业务矛盾)、洁牙评价(e011)、维生素搜索(e022)、图书馆路线(e017)、会员续费提醒(e006)、12月15-17日天气(e013，与20日无实体重叠)等，均不构成独立意图或证据簇，保持 unrelated。修正后 supporting 6 / related_interest 8 / contradicting 1 / unrelated 15，三类列表与 event_labels 完全镜像，计数如实。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 8,
+      "contradicting": 1,
+      "purposes": {
+        "family_gathering": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.947
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5988,
+      "completion_tokens": 5001,
+      "total_tokens": 10989,
+      "latency_s": 48.97,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7365,
+      "completion_tokens": 22980,
+      "total_tokens": 30345,
+      "latency_s": 203.1,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13201,
+      "completion_tokens": 18017,
+      "total_tokens": 31218,
+      "latency_s": 160.24,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11605,
+      "completion_tokens": 5297,
+      "total_tokens": 16902,
+      "latency_s": 59.01,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34472,
+      "completion_tokens": 7177,
+      "total_tokens": 41649,
+      "latency_s": 56.77,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 528.09
+}

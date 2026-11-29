@@ -1,0 +1,794 @@
+{
+  "sample_id": "c03-s05-c1bf684f",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件簇一致支持单一 shopping 意图：测评视频/长测评/社区帖（e002,e003,e006,e007）→ 搜索与商品详情（e008,e010,e018,e025）→ 收藏与回访（e013,e027）→ 跨平台比价、价格历史与规格比较（e014,e020,e030）→ 向小林征询（e015）→ 促销预告（e026）。全程无订单、支付、预订或对方确认，故 supporting 为空、status=considering 正确。修正两点：(1) purpose 由盲标的 household 回调为 unknown——商品标题「家用」、台面尺寸与「每天早上做两杯」只能证明使用场景在家庭厨房，无法区分个人自用与家庭共用/送礼，盲标自身也把该问题列入 unknown_information，按证据优先与规范第2条不得推定 purpose；(2) confidence_level 由 high 回调为 medium——全部证据均为浏览/收藏/比价/征询类弱证据，无任何决定性承诺事件，符合 D3 弱证据口径。保留盲标对 e001（空气炸锅搜索）与 e017（早餐机收藏，且与咖啡机同处「厨房小电」收藏夹并开启降价提醒）的 related_interest 判定：按口径C 同品类（厨房小电）+ 同购物域 + 同晚时间邻近的弱关联应标 related_interest，不因 origin=noise/hard_negative 而强行凑 unrelated；二者仅为弱兴趣，不足以另立意图（规范第13条）。e016 跑步机、e019 扫地机器人、e023 吸尘器、e009 母婴促销、e012 儿童安全座椅属异品类，e004 投影仪咨询、e005 天气、e011 健身、e021 园艺、e022 地铁新闻、e024 音乐、e028 阳台改造、e029 供暖试水日程与咖啡机选购无实体或场景关联，按口径B 保持 unrelated 并记入 unknown_information。最终 17 条 related_interest、13 条 unrelated，计数已如实写入 global_observations，三类事件列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15",
+        "hard-negative noise labeled non-unrelated (caliber D): ['e001', 'e017']"
+      ],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n008",
+        "generated:n011",
+        "generated:n009",
+        "generated:n013",
+        "generated:n010",
+        "generated:n005",
+        "generated:n006",
+        "generated:n007",
+        "generated:n001",
+        "generated:n014",
+        "generated:n002",
+        "generated:n012",
+        "generated:n003",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n008",
+        "generated:n009",
+        "generated:n006",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.896
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "选购家用咖啡机（1500-2500元，受厨房台面尺寸限制）",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e006",
+          "e007",
+          "e008",
+          "e010",
+          "e013",
+          "e014",
+          "e015",
+          "e017",
+          "e018",
+          "e020",
+          "e025",
+          "e026",
+          "e027",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在1500-2500元价位区间对半自动双锅炉款、研磨一体锥刀款、入门胶囊款三类家用咖啡机做跨平台比价与规格比较，尚未下单",
+            "source_event_ids": [
+              "e008",
+              "e014",
+              "e018",
+              "e030",
+              "e015"
+            ]
+          },
+          {
+            "fact": "厨房台面净宽40厘米是硬性尺寸约束：研磨一体机宽41厘米超出预留位置，半自动款宽38.5厘米、胶囊机宽13厘米",
+            "source_event_ids": [
+              "e030",
+              "e010",
+              "e018",
+              "e007"
+            ]
+          },
+          {
+            "fact": "用户已收藏研磨一体锥刀款（2480元）并开启降价提醒，当晚第3次回看该收藏，仍在犹豫",
+            "source_event_ids": [
+              "e013",
+              "e027"
+            ]
+          },
+          {
+            "fact": "用户关注12月12日厨房小电专场的跨店满2000减200优惠，比价页提示可叠加但当前未领取，也未见预约开抢提醒的记录",
+            "source_event_ids": [
+              "e026",
+              "e014"
+            ]
+          },
+          {
+            "fact": "半自动双锅炉款当前2180元高于近90天最低记录1980元，用户查看价格历史后仍未购买，存在等降价倾向",
+            "source_event_ids": [
+              "e020",
+              "e014",
+              "e027"
+            ]
+          },
+          {
+            "fact": "用户向联系人小林咨询研磨一体机每天早上做两杯的使用负担，并自述在1500到2500元之间一直没定",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "用户通过视频、长测评测与社区帖子研究萃取压力、胶囊耗材成本、磨盘残粉清理与台面占位等使用维护问题",
+            "source_event_ids": [
+              "e002",
+              "e003",
+              "e006",
+              "e007"
+            ]
+          },
+          {
+            "fact": "用户还查看了手动磨豆机（268元）作为咖啡器具的配套或替代选项",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "同一晚用户还搜索空气炸锅并把多功能早餐机收藏进同一个「厨房小电」收藏夹并开启降价提醒，属同品类厨房小电添置的弱关联兴趣",
+            "source_event_ids": [
+              "e001",
+              "e017",
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终是否购买、选择哪一款机型以及下单时间均无证据",
+          "是否已领取12月12日跨店满减券或预约开抢提醒未知",
+          "预算是否会从1500-2500元上调到收藏款的2480元未知",
+          "咖啡机是纯个人自用还是家庭共用未明确，仅能确认为家用厨房场景",
+          "是否已有磨豆设备、是否需一并购买手动磨豆机未知",
+          "同晚出现的投影仪咨询、跑步机浏览、扫地机器人/吸尘器比价评测、儿童安全座椅比较与母婴促销是否与本次厨房小电采购存在关联，缺乏实体或场景关联证据，按无关处理"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e005",
+      "e009",
+      "e011",
+      "e012",
+      "e016",
+      "e019",
+      "e021",
+      "e022",
+      "e023",
+      "e024",
+      "e028",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 13
+    }
+  },
+  "review": {
+    "sample_id": "c03-s05-c1bf684f",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 0.933 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c03-s05-c1bf684f",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "家用咖啡机选购比较（1500-2500元，受厨房台面尺寸限制）",
+          "category": "shopping",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e006",
+            "e007",
+            "e008",
+            "e010",
+            "e013",
+            "e014",
+            "e015",
+            "e017",
+            "e018",
+            "e020",
+            "e025",
+            "e026",
+            "e027",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "用户在1500-2500元区间对半自动双锅炉款、研磨一体锥刀款、入门胶囊款三类咖啡机做跨平台比价与规格比较，最低报价2180元，窗口内无任何下单或支付动作",
+              "source_event_ids": [
+                "e008",
+                "e014",
+                "e018",
+                "e030",
+                "e015"
+              ]
+            },
+            {
+              "fact": "厨房台面净宽40厘米构成尺寸约束：研磨一体机宽41厘米超出预留位置，半自动款38.5厘米、胶囊机13厘米",
+              "source_event_ids": [
+                "e030",
+                "e010",
+                "e018",
+                "e007"
+              ]
+            },
+            {
+              "fact": "已收藏研磨一体锥刀款（2480元）并开启降价提醒，当晚第3次回看该收藏，价格与收藏时相同",
+              "source_event_ids": [
+                "e013",
+                "e027"
+              ]
+            },
+            {
+              "fact": "关注12月12日厨房小电专场跨店满2000减200，比价页提示可叠加但当前未领取，也未见预约开抢提醒的记录",
+              "source_event_ids": [
+                "e026",
+                "e014"
+              ]
+            },
+            {
+              "fact": "半自动双锅炉款当前2180元高于近90天最低记录1980元，用户查看价格历史后仍未购买",
+              "source_event_ids": [
+                "e020",
+                "e014"
+              ]
+            },
+            {
+              "fact": "向联系人小林咨询研磨一体机每天早上做两杯的使用负担，并自述在1500到2500元之间一直没定，对方无回复证据",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "通过测评视频、长测评与社区帖子研究萃取压力、胶囊耗材成本、磨盘残粉清理与台面占位等使用维护问题",
+              "source_event_ids": [
+                "e002",
+                "e003",
+                "e006",
+                "e007"
+              ]
+            },
+            {
+              "fact": "查看手动磨豆机（268元）作为咖啡器具的配套或替代选项，未收藏未下单",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "同晚在同一「厨房小电」收藏夹收藏多功能早餐机并开启降价提醒，另搜索空气炸锅，属同品类厨房小电的弱关联兴趣，与咖啡机决策无直接承诺联系",
+              "source_event_ids": [
+                "e001",
+                "e017",
+                "e013"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "购买用途是个人自用、家庭共用还是送礼，无直接证据（商品标题中的「家用」仅为品类描述）",
+            "是否最终下单、下单时间与最终选定型号",
+            "预算上限是否会从1500-2500元上调至收藏款2480元",
+            "是否已领取12月12日跨店满减券或预约开抢提醒",
+            "是否因40厘米台面限制而放弃研磨一体机",
+            "是否已有磨豆设备、是否需一并购买手动磨豆机",
+            "空气炸锅搜索与早餐机收藏是否属于同一次厨房小电添置计划，缺乏进一步关联证据",
+            "同晚的投影仪咨询、跑步机浏览、扫地机器人/吸尘器比价评测、儿童安全座椅比较与母婴促销是否与本次采购相关，缺乏实体或场景关联，按无关处理"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e004",
+        "e005",
+        "e009",
+        "e011",
+        "e012",
+        "e016",
+        "e019",
+        "e021",
+        "e022",
+        "e023",
+        "e024",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c03-s05-c1bf684f"
+    },
+    "rationale": "事件簇一致支持单一 shopping 意图：测评视频/长测评/社区帖（e002,e003,e006,e007）→ 搜索与商品详情（e008,e010,e018,e025）→ 收藏与回访（e013,e027）→ 跨平台比价、价格历史与规格比较（e014,e020,e030）→ 向小林征询（e015）→ 促销预告（e026）。全程无订单、支付、预订或对方确认，故 supporting 为空、status=considering 正确。修正两点：(1) purpose 由盲标的 household 回调为 unknown——商品标题「家用」、台面尺寸与「每天早上做两杯」只能证明使用场景在家庭厨房，无法区分个人自用与家庭共用/送礼，盲标自身也把该问题列入 unknown_information，按证据优先与规范第2条不得推定 purpose；(2) confidence_level 由 high 回调为 medium——全部证据均为浏览/收藏/比价/征询类弱证据，无任何决定性承诺事件，符合 D3 弱证据口径。保留盲标对 e001（空气炸锅搜索）与 e017（早餐机收藏，且与咖啡机同处「厨房小电」收藏夹并开启降价提醒）的 related_interest 判定：按口径C 同品类（厨房小电）+ 同购物域 + 同晚时间邻近的弱关联应标 related_interest，不因 origin=noise/hard_negative 而强行凑 unrelated；二者仅为弱兴趣，不足以另立意图（规范第13条）。e016 跑步机、e019 扫地机器人、e023 吸尘器、e009 母婴促销、e012 儿童安全座椅属异品类，e004 投影仪咨询、e005 天气、e011 健身、e021 园艺、e022 地铁新闻、e024 音乐、e028 阳台改造、e029 供暖试水日程与咖啡机选购无实体或场景关联，按口径B 保持 unrelated 并记入 unknown_information。最终 17 条 related_interest、13 条 unrelated，计数已如实写入 global_observations，三类事件列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15",
+      "hard-negative noise labeled non-unrelated (caliber D): ['e001', 'e017']"
+    ],
+    "stats": {
+      "intents": 1,
+      "unrelated": 13,
+      "supporting": 0,
+      "related_interest": 17,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.896
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 0.933,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2668,
+      "completion_tokens": 1370,
+      "total_tokens": 4038,
+      "latency_s": 15.11,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3084,
+      "completion_tokens": 10366,
+      "total_tokens": 13450,
+      "latency_s": 101.34,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6546,
+      "completion_tokens": 9398,
+      "total_tokens": 15944,
+      "latency_s": 95.73,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0,
+      "latency_s": 0,
+      "models": []
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 15185,
+      "completion_tokens": 4894,
+      "total_tokens": 20079,
+      "latency_s": 50.77,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 262.96
+}

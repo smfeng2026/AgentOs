@@ -1,0 +1,864 @@
+{
+  "sample_id": "c04-s06-7648b6be",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主线证据完全支持单一意图：e016/e017（群内双向敲定取消）、e019/e020（餐厅端取消+取消确认）、e023（200元定金退款到账）、e024（日程置为已取消）、e025（本人转达取消结果）为 supporting；e003/e004/e013 的 view_order/view_transaction/view_schedule 及 e008/e010/e012/e014 的协调、浏览、路线、预警按动作类型判 related_interest（历史与弱证据）；e028「门店照常营业、包间还留着」为真实冲突信息，判 contradicting，取消状态不变，status=cancelled、purpose=socializing、confidence=high。盲标新增的 i002/i003/i004 均建立在 origin=noise 事件上（e001+e021+e011 羽毛球场地取消退费、e029 烤肉订座取消、e006 车辆保养改期），与簋街同学聚餐无实体关联，按口径 D/13 难负例与背景噪声不得升格为独立意图，已全部判回 unrelated，intent_count 回调为 1、unrelated_event_count=15。但样本存在无法通过改标修复的生成缺陷：(1) 噪声侧 e001（取消确认含退款金额/渠道）+e021（退款到账含关联支付单）+e011（本人组织拼场AA计费）构成完整「承诺—取消—退款」独立证据簇，e029 为带订单号/取消理由/退款规则的完整 cancel_reservation，e006 为带门店建议与参与人通知的强承诺日程更新，已超出难负例边界，任何按语义标注者都会另立意图；(2) 时间物理不可能：e001 事件时间18:31:27 早于 notice_time 20:12，e009 事件时间19:19:48 早于 message_time 20:40，且 e001 承诺2小时内到账与 e021 的4分钟到账互相矛盾；(3) 主线退款口径冲突：e020 写明1～3个工作日到账，e023 却在45分钟后到账。故判定 regenerate：需重做噪声（羽毛球线只保留一条孤立弱信号并删除取消确认或退款其一、去掉组织性群消息；e029 改为 browse_menu/view_order；e006 降级为 view_schedule 并去掉门店确认与通知要素）、按内容业务时间回填 timestamp 并校验单调性、统一 e020/e023 的到账时效文本。此处给出的 gold_label 为按统一规范修正后的单意图参考版本，主线事件本身可保留复用。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n008",
+        "generated:n001",
+        "generated:n006",
+        "generated:n010",
+        "generated:n013",
+        "generated:n012",
+        "generated:n011",
+        "generated:n002",
+        "generated:n004",
+        "generated:n009",
+        "generated:n015",
+        "generated:n014",
+        "generated:n003",
+        "generated:n007",
+        "generated:n005"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n001",
+        "generated:n006",
+        "generated:n012",
+        "generated:n011",
+        "generated:n002",
+        "generated:n009",
+        "generated:n003",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 1.006
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "单一意图成立且符合 D6 口径：意图框架为「被取消的同学聚餐计划」，群内双向敲定取消（e011 提出+e013 明确同意）、餐厅端取消申请 e017、取消成功通知 e019、200元退款到账 e020、日程置为已取消 e024、本人向王越转达结果 e025 共7条决定性证据判 supporting，status=cancelled、confidence=high、purpose=socializing 均由事件内容直接支持。原订座 view_order e001、原定金流水 e002、原日程 view_schedule e003 按动作类型与历史证据判 related_interest；群内时间协调 e004、菜单浏览 e007、前往簋街路线 e009、当晚东城区大风预警 e010 为弱旁证 related_interest。唯一 contradicting 为门店客服 e029「照常营业、包间保留」的真实冲突信息，取消/退款操作本身未被误标为反向证据。噪声均为孤立弱信号或异地区/异品类难负例（羽毛球馆浏览、异地寒潮、东坝烤肉、望京轻食自取单、话费流水、车辆保养等），无独立承诺证据簇，不升格意图，保持 unrelated 共15条。仅修正 unknown_information：删去「定金是否全额无损退回」这一已被 e020（200.00元全额到账）回答的问题，并补入其他同学是否均已获知取消、取消起因细节等真正未知项；其余标签与镜像关系、计数均已核对一致。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n008",
+        "generated:n012",
+        "generated:n006",
+        "generated:n014",
+        "generated:n005",
+        "generated:n002",
+        "generated:n009",
+        "generated:n001",
+        "generated:n013",
+        "generated:n007",
+        "generated:n004",
+        "generated:n015",
+        "generated:n003",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n006",
+        "generated:n005",
+        "generated:n002",
+        "generated:n009",
+        "generated:n001",
+        "generated:n007",
+        "generated:n004",
+        "generated:n003",
+        "generated:n010"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.845
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "取消12月20日簋街老铜锅四人包间的高中同学聚餐",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e011",
+          "e013",
+          "e017",
+          "e019",
+          "e020",
+          "e024",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e004",
+          "e007",
+          "e009",
+          "e010"
+        ],
+        "contradicting_event_ids": [
+          "e029"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "李哲因临时被派外地出差在高中同学群提出取消12月20日晚的聚餐",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "张倩明确同意取消，并称王越当晚值班无法参加，建议退掉包间和定金",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "本人于12月19日21:40对订单TG2026121700731提交取消申请，取消理由为同行人数临时有变",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "门店发出订座取消成功通知，四人包间已释放，200元定金原路退回",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "200元退款已于12月19日22:18退回原储蓄卡，退款到账",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "日历中12月20日18:30簋街老铜锅四人包间日程状态由正常改为已取消，并关闭提前2小时提醒",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "本人已单聊告知王越聚餐取消、包间已退、定金已退回卡里",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "门店客服在23:19仍称明晚照常营业、四人包间继续保留，与已取消并退款的状态相冲突且本人未回复",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该聚餐原为12月20日18:30在东城区簋街老铜锅涮肉簋街店的四人包间聚会，参与者为本人及李哲、张倩、王越等高中同学",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e011",
+              "e013"
+            ]
+          },
+          {
+            "fact": "200元订座定金已于12月17日21:06通过储蓄卡快捷支付成功，包间最低消费680元",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e007"
+            ]
+          },
+          {
+            "fact": "取消前群里曾因王越可能晚到20分钟而商量是否把包间时间往后挪",
+            "source_event_ids": [
+              "e004"
+            ]
+          },
+          {
+            "fact": "取消前本人已规划12月20日17:40从望京西园乘地铁加步行前往餐厅，并查看当晚东城区大风降温预警",
+            "source_event_ids": [
+              "e009",
+              "e010"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "门店客服称包间仍保留，是否意味着取消未真正生效或后续仍可能产生费用",
+          "同学们是否会另约时间或改去其他餐厅，尚无新的约定证据",
+          "200元定金是否全额无损退回、是否存在最低消费相关扣费"
+        ],
+        "conflicts": [
+          {
+            "description": "门店客服称四人包间仍为本人保留、明晚照常营业，与已提交的取消申请、取消成功通知及退款到账记录相矛盾",
+            "event_ids": [
+              "e029",
+              "e017",
+              "e019",
+              "e020"
+            ]
+          }
+        ]
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e005",
+      "e006",
+      "e008",
+      "e012",
+      "e014",
+      "e015",
+      "e016",
+      "e018",
+      "e021",
+      "e022",
+      "e023",
+      "e026",
+      "e027",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c04-s06-7648b6be",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c04-s06-7648b6be",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "取消12月20日簋街老铜锅四人包间的高中同学聚餐",
+          "category": "social_dining",
+          "purpose": "socializing",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e011",
+            "e013",
+            "e017",
+            "e019",
+            "e020",
+            "e024",
+            "e025"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e004",
+            "e007",
+            "e009",
+            "e010"
+          ],
+          "contradicting_event_ids": [
+            "e029"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "李哲因临时被派外地出差，在高中同学群提出取消12月20日晚的聚餐",
+              "source_event_ids": [
+                "e011"
+              ]
+            },
+            {
+              "fact": "张倩明确同意取消，并称王越当晚值班无法参加，建议退掉包间和定金",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "本人于12月19日21:40对订单TG2026121700731提交取消申请，取消理由为同行人数临时有变",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "门店发出订座取消成功通知，四人包间已释放，200元定金原路退回预计30分钟内到账",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "200.00元退款已于12月19日22:18退回原储蓄卡，退款状态为到账，关联原支付单PAY20261217009842",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "日历中12月20日18:30簋街老铜锅四人包间日程状态由正常改为已取消，并关闭提前2小时提醒",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "本人已单聊告知王越聚餐取消、包间已退、200元定金已退回卡里",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "门店客服在23:19仍称明晚照常营业、四人包间继续保留，与已取消并退款到账的状态相冲突，本人未回复",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该聚餐原为12月20日18:30在东城区簋街老铜锅涮肉簋街店的四人包间聚会，参与者为本人及李哲、张倩、王越等高中同学",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e011",
+                "e013"
+              ]
+            },
+            {
+              "fact": "200元订座定金已于12月17日21:06通过储蓄卡快捷支付成功，四人包间最低消费680元、定金可抵当日消费",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e007"
+              ]
+            },
+            {
+              "fact": "取消前群里曾因王越可能晚到20分钟而商量是否把包间时间往后挪，属未敲定的协调讨论",
+              "source_event_ids": [
+                "e004"
+              ]
+            },
+            {
+              "fact": "取消前本人已规划12月20日17:40从望京西园乘地铁加步行前往餐厅，并查看当晚东城区大风降温预警作为出行旁证",
+              "source_event_ids": [
+                "e009",
+                "e010"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "门店客服称包间仍保留、明晚照常营业，取消是否在门店端真正生效、后续是否还会产生费用尚未澄清",
+            "同学们是否会另约日期或改去其他餐厅，窗口内没有新的约定证据",
+            "除王越外的其他同学是否都已收到取消通知",
+            "取消的具体起因除李哲出差外，其他人各自的行程变动细节不明"
+          ],
+          "conflicts": [
+            {
+              "description": "门店客服称四人包间仍为本人保留、明晚照常营业，与取消申请、取消成功通知及退款到账记录相矛盾；取消与退款证据链完整，状态仍判 cancelled",
+              "event_ids": [
+                "e029",
+                "e017",
+                "e019",
+                "e020"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e005",
+        "e006",
+        "e008",
+        "e012",
+        "e014",
+        "e015",
+        "e016",
+        "e018",
+        "e021",
+        "e022",
+        "e023",
+        "e026",
+        "e027",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s06-7648b6be"
+    },
+    "rationale": "单一意图成立且符合 D6 口径：意图框架为「被取消的同学聚餐计划」，群内双向敲定取消（e011 提出+e013 明确同意）、餐厅端取消申请 e017、取消成功通知 e019、200元退款到账 e020、日程置为已取消 e024、本人向王越转达结果 e025 共7条决定性证据判 supporting，status=cancelled、confidence=high、purpose=socializing 均由事件内容直接支持。原订座 view_order e001、原定金流水 e002、原日程 view_schedule e003 按动作类型与历史证据判 related_interest；群内时间协调 e004、菜单浏览 e007、前往簋街路线 e009、当晚东城区大风预警 e010 为弱旁证 related_interest。唯一 contradicting 为门店客服 e029「照常营业、包间保留」的真实冲突信息，取消/退款操作本身未被误标为反向证据。噪声均为孤立弱信号或异地区/异品类难负例（羽毛球馆浏览、异地寒潮、东坝烤肉、望京轻食自取单、话费流水、车辆保养等），无独立承诺证据簇，不升格意图，保持 unrelated 共15条。仅修正 unknown_information：删去「定金是否全额无损退回」这一已被 e020（200.00元全额到账）回答的问题，并补入其他同学是否均已获知取消、取消起因细节等真正未知项；其余标签与镜像关系、计数均已核对一致。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 7,
+      "related_interest": 7,
+      "contradicting": 1,
+      "purposes": {
+        "socializing": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.845
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5993,
+      "completion_tokens": 4674,
+      "total_tokens": 10667,
+      "latency_s": 50.25,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7354,
+      "completion_tokens": 25518,
+      "total_tokens": 32872,
+      "latency_s": 234.25,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13723,
+      "completion_tokens": 18007,
+      "total_tokens": 31730,
+      "latency_s": 172.24,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10958,
+      "completion_tokens": 6022,
+      "total_tokens": 16980,
+      "latency_s": 66.38,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34708,
+      "completion_tokens": 7805,
+      "total_tokens": 42513,
+      "latency_s": 68.05,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 591.17
+}

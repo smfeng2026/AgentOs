@@ -1,0 +1,75 @@
+{
+  "title": "阳台旧洗衣机故障后下单洗烘一体机并预约送装回收",
+  "scenario_category": "shopping",
+  "subscenario": "家电购买",
+  "template_id": "C03-S02",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "10kg 洗烘一体机 XQG100-HB12（噪声声压字段 noise_level_db 52）",
+      "备选 9kg 洗烘一体机 XQG90-HB09",
+      "家中旧滚筒洗衣机（报 E21 排水故障）"
+    ],
+    "people": [
+      "配偶（备注：家里那位）"
+    ],
+    "dates": [
+      "12月19日",
+      "12月20日"
+    ],
+    "other": [
+      "订单号 SN20261216009137",
+      "收货地址：北京朝阳区自家住址（非公司、非驿站）",
+      "阳台洗衣区预留宽度 630mm、深度 600mm",
+      "配送时段：12月19日 09:00-12:00",
+      "上门安装＋旧机回收受理单号 HS20261216004",
+      "背景噪声品类（与本意图无交集，仅浏览/搜索/收藏级）：桌面加湿器、电动升降桌、空调清洗服务、快递寄件取件、物业公共管道报修页面"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "家用洗烘一体机换新",
+      "category": "shopping",
+      "purpose": "household",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 创建洗烘一体机订单（含自家收货地址、订单号 SN20261216009137、待支付）",
+        "payment_app 对同一订单号支付成功回执（时间晚于创建订单）",
+        "delivery_app 预约 12月19日 09:00-12:00 送货时段成功",
+        "home_service_app 提交 12月20日上门安装并回收旧洗衣机，服务方回执已受理",
+        "calendar_app 创建 12月19日在家等收货的日程"
+      ],
+      "optional_evidence": [
+        "shopping_app 搜索大容量洗烘一体机与静音相关条件",
+        "shopping_app 查看两款机型详情（含阳台预留尺寸与 noise_level_db 参数）",
+        "price_compare_app 比较两款机型近30日价格与到手价",
+        "review_app 浏览洗烘一体机长测与烘干效果评测内容",
+        "im_app 与配偶沟通旧机 E21 故障、量得的阳台 630mm 宽度并发送候选链接",
+        "im_app 收到配偶「同意换掉」的家庭内部协同回复（非强承诺）",
+        "shopping_app 收藏备选机型",
+        "shopping_app 查看已支付订单状态（view_order，按弱证据处理）"
+      ],
+      "unknown_information": [
+        "旧机回收折抵金额最终核算结果",
+        "是否还需另购底座或加长进水管",
+        "实际签收与安装完成时间",
+        "是否购买了延保服务"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 10,
+    "contradicting": 0
+  },
+  "time_profile": "18:45-21:30 为纯弱证据段：shopping_app 搜索与两款机型详情、price_compare_app 比价、review_app 测评浏览、收藏备选机型，im_app 与配偶沟通旧机 E21 排水故障与阳台 630mm 预留宽度并收到「同意换掉」的协同回复；22:20 shopping_app create_order 生成待支付订单 SN20261216009137，22:26 payment_app 同一订单号支付成功，22:41 delivery_app 预约 12月19日上午送货成功，23:05 home_service_app 12月20日上门安装＋旧机回收受理，23:30 calendar_app 建立 12月19日收货日程；00:20 的 shopping_app view_order 仅复查已支付/待出库状态，按弱证据计。创建→支付→查看时序严格递增，窗口内不再出现早于创建时间的订单查看事件。",
+  "variant_note": "与同模板其他样本的差异：(1) 修复原样本 critical 时序缺陷——删除早于创建时间的 view_order，改为「22:20 create_order 待支付 → 22:26 pay 成功 → 00:20 view_order 已支付/待出库」单向递增，订单号统一为 SN20261216009137，全窗口仅一次创建与一次支付；(2) 噪声池全部降级为背景弱信号，加湿器、电动升降桌、空调清洗、寄件取件、物业公共管道报修一律只用 search / view_detail / browse_content / collect，不再出现 create_order、book_delivery_slot、book_service 等承诺级动作，避免诱发臆造意图，且这些噪声的品类与服务地址与本意图收货住址无交集，升降桌仅保留单条浏览不构成证据簇；(3) 商品详情中的噪声字段由 noise_label 改名为自然业务字段 noise_level_db（52dB），消除标签泄露；(4) App 组合为 shopping_app + price_compare_app + review_app + im_app + payment_app + delivery_app + home_service_app + calendar_app 八类融合，其中 review_app 在本样本承担测评参考角色而非下单角色，im_app 仅承担家庭内部协同（配偶「同意换掉」不计强承诺）；(5) household 目的由阳台预留尺寸测量沟通、旧机故障描述、自家住址收货与旧机上门回收共同直接支撑，已支付未签收故 status=confirmed，维持单意图结构，无 contradicting 事件。",
+  "scenario_id": "c03-s02-6dd6198c"
+}

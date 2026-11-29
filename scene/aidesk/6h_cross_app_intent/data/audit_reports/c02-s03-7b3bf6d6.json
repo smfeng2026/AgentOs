@@ -1,0 +1,987 @@
+{
+  "sample_id": "c02-s03-7b3bf6d6",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 证据充分：站内进入面试环节通知(e018)、HR定向视频面试邀约邮件(e019)、本人回复敲定(e022)、日历创建面试日程(e023)、会议应用面试会议预约(e025)、内推人明确确认(e029)均为决定性证据，purpose=interview 有直接证据支撑，status=confirmed 符合口径E（强承诺已成立、面试尚未发生），confidence=high；搜索/浏览/收藏/文档整理/征询消息/查看联系人/路线查询/查看日程共9条按动作类型正确降级为 related_interest，无取消或改期证据，contradicting=0。盲标新增的 i002（羽毛球）、i003（家庭视频通话）、i005（垃圾分类提醒）分别建立在 hard_negative=true 的噪声事件 e005/e012、e020、e024 之上，按规范第13条难负例不得升格为独立意图，且与面试意图无任何语义关联，故全部回退为 unrelated 并删除相应意图与事实；i004（38.5元外卖）为单次孤立背景消费，无独立证据簇且与任何当前意图无关，同样回退为 unrelated。e009（12月12日北京天气）与面试无实体/地点关联，盲标以「可能为周末活动参考」推测挂靠属歧义噪声，按口径B保持 unrelated 并将歧义写入 unknown_information。e025 与 e019 会议号重复属生成侧业务逻辑瑕疵，但不影响其作为面试会议预约的承诺性语义，仍标 supporting，无需重生成；surface_match 元数据错配不影响证据判定。修正后 6 supporting + 9 related_interest + 15 unrelated = 30，与 event_labels 完全镜像，intent_count=1、unrelated_event_count=15。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n006",
+        "generated:n012",
+        "generated:n015",
+        "generated:n013",
+        "generated:n004",
+        "generated:n009",
+        "generated:n014",
+        "generated:n011",
+        "generated:n003",
+        "generated:n010",
+        "generated:n005",
+        "generated:n002",
+        "generated:n008",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n006",
+        "generated:n012",
+        "generated:n004",
+        "generated:n011",
+        "generated:n010",
+        "generated:n008",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.974
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "应聘星澜科技高级后端工程师并参加12月15日线上视频面试",
+        "category": "work",
+        "purpose": "interview",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e018",
+          "e019",
+          "e022",
+          "e023",
+          "e025",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e006",
+          "e008",
+          "e010",
+          "e011",
+          "e013",
+          "e015",
+          "e016"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "星澜科技招聘组通知简历已通过筛选，进入面试环节",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "面试安排为2026年12月15日15:00-16:00线上视频面试，面试官为张总监，HR李婷发出会议链接与入会号",
+            "source_event_ids": [
+              "e019",
+              "e029"
+            ]
+          },
+          {
+            "fact": "用户回复邮件明确确认该时段可参加线上视频面试，并再次附上个人简历文档_2026版",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "用户已创建12月15日15:00-16:00的面试日程（含线上会议链接、提前30分钟提醒、12月14日晚复查作品集与网络环境的备注）",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "用户已在会议应用建立同主题会议（会议号8241703，12月15日15:00，60分钟），添加李婷、张总监并完成摄像头与麦克风测试",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户在北京寻找高级后端工程师岗位（期望30-50K、5-8年经验），重点关注星澜科技望京办公区职位并收藏该岗位",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e006"
+            ]
+          },
+          {
+            "fact": "用户通过前同事、星澜科技内推联系人陈昊了解面试轮次与形式，陈昊随后向李婷核实并反馈",
+            "source_event_ids": [
+              "e011",
+              "e013",
+              "e029"
+            ]
+          },
+          {
+            "fact": "用户在面试前查看简历并修改作品集（分布式缓存、消息队列章节与架构图），做技术面试材料准备",
+            "source_event_ids": [
+              "e008",
+              "e010",
+              "e022"
+            ]
+          },
+          {
+            "fact": "用户查看12月15日下午时段空闲情况，并查询中关村至望京办公区的公共交通路线，用于评估该岗位相关的时间与通勤",
+            "source_event_ids": [
+              "e015",
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "面试之后是否还有现场面试或其他轮次未知",
+          "最终录用结果与薪资（岗位薪资显示面议）未知",
+          "查询望京办公区通勤路线的具体用途（本次为线上面试）无法确认",
+          "是否已正式投递其他公司岗位未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "周六下午与朋友（六人）打羽毛球，场地已由周颖预订",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e005"
+        ],
+        "related_interest_event_ids": [
+          "e009",
+          "e012"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "周颖明确告知场地已订好：周六下午15:00-17:00两片羽毛球场地，馆方要求自带球拍",
+            "source_event_ids": [
+              "e005"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次羽毛球活动约六人参加（含老王），场地数量由用户与周颖商量后确定为两片",
+            "source_event_ids": [
+              "e012",
+              "e005"
+            ]
+          },
+          {
+            "fact": "用户查询12月12日（周六）北京天气，可能为当天周末活动出行做参考",
+            "source_event_ids": [
+              "e009",
+              "e005"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "羽毛球馆名称与具体位置未知",
+          "场地费用及分摊方式未知",
+          "天气查询是否专门针对此次周六活动无法确认",
+          "其余参与者是否逐一确认到场未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月13日20:00与爸爸、姑姑进行家庭视频通话",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e020"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "用户已创建12月13日20:00、时长40分钟的「周末家庭视频通话」会议，参与者添加爸爸、姑姑，扬声器与摄像头已测试",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "家人是否已接受邀请或确认参加未知",
+          "通话是否有特定家庭议题未知",
+          "同日（12月13日）上午已有的汽车保养安排与本次通话是否相关无法确定"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "订购午餐外卖（砂锅粥）配送至中关村住所",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e017"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "11:32在「巷口砂锅粥」下单皮蛋瘦肉粥1份、油条2根，金额38.5元，已支付，配送至海淀区中关村住所，预计30分钟内送达",
+            "source_event_ids": [
+              "e017"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该订单为临近午餐时间的本人用餐订购，配送地址为其住所",
+            "source_event_ids": [
+              "e017"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否独自用餐或与他人共同用餐未知",
+          "餐品是否已送达签收未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "12月12日晚小区北门回收点垃圾分类投放安排",
+        "category": "family",
+        "purpose": "unknown",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e024"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "用户已创建12月12日20:00-20:15「垃圾分类投放提醒」日程，地点小区北门回收点，提前10分钟提醒，备注可回收与厨余分开装袋、纸箱压平",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "是否为周期性家庭例行事务未知",
+          "是否实际执行投放未知"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e007",
+      "e014",
+      "e021",
+      "e026",
+      "e027",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 9
+    }
+  },
+  "review": {
+    "sample_id": "c02-s03-7b3bf6d6",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e012",
+          "e020",
+          "e024"
+        ],
+        "description": "盲标把 4 条 hard_negative=true 的噪声事件升格为三个独立意图：i002（e012 发起邀约 + e005 对方确认场地已订）、i003（e020 家庭视频通话会议预约）、i005（e024 垃圾分类投放日程）。口径 D 明确规定难负例不得升格为意图；这些事件与场景唯一意图 i001（星澜科技视频面试）在任何语义上都无关，应保持 relation=unrelated、intent_ids=[]。结果导致 intent_count 由 1 膨胀到 5、unrelated_event_count 由 15 降到 9，global_observations 虽与自身输出自洽，但整体口径与场景规格严重不符。",
+        "suggested_action": "裁决器将 e005/e012/e020/e024 回退为 unrelated（intent_ids 置空），删除 i002/i003/i005 及其 facts，并同步修正 global_observations 计数；不要因盲标扩意图而丢弃样本，i001 部分可保留。"
+      },
+      {
+        "issue_type": "speculative_evidence_linkage",
+        "severity": "medium",
+        "event_ids": [
+          "e009",
+          "e005"
+        ],
+        "description": "盲标把背景噪声 e009（查询 12月12日北京天气）挂到自建的羽毛球意图 i002 上，inferred_fact 用「可能为当天周末活动出行做参考」进行推测，且羽毛球为室内场馆，天气与该活动无直接证据关联；同一推测又被写入 unknown_information，属于用猜测填补证据。该事件与 i001（12月15日线上面试）也无关。",
+        "suggested_action": "e009 改判 unrelated、intent_ids 置空，删除相关推测性 inferred_fact；如确需保留天气关联，必须有直接事件证据而非日期巧合。"
+      },
+      {
+        "issue_type": "noise_single_event_promoted_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e017"
+        ],
+        "description": "盲标把非难负例背景噪声 e017（38.5 元砂锅粥外卖已支付）单事件升格为独立意图 i004，并给出 category=social_dining、purpose=unknown、confidence=high。该订单与 i001 无任何关联，属一次性生活背景消费；场景为单意图设计，将其立为意图会造成意图粒度与噪声口径不一致（同时 social_dining 分类与「本人住所午餐」证据不匹配）。",
+        "suggested_action": "裁决器统一噪声口径：与当前意图无关的一次性背景消费保持 unrelated；若确要保留为独立意图，需修正 category 为个人餐饮而非 social_dining，并在样本层面显式声明多意图策略。"
+      },
+      {
+        "issue_type": "noise_design_too_strong",
+        "severity": "medium",
+        "event_ids": [
+          "e005",
+          "e012",
+          "e020",
+          "e024"
+        ],
+        "description": "生成器注入的难负例本身携带完整承诺簇：e012 发起邀约 + e005「场地订好了，周六下午三点到五点两片场」构成对方明确确认；e020 为已建立、已加参会人、已测设备的会议预约；e024 为已创建带地点与提醒的日程。按统一口径这些内容若属相关事件即为 supporting 级证据，作为 hard_negative 极易诱导标注者立意图（本样本盲标即如此）。这是噪声设计缺陷，而非仅标注失误。",
+        "suggested_action": "重生成这几条难负例，弱化为搜索/浏览/收藏/未确认的模糊邀约等弱信号，或去掉明确确认与已创建预约措辞；保持与目标意图同域但无独立承诺簇。"
+      },
+      {
+        "issue_type": "unnatural_business_logic",
+        "severity": "low",
+        "event_ids": [
+          "e019",
+          "e025"
+        ],
+        "description": "HR 邮件已下发会议链接 j/8241703（e019），随后用户在会议应用「新建」会议却得到完全相同的会议号 8241703（e025）。真实会议应用中新建会议会生成新会议号，复用 HR 已有会议号不符合业务逻辑，属模板要求的「会议应用承诺性角色」被硬凑的痕迹。",
+        "suggested_action": "将 e025 改为「加入/保存该面试会议并测试设备、设置提醒」或使用不同会议号的自建备用会议，避免与 HR 会议号原样重复；标签仍可保持 supporting。"
+      },
+      {
+        "issue_type": "metadata_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e004",
+          "e005",
+          "e012",
+          "e014",
+          "e020",
+          "e024",
+          "e028",
+          "e030"
+        ],
+        "description": "噪声事件的 surface_match_generator_event_id 填写的是 e0xx 事件号而非 g0xx 生成器事件号，且多处与 surface_match_event_id 不一致：e004（e008 vs e015）、e005（e015 vs e029）、e012（e006 vs e011）、e020（e014 vs e025）、e024（e013 vs e023）、e028（e011 vs e019）、e030（e009 vs e016）。虽不影响盲标语义判断，但会污染难负例的表面匹配溯源与后续自动校验。",
+        "suggested_action": "修正字段映射，使 surface_match_generator_event_id 指向真实 g0xx，且与 surface_match_event_id 指向同一目标事件。"
+      }
+    ],
+    "summary": "核心意图 i001 质量良好：15 条相关事件的 supporting/related_interest 划分与盲标完全一致，弱证据（search/view_job_detail/favorite/view_document/edit/send_message/view_contact/search_route/view_schedule）均正确降级，6 条强证据（站内进展通知、HR 定向邀约邮件、本人回复敲定、日历创建、会议预约、内推人明确确认）确为决定性证据；purpose=interview 有直接证据、status=confirmed 符合口径 E、无答案泄露、时间线可行、contradicting=0 与场景一致。主要问题在噪声侧：盲标违反口径 D，将 4 条 hard_negative 与 2 条背景噪声升格为 4 个额外意图（i002–i005），并对天气事件做推测性挂靠，导致意图数与 unrelated 计数严重偏离；生成器的难负例携带完整确认/预约承诺簇是诱因，另有会议号重复的业务逻辑瑕疵与 surface_match 元数据错配。建议裁决器回退噪声升格意图、保留 i001，并重生成过强难负例后再入库。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s03-7b3bf6d6",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "应聘星澜科技高级后端工程师并参加12月15日线上视频面试",
+          "category": "work",
+          "purpose": "interview",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e018",
+            "e019",
+            "e022",
+            "e023",
+            "e025",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e006",
+            "e008",
+            "e010",
+            "e011",
+            "e013",
+            "e015",
+            "e016"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "星澜科技招聘组站内通知简历已通过筛选、进入面试环节，并提示留意邮箱时间安排",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "HR李婷邮件邀约2026年12月15日15:00-16:00线上视频面试，面试官为张总监，附会议链接与入会号",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "本人回复同一邮件会话明确确认12月15日15:00-16:00可参加线上视频面试，并附上个人简历文档_2026版",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "日历已创建12月15日15:00-16:00「星澜科技 高级后端工程师 视频面试」日程，地点写入线上会议链接，提前30分钟提醒，备注12月14日晚复查作品集与网络环境",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "会议应用已建立同主题视频面试会议预约（会议号8241703，12月15日15:00，60分钟），参会人添加李婷、张总监，摄像头与麦克风已测试",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "内推人陈昊明确回复已与李婷确认：15号下午3点张总监视频面试，链接已发至邮箱",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本人在北京寻找高级后端工程师岗位（30-50K、5-8年经验），重点关注并收藏星澜科技望京办公区职位",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e006"
+              ]
+            },
+            {
+              "fact": "本人通过前同事、星澜科技内推联系人陈昊打听面试轮次与形式，陈昊随后向HR核实并反馈",
+              "source_event_ids": [
+                "e011",
+                "e013",
+                "e029"
+              ]
+            },
+            {
+              "fact": "本人面试前查看简历并调整作品集章节与架构图，进行技术面试材料准备",
+              "source_event_ids": [
+                "e008",
+                "e010",
+                "e022"
+              ]
+            },
+            {
+              "fact": "本人核对12月15日下午日程空档并查询中关村至望京办公区公共交通路线，用于评估该岗位相关的时间与通勤（本次面试为线上，路线查询属辅助评估）",
+              "source_event_ids": [
+                "e015",
+                "e016",
+                "e023"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "面试共几轮、是否含笔试或编程测试，后续是否有现场面未知",
+            "岗位薪资区间与职级未知（详情显示面议）",
+            "是否需要提前提交纸质或补充材料未知",
+            "面试结果通知时间未知",
+            "查询望京办公区通勤路线的具体用途无法确认（本次为线上视频面试）",
+            "窗口内出现的羽毛球场地沟通、家庭视频通话会议、垃圾分类提醒、外卖订单、12月12日天气查询等背景事件与本次面试是否存在关联缺乏地点/实体证据，无法判定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e005",
+        "e007",
+        "e009",
+        "e012",
+        "e014",
+        "e017",
+        "e020",
+        "e021",
+        "e024",
+        "e026",
+        "e027",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c02-s03-7b3bf6d6"
+    },
+    "rationale": "核心意图 i001 证据充分：站内进入面试环节通知(e018)、HR定向视频面试邀约邮件(e019)、本人回复敲定(e022)、日历创建面试日程(e023)、会议应用面试会议预约(e025)、内推人明确确认(e029)均为决定性证据，purpose=interview 有直接证据支撑，status=confirmed 符合口径E（强承诺已成立、面试尚未发生），confidence=high；搜索/浏览/收藏/文档整理/征询消息/查看联系人/路线查询/查看日程共9条按动作类型正确降级为 related_interest，无取消或改期证据，contradicting=0。盲标新增的 i002（羽毛球）、i003（家庭视频通话）、i005（垃圾分类提醒）分别建立在 hard_negative=true 的噪声事件 e005/e012、e020、e024 之上，按规范第13条难负例不得升格为独立意图，且与面试意图无任何语义关联，故全部回退为 unrelated 并删除相应意图与事实；i004（38.5元外卖）为单次孤立背景消费，无独立证据簇且与任何当前意图无关，同样回退为 unrelated。e009（12月12日北京天气）与面试无实体/地点关联，盲标以「可能为周末活动参考」推测挂靠属歧义噪声，按口径B保持 unrelated 并将歧义写入 unknown_information。e025 与 e019 会议号重复属生成侧业务逻辑瑕疵，但不影响其作为面试会议预约的承诺性语义，仍标 supporting，无需重生成；surface_match 元数据错配不影响证据判定。修正后 6 supporting + 9 related_interest + 15 unrelated = 30，与 event_labels 完全镜像，intent_count=1、unrelated_event_count=15。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "interview": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "work": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.974
+    }
+  },
+  "blind_relation_agreement": 0.8,
+  "preset_relation_agreement": 0.8,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2669,
+      "completion_tokens": 2264,
+      "total_tokens": 4933,
+      "latency_s": 25.97,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3156,
+      "completion_tokens": 10186,
+      "total_tokens": 13342,
+      "latency_s": 96.14,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6279,
+      "completion_tokens": 16775,
+      "total_tokens": 23054,
+      "latency_s": 164.95,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10163,
+      "completion_tokens": 5610,
+      "total_tokens": 15773,
+      "latency_s": 58.86,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17042,
+      "completion_tokens": 2637,
+      "total_tokens": 19679,
+      "latency_s": 20.25,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 366.18
+}

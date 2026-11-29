@@ -1,0 +1,76 @@
+{
+  "title": "北京年度体检套餐比价后锁号下单并确认到店",
+  "scenario_category": "health_service",
+  "subscenario": "体检预约",
+  "template_id": "C05-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "城西健康体检中心（德胜门店）年度全面套餐（含血脂、肝功能、腹部超声）",
+      "康年体检中心基础套餐（对比项，未下单）",
+      "体检加项：甲状腺功能（仅浏览，未下单）"
+    ],
+    "people": [
+      "同事李敏",
+      "母亲"
+    ],
+    "dates": [
+      "12月19日",
+      "12月18日"
+    ],
+    "other": [
+      "到店时段 12月19日 08:00-08:30",
+      "号源锁定有效期 15 分钟",
+      "体检套餐费用 686 元",
+      "空腹要求：12月18日 22:00 后禁食",
+      "机构确认邮件发件方：城西健康体检中心客服",
+      "孤立同域难负例：一条与机构/项目/日期均无关联的健康类内容浏览（原判 e015 位）"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "年度体检到店安排",
+      "category": "health_service",
+      "purpose": "checkup",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "在 hospital_app 中对城西健康体检中心 12月19日 08:00-08:30 号源的锁定记录（10:31）",
+        "紧接着创建的体检预约单（10:33，含套餐名、到店日期与时段）",
+        "payment_app 中 686 元体检套餐支付成功记录（10:40，payment_time 与事件时间一致）",
+        "mail_app 收到机构发出的到店确认通知（11:20，含 12月19日 08:00-08:30 与空腹要求，receive_time 与事件时间一致）",
+        "calendar_app 中已创建的 12月19日 08:00 到店日程（11:35）"
+      ],
+      "optional_evidence": [
+        "hospital_app 体检套餐搜索与套餐详情浏览",
+        "clinic_app 两家机构套餐项目与价格比较",
+        "health_app 体检前空腹与注意事项内容浏览",
+        "im_app 向同事李敏征询机构口碑及对方回复推荐",
+        "map_app 查询早高峰到德胜门店的路线与耗时",
+        "hospital_app 查看预约须知与可选时段",
+        "calendar_app 查看 12月19日上午是否已有安排",
+        "calendar_app 设置 12月18日 22:00 禁食后勤提醒"
+      ],
+      "unknown_information": [
+        "本次费用是否由单位团检或公司报销",
+        "是否最终会加做甲状腺功能等加项（仅浏览未下单）",
+        "是否有家人陪同到院",
+        "窗口内那条与机构、项目、日期均无关联的孤立健康内容浏览是否与本次安排有关（证据不足，不得吸并）"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 10,
+    "contradicting": 0
+  },
+  "time_profile": "07:35-10:20 全部为弱证据：体检套餐搜索与详情浏览、两家机构比价、空腹须知内容浏览、向同事征询与收到推荐、到院路线查询、查看预约须知与时段、查看当日日程冲突；10:31 锁号 → 10:33 创建预约单 → 10:40 支付成功（三步均在 15 分钟锁号有效期内，避免临界）→ 11:20 机构确认邮件 → 11:35 创建 12月19日到店日程，决定性证据集中在窗口中后段并闭合；11:40-13:35 仅有洁牙推广浏览/比价、羽毛球邀约闲聊、药品浏览加购未支付、瑜伽课表查看等纯弱噪声，以及一条孤立同域健康内容浏览（unrelated）与 12月18日禁食后勤提醒（弱证据）。所有事件 timestamp 与 content 内 payment_time / receive_time / hold 时间严格一致，且遵循浏览→锁号→下单→支付→确认→日程的可行顺序。",
+  "variant_note": "按 regeneration_hint 重生成：保留单一意图与核心五步承诺链（锁号→预约单→支付→机构确认邮件→日历），purpose=checkup 由套餐项目与机构确认邮件直接证明，status=confirmed。噪声侧全部降级为无承诺：洁牙簇删除支付与机构确认邮件，仅保留推广内容浏览与价格比较；羽毛球仅保留 im_app 邀约消息，不含订场记录与转账要求；购药改为 shopping/pharmacy 浏览与加购未支付；瑜伽改为 fitness_app 查看课表，不含约课成功。所有 hard_negative 噪声均不构成独立承诺闭环，因此不立项、不给预算。e015 位保留为与机构/血脂项目/日期无任何关联的孤立同域浏览，判 unrelated，歧义写入 unknown_information。相较同模板其他样本：本样本机构与套餐实体为城西健康体检中心德胜门店 686 元套餐、日期 12月19日，App 组合为 hospital_app + clinic_app + payment_app + mail_app + calendar_app + map_app + im_app + health_app，弱证据表述含蓄（同事口碑征询、须知浏览、路线耗时），干扰项集中在窗口尾段同域健康/运动消费内容，易与体检安排混淆但均无支付或外部确认。",
+  "scenario_id": "c05-s01-8b90b662"
+}

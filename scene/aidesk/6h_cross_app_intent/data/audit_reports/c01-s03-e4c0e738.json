@@ -1,0 +1,908 @@
+{
+  "sample_id": "c01-s03-e4c0e738",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "目标意图侧无问题：e014/e016/e018/e019/e021/e023 构成机票下单+支付、酒店三晚预订成功、冰雪大世界出票、已创建出发日程、同伴明确确认的完整强承诺链，purpose=tourism 由冰雪夜场票与冰雪季老街攻略/路线收藏直接支撑，status=confirmed、confidence=high；e025 view_order 与 e026 search_route 按动作类型正确降为 related_interest，e012 征询消息亦为弱证据，6 supporting + 9 related_interest 与证据一致。但噪声侧存在无法通过重标修复的事件级缺陷，故判 regenerate：(1) 时序不可行——同一订单 GZ202612106620 的 view_order（e005，13:41:55，待支付）早于 create_order（e020，17:01:48，限20分钟内支付）约3小时20分，订单在创建前被查看且超出支付时限，属数据缺陷，不能写成 unknown_information 掩盖；(2) 背景自相矛盾——e027 苏州客栈1月8—10日入住（本人+母亲）与 e020/e010/e022 广州1月9日13:05出发、1月12日返（本人单人）在时间与人物上互斥；(3) 难负例设计缺陷——e005/e010/e020/e022、e027/e030、e015、e024 等 hard_negative 噪声携带 create_order / booking_confirmed / ticket_issued / payment_success 并成完整承诺簇，按口径不得升格为独立意图，但其证据强度又与真实承诺簇无法区分，任何单意图 Gold 都会把决定性承诺事件强行压成 unrelated，评测信号失真；e024 还存在 payment_time(16:02) 与时间戳(18:15) 不一致。此处给出的 gold_label 为仅保留目标意图 i001 的临时版本（噪声按与 i001 无语义关联记 unrelated，15/15），不作为最终交付。重生成要求：仅重做噪声侧——将 hard_negative 降为孤立弱信号（search/view/compare/browse，去掉下单、预订确认、出票、支付成功及成簇链条），修正 e005/e020 时序（删除 e005 或移到创建之后且在支付时限内），调整苏州住宿或广州—成都行程日期使背景互不冲突，统一 payment_time 与时间戳；目标意图 i001 的15条相关事件可原样保留。若选择保留强承诺簇，则须正式改为多意图样本并补齐各意图证据（苏州簇 purpose 应为 unknown、药品簇 purpose 应为 unknown、外卖簇类目应为中性类目），不得在单意图 Gold 与7意图盲标之间硬裁。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n015",
+        "generated:n011",
+        "generated:n001",
+        "generated:n006",
+        "generated:n013",
+        "generated:n010",
+        "generated:n012",
+        "generated:n007",
+        "generated:n004",
+        "generated:n008",
+        "generated:n009",
+        "generated:n014",
+        "generated:n003",
+        "generated:n002"
+      ],
+      "hard_negative_ids": [
+        "generated:n011",
+        "generated:n001",
+        "generated:n006",
+        "generated:n010",
+        "generated:n007",
+        "generated:n004",
+        "generated:n008",
+        "generated:n009",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.911
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件证据充分支持单一 travel/tourism 意图：e021 订单创建、e022 支付成功（17:08，在20分钟时限内）、e023 酒店三晚预订成功、e024 门票出票成功、e025 出发日程创建、e026 同伴明确确认同行为6条决定性 supporting；e002/e003/e006/e010/e013/e015/e018/e027/e028 为搜索、比价、浏览、收藏、天气、发起邀约、支付后 view_order 与路线查询，按动作类型判 related_interest（view_order 虽显示已支付仍为弱证据）。已支付未出行、票面出票中，status=confirmed 而非 completed；purpose=tourism 由 e018「去哈尔滨看冰雪」+冰雪大世界夜场票+冰雪攻略直接支持，confidence high。删除盲标 i002：e016 为 hard_negative 噪声，仅一条待回复的模糊球局邀约，无订场、回复或日程等任何后续证据，属单次孤立弱信号，不得升格为独立意图，purpose=social 亦无充分证据，故 e016 维持 unrelated，intent_count=1、unrelated_event_count=15。其余噪声（异地机票/苏州民宿/西安攻略、菜谱收藏、药品与外卖浏览、加湿器比价、家居视频、本地新闻、物业停水、广州天气）均为与哈尔滨行程无实体或日期关联的孤立弱信号，按口径B保持 unrelated，广州天气的歧义已写入 unknown_information。同时修正盲标越证据表述：李婷「自己订同一班13:05的票」为其自述安排，样本无其订单/支付事件，confirmed_fact 改为「表示将自行预订」，inferred_fact 不再断言双方机票均已购买，并保留相应 unknown_information。e015 提前30天的逐日预报业务真实性略弱，但不影响其 related_interest 判定，无需重生成。三类事件列表与 event_labels 完全镜像，facts 均引用本意图相关真实事件。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n013",
+        "generated:n004",
+        "generated:n002",
+        "generated:n009",
+        "generated:n011",
+        "generated:n003",
+        "generated:n005",
+        "generated:n010",
+        "generated:n007",
+        "generated:n012",
+        "generated:n014",
+        "generated:n001",
+        "generated:n008",
+        "generated:n006"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n002",
+        "generated:n009",
+        "generated:n003",
+        "generated:n007",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.902
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "2027年1月9—12日广州往返哈尔滨冰雪观光行程（与李婷同行）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e021",
+          "e022",
+          "e023",
+          "e024",
+          "e025",
+          "e026"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e006",
+          "e010",
+          "e013",
+          "e015",
+          "e018",
+          "e027",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建广州—哈尔滨往返机票订单 GZ202612106620（去程2027-01-09 13:05 CS3603，返程2027-01-12 19:40 CS3604，1人本人，2680元）",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "该机票订单于2026-12-10 17:08 储蓄卡快捷支付成功，金额2680元，处于出票中",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "中央大街步行街旁商务酒店（道里区中央大街西十二道街口）2027-01-09至01-12共3晚1间2人预订成功，总价1560元",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "冰雪大世界夜场成人票2张出票成功，游玩日期2027-01-10，入园时段17:00—21:30，凭证号HEBYC8842190",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "日历已创建2027-01-09出发行程（10:30—13:05，广州白云国际机场T2出发层），参与人为本人与李婷，备注返程01-12 19:40、中央大街附近住宿三晚",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "李婷明确回复假期已获批，01月09—12日同行，并自行预订同一班13:05航班，酒店住双床",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "出行目的为冬季冰雪观光旅游，而非商务或探亲",
+            "source_event_ids": [
+              "e018",
+              "e010",
+              "e024",
+              "e013"
+            ]
+          },
+          {
+            "fact": "行程先经机票搜索、比价与酒店搜索比选，再落到下单支付与预订",
+            "source_event_ids": [
+              "e002",
+              "e003",
+              "e006",
+              "e021",
+              "e022",
+              "e023"
+            ]
+          },
+          {
+            "fact": "实际同行为2人，机票由双方各自购买，酒店与景区票按2人配置",
+            "source_event_ids": [
+              "e021",
+              "e023",
+              "e024",
+              "e026"
+            ]
+          },
+          {
+            "fact": "行前关注哈尔滨低温（-13℃/-24℃）与保暖装备，并收藏夜场时段与老街步行攻略",
+            "source_event_ids": [
+              "e015",
+              "e013",
+              "e010"
+            ]
+          },
+          {
+            "fact": "计划2027-01-10 16:20从中央大街酒店乘公交步行前往冰雪大世界夜场入口，与17:00入园时段衔接",
+            "source_event_ids": [
+              "e028",
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "李婷自订的同班机票是否已支付出票，无对应订单事件",
+          "机票最终出票结果（事件仅显示支付成功、出票中）",
+          "哈尔滨当地其余日程、餐饮与返程接送安排未出现",
+          "广州本地天气查询（e030）与本次行程或其他本地活动是否相关无法确定"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "约表哥陈浩周六下午到星河羽毛球馆打球",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e016"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人向表哥陈浩发起周六下午15:00在星河羽毛球馆打两小时的邀约，并附带小区北门到球馆的路线",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "场地尚未确认（本人称先看看有没有空场），对方处于待回复状态，无任何承诺证据",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "表哥是否接受该时间",
+          "球馆是否有空场、是否完成订场",
+          "周六对应的具体日期与后续是否成行"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e004",
+      "e005",
+      "e007",
+      "e008",
+      "e009",
+      "e011",
+      "e012",
+      "e014",
+      "e017",
+      "e019",
+      "e020",
+      "e029",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 14
+    }
+  },
+  "review": {
+    "sample_id": "c01-s03-e4c0e738",
+    "passed": true,
+    "issues": [
+      {
+        "issue_type": "blind_over_split_hard_negative_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e016"
+        ],
+        "description": "盲标把噪声侧 hard_negative 事件 e016（向表哥陈浩发起周六羽毛球邀约，待回复、场地未定、无任何后续订场/回复/日程事件）升格为独立意图 i002（fitness/social/considering/low）。该事件是全样本唯一一条与该活动相关的孤立弱信号，按口径 D 与证据原则「单次孤立弱信号不得升格为独立意图」「hard_negative 不得升格为意图」，Gold 的 unrelated 判定正确，盲标属于过度拆分。此外 i002 的 purpose=social 也仅由一条邀约推得，证据充分度不足以支撑独立意图。",
+        "suggested_action": "裁决时删除盲标 i002，e016 维持 relation=unrelated、intent_ids=[]；相应把 unrelated_event_count 由 14 修正为 15、intent_count 修正为 1。不要为迎合盲标而补造订场或回复事件。"
+      },
+      {
+        "issue_type": "confirmed_fact_overstatement",
+        "severity": "low",
+        "event_ids": [
+          "e026"
+        ],
+        "description": "盲标 i001 的 confirmed_facts 写「李婷……并自行预订同一班13:05航班」，但 e026 原文为「我自己订同一班13:05的票」，属于对方自述的安排意向，样本中不存在李婷的订单/支付/出票事件；inferred_facts 中「机票由双方各自购买」同样把未验证的购票行为写成既成事实。盲标自身的 unknown_information 已承认这一点，前后表述不一致。",
+        "suggested_action": "将该 confirmed_fact 改为「李婷确认01月09—12日同行，并表示将自行预订同班13:05航班、酒店住双床」；inferred_fact 改为「本人机票1人，酒店与门票按2人配置，李婷机票由其自行购买（尚无订单证据）」，保留对应 unknown_information。"
+      },
+      {
+        "issue_type": "minor_business_plausibility",
+        "severity": "low",
+        "event_ids": [
+          "e015"
+        ],
+        "description": "e015 于 2026-12-10 查看哈尔滨 2027-01-09 至 01-12 的逐日预报（提前约30天）并给出具体昼/夜温度与风力，超出多数天气 App 的常规逐日预报窗口，业务真实性略弱；该事件作为 related_interest 的标注本身无误。",
+        "suggested_action": "可保留标注；若重生成，建议改为「历史同期气温/一月气候参考」或把 forecast_range 收敛到可预报窗口，避免出现超长期精确逐日温度。"
+      }
+    ],
+    "summary": "Gold 侧口径合规：6条强承诺（订单创建、支付成功、酒店预订成功、门票出票、日程创建、同伴明确确认）与9条弱证据（搜索/比价/浏览/收藏/天气/发起邀约/支付后 view_order/路线查询）划分正确，view_order 已移至支付之后并按弱证据处理；status=confirmed（已支付未出行、出票中）与 purpose=tourism（e018 明确「去哈尔滨看冰雪」+ 冰雪大世界门票 + 冰雪攻略）均有直接证据；15条噪声均为孤立弱信号且无与01月09—12日冲突的承诺簇，未见答案泄露或时间线不可行；盲标对 i001 的三类事件列表与 Gold 完全一致且镜像自洽。唯一实质分歧是盲标把 hard_negative 噪声 e016 升格为独立意图 i002，违反口径 D，应按 Gold 裁决删除；另有李婷购票的 confirmed_fact 表述越证据、30天逐日天气预报两处轻微问题。无 critical/high 问题，样本通过。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s03-e4c0e738",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "2027年01月09—12日广州往返哈尔滨冰雪季三晚行程（与李婷同行）",
+          "category": "travel",
+          "purpose": "tourism",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e021",
+            "e022",
+            "e023",
+            "e024",
+            "e025",
+            "e026"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e006",
+            "e010",
+            "e013",
+            "e015",
+            "e018",
+            "e027",
+            "e028"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建广州—哈尔滨往返机票订单 GZ202612106620：去程2027-01-09 13:05 CS3603，返程2027-01-12 19:40 CS3604，乘机人1人（本人），总额2680元，创建时状态待支付、20分钟支付时限",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "该订单于2026-12-10 17:08:26 以储蓄卡快捷支付成功，金额2680元，票面状态为出票中",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "中央大街步行街旁商务酒店（道里区中央大街西十二道街口）2027-01-09入住至01-12退房共3晚、1间2人预订成功，总价1560元",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "冰雪大世界夜场成人票2张出票成功，游玩日期2027-01-10，入园时段17:00—21:30，单价180元，凭证号HEBYC8842190",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "日历已创建2027-01-09出发行程（10:30—13:05，广州白云国际机场T2出发层，提前2小时提醒），参与人为本人与李婷，备注返程01-12 19:40及中央大街附近住宿三晚",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "李婷明确回复假期已获批，确认01月09—12日同行，并表示自己预订同一班13:05航班、酒店住双床即可",
+              "source_event_ids": [
+                "e026"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "出行目的为冬季冰雪观光旅游：本人邀约明确「去哈尔滨看冰雪」，配合冰雪大世界夜场票与冰雪季老街攻略浏览收藏，无商务或探亲线索",
+              "source_event_ids": [
+                "e018",
+                "e024",
+                "e010",
+                "e013"
+              ]
+            },
+            {
+              "fact": "决策路径为先搜索广州—哈尔滨01月09/12往返航班并比价（选定13:05直飞、2680元），再搜索中央大街三晚酒店，最后落到下单支付与预订成功",
+              "source_event_ids": [
+                "e002",
+                "e003",
+                "e006",
+                "e021",
+                "e022",
+                "e023"
+              ]
+            },
+            {
+              "fact": "实际同行2人：本人机票按1人购买，酒店与景区票按2人配置，李婷机票由其自行购买（样本内无其订单或支付事件）",
+              "source_event_ids": [
+                "e021",
+                "e023",
+                "e024",
+                "e026"
+              ]
+            },
+            {
+              "fact": "行前关注哈尔滨01月09—12日低温（昼-13℃/夜-24℃）与保暖穿搭，并收藏夜场时段与老街步行提示",
+              "source_event_ids": [
+                "e015",
+                "e013",
+                "e010"
+              ]
+            },
+            {
+              "fact": "支付完成后回看行程单与退改说明，并查询01月10日16:20从酒店到冰雪大世界夜场入口的公交步行路线（约52分钟），与17:00入园时段衔接",
+              "source_event_ids": [
+                "e027",
+                "e028",
+                "e024"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "本人机票最终出票结果（事件仅显示支付成功、出票中）",
+            "李婷自订的同班13:05机票是否已下单支付出票，样本内无对应订单事件",
+            "三晚住宿的具体房型与是否含早",
+            "返程当天是否已安排接送机，以及除冰雪大世界外是否还去其他收费景点",
+            "哈尔滨当地其余日程与餐饮安排未出现",
+            "广州本地天气查询（e030）是否与本次行程行前准备相关，缺少实体或日期关联，无法判定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e004",
+        "e005",
+        "e007",
+        "e008",
+        "e009",
+        "e011",
+        "e012",
+        "e014",
+        "e016",
+        "e017",
+        "e019",
+        "e020",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s03-e4c0e738"
+    },
+    "rationale": "事件证据充分支持单一 travel/tourism 意图：e021 订单创建、e022 支付成功（17:08，在20分钟时限内）、e023 酒店三晚预订成功、e024 门票出票成功、e025 出发日程创建、e026 同伴明确确认同行为6条决定性 supporting；e002/e003/e006/e010/e013/e015/e018/e027/e028 为搜索、比价、浏览、收藏、天气、发起邀约、支付后 view_order 与路线查询，按动作类型判 related_interest（view_order 虽显示已支付仍为弱证据）。已支付未出行、票面出票中，status=confirmed 而非 completed；purpose=tourism 由 e018「去哈尔滨看冰雪」+冰雪大世界夜场票+冰雪攻略直接支持，confidence high。删除盲标 i002：e016 为 hard_negative 噪声，仅一条待回复的模糊球局邀约，无订场、回复或日程等任何后续证据，属单次孤立弱信号，不得升格为独立意图，purpose=social 亦无充分证据，故 e016 维持 unrelated，intent_count=1、unrelated_event_count=15。其余噪声（异地机票/苏州民宿/西安攻略、菜谱收藏、药品与外卖浏览、加湿器比价、家居视频、本地新闻、物业停水、广州天气）均为与哈尔滨行程无实体或日期关联的孤立弱信号，按口径B保持 unrelated，广州天气的歧义已写入 unknown_information。同时修正盲标越证据表述：李婷「自己订同一班13:05的票」为其自述安排，样本无其订单/支付事件，confirmed_fact 改为「表示将自行预订」，inferred_fact 不再断言双方机票均已购买，并保留相应 unknown_information。e015 提前30天的逐日预报业务真实性略弱，但不影响其 related_interest 判定，无需重生成。三类事件列表与 event_labels 完全镜像，facts 均引用本意图相关真实事件。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "tourism": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.902
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6029,
+      "completion_tokens": 3614,
+      "total_tokens": 9643,
+      "latency_s": 39.88,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7193,
+      "completion_tokens": 24416,
+      "total_tokens": 31609,
+      "latency_s": 233.47,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 14159,
+      "completion_tokens": 13215,
+      "total_tokens": 27374,
+      "latency_s": 136.74,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 22140,
+      "completion_tokens": 10001,
+      "total_tokens": 32141,
+      "latency_s": 115.93,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 37141,
+      "completion_tokens": 6379,
+      "total_tokens": 43520,
+      "latency_s": 58.15,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 584.18
+}

@@ -1,0 +1,905 @@
+{
+  "sample_id": "c05-s02-053b4cfe",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主干意图证据充分且与事件一致：e010 订单创建、e011 挂号费支付成功、e012 预约成功通知、e014 医院随访确认邮件、e023 已创建就诊日程构成5条决定性证据，status=confirmed（活动虽在未来但有强承诺），purpose=treatment 由 e005 既往慢性胃炎门诊记录、e006 胃镜病理报告与 e014 明确的随访说明共同支撑，非仅凭挂号推断，confidence=high。修正两处：(1) e030 为12月20日晚禁食与整理旧检查单的辅助准备提醒，按第10条属辅助后勤提醒，改为 related_interest，相关事实移入 inferred_facts，核心承诺提醒是 e023 的就诊日程；e027 view_order 即使显示已支付仍按动作类型保持 related_interest。(2) 撤销盲标 i002：e019/e028/e029 为 origin=noise 且 hard_negative=true 的异院异科异日（口腔医院牙周科12月26日洁牙）事件，按第13条难负例不得升格为独立意图，且它们与 i001 无同院、同科、同日或实体关联，对唯一 Gold 意图而言确为 unrelated，故三条置空 intent_ids，并连带撤销 e029 的 contradicting 与 conflicts（支付失败只是同方案未成功尝试，非真实反向冲突）。其歧义与流水号/时间戳不自洽已记入 unknown_information。其余噪声（异地路线 e013、家居卖场打车 e017、骨科排班 e018、体检与皮肤科报告 e016/e021、健身邮件 e004、绿植提醒 e007 等）按第16/17条保持 unrelated。最终 supporting 5 / related_interest 10 / unrelated 15，计数与 event_labels 完全镜像。主干可完整支持场景，无需重生成；但建议后续注入噪声时避免使用 submit_appointment/pay 等强承诺动作并同步流水号时间，以降低标注歧义。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n008",
+        "generated:n011",
+        "generated:n009",
+        "generated:n014",
+        "generated:n004",
+        "generated:n010",
+        "generated:n002",
+        "generated:n001",
+        "generated:n003",
+        "generated:n005",
+        "generated:n012",
+        "generated:n015",
+        "generated:n006",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n009",
+        "generated:n004",
+        "generated:n010",
+        "generated:n002",
+        "generated:n001",
+        "generated:n003",
+        "generated:n006",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.916
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月21日上午北京市第一人民医院消化内科慢性胃炎复诊",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e010",
+          "e011",
+          "e012",
+          "e014",
+          "e023",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e005",
+          "e006",
+          "e008",
+          "e009",
+          "e020",
+          "e026",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已提交北京市第一人民医院消化内科复诊号订单 GH20261217114107，就诊日期12月21日上午09:00—09:30，就诊人本人，费用50元，提交时状态为待支付",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "通过尾号4417银行卡支付消化内科复诊挂号费50.00元成功，交易关联订单 GH20261217114107",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "医院推送预约成功通知：12月21日上午09:00—09:30，消化内科12号，门诊楼三层消化内科诊区，建议提前20分钟到院自助机扫码取号",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "医院门诊服务中心邮件确认本次为慢性胃炎随访复诊，要求就诊当日晨起空腹并携带上次胃镜与病理报告及医保凭证",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "日历已创建12月21日09:00—09:30「到市一院门诊楼看病」日程，地点为门诊楼三层消化内科诊区，提前90分钟提醒，备注序号12及携带身份证、医保凭证和旧检查报告",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "已创建12月20日21:00「晚饭后开始禁食」提醒，备注次日早上不进食不喝牛奶、可少量饮水并把旧检查单装进包里",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次复诊对应既往慢性胃炎门诊记录（抑酸药与胃黏膜保护剂口服四周后复查）及胃镜病理报告结论（慢性非萎缩性胃炎伴轻度糜烂、幽门螺杆菌阴性）",
+            "source_event_ids": [
+              "e005",
+              "e006",
+              "e014"
+            ]
+          },
+          {
+            "fact": "用户先查询12月21日上午消化内科复诊号源（余6个、50元）并查看李医生慢性胃病随访专场排班，随后下单同一时段号源",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e010"
+            ]
+          },
+          {
+            "fact": "用户邀请母亲陪同就诊，母亲回复当天安排尚未确定，仅提醒携带旧胃镜与病理报告并空腹",
+            "source_event_ids": [
+              "e008",
+              "e009"
+            ]
+          },
+          {
+            "fact": "用户在比较12月21日08:00从望京家中医驾车与打车前往门诊楼的出行方案（约35分钟自驾 / 约32分钟46元舒适型）",
+            "source_event_ids": [
+              "e020",
+              "e026"
+            ]
+          },
+          {
+            "fact": "用户复查了该挂号订单的已支付状态与退号规则（就诊前一日16:00前可在线退号）及自助机取号指引",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "母亲最终是否陪同就诊尚未确定",
+          "最终采用自驾还是打车前往医院尚未确定",
+          "预约通知未显示具体出诊医生，是否为李医生本人号源无法确认",
+          "实际到院就诊结果与后续用药安排在本窗口内无证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月26日下午北京市口腔医院牙周科超声洁牙预约",
+        "category": "health_service",
+        "purpose": "unknown",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e028"
+        ],
+        "related_interest_event_ids": [
+          "e019"
+        ],
+        "contradicting_event_ids": [
+          "e029"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "已提交北京市口腔医院牙周科超声洁牙号订单 KQ20261217140318，就诊日期12月26日下午14:00—14:30，就诊人本人，费用180元，状态为待支付",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "使用尾号9052信用卡支付牙周科洁牙挂号费180.00元失败，失败原因为可用额度不足，交易关联订单 KQ20261217140318",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "下单前查询过12月26日下午牙周科超声洁牙号源（余3个、180元），随后提交同一日期与时段的号源订单",
+            "source_event_ids": [
+              "e019",
+              "e028"
+            ]
+          },
+          {
+            "fact": "截至窗口结束该洁牙预约仅有待支付订单与一次失败支付，未出现支付成功或预约成功确认",
+            "source_event_ids": [
+              "e028",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否改用其他支付方式或另行付款完成该订单",
+          "待支付订单是否被保留、超时释放或最终取消",
+          "洁牙属于常规口腔保健还是牙周疾病治疗，无诊断或病历证据可判定具体目的"
+        ],
+        "conflicts": [
+          {
+            "description": "洁牙号订单已创建，但绑定信用卡支付因额度不足失败，预约尚未获得确认",
+            "event_ids": [
+              "e028",
+              "e029"
+            ]
+          }
+        ]
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e004",
+      "e007",
+      "e013",
+      "e015",
+      "e016",
+      "e017",
+      "e018",
+      "e021",
+      "e022",
+      "e024",
+      "e025"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c05-s02-053b4cfe",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e019",
+          "e028",
+          "e029"
+        ],
+        "description": "盲标把三条 origin=noise 且 hard_negative=true 的事件（口腔医院洁牙号源查询 e019、submit_appointment e028、pay_registration_fee 失败 e029）聚合成独立意图 i002，并给出 supporting/contradicting 与 confirmed_facts。按口径 D，难负例不得升格为意图；Gold 与 scenario_spec 均只有 i001（supporting 5 / related_interest 10 / unrelated 15）。盲标 intent_count=2、unrelated_event_count=12 因此与规划口径不一致，属意图级假阳性，直接改变样本结构。",
+        "suggested_action": "裁决器删除 i002，将 e019/e028/e029 恢复为 unrelated（intent_ids 置空），unrelated 计数回到 15；同时按下条问题修正难负例设计，避免仅靠‘删除盲标意图’掩盖数据缺陷。"
+      },
+      {
+        "issue_type": "noise_design_conflicts_with_evidence_rule",
+        "severity": "high",
+        "event_ids": [
+          "e028",
+          "e029",
+          "e019"
+        ],
+        "description": "难负例并非弱信号：e028 是完整订单创建（订单号 KQ20261217140318、就诊人本人、时段 14:00—14:30、180 元），e029 是与该订单绑定的支付尝试，e019 是同院同科同日同时段的号源查询，三者构成独立且自洽的承诺证据簇。统一规范第 1 条把‘订单创建/支付’列为决定性证据，第 4 条允许独立证据簇拆意图，而口径 D 又禁止难负例升格——数据本身使两条规则互相冲突，任何只依据可观察事件的标注者都会合理地判出第二个意图。这不是单纯盲标失误，而是样本设计缺陷（与 variant_note 声称‘非口腔、contradicting 为 0’亦相矛盾）。",
+        "suggested_action": "重新生成该组难负例：把 e028/e029 降级为纯弱证据（如仅 view_doctor_schedule / browse 洁牙套餐 / view_order 他人订单），删除 submit_appointment 与 pay_registration_fee 这类强承诺动作；或若保留强承诺噪声，则必须同步修改 Gold 与 scenario_spec 承认第二意图，不能两头都要。"
+      },
+      {
+        "issue_type": "weak_evidence_labeled_supporting",
+        "severity": "medium",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "e030 为 12月20日 21:00‘晚饭后开始禁食’的就诊前辅助准备提醒，按口径 A/第 1 条属‘辅助后勤提醒’，应为 related_interest（Gold 即如此）。盲标将其升格为 supporting，并据此写入 confirmed_facts（第 6 条要求 confirmed_facts 只能引用 supporting/contradicting），使 i001 supporting 由 5 变 6、related_interest 由 10 变 9，弱证据占比口径被破坏。核心承诺提醒是 e023 的就诊日程，而非空腹准备提醒。",
+        "suggested_action": "将 e030 改回 related_interest；对应‘已创建 12月20日 21:00 禁食提醒’事实移入 inferred_facts。"
+      },
+      {
+        "issue_type": "contradicting_misuse",
+        "severity": "medium",
+        "event_ids": [
+          "e029"
+        ],
+        "description": "盲标把‘信用卡额度不足导致支付失败’标为 contradicting 并写入 conflicts。支付失败只是同一方案下的一次未成功尝试，既非取消/退款，也非与当前计划真正冲突的反向信息（口径 F/第 1 条：contradicting 需真实冲突，如官方取消 vs 群消息称照常）。若 i002 按上一条被撤销则此标签一并失效；若保留该簇，e029 也应为 related_interest（尝试性弱证据），status 保持 planned/considering 而非用 contradicting 表达。",
+        "suggested_action": "随 i002 一并撤销该 contradicting 标签与 conflicts 条目；如未来保留类似簇，统一按 related_interest 处理失败支付，并在 unknown_information 记录‘是否改用其他支付方式完成’。"
+      },
+      {
+        "issue_type": "internal_id_timestamp_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e028",
+          "e029"
+        ],
+        "description": "噪声注入后业务字段与事件时间不自洽：e028 事件时间 14:41:01，但订单号 KQ20261217140318 隐含下单时间 14:03:18；e029 事件时间 14:45:51，但交易号 PAY20261217142035 隐含 14:20:35。相关事件（e010/e011/e012）的编号与时间戳则一致，说明这是注入噪声时未同步改写流水号造成的伪造痕迹，可能被模型当作线索。",
+        "suggested_action": "注入噪声时按事件 timestamp 重新生成订单号/交易号，或去掉编号中的时间片段。"
+      }
+    ],
+    "summary": "i001 主干（e010/e011/e012/e014/e023 supporting，purpose=treatment 由既往慢性胃炎记录 e005、随访确认邮件 e014 与复诊号别直接支撑，status=confirmed 符合口径 E，时间线与 time_profile 一致）无实质问题，未见答案泄露。核心分歧有二：一是盲标把 hard_negative 噪声 e019/e028/e029 升格为独立意图 i002，违反口径 D；但该组噪声本身包含订单创建与支付等决定性证据，与统一规范第 1/4 条直接冲突，属样本设计缺陷，需降级噪声或同步修正 Gold，不能只删盲标意图。二是盲标把辅助空腹提醒 e030 升格为 supporting 并写入 confirmed_facts，违反口径 A 与第 6 条；另 e029 的 contradicting 用法不当，噪声流水号与时间戳不自洽。存在 high 问题，判定不通过。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s02-053b4cfe",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月21日上午市一院消化内科慢性胃炎随访复诊",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e010",
+            "e011",
+            "e012",
+            "e014",
+            "e023"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e005",
+            "e006",
+            "e008",
+            "e009",
+            "e020",
+            "e026",
+            "e027",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已在北京市第一人民医院提交消化内科复诊号订单 GH20261217114107，就诊人本人，就诊时段12月21日上午09:00—09:30，费用50元（提交时待支付）",
+              "source_event_ids": [
+                "e010"
+              ]
+            },
+            {
+              "fact": "以尾号4417银行卡支付该院消化内科复诊挂号费50.00元成功，交易关联订单 GH20261217114107",
+              "source_event_ids": [
+                "e011"
+              ]
+            },
+            {
+              "fact": "医院推送预约成功通知：12月21日上午09:00—09:30，消化内科就诊序号12，门诊楼三层消化内科诊区，建议提前20分钟到院自助机扫码取号",
+              "source_event_ids": [
+                "e012"
+              ]
+            },
+            {
+              "fact": "医院门诊服务中心邮件确认本次为慢性胃炎随访复诊，时段与序号一致，要求当日晨起空腹并携带上次胃镜与病理报告及医保凭证",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "日历已创建12月21日09:00—09:30「到市一院门诊楼看病」日程，地点为门诊楼三层消化内科诊区，提前90分钟提醒，备注序号12及携带身份证、医保凭证与旧检查报告",
+              "source_event_ids": [
+                "e023"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次复诊延续既往慢性胃炎门诊记录（抑酸药与胃黏膜保护剂四周后复查）及胃镜病理结论（慢性非萎缩性胃炎伴轻度糜烂、幽门螺杆菌阴性），purpose 为治疗性随访而非体检",
+              "source_event_ids": [
+                "e005",
+                "e006",
+                "e014"
+              ]
+            },
+            {
+              "fact": "决策路径为先查12月21日上午复诊号源（余6个、50元）与李医生慢性胃病随访专场排班，再提交同一时段号源",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e010"
+              ]
+            },
+            {
+              "fact": "本人邀请母亲陪同就诊，母亲当日安排未定，仅提醒携带旧胃镜与病理报告并空腹，属协同沟通而非确认",
+              "source_event_ids": [
+                "e008",
+                "e009"
+              ]
+            },
+            {
+              "fact": "在比较12月21日08:00从望京家中前往门诊楼的自驾（约35分钟）与打车（约32分钟、46元）方案，尚未见叫车或最终选定",
+              "source_event_ids": [
+                "e020",
+                "e026"
+              ]
+            },
+            {
+              "fact": "回看该挂号订单显示已支付，并查看退号规则（就诊前一日16:00前可在线退号）与自助机取号指引，属查看类弱证据",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "已设置12月20日21:00「晚饭后开始禁食」提醒并备注装好旧检查单，与邮件空腹要求一致，属就诊前辅助准备提醒",
+              "source_event_ids": [
+                "e030",
+                "e014"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "母亲最终是否陪同到院",
+            "最终采用自驾还是打车前往医院",
+            "预约通知未写明接诊医生，是否仍为李医生本人号源无法确认",
+            "本次随访是否需要再次安排胃镜检查",
+            "就诊后是否需在院内取药或另行缴费",
+            "窗口内另有北京市口腔医院牙周科洁牙号源查询、待支付订单与一次失败支付（e019/e028/e029），与本随访无同院、同科或同日关联，且其订单号/交易号隐含时间与事件时间戳不自洽，按难负例噪声处理，不据此成立意图，也不推断其后续是否付款"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e004",
+        "e007",
+        "e013",
+        "e015",
+        "e016",
+        "e017",
+        "e018",
+        "e019",
+        "e021",
+        "e022",
+        "e024",
+        "e025",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s02-053b4cfe"
+    },
+    "rationale": "主干意图证据充分且与事件一致：e010 订单创建、e011 挂号费支付成功、e012 预约成功通知、e014 医院随访确认邮件、e023 已创建就诊日程构成5条决定性证据，status=confirmed（活动虽在未来但有强承诺），purpose=treatment 由 e005 既往慢性胃炎门诊记录、e006 胃镜病理报告与 e014 明确的随访说明共同支撑，非仅凭挂号推断，confidence=high。修正两处：(1) e030 为12月20日晚禁食与整理旧检查单的辅助准备提醒，按第10条属辅助后勤提醒，改为 related_interest，相关事实移入 inferred_facts，核心承诺提醒是 e023 的就诊日程；e027 view_order 即使显示已支付仍按动作类型保持 related_interest。(2) 撤销盲标 i002：e019/e028/e029 为 origin=noise 且 hard_negative=true 的异院异科异日（口腔医院牙周科12月26日洁牙）事件，按第13条难负例不得升格为独立意图，且它们与 i001 无同院、同科、同日或实体关联，对唯一 Gold 意图而言确为 unrelated，故三条置空 intent_ids，并连带撤销 e029 的 contradicting 与 conflicts（支付失败只是同方案未成功尝试，非真实反向冲突）。其歧义与流水号/时间戳不自洽已记入 unknown_information。其余噪声（异地路线 e013、家居卖场打车 e017、骨科排班 e018、体检与皮肤科报告 e016/e021、健身邮件 e004、绿植提醒 e007 等）按第16/17条保持 unrelated。最终 supporting 5 / related_interest 10 / unrelated 15，计数与 event_labels 完全镜像。主干可完整支持场景，无需重生成；但建议后续注入噪声时避免使用 submit_appointment/pay 等强承诺动作并同步流水号时间，以降低标注歧义。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.916
+    }
+  },
+  "blind_relation_agreement": 0.867,
+  "preset_relation_agreement": 0.867,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2670,
+      "completion_tokens": 2107,
+      "total_tokens": 4777,
+      "latency_s": 23.66,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3242,
+      "completion_tokens": 9928,
+      "total_tokens": 13170,
+      "latency_s": 82.95,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6539,
+      "completion_tokens": 8934,
+      "total_tokens": 15473,
+      "latency_s": 82.91,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10252,
+      "completion_tokens": 4636,
+      "total_tokens": 14888,
+      "latency_s": 50.2,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17266,
+      "completion_tokens": 4173,
+      "total_tokens": 21439,
+      "latency_s": 35.36,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 275.08
+}

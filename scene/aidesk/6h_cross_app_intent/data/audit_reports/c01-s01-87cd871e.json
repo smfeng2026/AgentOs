@@ -1,0 +1,805 @@
+{
+  "sample_id": "c01-s01-87cd871e",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "一、i001 判定维持规格口径：15 条泉州相关事件全部为 view_guide / view_attraction / collect_guide / search / view_route / view_forecast / view_reviews / watch_short_video / view_topic 等弱证据，e027 为本人发起的模糊邀约、e030 对方仅回「再看看」，按规范第 10 条均属 related_interest，无任何订单、支付、预订或日程，故 supporting 为空、status=considering、confidence=medium。盲标把 purpose 改为 tourism 属过度推断：攻略与拍照类内容浏览不能证明出行目的，且行程尚未决定是否成行，purpose 回调为 unknown，并删除以目的为导向的推断性 fact；因无 supporting/contradicting 事件，confirmed_facts 必须为空。二、驳回盲标新增的 i002–i006：e024/e026/e029（北京异城同 App 同动作）、e011/e020/e028（宠物线）、e007/e008/e019/e022 均为 hard_negative 背景，按规范第 13 条不得升格为意图；e004/e005（建材店浏览+维修短视频）、e017（单次健身打卡）为孤立弱信号，同样不足以成立独立意图，purpose=renovation/tourism/training 均无证据。三、之所以判 regenerate 而非仅 revise_label：注入噪声本身已越界形成语义自洽且带准承诺的独立簇——宠物线 e028 含具体日期「12月05日周六上午」+具体门店+本人自述前往+满减拼单，e020 为对方回应，e011/e014 为同主题搜索与话题；北京休闲线 e024/e026/e029 三连且含收藏与「周末近郊」文件夹。这使得「按证据优先」与「难负例不得升格」两条规则在本样本内直接冲突，无论怎么标都会失真，且已实际诱发盲标 intent_count 由 1 膨胀到 6，破坏 D3 单意图弱证据的判定边界，责任在样本构造。另 e013 在 2026-12-01 查看起始日距当日 19 天、跨度 17 天的预报，超出常见天气应用能力，而它又是 i001 唯一气候核对证据，属事件级逻辑缺陷。四、重生成要求：保留 i001 的 15 条弱证据链与结尾无确认的模糊邀约结构；将噪声打散为互不关联的孤立单次信号，去掉具体日期、门店前往承诺、收藏文件夹与邀约/回应配对，避免同主题跨事件成簇；e013 改为泉州往年同期气候/历史平均气温查看，或改为当日起可行的近 15 天窗口并同步修订 required_evidence。上方 gold_label 为按现行规范修正后的过渡版本，不作为最终交付。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n008",
+        "generated:n013",
+        "generated:n009",
+        "generated:n005",
+        "generated:n004",
+        "generated:n010",
+        "generated:n014",
+        "generated:n006",
+        "generated:n012",
+        "generated:n007",
+        "generated:n002",
+        "generated:n003",
+        "generated:n011",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n005",
+        "generated:n004",
+        "generated:n006",
+        "generated:n012",
+        "generated:n007",
+        "generated:n002",
+        "generated:n003",
+        "generated:n011",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 1.029
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "generation",
+      "errors": [
+        "n015: non-natural purpose/intent field(s) leak the label: ['daily_goal_progress']"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.901
+      }
+    },
+    {
+      "attempt": 2,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件簇与盲标的事件级判定一致：15条泉州相关的浏览/搜索/收藏/时刻查询/模糊邀约全部为 related_interest，窗口内无任何订单、支付、预订或已创建日程，supporting 与 contradicting 均为0，单一 travel 意图成立，无需拆分。修正两点：(1) purpose 回调为 unknown——全部证据均为内容兴趣与口头商量，虽偏休闲观光，但无任何承诺性事件，且同行对象为表妹、无法排除探亲或兼有其他安排，按证据不足一律 unknown 的口径处理，并把该歧义写入 unknown_information；(2) confidence_level 由 high 回调为 medium——多条一致但全部为非决定性弱证据，不存在强承诺。status 保持 considering（有模糊邀约与权衡、无承诺）。噪声事件（北京图书馆/国博攻略、北京南→天津车次、北京天气、本地修鞋理发宠物医院通勤等）与泉州意图无地点或实体关联，均维持 unrelated，未为凑配比改动语义。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n013",
+        "generated:n012",
+        "generated:n010",
+        "generated:n006",
+        "generated:n001",
+        "generated:n011",
+        "generated:n015",
+        "generated:n009",
+        "generated:n007",
+        "generated:n008",
+        "generated:n003",
+        "generated:n002",
+        "generated:n004",
+        "generated:n014"
+      ],
+      "hard_negative_ids": [
+        "generated:n005",
+        "generated:n013",
+        "generated:n012",
+        "generated:n006",
+        "generated:n011",
+        "generated:n009",
+        "generated:n007",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.98
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "泉州古城两日慢游（12月19日前后周末，拟与表妹同行，尚未定）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e006",
+          "e009",
+          "e010",
+          "e012",
+          "e015",
+          "e017",
+          "e019",
+          "e020",
+          "e022",
+          "e024",
+          "e028",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户反复研究泉州古城两日步行路线，关注西街、开元寺、承天寺、洛阳桥，并把蟳埔村作为半天备选",
+            "source_event_ids": [
+              "e006",
+              "e009",
+              "e010",
+              "e030",
+              "e001"
+            ]
+          },
+          {
+            "fact": "出行时间窗口指向12月19日前后的周末：查询了12月19日北京西→泉州的高铁班次，并查看泉州12月15—22日天气且收藏该城市",
+            "source_event_ids": [
+              "e024",
+              "e017",
+              "e028"
+            ]
+          },
+          {
+            "fact": "截至窗口结束仍未购票、未确定行程：车次查询 order_created 为 false，本人在聊天中明确说『还没定』",
+            "source_event_ids": [
+              "e024",
+              "e028"
+            ]
+          },
+          {
+            "fact": "拟邀表妹阿雯同行，但对方排班下周才出、需换班，同行与否未确定",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "行前调研包含景点开放时间/门票、古城内公交接驳（西街钟楼→洛阳桥约52分钟）等游览可行性信息",
+            "source_event_ids": [
+              "e012",
+              "e015"
+            ]
+          },
+          {
+            "fact": "对泉州本地小吃（面线糊、醋肉、姜母鸭、土笋冻）与簪花围体验有明确兴趣",
+            "source_event_ids": [
+              "e005",
+              "e020",
+              "e022",
+              "e001"
+            ]
+          },
+          {
+            "fact": "阅读并收藏泉州（刺桐港宋元海商、闽南侨乡）历史文章，浏览并保存泉州古城随手拍内容，属出行前的目的地文化了解",
+            "source_event_ids": [
+              "e019",
+              "e003"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终是否成行、确切的出发与返程日期及车次",
+          "表妹阿雯能否换班同行、是否还有其他人同行",
+          "住宿、预算与是否已有任何购票或预订（窗口内无订单、支付或确认事件）",
+          "蟳埔村半天是否最终纳入行程",
+          "交通方式是否确定采用高铁（是否考虑飞机或换乘方案）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e007",
+      "e008",
+      "e011",
+      "e013",
+      "e014",
+      "e016",
+      "e018",
+      "e021",
+      "e023",
+      "e025",
+      "e026",
+      "e027",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c01-s01-87cd871e",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c01-s01-87cd871e",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "泉州古城两日慢逛的念头（12月19日前后，与表妹商量中，尚未定）",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e006",
+            "e009",
+            "e010",
+            "e012",
+            "e015",
+            "e017",
+            "e019",
+            "e020",
+            "e022",
+            "e024",
+            "e028",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "反复浏览并收藏泉州古城两日步行路线，关注西街、开元寺、承天寺、洛阳桥，并把蟳埔村作为半天备选",
+              "source_event_ids": [
+                "e006",
+                "e009",
+                "e010",
+                "e030",
+                "e001"
+              ]
+            },
+            {
+              "fact": "时间窗口指向12月19日前后：查询12月19日北京西→泉州车次时刻，并查看泉州12月15—22日天气且保存该城市",
+              "source_event_ids": [
+                "e024",
+                "e017",
+                "e028"
+              ]
+            },
+            {
+              "fact": "截至窗口结束仍未购票、未定行程：车次查询 order_created 为 false，本人在聊天中明确说『还没定』",
+              "source_event_ids": [
+                "e024",
+                "e028"
+              ]
+            },
+            {
+              "fact": "向表妹阿雯发出模糊邀约，对方排班下周才出、需换班，同行与否未确定",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "调研包含景点开放时间与门票、古城内公交接驳（西街钟楼→洛阳桥约52分钟）等可行性信息",
+              "source_event_ids": [
+                "e012",
+                "e015"
+              ]
+            },
+            {
+              "fact": "对泉州本地小吃（面线糊、醋肉、姜母鸭、土笋冻）与蟳埔村簪花围体验有明显内容兴趣",
+              "source_event_ids": [
+                "e005",
+                "e020",
+                "e022",
+                "e001"
+              ]
+            },
+            {
+              "fact": "阅读并收藏刺桐港宋元海商与闽南侨乡文章、保存泉州古城随手拍内容，属目的地文化了解",
+              "source_event_ids": [
+                "e019",
+                "e003"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终是否成行、确切出发与返程日期及车次",
+            "此行是纯游玩、探亲（表妹处）还是兼有其他安排，事件仅有内容浏览与口头商量，不足以判定目的",
+            "表妹阿雯能否换班同行、是否还有其他人同行及人数",
+            "住宿、预算，以及是否已在窗口外购票或预订",
+            "蟳埔村半天是否最终纳入行程",
+            "交通方式是否最终采用高铁（是否考虑飞机或换乘）"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e007",
+        "e008",
+        "e011",
+        "e013",
+        "e014",
+        "e016",
+        "e018",
+        "e021",
+        "e023",
+        "e025",
+        "e026",
+        "e027",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s01-87cd871e"
+    },
+    "rationale": "事件簇与盲标的事件级判定一致：15条泉州相关的浏览/搜索/收藏/时刻查询/模糊邀约全部为 related_interest，窗口内无任何订单、支付、预订或已创建日程，supporting 与 contradicting 均为0，单一 travel 意图成立，无需拆分。修正两点：(1) purpose 回调为 unknown——全部证据均为内容兴趣与口头商量，虽偏休闲观光，但无任何承诺性事件，且同行对象为表妹、无法排除探亲或兼有其他安排，按证据不足一律 unknown 的口径处理，并把该歧义写入 unknown_information；(2) confidence_level 由 high 回调为 medium——多条一致但全部为非决定性弱证据，不存在强承诺。status 保持 considering（有模糊邀约与权衡、无承诺）。噪声事件（北京图书馆/国博攻略、北京南→天津车次、北京天气、本地修鞋理发宠物医院通勤等）与泉州意图无地点或实体关联，均维持 unrelated，未为凑配比改动语义。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 13,
+      "paired_fraction": 0.867,
+      "median_length_ratio": 0.98
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 3,
+      "prompt_tokens": 8753,
+      "completion_tokens": 6258,
+      "total_tokens": 15011,
+      "latency_s": 76.44,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 3,
+      "prompt_tokens": 10460,
+      "completion_tokens": 29850,
+      "total_tokens": 40310,
+      "latency_s": 295.89,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12351,
+      "completion_tokens": 18244,
+      "total_tokens": 30595,
+      "latency_s": 183.98,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10201,
+      "completion_tokens": 7327,
+      "total_tokens": 17528,
+      "latency_s": 85.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 31539,
+      "completion_tokens": 6578,
+      "total_tokens": 38117,
+      "latency_s": 62.53,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 704.55
+}

@@ -1,0 +1,181 @@
+{
+  "sample_id": "c01-s01-bff08df3",
+  "pipeline_version": "1.2.0",
+  "status": "NEEDS_HUMAN_REVIEW",
+  "run_state": "failed",
+  "decision": "generation_failed",
+  "flags": [],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主轴 i001 的判定无争议：15 条事件全部为搜索/浏览/收藏/比价与模糊邀约，无任何订单、支付、预订或日程，e030 对方“再看看、先别定”未构成确认，故 supporting 为空、status=considering、confidence=medium；盲标 purpose=tourism 缺乏直接证据（e029 仅“出去转转”，无法排除顺路探亲办事），应回调为 unknown。盲标 i004（e026 储蓄卡自动扣款电费）为被动背景流水，无用户主动决策证据，不构成独立意图，应删除；e009 北京通勤天气仅凭时间窗挂靠属推测性关联，按口径 B 保持 unrelated。但本样本存在无法通过改标解决的生成侧冲突：噪声池构造了两条语义自洽的独立证据簇——(a) e003 具体邀约（周六上午奥森北园遛狗环线）+ e013 对方明确拒绝/取消（帮母亲搬家、狗寄养、下次再约）+ e004 浏览、e015 搜索、e017 收藏同主题攻略；(b) e027 带明确目的关键词“父母来京 两居短租”及入离日期/人数的房源搜索 + e006 收藏夹“爸妈来京备选”的两居公寓收藏。按统一规范第 1、8 条证据优先与第 10、12 条，e013 属“对方明确拒绝”的决定性证据、(b) 属带明确目的的独立证据簇，任何依据内容语义的标注都会将其判为独立意图（cancelled / considering），这与规格把它们标为 hard_negative=true 并要求 unrelated（口径 D、规则 13）直接矛盾：既不能凭来源标签把真实承诺证据伪标 unrelated，也不能把难负例升格为意图。故判定 regenerate，需重生成噪声而非丢弃样本：删除 e013 的明确拒绝/取消语义与 e003 的具体邀约（改为单向浏览或无承诺闲聊），去除 e006/e027 的“爸妈来京”目的关键词、收藏夹与入离日期使其退化为孤立浏览；或正式将两簇纳入意图清单并同步调整 related_event_budget 与 difficulty。另建议修正 e020 在12月10日查看12月21—31日逐日预报（超 15 天能力）的业务合理性，改为下旬气候趋势或收敛预报窗口。此处给出的 gold_label 为按规格口径的临时单意图版本（15 related_interest / 15 unrelated，镜像与计数自洽），不作为最终标签，须在噪声重生成后重新裁定。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n014",
+        "generated:n004",
+        "generated:n012",
+        "generated:n006",
+        "generated:n001",
+        "generated:n008",
+        "generated:n009",
+        "generated:n013",
+        "generated:n015",
+        "generated:n003",
+        "generated:n005",
+        "generated:n010",
+        "generated:n007",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n014",
+        "generated:n004",
+        "generated:n012",
+        "generated:n008",
+        "generated:n009",
+        "generated:n015",
+        "generated:n003",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.988
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主轴判定正确：15 条主轴事件全部为浏览/搜索/收藏/比价/模糊邀约/天气查看，无订单、支付、预订或日程创建，故 supporting=0、status=considering、confidence=medium；盲标 purpose=tourism 属目的过度推断（攻略+小吃+车次+住宿均价不足以证明休闲目的，且与其自身 unknown_information 矛盾），已回调为 unknown，并删除“属观光休闲取向”的目的断言与全局缺席性 inferred_fact（缺席观察移入 unknown_information）。盲标 i002、i003 不予采纳：e006/e011 为 hard_negative 噪声，e029 为单条孤立被动到件通知，按口径 D 与规范第 13 条不得升格为独立意图。但本次不能仅靠改标解决：e006（洗烘一体机 vs 热泵烘干机比价）+ e007（北京家电维修部口碑）+ e011（方庄南里→旧家电回收点驾车路线）在同一上午客观构成语义自洽的“购置/维修/旧机处置”证据簇，e029 又含具体商品与已入柜的强物流承诺语义，二者与 variant_note 要求的“unrelated 全为孤立弱信号、彼此不成簇、supporting=0”直接冲突；若强行按 unrelated 定稿，等于为凑 15/15 配比把语义相关内容伪标为无关，违反规范第 7 条。因此裁定 regenerate：仅需重生成噪声——拆散家电簇（如将 e007 换为与家电无关的孤立弱信号、e011 终点改为非家电类 POI），并将 e029 替换为不含具体商品承诺的被动通知（营销推送/驿站营业公告）；同时修正 e023 的业务细节（北京西始发经厦门北换乘潮汕与真实径路/车次不符，建议改为北京南始发或去掉具体车次号）。主轴 15 条事件与 i001 标签可原样保留，上方 gold_label 为重生成后应达到的目标标签口径。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n003",
+        "generated:n010",
+        "generated:n007",
+        "generated:n009",
+        "generated:n006",
+        "generated:n004",
+        "generated:n015",
+        "generated:n011",
+        "generated:n012",
+        "generated:n002",
+        "generated:n005",
+        "generated:n008",
+        "generated:n001",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n010",
+        "generated:n009",
+        "generated:n006",
+        "generated:n004",
+        "generated:n011",
+        "generated:n005",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.907
+      }
+    },
+    {
+      "attempt": 2,
+      "stage": "generation",
+      "errors": [
+        "n014: non-natural purpose/intent field(s) leak the label: ['goal_completion_percent']"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.922
+      }
+    }
+  ],
+  "blind_annotation": null,
+  "review": null,
+  "adjudication": null,
+  "validation": {
+    "errors": [
+      "generation failed after retries",
+      "n014: non-natural purpose/intent field(s) leak the label: ['goal_completion_percent']"
+    ],
+    "warnings": [],
+    "stats": {}
+  },
+  "surface_alignment": {
+    "errors": [
+      "n014: non-natural purpose/intent field(s) leak the label: ['goal_completion_percent']"
+    ],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.922
+    }
+  },
+  "blind_relation_agreement": null,
+  "preset_relation_agreement": null,
+  "usage": {
+    "planner": {
+      "calls": 3,
+      "prompt_tokens": 9103,
+      "completion_tokens": 6267,
+      "total_tokens": 15370,
+      "latency_s": 78.03,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 3,
+      "prompt_tokens": 11304,
+      "completion_tokens": 32867,
+      "total_tokens": 44171,
+      "latency_s": 328.75,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12623,
+      "completion_tokens": 17103,
+      "total_tokens": 29726,
+      "latency_s": 176.64,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 20116,
+      "completion_tokens": 12681,
+      "total_tokens": 32797,
+      "latency_s": 144.1,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 33763,
+      "completion_tokens": 8361,
+      "total_tokens": 42124,
+      "latency_s": 83.22,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 810.76
+}

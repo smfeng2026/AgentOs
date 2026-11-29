@@ -1,0 +1,1103 @@
+{
+  "sample_id": "c01-s05-6682a3e4",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 证据链完整且自洽：姑姑明确确认接站与20日中午聚餐(e008)、双程已支付高铁票(e013/e014)、已创建奶奶生日聚餐日程(e017)、六人包间预订成功通知(e021)构成5条决定性证据，visiting/confirmed/high 有直接事件支撑；search/compare/view_order/路线/天气/礼盒浏览收藏/行李提醒/查看联系人共10条按弱证据标 related_interest，无取消改期故 contradicting 为空。修正盲标四处越界：(1) i004 购物意图撤销并合回 i001——围巾浏览(e026)、营养品收藏(e027)、行李提醒(e028)均为同一探亲目标的送礼后勤弱证据，无订单无支付，不构成独立证据簇（规范4、13）；礼物未定与受赠人归属改写入 i001 的 unknown_information，并删除“礼物是带给奶奶的”这一过度推断。(2) i002/i003/i005 撤销：徐州簇(e011/e012/e020/e023/e030)、北京包间与地铁(e009/e005)、12月12日城际与天津天气(e004/e019)均为 origin=noise 且多为 hard_negative，按规范13不得升格为独立意图；它们与赴济南探亲在时间、地点、人物、目的上均无关联，按真实语义对 i001 为 unrelated，故 intent_ids 置空。e004 无发到站、e019 仅日期巧合，按口径B保持 unrelated，不凭怀疑建立“疑似天津”出行。(3) i006 撤销：单条猫驱虫提醒(e007)为孤立弱信号，不足以成立独立意图，恢复 unrelated。(4) 噪声簇内部时间线瑕疵(e030 message_time 与时间戳不符、到站10:13 vs 会议10:00)不影响 i001 判定，仅作为生成侧改进建议记录：后续应削弱徐州噪声强度（去掉 pay_order/booking_confirmed/主管确认），但当前事件已足以支持场景且规范13对 hard_negative 给出确定口径，标签可裁定，无需重生成。最终 15 相关 / 15 无关，计数与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n009",
+        "generated:n012",
+        "generated:n008",
+        "generated:n014",
+        "generated:n007",
+        "generated:n001",
+        "generated:n010",
+        "generated:n013",
+        "generated:n011",
+        "generated:n004",
+        "generated:n006",
+        "generated:n015",
+        "generated:n003",
+        "generated:n005"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n008",
+        "generated:n007",
+        "generated:n001",
+        "generated:n010",
+        "generated:n011",
+        "generated:n004",
+        "generated:n006",
+        "generated:n003",
+        "generated:n005"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.926
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月19-21日赴济南探亲并参加奶奶生日聚餐",
+        "category": "travel",
+        "purpose": "visiting",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e008",
+          "e013",
+          "e014",
+          "e017",
+          "e021"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e006",
+          "e024",
+          "e025",
+          "e028",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已支付12月19日G185次北京南→济南西二等座车票，13:05开、14:52到，票价184.5元，乘车人为本人",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "已支付12月21日G188次济南西→北京南返程二等座车票，16:18开、18:06到，票价184.5元",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "济南槐荫老城家常菜馆（锦绣城店）12月20日12:00六人包间『牡丹厅』预订成功，免定金、保留至12:20",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "已创建12月20日12:00-14:00『奶奶生日聚餐』个人日程，地点为济南槐荫锦绣城小区旁老城家常菜馆牡丹厅，参与人含奶奶、姑姑、姑父、表妹、叔叔和本人共6人",
+            "source_event_ids": [
+              "e017",
+              "e021"
+            ]
+          },
+          {
+            "fact": "姑姑明确表示19号下午开车到济南西站接站，并要求订20号中午六人包间；本人回复将买19号下午一点多的车、21号下午回北京",
+            "source_event_ids": [
+              "e008"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "此次济南之行的目的是探望家人并参加12月20日中午奶奶的生日聚餐",
+            "source_event_ids": [
+              "e003",
+              "e008",
+              "e017",
+              "e021"
+            ]
+          },
+          {
+            "fact": "在12月19日中午时段车次中比较历时与到达时段后选择G185，以满足下午三点前到站、方便家人接站",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e013"
+            ]
+          },
+          {
+            "fact": "到站后由姑姑驾车接往锦绣城小区，路程约12.4公里、约26分钟",
+            "source_event_ids": [
+              "e008",
+              "e025",
+              "e029"
+            ]
+          },
+          {
+            "fact": "行前关注济南12月19-21日天气（-3℃至7℃、早晚偏冷），并安排12月18日晚收拾行李",
+            "source_event_ids": [
+              "e006",
+              "e028"
+            ]
+          },
+          {
+            "fact": "已购票后再次核对去程订单座位与检票提示，并查看姑姑联系方式与住址以便接站联系",
+            "source_event_ids": [
+              "e024",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "表妹小蕊是否有空同行、蛋糕是否订购未见回复",
+          "生日聚餐的菜单、费用分摊方式未知",
+          "12月20日下午至21日返程前在济南的其他安排未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月12日晚北京三里屯八人包间聚餐",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e009"
+        ],
+        "related_interest_event_ids": [
+          "e005"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "北京朝阳蜀香小馆（工体北路店）12月12日18:30八人包间『竹韵厅』预订成功，已付定金100元，包间保留至19:00",
+            "source_event_ids": [
+              "e009"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "计划12月12日17:40从望京住所乘地铁（14号线转10号线，约42分钟）前往三里屯，衔接18:30的包间聚餐",
+            "source_event_ids": [
+              "e005",
+              "e009"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "聚餐对象与场合性质（朋友聚会、家庭聚会或商务宴请）无证据",
+          "是否与同日的城际观展行程属于同一天的连续安排未知",
+          "其余7位参与者身份未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月28日赴徐州参加季度复盘会",
+        "category": "travel",
+        "purpose": "business",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e011",
+          "e020",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e012",
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月28日13:30-17:00『季度复盘会分组讨论』工作日程，地点为徐州云龙湖国际会议中心3号会议室，参与人含部门同事6人及区域负责人",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "已支付12月28日G105次北京南→徐州东二等座车票，07:32开、10:13到，票价309.5元，乘车人为本人",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "部门主管明确28号徐州复盘会上午十点开始、下午分组讨论，本人回复已订七点半那趟车",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "为参加徐州季度复盘会而选择上午早班高铁，先按历时排序检索07:00-09:30车次再下单",
+            "source_event_ids": [
+              "e011",
+              "e012",
+              "e020",
+              "e030"
+            ]
+          },
+          {
+            "fact": "与同事老周商量是否同行并约定周五前发送分组材料，对方尚未回复",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "返程车票或住宿安排未见证据",
+          "同事老周是否同行尚未确认",
+          "列车10:13到站与会议10:00开始之间的衔接是否来得及未见进一步证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "为长辈选购送礼礼盒（围巾/营养品）",
+        "category": "shopping",
+        "purpose": "gift",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e026",
+          "e027",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "浏览中老年女士羊绒围巾礼盒（329元，含礼盒包装）并收藏中老年营养品礼盒（458元）到『送礼备选』文件夹，属于为长辈挑选礼物的比选行为",
+            "source_event_ids": [
+              "e026",
+              "e027"
+            ]
+          },
+          {
+            "fact": "12月18日收拾行李提醒中列入围巾礼盒、营养品和给奶奶带的软糕，指向这些礼物是带给奶奶的",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "关注礼盒包装与送达时间（围巾预计12月16日前送达北京），与12月19日出行时间相衔接",
+            "source_event_ids": [
+              "e026",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终下单、选择哪件礼盒未见订单或支付证据",
+          "行李清单中的围巾礼盒是否已购买无法确认",
+          "软糕等其他伴手礼的购买渠道与状态未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "12月12日城际出行观展（疑似天津）",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e004",
+          "e019"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "比较12月12日历时约30分的城际车次（C2011/C2017/C2023），偏好上午十点前到站以配合展馆十点半开门",
+            "source_event_ids": [
+              "e004"
+            ]
+          },
+          {
+            "fact": "查看天津12月12-13日天气（晴到多云、白天适合户外走动），与同日城际出行日期吻合，目的地可能为天津",
+            "source_event_ids": [
+              "e004",
+              "e019"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "车次比较未给出出发/到达站与展馆名称，目的地为天津只是推断",
+          "是否购票、是否过夜（天气查到13日）未知",
+          "观展性质属于休闲还是工作未知",
+          "与当晚北京三里屯聚餐如何衔接未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "按月给猫做体内外驱虫",
+        "category": "health_service",
+        "purpose": "pet_care",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e007"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月18日21:00『给猫做体内外驱虫』提醒，每月重复一次，备注滴剂放冰箱上层、滴完两小时内不洗澡，手机通知",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "家中养猫并已按月安排驱虫护理，家中已备有驱虫滴剂",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "驱虫是否已实际执行未知",
+          "是否涉及宠物医院或仅为居家自行用药未见其他证据"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001",
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e010",
+      "e015",
+      "e016",
+      "e018",
+      "e022"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 5
+    }
+  },
+  "review": {
+    "sample_id": "c01-s05-6682a3e4",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e004",
+          "e009",
+          "e011",
+          "e012",
+          "e019",
+          "e020",
+          "e023",
+          "e030"
+        ],
+        "description": "盲标把生成器明确标记为 hard_negative=true 的干扰事件整体升格为三个独立意图：i003（徐州复盘会，e011/e012/e020/e023/e030）、i002（三里屯八人包间，e009）、i005（12月12日城际观展，e004/e019）。口径 D 明确规定难负例不得升格为意图；这些事件相对 i001 的 unrelated 判定本身是正确的，问题在于盲标越界建簇，导致 intent_count 从 1 膨胀到 6，与 Gold 的单意图设计完全错位。",
+        "suggested_action": "裁决器撤销 i002/i003/i005，将上述事件恢复为 unrelated（intent_ids 置空）；若认为其语义确实构成独立承诺簇，则应作为生成器缺陷退回重构，而不是在盲标侧承认新意图。"
+      },
+      {
+        "issue_type": "noise_forms_committed_intent_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e011",
+          "e012",
+          "e020",
+          "e023",
+          "e030",
+          "e009",
+          "e005"
+        ],
+        "description": "注入的 noise 不是背景弱信号，而是一条完整可闭环的商务出行链：检索车次(e012)→主管明确指示(e030)→工作日程创建(e011)→已支付高铁票(e020)→同事协同(e023)；另有已付定金的包间预订成功通知(e009)与配套地铁路线(e005)。含支付与外部确认的强承诺事件被标 unrelated，语义上无法自洽，任何合规盲标器都会将其识别为独立 confirmed 意图，直接诱发上一条越界建簇。这是样本构造缺陷而非标注器单方面失误。",
+        "suggested_action": "重生成噪声：徐州簇只保留 1–2 条孤立弱信号（如单车次查询或一篇文章），删除 pay_order/booking_confirmed/主管确认；或在 scenario_spec 中显式登记为独立干扰意图并给出对应 gold 标签，二选一，不得维持“强承诺却 unrelated”的现状。"
+      },
+      {
+        "issue_type": "intent_over_split",
+        "severity": "high",
+        "event_ids": [
+          "e026",
+          "e027",
+          "e028"
+        ],
+        "description": "盲标把围巾礼盒浏览(e026)、营养品礼盒收藏(e027)与行李提醒(e028)拆出独立购物意图 i004（shopping/gift/considering）。这些均为探亲行程的送礼后勤弱证据，无任何订单或支付，不构成独立承诺簇；variant_note 亦明确 shopping_app 只保留后勤弱证据以避免独立购物意图。拆分后 i001 的 related_interest 由 10 条降为 8 条，e026/e027 从 i001 证据链中丢失，违反“同一目标的后勤、交通、目的不拆独立意图”。",
+        "suggested_action": "合并 i004 回 i001，e026/e027/e028 统一标 related_interest 且 intent_ids=[i001]；礼物未定这一不确定性保留在 i001 的 unknown_information 中。"
+      },
+      {
+        "issue_type": "isolated_weak_signal_upgraded",
+        "severity": "medium",
+        "event_ids": [
+          "e007"
+        ],
+        "description": "盲标据单条噪声提醒 e007（给猫驱虫，每月重复）新建意图 i006，并把 create_reminder 判为 supporting、confidence_level=medium。单条孤立弱信号不得升格为独立意图；且辅助性提醒按口径 A 属弱证据，此处既无独立证据簇也无承诺，planned/medium 的强度评估缺乏支撑。",
+        "suggested_action": "撤销 i006，e007 恢复 unrelated（intent_ids=[]）；如保留则至少降级为 low 且不得计入 supporting。"
+      },
+      {
+        "issue_type": "speculative_intent_and_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e004",
+          "e019"
+        ],
+        "description": "i005 意图名直接写“疑似天津”，把无发到站的城际车次比较(e004)与天津天气(e019)按日期巧合强行拼接成一次出行；e004 未给出任何站点或展馆信息，目的地纯属推测。规范禁止用推测填补证据空缺，purpose/destination 证据不足应记为 unknown 而非写入意图名。",
+        "suggested_action": "删除该意图；若裁决器坚持保留跨事件关联，须将目的地写入 unknown_information，意图名去掉“疑似天津”，confidence 保持 low 且不得声称出行成立。"
+      },
+      {
+        "issue_type": "timeline_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e030",
+          "e020",
+          "e011"
+        ],
+        "description": "噪声簇内部时间线不自洽：e030 事件时间 20:03:20 但 message_time 为 15:46（相差 4 小时以上，且与 e008 的 4 分钟延迟风格不一致），本人回复“我订七点半那趟”暗示已下单，而实际支付 e020 发生在 18:30；同时主管称会议 10:00 开始，G105 到达 10:13，本人却称“十点半前能到会场”。盲标仅将该冲突记入 unknown_information，未标 conflicts。",
+        "suggested_action": "若保留该噪声簇，修正 message_time 与事件时间戳一致、回复措辞改为“我订一下七点半那趟”，并调整到达时刻或会议开始时间；否则随噪声重构一并删除。"
+      },
+      {
+        "issue_type": "over_inference",
+        "severity": "low",
+        "event_ids": [
+          "e028",
+          "e026",
+          "e027"
+        ],
+        "description": "盲标 i004 的 inferred_fact 称行李清单“指向这些礼物是带给奶奶的”，但 e028 备注仅对软糕写明“给奶奶带的”，围巾为“中老年女士”款，受赠人可能是姑姑；同时清单已列出围巾礼盒与营养品，与 spec 中“礼物尚未下单”的 unknown 存在轻微张力，盲标未把受赠人归属列为未知。",
+        "suggested_action": "将该 inferred_fact 改为“为长辈准备伴手礼，具体受赠人与是否已购未知”，并把受赠人分配写入 unknown_information。"
+      }
+    ],
+    "summary": "i001 本身构造与标注质量良好：5 条 supporting（姑姑明确确认、双程已支付车票、聚餐日程创建、包间预订成功）证据充分，visiting/confirmed/high 有直接证据，view_order、路线查询、天气、礼盒浏览收藏、行李提醒均正确按 related_interest 处理，时间线与六人包间/日程人数自洽，无答案泄露。主要缺陷在噪声侧与盲标侧：注入的徐州商务簇含支付+主管确认+工作日程，构成完整强承诺链却被标 unrelated，语义不自洽并直接诱导盲标把 hard_negative 升格为 i002/i003/i005（违反口径 D）；盲标另将探亲送礼后勤拆为独立购物意图 i004（违反意图粒度与 variant 设计），并由单条猫驱虫提醒建 i006。存在 3 项 high 问题，判定不通过，建议重构噪声强度并合并/撤销越界意图后重标。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s05-6682a3e4",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月19-21日赴济南探望姑姑一家并参加奶奶生日聚餐",
+          "category": "travel",
+          "purpose": "visiting",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e008",
+            "e013",
+            "e014",
+            "e017",
+            "e021"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e006",
+            "e024",
+            "e025",
+            "e026",
+            "e027",
+            "e028",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "姑姑明确回复19号下午到济南西站前打电话、她开车接站，并要求为20号中午奶奶生日聚餐订六人包间；本人回复将买19号下午一点多的车、21号下午回北京",
+              "source_event_ids": [
+                "e008"
+              ]
+            },
+            {
+              "fact": "已支付12月19日G185次北京南→济南西二等座车票，13:05开、14:52到，票价184.5元，乘车人为本人",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "已支付12月21日G188次济南西→北京南返程二等座车票，16:18开、18:06到，票价184.5元，乘车人为本人",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "已创建12月20日12:00-14:00『奶奶生日聚餐』个人日程，地点为济南槐荫锦绣城小区旁老城家常菜馆牡丹厅，参与人为奶奶、姑姑、姑父、表妹、叔叔和本人共6人",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "济南槐荫老城家常菜馆（锦绣城店）12月20日12:00六人包间『牡丹厅』预订成功，免定金、保留至12:20",
+              "source_event_ids": [
+                "e021"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次济南之行的目的是探望姑姑一家并参加12月20日中午奶奶的生日聚餐，行程为12月19日下午抵达、12月21日下午返京",
+              "source_event_ids": [
+                "e003",
+                "e008",
+                "e013",
+                "e014",
+                "e017",
+                "e021"
+              ]
+            },
+            {
+              "fact": "在12月19日中午时段车次中比较历时与到达时段后选定G185，以满足下午三点前到站、方便家人接站",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e013"
+              ]
+            },
+            {
+              "fact": "到站后由姑姑驾车接往槐荫区锦绣城小区，路程约12.4公里、约26分钟，姑姑住址与电话已核对以便联系",
+              "source_event_ids": [
+                "e008",
+                "e025",
+                "e029"
+              ]
+            },
+            {
+              "fact": "行前关注济南12月19-21日天气（-3℃至7℃、早晚偏冷），并设置12月18日20:30收拾行李提醒",
+              "source_event_ids": [
+                "e006",
+                "e028"
+              ]
+            },
+            {
+              "fact": "为长辈比选伴手礼：浏览中老年女士羊绒围巾礼盒（329元）并将中老年营养品礼盒（458元）收藏到『送礼备选』，行李清单亦列入围巾礼盒与营养品，属本次探亲的送礼后勤准备",
+              "source_event_ids": [
+                "e026",
+                "e027",
+                "e028"
+              ]
+            },
+            {
+              "fact": "购票后再次核对去程订单座位（07车12F）与检票提示，属出行前的确认性查看",
+              "source_event_ids": [
+                "e013",
+                "e024"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终带给长辈的礼物是哪一件、是否已下单（无订单或支付证据）",
+            "围巾礼盒与营养品礼盒各自的具体受赠人（奶奶或姑姑）无法确定",
+            "在济南期间是否全程住在姑姑家",
+            "是否有其他亲属同行",
+            "表妹小蕊是否有空、蛋糕是否订购（对方尚未回复）",
+            "12月20日下午至21日返程前在济南的其他安排",
+            "生日聚餐菜单与费用分摊方式"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e004",
+        "e005",
+        "e007",
+        "e009",
+        "e010",
+        "e011",
+        "e012",
+        "e015",
+        "e016",
+        "e018",
+        "e019",
+        "e020",
+        "e022",
+        "e023",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s05-6682a3e4"
+    },
+    "rationale": "i001 证据链完整且自洽：姑姑明确确认接站与20日中午聚餐(e008)、双程已支付高铁票(e013/e014)、已创建奶奶生日聚餐日程(e017)、六人包间预订成功通知(e021)构成5条决定性证据，visiting/confirmed/high 有直接事件支撑；search/compare/view_order/路线/天气/礼盒浏览收藏/行李提醒/查看联系人共10条按弱证据标 related_interest，无取消改期故 contradicting 为空。修正盲标四处越界：(1) i004 购物意图撤销并合回 i001——围巾浏览(e026)、营养品收藏(e027)、行李提醒(e028)均为同一探亲目标的送礼后勤弱证据，无订单无支付，不构成独立证据簇（规范4、13）；礼物未定与受赠人归属改写入 i001 的 unknown_information，并删除“礼物是带给奶奶的”这一过度推断。(2) i002/i003/i005 撤销：徐州簇(e011/e012/e020/e023/e030)、北京包间与地铁(e009/e005)、12月12日城际与天津天气(e004/e019)均为 origin=noise 且多为 hard_negative，按规范13不得升格为独立意图；它们与赴济南探亲在时间、地点、人物、目的上均无关联，按真实语义对 i001 为 unrelated，故 intent_ids 置空。e004 无发到站、e019 仅日期巧合，按口径B保持 unrelated，不凭怀疑建立“疑似天津”出行。(3) i006 撤销：单条猫驱虫提醒(e007)为孤立弱信号，不足以成立独立意图，恢复 unrelated。(4) 噪声簇内部时间线瑕疵(e030 message_time 与时间戳不符、到站10:13 vs 会议10:00)不影响 i001 判定，仅作为生成侧改进建议记录：后续应削弱徐州噪声强度（去掉 pay_order/booking_confirmed/主管确认），但当前事件已足以支持场景且规范13对 hard_negative 给出确定口径，标签可裁定，无需重生成。最终 15 相关 / 15 无关，计数与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "visiting": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.926
+    }
+  },
+  "blind_relation_agreement": 0.667,
+  "preset_relation_agreement": 0.667,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2674,
+      "completion_tokens": 2316,
+      "total_tokens": 4990,
+      "latency_s": 25.62,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3222,
+      "completion_tokens": 12866,
+      "total_tokens": 16088,
+      "latency_s": 129.31,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6940,
+      "completion_tokens": 11759,
+      "total_tokens": 18699,
+      "latency_s": 124.15,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11621,
+      "completion_tokens": 5959,
+      "total_tokens": 17580,
+      "latency_s": 64.84,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 19327,
+      "completion_tokens": 3947,
+      "total_tokens": 23274,
+      "latency_s": 34.91,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 378.83
+}

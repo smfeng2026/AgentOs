@@ -1,0 +1,1036 @@
+{
+  "sample_id": "c05-s04-55fbda49",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心链条证据充分：e022 提交预约→e023 前台明确确认留号→e025 预约成功通知→e027 挂号费支付成功→e029 就诊日程→e030 绑定该核心日程的提前一天提醒，purpose=treatment、status=confirmed（就诊在未来但已有强承诺）、confidence=high 均成立，无取消改期证据，contradicting 为空。修正一：e012 为 pharmacy_app/create_order（含漱液+布洛芬，订单已创建），按统一口径订单创建属决定性证据，且该用药服务于同一牙痛就诊目标、不另立意图，故由 related_interest 上调为 i001 的 supporting，实际配比变为 supporting 7 / related_interest 8，不为凑 9 条弱证据降级已创建订单。修正二：e030 因 linked_event_title 直接指向核心拔牙日程，按『核心承诺事件本身的提醒』保留 supporting，note 中的辅助内容不改变其绑定对象。修正三：删除盲标 i003（动感单车）与 i005（宽带维修）——两者各自仅有单条 hard_negative 弱信号 e011/e013（发起征询、无对方确认无订单无日程），违反孤立弱信号与难负例不得升格意图的规定；e018 为被动周度统计、e021 为无任何健身房指向的天气预报，不能强行挂簇，三者与 e011、e013 一并回归 unrelated。修正四：盲标 i002（团结湖流感疫苗：e007 支付+e019 预约+e026 日程）与 i004（e003 体温计口罩订单）虽在语义上自成承诺簇，但均为 origin=noise、hard_negative=true 的异机构/异品类背景事件，按口径不得升格为样本意图，且与 i001 无地点、实体或目标关联，故对 i001 保持 unrelated，不并入 i001，也不新增意图；其状态矛盾（supporting+planned）随意图撤销一并消解。e004 地理时长不自洽仅影响背景可信度，不改变 unrelated 判定，无需重生成。最终 1 个意图、15 条相关（7 supporting / 8 related_interest）、15 条无关，列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n007",
+        "generated:n005",
+        "generated:n011",
+        "generated:n006",
+        "generated:n008",
+        "generated:n001",
+        "generated:n009",
+        "generated:n015",
+        "generated:n010",
+        "generated:n003",
+        "generated:n013",
+        "generated:n002",
+        "generated:n012",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n005",
+        "generated:n011",
+        "generated:n006",
+        "generated:n008",
+        "generated:n001",
+        "generated:n009",
+        "generated:n010",
+        "generated:n002",
+        "generated:n012"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.928
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "右下阻生智齿拔除就诊（建国路口腔诊所 12月22日09:30）",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e012",
+          "e022",
+          "e023",
+          "e025",
+          "e027",
+          "e029",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e005",
+          "e006",
+          "e008",
+          "e009",
+          "e010",
+          "e014",
+          "e017"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已向建国路口腔诊所口腔外科拔牙门诊提交12月22日09:30的预约，主诉右下阻生智齿冠周炎反复肿痛需拔除",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "诊所前台明确回复12月22日09:30拔牙号已留好，要求09:10前到店取号，不用空腹、正常吃早餐、术后两小时不漱口、带医保电子凭证",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "收到预约成功通知，就诊时间12月22日09:30，挂号费50元待支付，需提前20分钟到二层护士台取号",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "已通过医保电子凭证绑定账户支付拔牙门诊挂号费50元，支付成功（收据GK20261218-0932）",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "已创建12月22日09:10-11:00『建国路口腔诊所 口腔外科拔牙』日程，并设置12月21日20:00提前一天提醒",
+            "source_event_ids": [
+              "e029",
+              "e030"
+            ]
+          },
+          {
+            "fact": "已在双井大药房下单复方氯己定含漱液与布洛芬缓释胶囊各1盒共48.60元，订单已提交待付款，放门口由室友代收",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "就诊起因是右侧下颌最后方牙龈反复肿痛三天、咬合疼、张口略受限，自查指向智齿冠周炎",
+            "source_event_ids": [
+              "e002",
+              "e022"
+            ]
+          },
+          {
+            "fact": "用户在朝阳区3公里内对比多家口腔机构评分与评价后选定建国路口腔诊所口腔外科",
+            "source_event_ids": [
+              "e005",
+              "e006",
+              "e008"
+            ]
+          },
+          {
+            "fact": "计划使用医保电子凭证按门诊统筹结算拔牙费用，材料费另计",
+            "source_event_ids": [
+              "e014",
+              "e017",
+              "e027"
+            ]
+          },
+          {
+            "fact": "已查询并收藏从双井住处到诊所的路线（步行约22分钟、公交约18分钟），为就诊出行做准备",
+            "source_event_ids": [
+              "e009"
+            ]
+          },
+          {
+            "fact": "购入口服止痛药与含漱液属于本次牙痛处理的配套用药准备",
+            "source_event_ids": [
+              "e002",
+              "e012",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "拔牙手术本身的费用及医保报销范围",
+          "含漱液与布洛芬订单是否已在30分钟内完成支付",
+          "是否需要术前影像检查或分次拔除",
+          "冠周炎在就诊前是否需先行冲洗上药控制炎症"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "团结湖社区卫生服务中心流感疫苗第二针接种（12月23日14:00）",
+        "category": "health_service",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e007",
+          "e019",
+          "e026"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已向团结湖社区卫生服务中心支付流感疫苗接种服务费25.00元，支付成功（收据JZ20261218-1147）",
+            "source_event_ids": [
+              "e007"
+            ]
+          },
+          {
+            "fact": "已提交12月23日下午14:00预防接种门诊预约，备注流感疫苗第二针、近三日无发热，状态为等待门诊确认",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "已创建12月23日13:40-14:30『团结湖社区中心 流感疫苗第二针』日程，地点朝阳区团结湖路12号三层，备注带接种证、穿宽松短袖",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户按接种程序推进第二针，并预留提前到场时间",
+            "source_event_ids": [
+              "e019",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "门诊是否已最终确认12月23日14:00时段",
+          "第一针的接种时间与疫苗种类",
+          "15:33支付的25元服务费对应本次预约还是此前接种环节",
+          "接种的具体预防动机（个人健康防护或单位/家庭要求）无法从事件证明"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "约12月20日19:00动感单车体验课",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e011",
+          "e018",
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户向健身房前台询问体验课次卡剩余次数并征询12月20日19:00动感单车课是否还有位置，尚未得到确认",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "本周已有户外跑与核心训练共12.6公里、2小时05分，处于持续训练状态",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "查询了课程当日（12月20日）北京天气，显示寒潮蓝色预警、最低-9℃、西北风5级，可能影响当晚外出",
+            "source_event_ids": [
+              "e011",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "健身房是否回复并确认名额",
+          "体验课次卡实际剩余次数",
+          "寒潮天气是否导致课程改期或取消"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "购买电子体温计与医用外科口罩",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e003"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "在望京康泰药店下单电子体温计1支、医用外科口罩1包，合计56.80元，订单已提交待付款，要求30分钟内支付并送到公司前台由同事代收",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "配送至本人公司前台，属日常个人健康防护用品的即时补货",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已在30分钟内完成支付并送达",
+          "体温计与口罩的具体使用场景（是否与自身症状或流感防护相关）无直接证据",
+          "是否存在为他人代购的情况"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "家中宽带故障上门检测维修（12月21日上午）",
+        "category": "family",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e013"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户向宽带维修人员询问上门检测费、能否开电子发票及12月21日上午上门是否需全程在家等候，并附路由器指示灯照片，反映家中网络故障待修",
+            "source_event_ids": [
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "维修方是否确认12月21日上午上门",
+          "上门检测费用金额与发票开具方式",
+          "故障原因及是否已修复"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e004",
+      "e015",
+      "e016",
+      "e020",
+      "e024",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 7
+    }
+  },
+  "review": {
+    "sample_id": "c05-s04-55fbda49",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "caliber_violation_A_supporting_underlabeled",
+        "severity": "high",
+        "event_ids": [
+          "e012"
+        ],
+        "description": "Gold 将 e012（pharmacy_app / create_order，双井大药房下单复方氯己定含漱液+布洛芬缓释胶囊，48.60元，订单已创建）标为 related_interest，但统一口径明确把“订单创建”列为决定性证据（supporting），且该购药是本次冠周炎/拔牙的配套后勤，按口径 4 不应另拆意图。盲标将其判为 i001 的 supporting 更符合规范。Gold 的 related_event_budget（supporting 6 / related_interest 9）因此与真实语义不符（应为 7/8）。",
+        "suggested_action": "裁决器将 e012 改判为 i001 的 supporting，并同步修正 scenario_spec 的 supporting/related_interest 计数与 required/optional_evidence 归属；不要为了凑 9 条弱证据而把已创建订单降级。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e011",
+          "e018",
+          "e021"
+        ],
+        "description": "盲标 i003（12月20日动感单车体验课）仅由一条 hard_negative 模糊邀约 e011 支撑，违反口径 D（难负例不得升格为意图）与“单次孤立弱信号不得升格为独立意图”。为凑证据簇还把 e018（fitness_app 周度运动汇总，纯被动统计）与 e021（12月20日寒潮预报，无任何指向健身房的字段）挂到该意图，并据此推断“可能影响当晚外出”，属于无证据的臆测关联。",
+        "suggested_action": "删除 i003；e011 维持 unrelated（对 i001 无关），e018、e021 恢复 unrelated 并从 related_interest 列表与 inferred_facts 中移除；不得新增事件来补足该簇。"
+      },
+      {
+        "issue_type": "isolated_weak_signal_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e013"
+        ],
+        "description": "盲标 i005（宽带上门维修）唯一证据是 hard_negative 的单条询价消息 e013，无对方确认、无订单、无日程，属孤立弱信号+难负例升格，违反口径 D。其 status=considering、confidence=low 也说明证据不足以构成独立意图。",
+        "suggested_action": "删除 i005，e013 按 unrelated 处理（intent_ids 置空）；如裁决器认为需保留背景意图，必须明确其不进入样本意图集合与计数。"
+      },
+      {
+        "issue_type": "noise_cluster_intent_adjudication",
+        "severity": "medium",
+        "event_ids": [
+          "e007",
+          "e019",
+          "e026",
+          "e003"
+        ],
+        "description": "盲标 i002（团结湖流感疫苗第二针）由支付成功 e007 + 预约提交 e019 + 日程创建 e026 构成完整独立承诺簇；i004（体温计/口罩下单）由订单创建 e003 构成独立承诺。这些事件 origin=noise 且 hard_negative=true，Gold 一律标 unrelated。按“只依据可观察事件”原则它们确实是与 i001 无关的独立承诺，而非 i001 的证据；但按口径 D 难负例不应升格为样本意图，二者存在口径冲突，样本未给出明确裁决口径。",
+        "suggested_action": "裁决器明确裁定：这些噪声承诺簇对 i001 保持 unrelated（Gold 此部分正确），若承认 i002/i004 为真实背景意图则单独登记为背景意图并说明不计入 scenario intents；同时在样本元数据中标注 hard_negative 簇已构成完整承诺，避免评测把“发现新意图”误判为 Gold 漏标。禁止把 e007/e019/e026 并入 i001。"
+      },
+      {
+        "issue_type": "status_evidence_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e003"
+        ],
+        "description": "盲标 i004 一方面把 e003（订单创建）作为 supporting 并写入 confirmed_facts，另一方面 status 只给 planned。按口径 E，订单创建/预订属强承诺应为 confirmed；若认为“已提交待付款、30分钟内支付”不足以构成强承诺，则 e003 不应是 supporting。当前 supporting+planned 组合自相矛盾。此外 purpose=personal_use 仅由“送到公司前台、同事代收”推得，盲标自身又把“是否为他人代购”列为 unknown，目的证据偏弱。",
+        "suggested_action": "二选一统一口径：承认订单创建为强承诺则 status 改 confirmed；否则将 e003 降为 related_interest 并撤销该意图。purpose 证据不足时改为 unknown。"
+      },
+      {
+        "issue_type": "reminder_label_ambiguity",
+        "severity": "low",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "e030 为 linked_event_title 指向核心拔牙日程的“提前一天”提醒，按“核心承诺事件本身的提醒=supporting”可成立；但 note 内容（当晚早点休息、确认医保凭证可展示）偏辅助后勤，与“辅助后勤提醒=related_interest”存在边界歧义，样本未给出判定依据，直接影响 supporting 计数（6 或 7）。",
+        "suggested_action": "裁决器显式裁定：因其绑定核心就诊日程，保留 supporting 并在事实中注明属核心事件提醒；若判为辅助后勤提醒，则同步下调 scenario_spec 的 supporting 计数，避免两版口径并存。"
+      },
+      {
+        "issue_type": "noise_event_plausibility",
+        "severity": "low",
+        "event_ids": [
+          "e004"
+        ],
+        "description": "噪声事件 e004 声称从朝阳区双井住处步行 14 分钟到红领巾公园南门、公交 28 路两站 9 分钟，与实际地理距离（约 3 公里以上）不符，属于不自然的出行时长设定，虽不影响 i001 判定但降低背景事件可信度。",
+        "suggested_action": "修正 e004 的步行/公交时长或更换起点/目的地，使距离与耗时自洽；无需改动其 unrelated 标签。"
+      }
+    ],
+    "summary": "i001 的核心链条（e022 提交预约→e023 前台确认→e025 预约成功通知→e027 挂号费支付→e029 日程）证据充分，status=confirmed、purpose=treatment、confidence=high 与口径 E 一致，时间线自洽、无答案泄露、无取消改期口径问题。主要问题有两类：一是 Gold 把已创建订单 e012 降为 related_interest，违反口径 A 并导致 6/9 预算失真；二是盲标把 hard_negative 的孤立弱信号（e011、e013）升格为独立意图 i003/i005，并把被动统计 e018 与无指向天气预报 e021 强行挂簇，违反口径 D。此外噪声承诺簇（流感疫苗三事件、体温计口罩订单）的意图归属缺乏明确裁决口径，i004 存在 supporting+planned 的状态矛盾，e030 提醒口径边界需显式裁定。存在 high 级问题，判定不通过，需按上述建议重标后再评。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s04-55fbda49",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "右下阻生智齿拔除就诊安排（建国路口腔诊所 12月22日09:30）",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e012",
+            "e022",
+            "e023",
+            "e025",
+            "e027",
+            "e029",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e005",
+            "e006",
+            "e008",
+            "e009",
+            "e010",
+            "e014",
+            "e017"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "在诊所应用提交建国路口腔诊所口腔外科拔牙门诊 12月22日上午09:30 的预约申请，主诉右下阻生智齿冠周炎反复肿痛需拔除",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "诊所前台李护士明确回复 12月22日09:30 拔牙号已留好，要求09:10前到店取号，不用空腹、正常吃早餐、术后两小时不漱口、携带医保电子凭证",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "收到诊所预约成功通知：12月22日09:30 口腔外科拔牙门诊，临床备注右下阻生智齿冠周炎控制后拔除，挂号费50.00元待支付，需提前20分钟到二层护士台取号",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "通过医保电子凭证绑定账户支付建国路口腔诊所拔牙门诊挂号费50.00元，支付成功（收据 GK20261218-0932）",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "已创建 12月22日09:10-11:00『建国路口腔诊所 口腔外科拔牙』日程（朝阳区建国路88号院2号楼二层），并设置12月21日20:00 提前一天提醒",
+              "source_event_ids": [
+                "e029",
+                "e030"
+              ]
+            },
+            {
+              "fact": "在双井大药房创建订单：复方氯己定含漱液、布洛芬缓释胶囊各1盒，合计48.60元，订单已提交待付款，放门口鞋柜由室友小周代收",
+              "source_event_ids": [
+                "e012"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "就诊起因为右侧下颌最后方牙龈反复肿痛三天、咬合疼、张口略受限，自查内容指向智齿冠周炎",
+              "source_event_ids": [
+                "e002",
+                "e022"
+              ]
+            },
+            {
+              "fact": "用户在朝阳区3公里内浏览并对比多家口腔机构的科室与评价后，选定建国路口腔诊所口腔外科",
+              "source_event_ids": [
+                "e005",
+                "e006",
+                "e008"
+              ]
+            },
+            {
+              "fact": "计划使用医保电子凭证按门诊统筹结算拔牙费用，材料费另计",
+              "source_event_ids": [
+                "e014",
+                "e017",
+                "e027"
+              ]
+            },
+            {
+              "fact": "已查询并收藏双井住处到诊所的路线（步行约22分钟、公交约18分钟），为就诊出行做准备",
+              "source_event_ids": [
+                "e009"
+              ]
+            },
+            {
+              "fact": "先向前台征询12月22日上午号源、挂号费与是否空腹，随后才提交预约并完成支付，属先问后定的推进路径",
+              "source_event_ids": [
+                "e010",
+                "e014",
+                "e022"
+              ]
+            },
+            {
+              "fact": "含漱液与止痛药订单是本次牙痛/冠周炎处理的配套用药准备，服务于同一就诊目标",
+              "source_event_ids": [
+                "e002",
+                "e012"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "拔牙手术本身费用及医保实际报销比例",
+            "是否同时处理对侧智齿或需分次拔除",
+            "术后是否需复诊拆线及具体复诊日期",
+            "是否有人陪同前往",
+            "含漱液与布洛芬订单是否已在30分钟内完成支付",
+            "术前是否需先行冠周冲洗上药或影像检查"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e003",
+        "e004",
+        "e007",
+        "e011",
+        "e013",
+        "e015",
+        "e016",
+        "e018",
+        "e019",
+        "e020",
+        "e021",
+        "e024",
+        "e026",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s04-55fbda49"
+    },
+    "rationale": "核心链条证据充分：e022 提交预约→e023 前台明确确认留号→e025 预约成功通知→e027 挂号费支付成功→e029 就诊日程→e030 绑定该核心日程的提前一天提醒，purpose=treatment、status=confirmed（就诊在未来但已有强承诺）、confidence=high 均成立，无取消改期证据，contradicting 为空。修正一：e012 为 pharmacy_app/create_order（含漱液+布洛芬，订单已创建），按统一口径订单创建属决定性证据，且该用药服务于同一牙痛就诊目标、不另立意图，故由 related_interest 上调为 i001 的 supporting，实际配比变为 supporting 7 / related_interest 8，不为凑 9 条弱证据降级已创建订单。修正二：e030 因 linked_event_title 直接指向核心拔牙日程，按『核心承诺事件本身的提醒』保留 supporting，note 中的辅助内容不改变其绑定对象。修正三：删除盲标 i003（动感单车）与 i005（宽带维修）——两者各自仅有单条 hard_negative 弱信号 e011/e013（发起征询、无对方确认无订单无日程），违反孤立弱信号与难负例不得升格意图的规定；e018 为被动周度统计、e021 为无任何健身房指向的天气预报，不能强行挂簇，三者与 e011、e013 一并回归 unrelated。修正四：盲标 i002（团结湖流感疫苗：e007 支付+e019 预约+e026 日程）与 i004（e003 体温计口罩订单）虽在语义上自成承诺簇，但均为 origin=noise、hard_negative=true 的异机构/异品类背景事件，按口径不得升格为样本意图，且与 i001 无地点、实体或目标关联，故对 i001 保持 unrelated，不并入 i001，也不新增意图；其状态矛盾（supporting+planned）随意图撤销一并消解。e004 地理时长不自洽仅影响背景可信度，不改变 unrelated 判定，无需重生成。最终 1 个意图、15 条相关（7 supporting / 8 related_interest）、15 条无关，列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 7,
+      "related_interest": 8,
+      "contradicting": 0,
+      "purposes": {
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.928
+    }
+  },
+  "blind_relation_agreement": 0.733,
+  "preset_relation_agreement": 0.7,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2668,
+      "completion_tokens": 1392,
+      "total_tokens": 4060,
+      "latency_s": 16.24,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3185,
+      "completion_tokens": 12744,
+      "total_tokens": 15929,
+      "latency_s": 118.97,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6384,
+      "completion_tokens": 11552,
+      "total_tokens": 17936,
+      "latency_s": 115.49,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10615,
+      "completion_tokens": 7292,
+      "total_tokens": 17907,
+      "latency_s": 82.86,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17687,
+      "completion_tokens": 3781,
+      "total_tokens": 21468,
+      "latency_s": 28.31,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 361.88
+}

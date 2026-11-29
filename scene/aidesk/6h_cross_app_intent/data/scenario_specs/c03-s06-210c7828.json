@@ -1,0 +1,72 @@
+{
+  "title": "生日按摩仪订单取消并退款",
+  "scenario_category": "shopping",
+  "subscenario": "取消购买",
+  "template_id": "C03-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "颈肩按摩仪 N7",
+      "颈肩按摩仪 P3",
+      "按摩仪替换滤芯"
+    ],
+    "people": [
+      "妹妹李悦",
+      "妈妈"
+    ],
+    "dates": [
+      "12月19日",
+      "12月22日",
+      "12月26日"
+    ],
+    "other": [
+      "订单尾号8842",
+      "退款申请单",
+      "生日礼物",
+      "退款入账"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "按摩仪礼物购置计划终止",
+      "category": "shopping",
+      "purpose": "gift",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中对颈肩按摩仪 N7 订单（尾号8842）执行 cancel 的操作记录",
+        "shopping_app 中针对同一订单提交 refund 的退款申请记录",
+        "mail_app 收到商家关于该订单取消成功、退款已受理的通知",
+        "payment_app 或 banking_app 中该笔款项退回入账的通知",
+        "im_app 中本人与妹妹明确说明该订单已取消、不再送这台按摩仪的消息",
+        "im_app 中提及为妈妈12月26日生日准备礼物的沟通内容（用途证据）"
+      ],
+      "optional_evidence": [
+        "shopping_app 早期的商品搜索与详情浏览",
+        "price_compare_app 中 N7 与 P3 的价格比较",
+        "shopping_app 中该订单的 create_order 与 pay 历史记录",
+        "delivery_app 中该包裹预计12月22日送达的物流信息"
+      ],
+      "unknown_information": [
+        "退款金额是否全额、是否有运费扣减",
+        "已揽收的包裹最终是拦截退回还是需要本人拒收",
+        "是否会改买其他生日礼物以及改买什么",
+        "妈妈已有按摩仪的具体型号与是否仍需要替换滤芯"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 7,
+      "contradicting_event_count": 2
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 7,
+    "contradicting": 2
+  },
+  "time_profile": "17:45-19:30 为选购期：shopping_app 搜索与详情浏览、price_compare_app 比价、im_app 与妹妹讨论妈妈生日礼物，随后 create_order 与 pay 完成下单支付（历史证据）；21:20 前后 delivery_app 出现包裹已揽收、预计12月22日送达的物流更新；21:40 妹妹在 im_app 告知妈妈上周已自购一台同类按摩仪，构成与购买计划的真实冲突；22:15-23:40 集中出现决定性反向闭环：cancel 订单、refund 申请、mail_app 商家取消与退款受理通知、payment_app/banking_app 退款入账、im_app 本人向妹妹明确说明已取消。物流已发货与取消申请在同一晚并存，形成第二条冲突证据。",
+  "variant_note": "与同模板其他取消购买样本的差异：用途为 gift（妈妈12月26日生日）而非 personal_use；取消触发点来自家庭 im_app 的重复购买信息，而非价格波动或发货延迟；第二条冲突证据是 delivery_app 已揽收物流与取消申请并存；证据闭环延伸到 banking_app 退款入账，App 组合为 shopping_app + price_compare_app + im_app + delivery_app + mail_app + payment_app + banking_app；事件顺序为“先付款后取消”，原订单与原支付按历史弱证据处理，取消/退款/入账为决定性证据。",
+  "scenario_id": "c03-s06-210c7828"
+}

@@ -1,0 +1,1014 @@
+{
+  "sample_id": "c02-s03-3cc5b92a",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图 i001 证据充分且自洽：e015（HR邀约外部确认）、e016（本人邮件确认）、e017（已创建日程）、e018/e019（本人敲定+HR明确确认）为 supporting，status=confirmed、purpose=interview、confidence=high 成立；搜索/浏览/收藏、简历与作品集查看、朋友面经、通勤路线、保存HR联系人均为 related_interest（9条）。但样本在事件层存在不可通过改标修复的缺陷，故判 regenerate：①多条 hard_negative 噪声携带决定性承诺语义并自成独立证据簇——e030（场馆预订成功通知）+e012（本人明确敲定12月19日18:30集合）+e004（同日同目的地路线）、e002（本人邮件明确确认按季度续租车位并附证件、起算日明确）、e020（已创建12月18日陪母亲复查日程含地点/提醒/准备事项）。按规范13，hard_negative 背景噪声不得升格为独立意图；按规范1/7，又不能把这些真实承诺事件当作可忽略背景而维持单意图金标，二者冲突只能由生成侧解决：需将这批噪声降级为纯 search/view_detail/browse 类孤立弱信号（去掉预订成功通知、本人确认邮件、日程创建），或将其显式移出 hard_negative 池并纳入多意图规划与预算。②e027 衬衫浏览无任何可观察的面谈关联线索（无备注、无同日提醒、无场景词），仅凭常识归属违反证据原则，本次按 unrelated 处理并写入 unknown_information；若要保留 related_interest，需在内容中加入自然关联线索（如收藏备注『15号面谈穿』）。③噪声约球簇时间不自洽（e012 约定18:30到馆，e004 计划18:25出发、约35分钟，e030 场地19:30），重生成时应统一。④盲标将 e007/e010（天津咖啡师兼职）、e026/e029（按摩仪合买）、e003/e023（装修询价）三组纯弱噪声各自升格为独立意图，违反规范13与粒度规则，不予采纳。上述 gold_label 为按现行证据与规范可给出的最一致版本（1意图、16无关），但样本仍需按上述噪声与 e027 线索问题重新生成后方可入库。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 16 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n003",
+        "generated:n009",
+        "generated:n001",
+        "generated:n015",
+        "generated:n002",
+        "generated:n014",
+        "generated:n007",
+        "generated:n012",
+        "generated:n006",
+        "generated:n010",
+        "generated:n008",
+        "generated:n013",
+        "generated:n011",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n005",
+        "generated:n009",
+        "generated:n001",
+        "generated:n002",
+        "generated:n007",
+        "generated:n006",
+        "generated:n011",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 1.047
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "1) 采纳审查对 e011 的意见：该事件是HR发起、reply_status=待回复的邀约征询（「请问这个时间方便吗？」），按口径A/10 属弱证据，改为 related_interest；i001 的 confirmed/high 由 e012 本人确认邮件、e015 日程创建、e029 本人敲定、e030 HR明确确认四条决定性证据充分支撑，无需升格邀约。supporting=4、related_interest=11。2) 不承认盲标 i002（阳台改造）与 i003（按摩仪）：两组事件全部为 origin=noise，且核心成员 e008/e010/e024/e022 标记 hard_negative=true，簇内只有联系人查看、文档查看、案例浏览、路线搜索、收藏与征询，无任何订单、日程、对方确认等独立承诺证据。按统一规范第13条，背景噪声尤其难负例不得升格为独立意图，只有独立承诺证据簇才拆意图；且两簇分属家装与家用小电器两个不同域，也不满足「同域弱内容兴趣合并为一个内容关注意图」的条件，故不新建意图、也不合并成一个跨域意图。这些事件与面谈意图在语义上无关联，标 unrelated 属真实语义判断，非为凑配比。3) e010 起点「朝阳区望京住处」与 related 事件 e019「海淀区回龙观住处」实体不自洽，按口径B（缺实体关联的疑似相关事件保持 unrelated）保留 unrelated，该歧义属样本生成缺陷，不写入 i001 的业务 unknown_information。4) 兼职簇 e003/e026/e027 为异地/异类岗位难负例，与海淀高级产品经理面谈无证据关联，维持 unrelated，判据与上述一致：无承诺证据且非本意图证据链。5) 清理 i001 的 unknown_information：删除「望京/回龙观」污染条目与「衬衫是否构成独立购物计划」这类标注粒度自辩；薪资区间（e002）与接待人（e030）已有证据，不再列为未知。6) 事件本身足以支撑场景核心承诺链，无需重生成；建议生成侧后续修正 variant_note、hard_negative 标记与 home 实体一致性。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n011",
+        "generated:n009",
+        "generated:n012",
+        "generated:n008",
+        "generated:n014",
+        "generated:n005",
+        "generated:n007",
+        "generated:n015",
+        "generated:n010",
+        "generated:n006",
+        "generated:n004",
+        "generated:n002",
+        "generated:n001",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n009",
+        "generated:n008",
+        "generated:n005",
+        "generated:n010",
+        "generated:n004",
+        "generated:n002",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.899
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "云枢科技高级产品经理岗位线下面谈（12月15日14:00）",
+        "category": "work",
+        "purpose": "interview",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e012",
+          "e015",
+          "e029",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e006",
+          "e007",
+          "e011",
+          "e017",
+          "e018",
+          "e019",
+          "e021",
+          "e025"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "用户已发送邮件确认12月15日14:00到中关村软件园二期7号楼办公区面谈，并附上个人简历与作品集",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "日历中已创建12月15日14:00-15:30「云枢科技 高级产品经理 线下面谈」日程，含提前60分钟提醒与13:45前台登记备注",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "用户在IM中向HR明确确认参加，并承诺13:45提前15分钟到7号楼前台",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "HR李女士回复该时段已为用户保留，并告知凭身份证在一层前台登记访客卡后由其下楼接人",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户在北京海淀方向寻找高级产品经理（企业协作SaaS）岗位，并锁定云枢科技该职位（3万-4.5万，15薪）",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e004"
+            ]
+          },
+          {
+            "fact": "用户为面谈整理并核对简历与作品集材料，随后作为附件发送给HR",
+            "source_event_ids": [
+              "e006",
+              "e007",
+              "e012"
+            ]
+          },
+          {
+            "fact": "HR先通过招聘平台站内消息发出12月15日14:00面谈邀约并征询时间是否方便",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "用户向朋友了解园区前台登记、提前到场时长与面谈流程等准备事项",
+            "source_event_ids": [
+              "e017",
+              "e018"
+            ]
+          },
+          {
+            "fact": "用户查询12月15日13:05从回龙观住处乘公共交通到中关村软件园二期7号楼的路线（约35分钟）",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "用户保存HR李女士联系方式作为该岗位对接人",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "用户收藏白色免烫商务衬衫并备注「15号面谈穿」，为面谈着装做准备但未下单",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "面谈是否实际到场及后续结果（是否进入下一轮/录用）未知",
+          "收藏的衬衫是否最终购买未知",
+          "路线查询中出现望京与回龙观两处住处，实际出发地无法确定",
+          "衬衫收藏仅为准备行为，是否构成独立购物计划无进一步证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "阳台防水与封窗改造方案比较与建材采购准备",
+        "category": "family",
+        "purpose": "renovation",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e008",
+          "e010",
+          "e024",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在推进阳台改造，已查看第二版预算明细并注意到两家防水报价相差八百多元",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "用户保存了小区业主群推荐的家装水电改造刘师傅联系方式，备注显示已收到过一份阳台防水报价",
+            "source_event_ids": [
+              "e008"
+            ]
+          },
+          {
+            "fact": "用户查询12月13日09:30驾车从望京住处到十里河建材市场的路线，为线下选材做安排",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "用户浏览老房阳台封窗与防水改造实拍案例（预算1.2万元）作为方案参考",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已选定施工方或签订施工/报价合同未知",
+          "12月13日建材市场之行是否实际成行、是否采购材料未知",
+          "最终改造预算与防水方案选择未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "颈椎按摩仪（带热敷款）选购权衡",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e016",
+          "e022",
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户收藏了398元「颈椎按摩仪 热敷款 家用」（米白色／带热敷，预售付款后七天发货），备注要等表姐使用一段时间再决定",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "用户主动向表姐询问具体型号、热敷是否独立按键及档位问题，明确表示问清楚后再决定买不买",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "表姐反馈其使用的热敷款为独立按键、单次不超过二十分钟、近期降价六十元，并建议选带热敷版本",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终下单购买未知",
+          "具体型号与档位是否满足需求尚未得到答复",
+          "实际使用者是本人还是家人无直接证据",
+          "预售七天发货是否影响决策未知"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e005",
+      "e009",
+      "e013",
+      "e014",
+      "e020",
+      "e026",
+      "e027"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 8
+    }
+  },
+  "review": {
+    "sample_id": "c02-s03-3cc5b92a",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "supporting_misuse_invitation",
+        "severity": "high",
+        "event_ids": [
+          "e011"
+        ],
+        "description": "Gold 将 HR 站内邀约（message_text 以『请问这个时间方便吗？』结尾，reply_status=待回复）标为 supporting，并在 time_profile 中称其为『首条决定性证据』。按口径 A/1，发起邀约（含写明时间地点的邀约）属弱证据 related_interest；supporting 仅限本人敲定、对方明确确认/拒绝、外部确认通知、核心承诺提醒。此事件是待回复的邀约发起，不是确认。盲标 related_interest 正确。i001 的 confirmed 仍由 e012/e015/e029/e030 充分支撑，无需该事件升格。",
+        "suggested_action": "裁决器将 e011 改为 related_interest（intent_ids 保持 i001），supporting 计数由 5 调整为 4、related_interest 由 10 调整为 11，并同步修正 scenario_spec.required_evidence 与 related_event_budget；不得为凑计数补造确认事件。"
+      },
+      {
+        "issue_type": "noise_forms_second_intent_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e008",
+          "e010",
+          "e024",
+          "e028"
+        ],
+        "description": "variant_note 声称『全部背景噪声降级为孤立弱信号，不形成第二证据簇』，但这四条噪声互相印证形成完整的阳台改造证据簇：e008 联系人备注『阳台防水报价已发过一份』→ e024『阳台改造预算明细_第二版／防水两家报价差八百多』→ e028 阳台封窗防水案例 → e010 12月13日09:30 驾车去十里河建材市场（含 planned_departure_time）。跨 contacts/docs/furniture/map 四应用、主题与时间线自洽，已不是难负例。其中 e008/e010/e024 被标 hard_negative=true，与真实语义矛盾；盲标据此新建 i002 是语义上合理的，但与口径 D『hard_negative 不得升格为意图』直接冲突，冲突根源在生成侧噪声设计而非盲标。",
+        "suggested_action": "不要丢弃样本：裁决器按真实语义把 e008/e010/e024/e028 改标为 related_interest 并承认一个低置信装修意图，同时清除这些事件的 hard_negative 标记；生成侧需修正 variant_note（承认存在第二弱证据簇），或重新生成噪声，去掉报价备注、预算文档、建材市场路线之间的互指线索使其真正孤立。"
+      },
+      {
+        "issue_type": "noise_forms_third_intent_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e016",
+          "e022",
+          "e023"
+        ],
+        "description": "按摩仪三条噪声同样构成互指闭环：e023 本人向表姐询问型号/热敷按键 → e016 表姐回复独立按键、降价六十、建议带热敷版本 → e022 收藏『颈椎按摩仪 热敷款』并备注『等表姐用一段时间再决定』。这是三条一致弱证据的选购权衡簇，而非孤立浏览；e022 却被标 hard_negative=true。盲标 i003（considering）在语义上成立，但与 hard_negative 口径及 variant_note 的『无第二证据簇』声明冲突。",
+        "suggested_action": "裁决器按真实语义保留 e016/e022/e023 为 related_interest 的选购权衡意图（considering，无 supporting），并撤销 e022 的 hard_negative 标记；生成侧修正 variant_note 或重生成噪声，切断收藏备注与表姐对话的互指关系。"
+      },
+      {
+        "issue_type": "entity_inconsistency_home_address",
+        "severity": "medium",
+        "event_ids": [
+          "e010",
+          "e019"
+        ],
+        "description": "同一用户同一晚出现两处互不相容的住处：e019（related）起点为『北京市海淀区回龙观住处』，e010（noise）起点为『北京市朝阳区望京住处』。这不是意图冲突而是样本实体不自洽，且污染了盲标——i001 的 unknown_information 写入『望京与回龙观两处住处，实际出发地无法确定』，把噪声实体缺陷当成用户真实未知，并把非本意图事件的信息带入 i001。",
+        "suggested_action": "统一 home 实体（将 e010 起点改为回龙观住处，或替换该噪声路线的目的地/城市），并删除 i001 unknown_information 中关于两处住处的条目；若保留双住处需在 key_entities 中显式声明。"
+      },
+      {
+        "issue_type": "status_overreach_blind_i002",
+        "severity": "medium",
+        "event_ids": [
+          "e008",
+          "e010",
+          "e024",
+          "e028"
+        ],
+        "description": "盲标 i002 status=planned，但该簇无任何 supporting：search_route 的 planned_departure_time 属弱证据，预算文档查看与案例浏览均为权衡行为，两家防水报价仍在比较（e024 备注『差了八百多』），无日程、无预订、无对方确认。按口径 E/3 应为 considering（正在权衡、无具体已确立安排），planned 高估了承诺度。",
+        "suggested_action": "若裁决器承认 i002，将 status 改为 considering，confidence_level 维持 medium，intent_name 去掉『采购准备』中隐含的已安排含义；不得为支撑 planned 补造日程或订单事件。"
+      },
+      {
+        "issue_type": "unknown_information_misuse",
+        "severity": "low",
+        "event_ids": [
+          "e025"
+        ],
+        "description": "盲标 i001 的 unknown_information 含『衬衫收藏仅为准备行为，是否构成独立购物计划无进一步证据』，这是标注粒度自辩而非证据无法回答的业务问题，属口径 6 中 unknown_information 的误用（另『望京/回龙观』条目见实体不一致问题）。",
+        "suggested_action": "删除该条元注释式条目，保留真正的业务未知（是否已下单衬衫、后续轮次、是否需现场演示/笔试、具体楼层会议室）。"
+      },
+      {
+        "issue_type": "spec_unknown_stale",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e030"
+        ],
+        "description": "scenario_spec.i001.unknown_information 列出『薪资区间与岗位职级』『面谈当天由谁接待』，但 e002 已给出 salary_range=3万-4.5万、15薪，e030 已明确由招聘李女士下楼接待并在一层前台登记。规格中的未知项与现有证据部分矛盾（盲标已正确剔除，故仅记为规格元数据缺陷）。",
+        "suggested_action": "更新 scenario_spec.unknown_information，仅保留证据确实无法回答的项（职级、后续轮次、是否笔试/现场演示、具体会议室楼层）。"
+      },
+      {
+        "issue_type": "cluster_threshold_consistency",
+        "severity": "low",
+        "event_ids": [
+          "e003",
+          "e026",
+          "e027"
+        ],
+        "description": "e027（search 周末咖啡师兼职·天津和平区）与 e026（view 同一天津和平店咖啡师兼职）为两条一致弱信号，盲标判 unrelated；同时却把 3–4 条噪声簇升格为 i002/i003。阈值差异虽可辩（兼职簇无备注互指、无第三方沟通），但样本内未给出统一判据，且 e003/e026/e027 的 hard_negative 标记与 e008/e022 的同类标记含义不一致。",
+        "suggested_action": "裁决器统一说明弱信号成簇阈值（互指备注/跨应用印证/第三方沟通），对兼职簇可维持 unrelated 或合并为一个 low 置信 emerging 浏览意图；同步清理 hard_negative 标记口径，避免同一样本内双重标准。"
+      }
+    ],
+    "summary": "核心承诺链（e012 邮件确认、e015 日程创建、e029 本人敲定、e030 HR 明确确认）真实且时间线自洽，i001 的 confirmed/high 与 purpose=interview 有直接证据，衬衫收藏靠『15号面谈穿』备注建立可观察关联，无答案泄露。但存在三处高严重度问题：e011 是待回复的邀约发起却被 Gold 升格为 supporting（违反口径 A，盲标正确）；variant_note 声称噪声全为孤立弱信号，实际装修簇（e008/e010/e024/e028）与按摩仪簇（e016/e022/e023）各自形成互印证的完整证据簇，且其中多条被错标 hard_negative，导致盲标新建 i002/i003 与口径 D 冲突——责任在生成侧噪声设计。另有住处实体自洽性缺陷（望京 vs 回龙观）污染盲标 unknown_information、i002 status=planned 高估承诺度等问题。建议不丢弃样本：按真实语义改标 e011 与两组噪声簇、撤销错误的 hard_negative 标记、修正预算计数与规格未知项、统一住处实体后再复核；当前存在 high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s03-3cc5b92a",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "云枢科技高级产品经理岗位线下面谈（12月15日14:00）",
+          "category": "work",
+          "purpose": "interview",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e012",
+            "e015",
+            "e029",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e006",
+            "e007",
+            "e011",
+            "e017",
+            "e018",
+            "e019",
+            "e021",
+            "e025"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "本人已发送邮件确认12月15日14:00到中关村软件园二期7号楼办公区面谈，并附上个人简历与作品集",
+              "source_event_ids": [
+                "e012"
+              ]
+            },
+            {
+              "fact": "日历已创建12月15日14:00—15:30「云枢科技 高级产品经理 线下面谈」日程，地点为7号楼办公区，提前60分钟提醒，备注13:45前到一层前台登记",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "本人在IM中向HR明确确认参加该面谈，并承诺13:45（提前15分钟）到7号楼前台",
+              "source_event_ids": [
+                "e029"
+              ]
+            },
+            {
+              "fact": "HR李女士明确回复12月15日14:00时段已保留，并说明凭身份证在一层前台登记访客卡、由其本人下楼接待",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "目标岗位为云枢科技（北京）高级产品经理（企业协作SaaS方向），工作地海淀中关村软件园二期7号楼，薪资3万-4.5万、15薪",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e004"
+              ]
+            },
+            {
+              "fact": "HR先通过招聘平台站内消息发出12月15日14:00线下面谈邀约并征询时间是否方便，当时状态为待回复",
+              "source_event_ids": [
+                "e011"
+              ]
+            },
+            {
+              "fact": "面谈前核对简历项目数据与作品集案例顺序，随后作为附件发送给HR",
+              "source_event_ids": [
+                "e006",
+                "e007",
+                "e012"
+              ]
+            },
+            {
+              "fact": "向朋友小张了解园区前台登记、提前到场时长与面谈流程等准备事项",
+              "source_event_ids": [
+                "e017",
+                "e018"
+              ]
+            },
+            {
+              "fact": "查询12月15日13:05从回龙观住处乘公共交通到中关村软件园二期7号楼的路线，约35分钟",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "保存HR李女士联系方式并备注为该岗位对接人",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "收藏免烫商务白色衬衫并备注「15号面谈穿」，为面谈着装做准备但未见下单",
+              "source_event_ids": [
+                "e025"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否还有后续轮次或二面安排",
+            "岗位职级与汇报关系",
+            "是否需要笔试或现场演示作品集",
+            "面谈具体楼层与会议室",
+            "收藏的衬衫是否最终下单购买",
+            "12月15日面谈是否实际到场及结果"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e008",
+        "e009",
+        "e010",
+        "e013",
+        "e014",
+        "e016",
+        "e020",
+        "e022",
+        "e023",
+        "e024",
+        "e026",
+        "e027",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c02-s03-3cc5b92a"
+    },
+    "rationale": "1) 采纳审查对 e011 的意见：该事件是HR发起、reply_status=待回复的邀约征询（「请问这个时间方便吗？」），按口径A/10 属弱证据，改为 related_interest；i001 的 confirmed/high 由 e012 本人确认邮件、e015 日程创建、e029 本人敲定、e030 HR明确确认四条决定性证据充分支撑，无需升格邀约。supporting=4、related_interest=11。2) 不承认盲标 i002（阳台改造）与 i003（按摩仪）：两组事件全部为 origin=noise，且核心成员 e008/e010/e024/e022 标记 hard_negative=true，簇内只有联系人查看、文档查看、案例浏览、路线搜索、收藏与征询，无任何订单、日程、对方确认等独立承诺证据。按统一规范第13条，背景噪声尤其难负例不得升格为独立意图，只有独立承诺证据簇才拆意图；且两簇分属家装与家用小电器两个不同域，也不满足「同域弱内容兴趣合并为一个内容关注意图」的条件，故不新建意图、也不合并成一个跨域意图。这些事件与面谈意图在语义上无关联，标 unrelated 属真实语义判断，非为凑配比。3) e010 起点「朝阳区望京住处」与 related 事件 e019「海淀区回龙观住处」实体不自洽，按口径B（缺实体关联的疑似相关事件保持 unrelated）保留 unrelated，该歧义属样本生成缺陷，不写入 i001 的业务 unknown_information。4) 兼职簇 e003/e026/e027 为异地/异类岗位难负例，与海淀高级产品经理面谈无证据关联，维持 unrelated，判据与上述一致：无承诺证据且非本意图证据链。5) 清理 i001 的 unknown_information：删除「望京/回龙观」污染条目与「衬衫是否构成独立购物计划」这类标注粒度自辩；薪资区间（e002）与接待人（e030）已有证据，不再列为未知。6) 事件本身足以支撑场景核心承诺链，无需重生成；建议生成侧后续修正 variant_note、hard_negative 标记与 home 实体一致性。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 4,
+      "related_interest": 11,
+      "contradicting": 0,
+      "purposes": {
+        "interview": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "work": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.899
+    }
+  },
+  "blind_relation_agreement": 0.767,
+  "preset_relation_agreement": 0.733,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5906,
+      "completion_tokens": 4779,
+      "total_tokens": 10685,
+      "latency_s": 57.98,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7071,
+      "completion_tokens": 20414,
+      "total_tokens": 27485,
+      "latency_s": 197.63,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12611,
+      "completion_tokens": 15304,
+      "total_tokens": 27915,
+      "latency_s": 140.17,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 20508,
+      "completion_tokens": 10558,
+      "total_tokens": 31066,
+      "latency_s": 116.86,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34693,
+      "completion_tokens": 8211,
+      "total_tokens": 42904,
+      "latency_s": 70.65,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 583.29
+}

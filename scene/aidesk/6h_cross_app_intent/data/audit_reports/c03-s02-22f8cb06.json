@@ -1,0 +1,1030 @@
+{
+  "sample_id": "c03-s02-22f8cb06",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图侧证据完全成立：e016 配偶明确敲定、e018 下单、e019 支付成功、e022 安装预约成功、e025 商家确认与发票、e027 送装日程为6条 supporting；搜索/比价/测评/收藏/橱柜尺寸核对/发起商量/物流查看/view_order 共9条按动作类型判 related_interest；已支付未签收判 confirmed，household 由配偶自家厨房600mm柜位对话与朝阳自住房安装地址共同支撑，purpose 有直接证据。但噪声侧存在无法用裁决修正的设计缺陷：e010（车险支付成功4286元）、e012（宽带装机预约成功）、e021（婴儿座椅订单创建）为 hard_negative=true 却使用决定性承诺动作，按口径 D 不得升格意图、按口径 A 又构成独立承诺簇；e013（官方受理回执与工本费收讫）、e020（驾考日程创建）、e023（组织方敲定时间地点分工）同样是非 hard_negative 的决定性证据。这使得『单意图 + 15条 unrelated』的 gold 与可观察证据自相矛盾：盲标多出8个意图属合理读解，若强行压制则 gold 不可学、若正式扩为多意图又违反 hard_negative 不得升格且与 scenario_spec/related_event_budget 全面冲突。故不改标接受、也不由裁决器补造事件，判定 regenerate：保留 i001 的完整证据链与时间剖面，将上述6条承诺型噪声重生成为弱信号干扰（搜索/浏览/收藏/查看订单/无承诺提醒，或明确不可承诺的内容），hard_negative 仍保持金额相近、同 App、异实体的难负例特性但不得使用支付成功/预约成功/订单创建；同时删除 e015/e026 这类孤立一次性行为记录被误读为意图的空间（可保留为纯 unrelated 但避免『已完成训练/休闲』式承诺语义），并修正 e025 的 received_time_note 与时间戳（20:47下单→21:34为47分钟）不一致问题。上方 gold_label 为重生成后应达成的目标标注（1意图、6 supporting、9 related_interest、15 unrelated），当前样本不予采用。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n006",
+        "generated:n001",
+        "generated:n009",
+        "generated:n010",
+        "generated:n011",
+        "generated:n002",
+        "generated:n013",
+        "generated:n015",
+        "generated:n012",
+        "generated:n008",
+        "generated:n007",
+        "generated:n004",
+        "generated:n014",
+        "generated:n003"
+      ],
+      "hard_negative_ids": [
+        "generated:n006",
+        "generated:n009",
+        "generated:n010",
+        "generated:n008",
+        "generated:n003"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.937
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 证据链完整且合规：配偶明确敲定 e020、订单创建 e021、支付成功 e022、安装预约成功 e024、商家发货确认 e026、送装日程创建 e028 为六条决定性 supporting；搜索/详情/比价/测评/收藏/柜位尺寸核对/发起商量/物流查看/订单回看（含 view_order 已支付内容）按动作类型判 related_interest；purpose=household 由配偶「咱们自家厨房柜位正好600mm」与朝阳自住房收货/安装地址双重直接证据支撑，非仅品类推断；已支付未签收判 confirmed；安装后勤不另立意图。修正一：删除盲标 i003（老同学元旦聚会）与 i004（约球友打球），e012、e023 均为单次孤立、无具体承诺且无后续跟进的模糊邀约噪声，按规范第1/13条不得升格为独立意图，恢复 unrelated。修正二：婴儿座椅 e002（带明确筛选条件的品类搜索）+ e018（同品类型号收藏，备注等换车再看）构成两条一致的同域弱兴趣证据，非单次孤立信号，按真实语义保留为一个 emerging/low 的内容与商品关注意图 i002（不按主题再拆），e002/e018 标 related_interest；其余单条弱浏览（吸尘器比价 e014、循环扇 e016、咖啡机测评 e017、驾考题库 e025、换证指南 e027、阳台尺寸草稿 e010、历史车险账单 e004、旧宽带工单 e009、异品类历史订单 e019、猫砂物流 e013、订阅邮件 e006）仍为 unrelated，其中同地址历史净水器订单与金额相近车险账单属异实体/异品类难负例，按口径 B/C 不凭怀疑升格。删除盲标中「婴儿座椅与车险账单是否关联」的无据 unknown_information。实际 unrelated=13、intent_count=2，已如实写入计数，未为凑 15/15 配比扭曲语义。审查报告指出的噪声裁判式提示字段与 e026 时间注释泄露属生成质量问题，但不影响事件语义可判读与承诺链成立，故不触发 regenerate。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n012",
+        "generated:n009",
+        "generated:n013",
+        "generated:n006",
+        "generated:n008",
+        "generated:n010",
+        "generated:n003",
+        "generated:n002",
+        "generated:n004",
+        "generated:n005",
+        "generated:n011",
+        "generated:n007",
+        "generated:n015",
+        "generated:n014"
+      ],
+      "hard_negative_ids": [
+        "generated:n012",
+        "generated:n013",
+        "generated:n006",
+        "generated:n003",
+        "generated:n004",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.876
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "为自家厨房选购并安装600mm全嵌入式洗碗机",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e021",
+          "e022",
+          "e024",
+          "e026",
+          "e028"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e007",
+          "e008",
+          "e011",
+          "e015",
+          "e029",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "配偶明确敲定购买4399元的600mm柜位适配全嵌款、否决独嵌两用款，预算上限4500元并要求当晚下单，本人已回复同意",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "20:47创建订单DD20261219204713，全嵌入式洗碗机15套600mm柜位适配款1台，金额4399元，收货人本人，地址为北京朝阳区自住房，选择随货上门安装",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "20:52以储蓄卡快捷支付4399元成功，交易号PAY202612192052338，关联订单DD20261219204713，账单备注厨房家电",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "预约12月22日09:00-12:00洗碗机上门送装与嵌入安装成功，工单AZ20261219210507，服务地址为朝阳区自住房，基础安装免费、打孔改管另计",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "商家客服邮件通知订单DD20261219204713已出库发货并附4399元电子发票，预计12月21日送达，安装师傅12月22日上门",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "日历已创建12月22日09:00-12:00「洗碗机送装上门（需在家留人）」事件，地点朝阳区自住房厨房，设置提前一天20:00提醒并关联工单AZ20261219210507",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "购买前经过关键词搜索、商品详情查看、两款机型比价、长测口碑阅读与收藏比较，最终在全嵌适配款与独嵌两用备选款之间选定全嵌款",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e005",
+              "e007",
+              "e008",
+              "e015",
+              "e020"
+            ]
+          },
+          {
+            "fact": "本人自住房厨房预留柜位净宽600mm、进深560mm、台面高850mm，与所选机型要求的600mm开孔净宽匹配，是选型的核心约束",
+            "source_event_ids": [
+              "e011",
+              "e003",
+              "e021"
+            ]
+          },
+          {
+            "fact": "4180元的独嵌两用备选方案在家庭协商中被放弃，未形成订单",
+            "source_event_ids": [
+              "e005",
+              "e015",
+              "e020"
+            ]
+          },
+          {
+            "fact": "截至窗口结束商品仍在运输途中（已揽收，预计12月21日送达），尚未签收与安装，因此为已确认而非已完成",
+            "source_event_ids": [
+              "e026",
+              "e029",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "实际送达、签收与12月22日安装是否顺利完成",
+          "柜位开孔是否存在误差、是否需要改门板或额外打孔改管及其费用",
+          "是否有旧洗碗机需要拆旧处理",
+          "安装后是否还需橱柜或水电改造配合"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "关注ISOFIX婴儿座椅（暂存待选，推迟购买）",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "对ISOFIX接口、0-4岁、带支撑腿的婴儿座椅有明确选购兴趣，按好评优先筛选并收藏1680元款到「育儿用品」收藏夹",
+            "source_event_ids": [
+              "e002",
+              "e018"
+            ]
+          },
+          {
+            "fact": "收藏备注「先收着，等家里车换了再看」，表明当前只处于兴趣收集阶段，购买被主动推迟",
+            "source_event_ids": [
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "家里是否确有换车计划及时间",
+          "孩子的年龄/是否即将出生等实际使用需求",
+          "预算与最终品牌型号偏好",
+          "与同日查看的车险历史账单是否存在关联（无证据）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "老同学元旦聚会（日期与餐厅未定的模糊邀约）",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e012"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "老同学群主发起元旦聚会意向，仅收集大家空闲日期，餐厅与日期均未确定；本人回复「等排班出来再说」，未作任何承诺",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "聚会最终日期、餐厅与是否成行",
+          "本人排班结果与是否参加",
+          "参与人数与费用安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "约球友下周打羽毛球（场馆时段未定）",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人在球局群发起下周羽毛球邀约，场馆与时段尚未确定，群内两人回复「看情况」，无任何预订或确定安排",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体日期、场馆与是否预订场地",
+          "最终参与人数与是否成行"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e006",
+      "e009",
+      "e010",
+      "e013",
+      "e014",
+      "e016",
+      "e017",
+      "e019",
+      "e025",
+      "e027"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 11
+    }
+  },
+  "review": {
+    "sample_id": "c03-s02-22f8cb06",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "intent_granularity_over_split",
+        "severity": "high",
+        "event_ids": [
+          "e012",
+          "e023"
+        ],
+        "description": "盲标把两条彼此孤立、且各自只出现一次的模糊邀约噪声升格为独立意图 i003（老同学元旦聚会）与 i004（约球友打球）。二者均无独立承诺簇、无后续跟进事件，违反统一规范第1条「单次孤立弱信号不得升格为独立意图」与第4条意图粒度要求；Gold 将其标为 unrelated 是正确的。盲标自身口径也不一致：同为单次弱信号的 e014（吸尘器比价）、e016（循环扇浏览）、e017（咖啡机测评）被保留为 unrelated，唯独两条邀约被升格。结果是意图数由 1 膨胀为 4，related_interest 由 9 增至 13，与 related_event_budget 严重不符。",
+        "suggested_action": "裁决器删除 i003、i004，将 e012、e023 恢复为 unrelated/intent_ids=[]，并同步修正 global_observations 计数；不得为支撑这两个意图补造承诺事件。"
+      },
+      {
+        "issue_type": "noise_intent_ambiguity",
+        "severity": "medium",
+        "event_ids": [
+          "e002",
+          "e018"
+        ],
+        "description": "婴儿座椅噪声并非单条孤立信号：e002 为带明确筛选条件（ISOFIX/0-4岁/支撑腿）的搜索，e018 为同品类具体商品收藏且备注「先收着，等家里车换了再看」，两条一致证据构成一个可辨识的同域弱兴趣簇。盲标据此建立 emerging 意图 i002 并非无据，而 scenario_spec/variant_note 却把它定义为 unrelated 噪声，Gold 与盲标在此存在实质口径冲突，需裁决而非默认任一方。",
+        "suggested_action": "裁决器按真实语义二选一并保持一致：若承认该弱兴趣簇，则 e002/e018 改为 related_interest 并新增 emerging/low-medium 意图、同步更新预算与计数；若必须维持 unrelated 噪声定位，则重生成 e018（改为不同品类的单次纯浏览、去掉推迟购买备注），消除双证据簇歧义。"
+      },
+      {
+        "issue_type": "label_hint_meta_fields",
+        "severity": "medium",
+        "event_ids": [
+          "e004",
+          "e006",
+          "e009",
+          "e012",
+          "e019",
+          "e023",
+          "e025"
+        ],
+        "description": "多条噪声事件携带裁判式说明字段，直接预告标注结论：e004「已结清的历史账单」「无待付款项」、e009「旧工单，2026年3月已完成，无后续待办」、e019「历史订单，页面显示11月10日已本人签收」、e025「仅浏览题目与解析，未提交答卷」、e006「未涉及任何交易」、e012「餐厅与日期均未确定，仅收集空闲时间」、e023「场馆和时段我还没定」。这些不是自然业务文案，而是把「弱证据/无承诺/历史无关」的判定写进内容，实质抵消了 hard_negative（金额相近账单、同 App 旧工单、同地址历史订单）的干扰难度，也降低了 D2 样本的判别价值。",
+        "suggested_action": "删除或改写为自然业务字段（账单仅保留状态「已结清」、工单仅保留状态「已完工」与完工日期、订单仅保留物流节点），去掉解释性 view_note/completion_note/arrangement_details 中的结论性措辞，保留表面难负例特征。"
+      },
+      {
+        "issue_type": "generator_scaffolding_leak",
+        "severity": "medium",
+        "event_ids": [
+          "e026"
+        ],
+        "description": "商家发货确认邮件的 received_time_note 写成「距 20:47 下单约 47 分钟」，这是生成器时间线自校验注释（variant_note 中明确要求「received_time_note 与时间戳一致」）而非邮件系统会呈现的自然字段，属于把规格设计信息泄露到事件内容中的非自然字段。",
+        "suggested_action": "删除该字段，或改为自然表述（如「收件时间 2026-12-19 21:34」），时间线合理性由时间戳本身承载。"
+      },
+      {
+        "issue_type": "timeline_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e006"
+        ],
+        "description": "2026-12-19 为周六，而该订阅邮件的 received_time_note 声称「每周五晚间定期推送」，且实际接收时间为 17:29（非晚间），周期描述与时间戳自相矛盾。",
+        "suggested_action": "将周期描述改为与实际时间戳一致（如「每周六傍晚推送」）或微调该噪声事件时间戳。"
+      },
+      {
+        "issue_type": "blind_annotation_hygiene",
+        "severity": "low",
+        "event_ids": [
+          "e004",
+          "e018",
+          "e012",
+          "e023"
+        ],
+        "description": "盲标 i002 的 unknown_information 列出「与同日查看的车险历史账单是否存在关联（无证据）」，把两条毫无语义联系的噪声强行并置为待查问题，属于无依据的关联暗示；同时 i003 的 purpose 写作 socializing、i004 写作 social，目的词表不统一。",
+        "suggested_action": "删除该条无证据关联的 unknown_information；统一 purpose 取值词表（若 i003/i004 按建议删除则一并移除）。"
+      }
+    ],
+    "summary": "Gold 侧核心链路合规：i001 的 6 条 supporting（配偶敲定 e020、下单 e021、支付 e022、预约成功 e024、商家发货确认 e026、日程创建 e028）与 9 条弱证据（搜索/详情/比价/测评/收藏/尺寸核对/发起商量/物流查看/订单回看）划分符合口径 A，已支付未签收判 confirmed 符合口径 E，purpose=household 有配偶自家厨房柜位对话与朝阳自住房安装地址双重直接证据，安装未另立意图，事实证据 ID 均可核验。主要问题在盲标与噪声设计：盲标将 e012、e023 两条孤立模糊邀约违规升格为独立意图（high），婴儿座椅搜索+收藏簇的归属存在 Gold/盲标实质歧义需裁决，噪声事件普遍含裁判式提示字段与生成器时间注释，削弱难负例并泄露设计信息。存在 high 问题，判定不通过。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s02-22f8cb06",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "为自家厨房购置并送装600mm柜位全嵌入式洗碗机",
+          "category": "shopping",
+          "purpose": "household",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e021",
+            "e022",
+            "e024",
+            "e026",
+            "e028"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e007",
+            "e008",
+            "e011",
+            "e015",
+            "e029",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "配偶明确敲定4399元的600mm柜位适配全嵌款、否决独嵌两用款，预算上限4500元并要求当晚下单，本人已回复同意",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "20:47创建订单DD20261219204713，全嵌入式洗碗机15套600mm柜位适配款1台，金额4399元，收货人本人，收货地址为北京朝阳区自住房，选择随货上门安装",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "20:52储蓄卡快捷支付4399元成功，交易号PAY202612192052338，关联订单DD20261219204713，账单备注为厨房家电",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "12月22日09:00-12:00洗碗机上门送装与嵌入安装预约成功，工单AZ20261219210507，服务地址为朝阳区自住房，基础安装免费、打孔改管另计",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "商家客服邮件确认订单DD20261219204713已出库发货并附4399元电子发票，预计12月21日送达，安装师傅12月22日上门",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "日历已创建12月22日09:00-12:00「洗碗机送装上门（需在家留人）」日程，地点朝阳区自住房厨房，关联工单AZ20261219210507并设提前一天20:00提醒",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "下单前经过关键词搜索、参数详情查看、两款机型比价、长测口碑阅读与收藏比较，最终在全嵌适配款与独嵌两用备选款之间选定全嵌款",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e005",
+                "e007",
+                "e008",
+                "e015",
+                "e020"
+              ]
+            },
+            {
+              "fact": "自住房厨房预留柜位净宽600mm、进深560mm、台面高850mm，与所选机型要求的600mm开孔净宽匹配，是本次选型的核心约束，购买目的为自家家庭使用",
+              "source_event_ids": [
+                "e011",
+                "e003",
+                "e020",
+                "e021",
+                "e024"
+              ]
+            },
+            {
+              "fact": "4180元的独嵌两用备选方案在家庭协商中被放弃，未形成订单",
+              "source_event_ids": [
+                "e005",
+                "e015",
+                "e020"
+              ]
+            },
+            {
+              "fact": "截至窗口结束商品仍在运输途中（已揽收，预计12月21日送达），尚未签收与安装，故为已确认而非已完成",
+              "source_event_ids": [
+                "e026",
+                "e029",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "实际送达、签收与12月22日安装能否按期完成",
+            "柜位开孔是否存在误差、是否需要改门板或额外打孔改管及其费用",
+            "是否有旧机需要拆旧及水电改造配合",
+            "是否会一并购买洗碗块与软水盐等耗材"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "关注ISOFIX婴儿座椅（收藏待选，购买推迟）",
+          "category": "shopping",
+          "purpose": "household",
+          "status": "emerging",
+          "confidence_level": "low",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e002",
+            "e018"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "对ISOFIX接口、0-4岁、带支撑腿的婴儿座椅存在明确选购兴趣：按好评优先搜索该品类，并收藏1680元的具体型号到「育儿用品」收藏夹",
+              "source_event_ids": [
+                "e002",
+                "e018"
+              ]
+            },
+            {
+              "fact": "收藏备注「先收着，等家里车换了再看」显示为家庭用车场景准备，但当前仅停留在兴趣收集阶段，购买被主动推迟，无任何订单或支付",
+              "source_event_ids": [
+                "e018"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "家里是否确有换车计划及其时间",
+            "实际使用需求（孩子年龄/是否即将出生）",
+            "预算与最终品牌型号偏好"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e004",
+        "e006",
+        "e009",
+        "e010",
+        "e012",
+        "e013",
+        "e014",
+        "e016",
+        "e017",
+        "e019",
+        "e023",
+        "e025",
+        "e027"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c03-s02-22f8cb06"
+    },
+    "rationale": "核心意图 i001 证据链完整且合规：配偶明确敲定 e020、订单创建 e021、支付成功 e022、安装预约成功 e024、商家发货确认 e026、送装日程创建 e028 为六条决定性 supporting；搜索/详情/比价/测评/收藏/柜位尺寸核对/发起商量/物流查看/订单回看（含 view_order 已支付内容）按动作类型判 related_interest；purpose=household 由配偶「咱们自家厨房柜位正好600mm」与朝阳自住房收货/安装地址双重直接证据支撑，非仅品类推断；已支付未签收判 confirmed；安装后勤不另立意图。修正一：删除盲标 i003（老同学元旦聚会）与 i004（约球友打球），e012、e023 均为单次孤立、无具体承诺且无后续跟进的模糊邀约噪声，按规范第1/13条不得升格为独立意图，恢复 unrelated。修正二：婴儿座椅 e002（带明确筛选条件的品类搜索）+ e018（同品类型号收藏，备注等换车再看）构成两条一致的同域弱兴趣证据，非单次孤立信号，按真实语义保留为一个 emerging/low 的内容与商品关注意图 i002（不按主题再拆），e002/e018 标 related_interest；其余单条弱浏览（吸尘器比价 e014、循环扇 e016、咖啡机测评 e017、驾考题库 e025、换证指南 e027、阳台尺寸草稿 e010、历史车险账单 e004、旧宽带工单 e009、异品类历史订单 e019、猫砂物流 e013、订阅邮件 e006）仍为 unrelated，其中同地址历史净水器订单与金额相近车险账单属异实体/异品类难负例，按口径 B/C 不凭怀疑升格。删除盲标中「婴儿座椅与车险账单是否关联」的无据 unknown_information。实际 unrelated=13、intent_count=2，已如实写入计数，未为凑 15/15 配比扭曲语义。审查报告指出的噪声裁判式提示字段与 e026 时间注释泄露属生成质量问题，但不影响事件语义可判读与承诺链成立，故不触发 regenerate。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 13,
+      "supporting": 6,
+      "related_interest": 11,
+      "contradicting": 0,
+      "purposes": {
+        "household": 2
+      },
+      "statuses": {
+        "confirmed": 1,
+        "emerging": 1
+      },
+      "categories": {
+        "shopping": 2
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.876
+    }
+  },
+  "blind_relation_agreement": 0.933,
+  "preset_relation_agreement": 0.867,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5858,
+      "completion_tokens": 4782,
+      "total_tokens": 10640,
+      "latency_s": 52.75,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7318,
+      "completion_tokens": 22869,
+      "total_tokens": 30187,
+      "latency_s": 219.77,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13622,
+      "completion_tokens": 17163,
+      "total_tokens": 30785,
+      "latency_s": 154.59,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 22562,
+      "completion_tokens": 13987,
+      "total_tokens": 36549,
+      "latency_s": 154.52,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 37334,
+      "completion_tokens": 7051,
+      "total_tokens": 44385,
+      "latency_s": 63.09,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 644.72
+}

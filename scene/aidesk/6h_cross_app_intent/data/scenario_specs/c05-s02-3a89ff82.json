@@ -1,0 +1,75 @@
+{
+  "title": "口腔医院治疗复诊的到院安排确认",
+  "scenario_category": "health_service",
+  "subscenario": "诊疗预约",
+  "template_id": "C05-S02",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [
+      "市口腔医院本部院区"
+    ],
+    "products": [
+      "牙体牙髓科诊查费",
+      "复方氯己定含漱液（仅浏览未下单）"
+    ],
+    "people": [
+      "姐姐",
+      "牙体牙髓科李医生",
+      "医院线上客服助手",
+      "父亲（仅代查骨科信息，未提交预约）"
+    ],
+    "dates": [
+      "12月22日"
+    ],
+    "other": [
+      "市口腔医院本部院区 门诊三楼牙体牙髓科",
+      "就诊卡尾号2186",
+      "根管治疗第二次复诊",
+      "12月22日09:30 号源",
+      "父亲就诊卡尾号7305（骨科号源已满）"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "口腔治疗复诊的到院安排",
+      "category": "health_service",
+      "purpose": "treatment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 中本人就诊卡尾号2186 的牙体牙髓科 12月22日09:30 预约提交成功记录",
+        "payment_app 中该次预约对应诊查费支付成功凭证",
+        "院方发出的预约成功通知（含院区、科室、就诊时段与就诊卡尾号）",
+        "mail_app 中院方针对已确认就诊发出的就诊须知与报到指引",
+        "calendar_app 中已创建的 12月22日到院日程（含院区与科室地点）",
+        "im_app 中姐姐明确答复当天可以陪同到院",
+        "im_app 中本人明确敲定按该时段到院、且医院客服助手确认报到楼层地点"
+      ],
+      "optional_evidence": [
+        "map_app 中到本部院区的路线与耗时查询",
+        "health_app 中根管治疗术后注意事项内容浏览",
+        "pharmacy_app 中含漱液等术后用品的搜索浏览",
+        "calendar_app 中携带既往病历与影像资料的个人准备提醒"
+      ],
+      "unknown_information": [
+        "本次治疗是否需要分次完成及后续复诊间隔",
+        "诊查费之外的治疗费用是否可医保结算",
+        "姐姐是全程陪同还是仅负责接送",
+        "治疗后是否需要请假调整工作安排"
+      ],
+      "supporting_event_count": 7,
+      "related_interest_event_count": 8,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 7,
+    "related_interest": 8,
+    "contradicting": 0
+  },
+  "time_profile": "15:35–17:00 仅有弱信号：hospital_app 搜索牙体牙髓科号源、查看李医生出诊详情、比较上午两个时段，health_app 浏览术后护理内容，并向姐姐发出模糊邀约；17:00–19:00 出现决定性承诺链：预约提交成功 → 诊查费支付成功 → 院方预约成功通知；19:00–21:35 完成落地确认：姐姐明确答应陪同、本人敲定到院时段且客服助手确认报到地点、创建到院日程，最后一小时收到院方就诊须知邮件。map_app 路线查询与 pharmacy_app 用品浏览穿插在中后段，calendar_app 带病历提醒出现在窗口末尾。父亲骨科相关仅有医生简介浏览与号源已满的查询两条弱信号，分散在窗口前中段，无任何提交或支付。",
+  "variant_note": "与同模板其他样本相比：主体为本人牙体牙髓科治疗复诊（非体检、非骨科），院区固定为本部而非分院；证据跨 hospital_app / payment_app / im_app / mail_app / calendar_app / map_app / health_app / pharmacy_app 融合，其中 im_app 同时承担家属陪同确认与院方客服地点确认两种角色，mail_app 承担外部机构须知通知而非个人备忘。按 regeneration_hint 修正生成缺陷：骨科硬负例已降级为 view_detail 医生简介与 search 号源（显示已约满、未提交），删除 submit_appointment 成功与预约成功通知，使其不构成自洽承诺簇；商场侧只保留单条 map_app 路线查询，删除配套停车查询；全部背景噪声改用 browse_content / view_detail / receive_message 等弱动作，不再出现支付成功、下单、日程创建等强承诺；健身记录、物业账单、业委会例会、家政套餐、外卖菜单、停水通知均为一次性孤立背景，不升格为独立意图。supporting=7、related_interest=8、contradicting=0，unrelated=15。",
+  "scenario_id": "c05-s02-3a89ff82"
+}

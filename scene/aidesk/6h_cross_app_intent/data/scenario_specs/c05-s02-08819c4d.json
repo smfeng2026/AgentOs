@@ -1,0 +1,69 @@
+{
+  "title": "牙痛后敲定口腔医院就诊时段",
+  "scenario_category": "health_service",
+  "subscenario": "诊疗预约",
+  "template_id": "C05-S02",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "布洛芬缓释胶囊（仅浏览说明书，未下单）"
+    ],
+    "people": [
+      "姐姐李静"
+    ],
+    "dates": [
+      "12月09日"
+    ],
+    "other": [
+      "海淀区口腔医院",
+      "牙体牙髓科",
+      "09:30 就诊时段",
+      "挂号费50元",
+      "门诊楼二层取号",
+      "根管治疗科普内容"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "口腔医院就诊安排",
+      "category": "health_service",
+      "purpose": "treatment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 中 12月09日 09:30 牙体牙髓科号源的预约单创建记录",
+        "payment_app 中 50 元挂号费支付成功记录",
+        "hospital_app 收到的预约成功通知（含就诊时段与取号地点）",
+        "calendar_app 中 12月09日 上午前往海淀区口腔医院的日程（并按通知更新为 09:30）",
+        "health_app 中右下后牙持续疼痛、遇冷热加重的症状记录与牙痛处理科普浏览，说明就诊为治疗而非体检"
+      ],
+      "optional_evidence": [
+        "im_app 中姐姐李静明确回复 12月09日 上午陪同前往",
+        "map_app 中住所到海淀区口腔医院的公交/驾车路线搜索",
+        "clinic_app 中对两家口腔机构费用与距离的比较",
+        "pharmacy_app 中止痛药说明书浏览（未购买）",
+        "calendar_app 中就诊当天提前出发的提醒"
+      ],
+      "unknown_information": [
+        "最终诊断与是否需要进行根管治疗",
+        "本次就诊的实际治疗费用与医保报销比例",
+        "是否需要后续复诊及复诊时间",
+        "姐姐是否全程陪同还是仅在楼下接送"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "10:20-12:00 只有弱信号：health_app 症状记录与牙痛科普浏览、pharmacy_app 止痛药说明书浏览、hospital_app 科室号源搜索与医生简介/出诊时间查看、clinic_app 两家口腔机构比较；12:00-13:10 出现决定性证据簇：hospital_app 创建 12月09日 09:30 号源预约单、payment_app 支付 50 元挂号费、hospital_app 收到预约成功通知；13:10-14:30 calendar_app 创建并按通知更新就诊日程、im_app 先发起陪同邀约后收到姐姐明确确认；14:30-16:20 收尾为 map_app 路线搜索与 calendar_app 提前出发提醒等辅助后勤弱证据。",
+  "variant_note": "按 regeneration_hint 修正：所有无关事件只使用自然业务字段（如 fitness_app 的 distance/duration、video_app 的 watch_duration、food_delivery_app 的 order_amount），删除 weekly_goal_progress 之类会泄露标签语义的字段，n013 改为普通室内训练记录且与就诊主线无任何实体重叠。与同模板其他样本的差异：主线为牙痛治疗而非体检或复诊；App 组合为 hospital_app + payment_app + calendar_app + im_app + map_app + health_app + pharmacy_app + clinic_app（8 类，需融合才可判定）；事件顺序为“先症状自查与机构比较、后下单支付、再日程与陪同确认”，强证据集中在窗口中段而非末尾；无取消或改期反向证据，contradicting 为 0；止痛药仅浏览未下单，避免被误判为独立 shopping 意图。",
+  "scenario_id": "c05-s02-08819c4d"
+}

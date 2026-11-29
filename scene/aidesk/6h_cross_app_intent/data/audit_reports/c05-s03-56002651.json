@@ -1,0 +1,842 @@
+{
+  "sample_id": "c05-s03-56002651",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图 i001 证据充分且盲标无误：e014 下单、e015 支付成功、e019 本人敲定、e020 对方确认、e023 派单通知、e025 已创建日程构成六点闭环，判 confirmed/high、purpose=household_service 有直接证据；搜索/详情/比价/收藏/客服咨询/后勤提醒/view_order 共 9 条按动作类型判 related_interest，已支付未履约不判 completed。但样本存在无法通过改标修复的事件级缺陷，故判 regenerate：(1) 被标为 hard_negative 的暖巢空调拆洗簇（e003/e005/e007/e009/e016/e017/e018/e024）实际是 create_order+支付成功+师傅确认+已创建日程的独立承诺闭环，按统一规范第13条 hard_negative 不得升格为意图，而按第7条又不能把语义成立的承诺证据伪标为 unrelated，两条口径在此样本上互相冲突，说明是生成侧把真实第二意图伪装成噪声，D1_single_strong_evidence 与 6/9/0 预算已失真；(2) 该簇时间线业务上不可行：订单 NQ2026120901204 于 15:43 创建，而引用同一订单号的支付成功（13:02）、师傅确认（13:12）、日程创建（13:34）全部早于下单 2.5 小时，e024 又显示已支付待服务，属事件内容自相矛盾，任何标签都无法自洽；(3) e005 流水号 PAY20261209153707412 编码时间 15:37 与 timestamp 13:02 矛盾，构成可被模型利用的非语义线索；(4) 宠物洗澡弱噪声 e021/e028 亦自带成簇结构，被盲标升格为 i003，进一步说明噪声设计不合格。本次给出的 gold_label 是按现行口径（hard_negative 不立意图、单意图 D1）整理的临时正确版本：空调簇与宠物簇相对 i001 在地址、日期、服务商、品类上均独立，故对 i001 判 unrelated，unrelated_event_count=15；e022 海淀管道疏通比价缺地址与实体关联，按口径B保持 unrelated。重生成要求：把空调簇降级为纯弱信号（仅 search/view_package_detail/save_favorite，删除下单、支付、对方确认、日程、提醒）或明确改为多意图样本并重算难度与预算；若保留则须重排时间戳使下单→支付→确认→日程→提醒→回看严格递增，并修正流水号时间编码；宠物簇只保留单条孤立弱信号；同时删除盲标中已被 e023/e020 回答的伪未知，补回周期性与开门配合两项未知（本版已修正）。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n007",
+        "generated:n014",
+        "generated:n008",
+        "generated:n009",
+        "generated:n015",
+        "generated:n010",
+        "generated:n006",
+        "generated:n002",
+        "generated:n005",
+        "generated:n003",
+        "generated:n011",
+        "generated:n012",
+        "generated:n001",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n007",
+        "generated:n008",
+        "generated:n009",
+        "generated:n010",
+        "generated:n006",
+        "generated:n002",
+        "generated:n005",
+        "generated:n003",
+        "generated:n011",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.902
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "单一意图成立且证据链完整：下单(e015)→支付成功(e016)→本人明确敲定(e017)→客服明确确认(e019)→派单成功通知(e020)→已创建上门日程(e022)，六条决定性证据支持 household_service、confirmed、high。修正盲标一处关系错标：e025「12月11日收拾阳台杂物、腾空厨房台面」属服务前的辅助后勤准备提醒，不是核心承诺事件本身的提醒，按规范第10条应为 related_interest，并将其对应事实从 confirmed_facts 移入 inferred_facts（confirmed_facts 仅可引用 supporting/contradicting）。e030 为 view_order，虽显示已支付待服务仍按动作类型判 related_interest。噪声中海淀空调拆洗搜索/详情(e021/e028)仅两条纯弱信号且服务区域与望京西园住址无实体关联，按口径B/第13条保持 unrelated 并写入 unknown_information；阳台晾衣架收藏(e012)、干洗咨询(e011)、宽带比价(e013)、宠物洗澡浏览(e027)均为孤立弱信号或异品类，不升格意图。最终 supporting 6 / related_interest 9 / unrelated 15，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n009",
+        "generated:n008",
+        "generated:n013",
+        "generated:n005",
+        "generated:n004",
+        "generated:n003",
+        "generated:n015",
+        "generated:n006",
+        "generated:n001",
+        "generated:n014",
+        "generated:n007",
+        "generated:n011",
+        "generated:n010",
+        "generated:n002",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n005",
+        "generated:n004",
+        "generated:n001",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.798
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "预约并确认12月12日上午住宅上门深度保洁（4小时套餐）",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e015",
+          "e016",
+          "e017",
+          "e019",
+          "e020",
+          "e022",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e006",
+          "e007",
+          "e008",
+          "e010",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建洁净到家家政「深度保洁4小时套餐（含厨房卫生间）」订单JJ20261209142033，金额398元，服务地址为北京市朝阳区望京西园自住房，时段12月12日09:00-13:00",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "该订单已通过储蓄卡快捷支付成功付款398元（交易号PAY20261209142612）",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "本人向家政客服明确敲定12月12日09:00-13:00时段、望京西园地址、本人联系人及手机尾号6721，并告知已付款",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "商家客服核对订单后确认该时段与地址可上门，档期已锁定，保洁师会提前十分钟电话联系",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "平台派单成功，指派保洁师李阿姨（4.9分）12月12日09:00到朝阳区望京西园提供4小时服务",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "日历已创建「保洁上门（李阿姨）」日程，2026-12-12 09:00-13:00，地点朝阳区望京西园，提前1小时提醒",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "已设置12月11日20:00「收拾阳台杂物、腾空厨房台面」提醒，备注纸箱和花架挪进储物间以便第二天擦地",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "下单前按距离优先搜索朝阳区上门深度保洁4小时服务，并查看洁净到家398元套餐详情（停留146秒）",
+            "source_event_ids": [
+              "e001",
+              "e002"
+            ]
+          },
+          {
+            "fact": "在两家同为4小时单人上门规格间比价（398元 vs 429元，差价31元，另一家周六上午档期紧需加调度费），最终选择价格更低、档期可行的洁净到家",
+            "source_event_ids": [
+              "e004",
+              "e015"
+            ]
+          },
+          {
+            "fact": "将该套餐收藏至「家务待办」文件夹，并查看近三个月带图评价12条（4.8分，关键词为厨房油污、卫生间水垢、准时上门）后才下单",
+            "source_event_ids": [
+              "e006",
+              "e010",
+              "e015"
+            ]
+          },
+          {
+            "fact": "下单前向客服确认工具药剂是否自带、油烟机外壳能否顺带清洁，客服答复工具药剂由保洁师携带、外壳可擦但内部拆洗不含，且时段以派单为准",
+            "source_event_ids": [
+              "e007",
+              "e008"
+            ]
+          },
+          {
+            "fact": "支付并派单后回看订单页面（停留38秒），确认状态为已支付待服务、服务人员为李阿姨",
+            "source_event_ids": [
+              "e030",
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "保洁服务当日是否实际完成、是否有验收或评价，窗口内无服务完成证据",
+          "海淀区空调挂机拆洗的搜索与浏览是否与本次朝阳望京自住房家务安排有关（服务区域为海淀中关村、五道口，与自住房地址不一致，无法建立实体关联）",
+          "收藏的阳台晾衣架安装、干洗店咨询、宽带比价是否会另行安排，缺少与本次保洁的地点或订单关联",
+          "是否有家庭成员或同住人参与本次上门保洁安排"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e005",
+      "e009",
+      "e011",
+      "e012",
+      "e013",
+      "e014",
+      "e018",
+      "e021",
+      "e023",
+      "e024",
+      "e026",
+      "e027",
+      "e028",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c05-s03-56002651",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 0.967 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c05-s03-56002651",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "住所深度保洁上门服务安排（12月12日上午4小时套餐）",
+          "category": "health_service",
+          "purpose": "household_service",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e015",
+            "e016",
+            "e017",
+            "e019",
+            "e020",
+            "e022"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e006",
+            "e007",
+            "e008",
+            "e010",
+            "e025",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已在洁净到家家政服务创建「深度保洁4小时套餐（含厨房卫生间）」订单JJ20261209142033，金额398元，服务地址为北京市朝阳区望京西园自住房，服务时段12月12日09:00-13:00，联系电话尾号6721",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "该订单已支付成功398元（储蓄卡快捷支付，流水号PAY20261209142612，关联订单JJ20261209142033）",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "本人在IM中明确敲定12月12日09:00-13:00上门时段、望京西园自住房地址、本人联系人及手机尾号6721，并说明订单已付款",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "家政客服小周核对订单后明确确认12月12日09:00-13:00望京西园地址可上门、档期已锁定，保洁师将提前十分钟电话联系",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "平台派单成功通知：指派保洁师李阿姨（4.9分），12月12日09:00到朝阳区望京西园提供4小时服务",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "日历已创建「保洁上门（李阿姨）」日程，2026-12-12 09:00-13:00，地点朝阳区望京西园，提前1小时提醒",
+              "source_event_ids": [
+                "e022"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "下单前以距离优先搜索朝阳区上门深度保洁4小时服务，并查看洁净到家398元套餐详情（停留146秒）",
+              "source_event_ids": [
+                "e001",
+                "e002"
+              ]
+            },
+            {
+              "fact": "在两家同为4小时单人上门规格的服务商间比价（398元 vs 429元，差价31元，另一家周六上午档期紧需加调度费），最终选择价格更低且档期可行的洁净到家",
+              "source_event_ids": [
+                "e004",
+                "e015"
+              ]
+            },
+            {
+              "fact": "将该套餐收藏至「家务待办」文件夹，并阅读近三个月带图评价12条（4.8分，关键词厨房油污、卫生间水垢、准时上门）后才下单",
+              "source_event_ids": [
+                "e006",
+                "e010",
+                "e015"
+              ]
+            },
+            {
+              "fact": "下单前向客服咨询工具药剂是否自带、油烟机外壳能否顺带清洁，客服答复工具药剂由保洁师携带、外壳可擦但内部拆洗不含，时段以派单结果为准",
+              "source_event_ids": [
+                "e007",
+                "e008"
+              ]
+            },
+            {
+              "fact": "为配合上门保洁设置12月11日20:00「收拾阳台杂物、腾空厨房台面」准备性提醒（纸箱花架挪进储物间以便次日擦地），属辅助后勤安排而非核心承诺证据",
+              "source_event_ids": [
+                "e025",
+                "e022"
+              ]
+            },
+            {
+              "fact": "支付与派单后回看订单详情页（停留38秒），状态为已支付待服务、服务人员为李阿姨，服务尚未实际发生",
+              "source_event_ids": [
+                "e030",
+                "e020"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "本次是单次保洁还是要约定周期性上门",
+            "12月12日上午家中是否有人开门、门禁如何配合",
+            "服务当日是否实际完成、有无验收或评价（窗口内无完成证据）",
+            "海淀区空调挂机拆洗的搜索与套餐浏览（服务区域为海淀中关村、五道口）是否与望京西园自住房家务安排有关，缺少地址或订单实体关联，无法判定",
+            "收藏的阳台晾衣架安装、干洗店咨询、宽带比价是否会另行安排，缺少与本次保洁的地点或订单关联"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e009",
+        "e011",
+        "e012",
+        "e013",
+        "e014",
+        "e018",
+        "e021",
+        "e023",
+        "e024",
+        "e026",
+        "e027",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s03-56002651"
+    },
+    "rationale": "单一意图成立且证据链完整：下单(e015)→支付成功(e016)→本人明确敲定(e017)→客服明确确认(e019)→派单成功通知(e020)→已创建上门日程(e022)，六条决定性证据支持 household_service、confirmed、high。修正盲标一处关系错标：e025「12月11日收拾阳台杂物、腾空厨房台面」属服务前的辅助后勤准备提醒，不是核心承诺事件本身的提醒，按规范第10条应为 related_interest，并将其对应事实从 confirmed_facts 移入 inferred_facts（confirmed_facts 仅可引用 supporting/contradicting）。e030 为 view_order，虽显示已支付待服务仍按动作类型判 related_interest。噪声中海淀空调拆洗搜索/详情(e021/e028)仅两条纯弱信号且服务区域与望京西园住址无实体关联，按口径B/第13条保持 unrelated 并写入 unknown_information；阳台晾衣架收藏(e012)、干洗咨询(e011)、宽带比价(e013)、宠物洗澡浏览(e027)均为孤立弱信号或异品类，不升格意图。最终 supporting 6 / related_interest 9 / unrelated 15，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "household_service": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.798
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6035,
+      "completion_tokens": 4307,
+      "total_tokens": 10342,
+      "latency_s": 47.19,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7345,
+      "completion_tokens": 22993,
+      "total_tokens": 30338,
+      "latency_s": 229.09,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13131,
+      "completion_tokens": 15220,
+      "total_tokens": 28351,
+      "latency_s": 146.56,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10814,
+      "completion_tokens": 4295,
+      "total_tokens": 15109,
+      "latency_s": 52.4,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 33642,
+      "completion_tokens": 6924,
+      "total_tokens": 40566,
+      "latency_s": 55.66,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 530.91
+}

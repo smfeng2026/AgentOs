@@ -1,0 +1,78 @@
+{
+  "title": "甲状腺术后随访复诊预约与陪同确认",
+  "scenario_category": "health_service",
+  "subscenario": "诊疗预约",
+  "template_id": "C05-S02",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [
+      "市第一医院总院区"
+    ],
+    "products": [
+      "内分泌科专家门诊随访复诊号"
+    ],
+    "people": [
+      "母亲",
+      "内分泌科周主任"
+    ],
+    "dates": [
+      "12月08日",
+      "12月07日"
+    ],
+    "other": [
+      "预约号 GH20261208-0142",
+      "12月08日（周二）09:30 专家门诊",
+      "周主任出诊时间：周二、周四上午专家门诊，下午普通门诊",
+      "visit_type=随访复诊",
+      "12月07日晚整理病历与既往化验单的提醒",
+      "总院区门诊楼三层内分泌诊区"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "总院区内分泌随访复诊就诊安排",
+      "category": "health_service",
+      "purpose": "treatment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 预约成功记录：预约号 GH20261208-0142、12月08日（周二）09:30 内分泌科专家门诊、visit_type=随访复诊",
+        "payment_app 同一预约号 GH20261208-0142 的挂号费支付成功记录",
+        "mail_app 医院发送的预约确认邮件，院区/诊区/就诊时间与预约号一致",
+        "calendar_app 已创建的12月08日09:30 总院区就诊日程（含预约号与地址）",
+        "im_app 母亲明确回复确认12月08日上午陪同前往",
+        "hospital_app 机构针对同一预约号推送的取号规则与截止时间通知"
+      ],
+      "optional_evidence": [
+        "症状与科室方向的检索",
+        "周主任医生简介查看",
+        "周二上午专家号与周四上午号源比较",
+        "出诊时间表查看（周二、周四上午专家门诊）",
+        "向母亲发起陪同征询消息",
+        "commute_app/map_app 早高峰到总院区通勤时间核算",
+        "hospital_app view_order 查看挂号订单详情",
+        "calendar_app 设置12月07日晚整理病历与既往化验单的提醒",
+        "map_app 查看总院区门诊楼位置"
+      ],
+      "unknown_information": [
+        "复诊当天是否需要空腹抽血",
+        "是否需要提前调整或停用当前用药",
+        "医保结算后实际自付金额",
+        "本次复诊后的下一次复查周期"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "16:30–18:20 仅有检索、医生简介、出诊时间表查看与周二/周四号源比较等弱信号，并向母亲发出陪同征询；18:35–19:15 集中出现决定性承诺链：预约成功（含随访复诊类型）→同预约号支付成功→医院确认邮件→创建12月08日就诊日程；20:00–20:40 母亲明确确认陪同、核算早高峰通勤时间；21:20 后机构推送同预约号取号规则通知，并设置12月07日晚整理病历的后勤提醒；22:00 后 view_order 复核订单，其间穿插与就诊无关的孤立浏览。",
+  "variant_note": "相对同模板其他样本的关键差异：①业务逻辑自洽——周主任出诊日固定为周二、周四上午专家门诊（下午普通门诊），预约落在12月08日周二上午，预约号 GH20261208-0142 在预约、支付、确认邮件、日程、机构取号通知中完全一致，不再出现周二专家号与仅周一/周三出诊的矛盾；②噪声重做——原本人名下东院区口腔候补订单降级为不含订单号与排队位次的纯号源浏览，智齿相关检索与夜诊公告改到不同的独立机构且解除院区/科室共指，东院区其余单条孤立浏览保持 unrelated，不形成同域互证簇；③单意图前提固化——模糊邀约（自述未定、对方未回复）不另立意图，母亲陪同与通勤、病历整理均作为同一就诊意图的后勤证据；④证据分层——整理病历提醒与 view_order 归 related_interest（对应事实进 inferred_facts），supporting 仅 6 条强承诺/外部确认事件，无 contradicting；⑤App 组合为 hospital_app + payment_app + mail_app + calendar_app + im_app + commute_app/map_app，需跨 5 类以上 App 融合才能判定 purpose=treatment 与 status=confirmed。",
+  "scenario_id": "c05-s02-1988a76a"
+}

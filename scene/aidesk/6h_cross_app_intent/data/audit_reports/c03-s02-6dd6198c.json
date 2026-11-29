@@ -1,0 +1,1063 @@
+{
+  "sample_id": "c03-s02-6dd6198c",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "目标意图侧证据完整且判定正确：e021下单、e022支付成功、e023配送预约成功、e025上门安装与旧机回收已受理、e027收货日程为5条决定性 supporting；搜索/详情/比价/测评/IM协同/收藏/view_order 共10条按动作类型判 related_interest（e013配偶「同意换掉」属家庭内部协同沟通，非强承诺；e030 view_order 虽显示已支付仍按弱证据）。household 由阳台预留尺寸与旧机故障沟通＋家庭住址收货＋上门回收直接支撑，已支付未签收=confirmed，故保留单意图结构。盲标 i002–i006 全部驳回：加湿器（e004/e015/e019）、升降桌（e006/e029）、空调清洗（e026）、寄件取件（e024）均为 hard_negative 背景噪声，品类、收货/服务地址与 i001 无交集，按口径D不得升格为意图，其中升降桌更是把两条孤立难负例拼成证据簇；e018物业报修为单条孤立噪声且「本周内上门查看」为模糊安排，不足以成立独立 confirmed 意图；i002 的 gift 目的亦无直接赠送证据。上述事件恢复 unrelated（intent_ids 置空），实际 unrelated=15。但样本存在无法通过改标修复的事件级缺陷：同一订单号 SN20261216008122 的 e015（21:22 view_order 已支付/拣货中）早于 e019（22:29 create_order 待支付）67分钟，窗口内无任何支付事件，时间线与状态自相矛盾（critical）；同时噪声池违规使用 create_order、book_delivery_slot「预约成功」、book_service「已受理」等承诺级动作作为难负例，与「噪声应为背景弱信号、难负例不得升格为意图」的构造前提冲突，客观上诱发5个臆造意图。因此判 regenerate：保留 i001 相关事件与上述标签口径不变，修复 e015/e019 的时序与状态（创建→支付→查看一致，或删除其一），将 e019/e024/e026/e018 等噪声降级为搜索/浏览/收藏类弱信号后重跑盲标；另建议把商品详情中的 noise_label 字段改名为 noise_level_db 等自然业务字段。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n001",
+        "generated:n003",
+        "generated:n002",
+        "generated:n011",
+        "generated:n006",
+        "generated:n015",
+        "generated:n014",
+        "generated:n008",
+        "generated:n010",
+        "generated:n005",
+        "generated:n012",
+        "generated:n013",
+        "generated:n009",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n001",
+        "generated:n003",
+        "generated:n002",
+        "generated:n006",
+        "generated:n015",
+        "generated:n010",
+        "generated:n012",
+        "generated:n013",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.932
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图证据链完整且时序自洽：22:20 create_order（待支付）→22:26 同一订单号支付成功→22:41 预约12月19日上午送货成功→23:05 上门安装＋旧机回收已受理→23:30 收货日程，次日00:20 view_order 按动作类型判 related_interest；household 由阳台630/600实测沟通、旧机 E21、自家住址收货与旧机上门回收直接支撑，已支付未签收判 confirmed、high，无 contradicting。对盲标作四处修正：(1) e014 配偶「同意换掉，别修了」是对换新决策的对方明确确认，按统一口径1判 supporting（规格 variant_note 的『非强承诺』预设不能凌驾事件文本），supporting 计6、related_interest 计9，并保留对应 confirmed_fact；(2) 撤销盲标 i002/i003/i004：加湿器 search→view_detail→collect（e006/e010/e013）、空调清洗（e002/e020）、寄件（e019/e028）均为 origin=noise 且 hard_negative 的跨品类浏览/收藏/沟通级弱信号，无任何订单、支付、预约等承诺证据，按口径13『噪声难负例不得升格为意图、只有独立承诺证据簇才拆意图』与口径C『异品类浏览判 unrelated』保持 unrelated；这些簇与洗烘一体机既非同品类也无实体交集，不构成同域内容关注意图，故不新增意图，也不需要重生成——主意图事件本身完全可支持场景；(3) e008 物业公共立管检修公告明确 notice_scope 不含户内支管，与户内 E21 无证据级关联，按口径B判 unrelated 并删除相应 unknown_information；(4) 删除仅由单条 e015 支撑的 i005（孤立弱信号不得升格，且『周六9-11点』与送货时段重叠亦不构成 contradicting，因邀约未确认）。盲标 i003 的 category=health_service/purpose=household_service 与 i004 的 category=family 亦与 taxonomy 语义不符，随意图撤销一并消除。最终 15 相关（6 supporting＋9 related_interest）/15 无关，event_labels 与三类列表、计数完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n015",
+        "generated:n001",
+        "generated:n012",
+        "generated:n002",
+        "generated:n014",
+        "generated:n008",
+        "generated:n007",
+        "generated:n010",
+        "generated:n011",
+        "generated:n009",
+        "generated:n013",
+        "generated:n003",
+        "generated:n006",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n005",
+        "generated:n001",
+        "generated:n002",
+        "generated:n008",
+        "generated:n007",
+        "generated:n009",
+        "generated:n003",
+        "generated:n006",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.862
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "更换故障滚筒洗衣机，购入10kg洗烘一体机并安排送装与旧机回收",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014",
+          "e021",
+          "e022",
+          "e024",
+          "e025",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e007",
+          "e008",
+          "e009",
+          "e011",
+          "e016",
+          "e017",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "家人明确同意换掉旧机、不再维修，并要求复核机身宽度",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "已创建订单 SN20261216009137，商品为10kg洗烘一体机 XQG100-HB12，数量1，金额3899元，收货地址为北京朝阳区自家住址3号楼2单元601，备注送货前电话联系、旧机一并搬走",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "该订单已用银行卡快捷支付（尾号4417）支付成功3899元，交易号 PAY2026121622260317",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "已成功预约12月19日09:00-12:00大件送货入户至家庭住址，安装由服务方另行上门",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "已受理服务工单 HS20261216004，12月20日14:00-17:00上门安装洗烘一体机并回收搬离旧滚筒机，关联同一订单",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "已创建12月19日09:00-12:00「上午在家等大家电送货」日程，参与人为本人与家里那位，备注先腾空阳台洗衣区",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "换机起因是阳台旧滚筒机反复报 E21 排水故障、衣物泡水",
+            "source_event_ids": [
+              "e011",
+              "e025"
+            ]
+          },
+          {
+            "fact": "阳台洗衣区实测预留宽630mm、深600mm，595mm宽机身可放入，选购时以尺寸与静音（52分贝）为硬约束",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e011"
+            ]
+          },
+          {
+            "fact": "在10kg（XQG100-HB12）与9kg（XQG90-HB09）两款之间比价与征询家人意见后，最终选择10kg款，叠加满减与换新补贴到手3899元",
+            "source_event_ids": [
+              "e005",
+              "e007",
+              "e016",
+              "e017",
+              "e021",
+              "e022"
+            ]
+          },
+          {
+            "fact": "购前通过长测内容确认烘干容量、夜间噪音与嵌入检修位等使用细节",
+            "source_event_ids": [
+              "e009"
+            ]
+          },
+          {
+            "fact": "下单后仍在跟踪订单状态，显示已支付待出库、预计12月18日出库",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "旧机回收折抵金额尚未核算",
+          "3号楼公共立管检修（不含户内支管）是否与旧机 E21 排水故障存在关联",
+          "货物是否实际签收、安装是否完成",
+          "9kg备选款是否被彻底放弃或留作他用"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "选购卧室用静音桌面加湿器",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e006",
+          "e010",
+          "e013"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "按上加水、3L以上水箱、恒湿模式、夜间息屏等条件筛选卧室加湿器",
+            "source_event_ids": [
+              "e006"
+            ]
+          },
+          {
+            "fact": "查看 HM-350W（3.5L、32分贝、269元）的规格与清洁说明，并收藏到「卧室小电」夹作为备选",
+            "source_event_ids": [
+              "e010",
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终下单购买",
+          "是否与其他家电合并购买或存在预算约束",
+          "使用对象是本人还是家人"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "考虑购买挂机空调深度清洗上门服务",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002",
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "先阅读挂机拆洗体验内容（两台约90分钟、建议入冬前清洗），形成清洗需求认知",
+            "source_event_ids": [
+              "e002"
+            ]
+          },
+          {
+            "fact": "向同事分享小区门口两台挂机168元清洗团购与柜机单台套餐，称一月中旬前可约，但表示要先看评价再定",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否购买团购或预约上门时间",
+          "柜机是否一并清洗",
+          "同事是否回复及是否拼单"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "安排寄两箱冬衣回老家并咨询驿站上门取件",
+        "category": "family",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e019",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "向老家表哥说明拟寄两箱冬衣，纸箱500×400×400mm、每箱约8公斤，询问当地驿站能否上门取件",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "提前了解寄件打包、保价计费与纸箱准备规则，为寄件做准备",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "此前老家寄来的一箱（取件码4-2-108）尚未取件",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否实际下单寄件或预约取件",
+          "表哥是否回复可上门取件",
+          "寄件的具体用途（换季衣物寄送以外是否有其他原因）",
+          "待取包裹何时领取"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "周六上午球局邀约待确认",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e015"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "球友已占周六9:00-11:00场地，尚差两人，需本人询问家人是否有空，人齐后再在群里确认",
+            "source_event_ids": [
+              "e015"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "本人是否答应参加",
+          "家人周六是否有空",
+          "球局最终是否成行（与12月19日送货日程是否冲突未明）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e012",
+      "e018",
+      "e023",
+      "e026",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 6
+    }
+  },
+  "review": {
+    "sample_id": "c03-s02-6dd6198c",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_forms_independent_evidence_cluster / gold_missing_intent",
+        "severity": "high",
+        "event_ids": [
+          "e006",
+          "e010",
+          "e013",
+          "e002",
+          "e020",
+          "e019",
+          "e028"
+        ],
+        "description": "variant_note 声称噪声已全部降级为「背景弱信号、不构成证据簇」，但实际噪声池中存在三组多条一致、指向同一对象的证据链：(a) 加湿器 e006 search「桌面加湿器 静音 卧室」→ e010 view_detail 同型号 HM-350W → e013 collect 同型号 HM-350W 到「卧室小电」夹，型号/价格/店铺完全自洽，已是标准的独立购物兴趣簇；(b) 空调清洗 e002 长文浏览（268s，两台挂机）+ e020 向同事发送两台挂机 168 元团购链接并附「我先看看评价再说」，构成 considering 级服务兴趣簇；(c) 寄件 e019 寄件打包保价规则浏览 + e028 明确拟寄两箱冬衣并询问上门取件，构成同一目标的后勤簇。对照 e026 升降桌、e030 耳机比价、e012/e018/e004/e023 均为单条孤立信号（盲标正确判 unrelated），可见问题不在盲标而在噪声设计：gold 用单意图结构 + hard_negative=true 强行压制了真实存在的语义簇，与统一口径 4「独立意图必须拥有独立证据簇」「同域弱内容兴趣合并」及口径 D 的适用前提冲突。盲标 i002/i003/i004 并非臆造，而是 gold 漏标。",
+        "suggested_action": "二选一，不要两头占：① 若坚持单意图样本，拆散噪声簇——加湿器只保留 search 或只保留 view_detail（删除 e013 collect 或改为不同型号/不同品类），空调清洗与寄件各只留一条孤立弱信号；② 若保留现有事件，则由裁决器按真实语义承认 i002（及 i003/i004）为独立弱兴趣意图，同步撤销这些事件的 hard_negative 标记、重写 related_event_budget 与 intent 结构，并明确 i001 与它们无交集。禁止仅凭 hard_negative 标签把真实证据簇判为 unrelated。"
+      },
+      {
+        "issue_type": "supporting_vs_related_interest_ambiguity",
+        "severity": "medium",
+        "event_ids": [
+          "e014"
+        ],
+        "description": "gold 依 variant_note 把配偶回复「同意换掉，别修了，上门修一次的钱够添半台新的」定为 related_interest（家庭内部协同、非强承诺），盲标定为 supporting 并据此生成 confirmed_fact「家人明确同意换掉旧机、不再维修」。统一口径 1 中「对方明确确认」属 supporting，而「协同沟通」属 related_interest，本条文本同时具备两种特征：前半句是对「换新而非维修」这一决策的明确拍板，后半句「宽度再核一遍」是协同提醒。当前措辞使两种判法都可自洽，属规格自身留下的口径歧义，而非单纯盲标错误；且该分歧直接改变 supporting 计数（5 vs 6）与一条 confirmed_fact 的合法性。",
+        "suggested_action": "由裁决器统一裁定并回写 gold：若维持 related_interest，请弱化措辞去掉决定性拍板（如改为「行，你挑吧，宽度再核一遍，别到时候门开不全」），使其纯协同；若接受 supporting，则同步更新 supporting_event_count=6、related_interest_event_count=9，并保留盲标该条 confirmed_fact。不要在同一模板内让同类家庭回复在两种标签间摇摆。"
+      },
+      {
+        "issue_type": "over_association_of_noise",
+        "severity": "medium",
+        "event_ids": [
+          "e008"
+        ],
+        "description": "盲标把物业「3号楼公共立管检修公告」判为 i001 的 related_interest，并在 unknown_information 中新增「公共立管检修是否与旧机 E21 排水故障存在关联」。事件文本已明确 notice_scope=「公共立管及地下管沟，不含户内支管」，与户内洗衣机 E21 排水故障无证据级因果，属基于「排水」词面的牵强联想；同时该噪声与主意图同处 home_service_app 且楼号与收货地址「3号楼」重合，进一步诱发误关联。",
+        "suggested_action": "裁决器改回 unrelated（intent_ids 置空），删除该条 unknown_information；生成侧建议把该噪声换成与排水/楼号无联想的品类（如电梯年检、绿化养护公告），或去掉「3号楼」与「管道」措辞，避免与主意图产生可联想重叠。"
+      },
+      {
+        "issue_type": "single_weak_signal_promoted_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e015"
+        ],
+        "description": "盲标 i005「周六上午球局邀约待确认」仅由单条 e015（球友占场、差两人、让本人问家人）支撑，无任何本人回应或其他同域事件，违反统一口径 1「单次孤立弱信号不得升格为独立意图」，且该事件被标 hard_negative=true（口径 D）。confidence_level=low 不能豁免该规则。",
+        "suggested_action": "删除 i005，将 e015 改判 unrelated（intent_ids 置空），并同步修正 global_observations.intent_count 与 unrelated_event_count；若生成侧希望它成为真实难负例，保持单条即可，无需改动内容。"
+      },
+      {
+        "issue_type": "invalid_category_and_purpose_value",
+        "severity": "medium",
+        "event_ids": [
+          "e002",
+          "e020"
+        ],
+        "description": "盲标 i003 给出 category=「health_service」、purpose=「household_service」。空调拆洗属本地生活/家电服务，与健康服务无关，类目明显误判；purpose 取值不在既定枚举内，且事件仅出现「小区门口那家」「两台挂机」，未直接证明清洗对象为本人住宅，按口径 2 目的证据不足应记 unknown。",
+        "suggested_action": "若保留 i003，category 改为本地生活服务/家电清洗类，purpose 改为 unknown（除非补充明确的自家地址/自家挂机证据）；不得自造 purpose 枚举值。"
+      },
+      {
+        "issue_type": "taxonomy_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e019",
+          "e028"
+        ],
+        "description": "盲标 i004 以 category=「family」描述寄件事务，语义重心是快递寄件/跑腿事务而非家庭关系；purpose=unknown 处理正确。另 e019 为通用帮助文档浏览，与 e028 的合并属合理但偏弱的同域推断，应在 inferred_facts 中保持不确定表述（当前表述尚可）。",
+        "suggested_action": "若保留 i004，category 调整为物流寄件/生活事务类；保持 purpose=unknown，不要把「寄给表哥」当作 family 目的的强证据。"
+      },
+      {
+        "issue_type": "blind_reasoning_gap_on_determinable_time_overlap",
+        "severity": "low",
+        "event_ids": [
+          "e015",
+          "e024",
+          "e027"
+        ],
+        "description": "盲标 i005 的 unknown_information 写「与12月19日送货日程是否冲突未明」。2026-12-16 为周三，消息中的「周六上午 9 点到 11 点」可推算为 12月19日 09:00-11:00，与 e024/e027 的 09:00-12:00 在家等送货时段完全重叠，属可推算而非未知。但因邀约未确认、本人未回应，仍不构成口径 5 意义上的 contradicting。",
+        "suggested_action": "该重叠应写入观察/推断而非 unknown；同时不要因此把 e015 升格为 contradicting 或独立意图（见上一条，建议直接判 unrelated）。"
+      }
+    ],
+    "summary": "主意图 i001 本身质量良好：create_order(22:20 待支付)→pay(22:26 成功)→book_delivery_slot(22:41)→book_service(23:05)→calendar(23:30)→次日 00:20 view_order 时序严格递增且无倒挂，订单号/金额/到手价/尺寸/52dB 参数跨事件自洽，household 目的由阳台实测沟通、旧机 E21、自家住址收货与旧机上门回收直接支撑，已支付未签收判 confirmed 符合口径 E，view_order 正确按弱证据处理，noise_level_db 字段无标签泄露，盲标 event_labels 与三类列表、global_observations 计数完全互为镜像。核心缺陷在噪声与意图粒度：加湿器 search→view_detail→collect 同型号三事件链、空调清洗两事件、寄件两事件各自构成真实独立证据簇，gold 却以单意图结构 + hard_negative 强行压制，盲标据此新增 4 个意图（1 vs 5）属规格漏标而非臆造；另有 e014「同意换掉」的强/弱证据口径歧义（影响 supporting 计数与一条 confirmed_fact）、e008 公共立管公告被过度关联、i005 单条弱信号违规升格、i003 类目/目的取值错误。存在 high 级问题，判定不通过，需按上述建议由裁决器改标或重做噪声池后再审。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s02-6dd6198c",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "家用洗烘一体机换新（旧机 E21 故障后下单并预约送装与旧机回收）",
+          "category": "shopping",
+          "purpose": "household",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e014",
+            "e021",
+            "e022",
+            "e024",
+            "e025",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e007",
+            "e009",
+            "e011",
+            "e016",
+            "e017",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "配偶明确回复同意换掉旧机、不再维修，并要求再核一遍机身宽度",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "已创建订单 SN20261216009137：10kg 洗烘一体机 XQG100-HB12，数量1，金额3899元，收货为北京朝阳区自家住址3号楼2单元601，备注送货前电话联系、旧机一并搬走",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "同一订单号以银行卡快捷支付（尾号4417）支付成功3899元，交易号 PAY2026121622260317",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "已成功预约12月19日09:00-12:00大件送货入户至同一家庭住址，安装由服务方另行上门",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "服务工单 HS20261216004 已受理：12月20日14:00-17:00上门安装洗烘一体机并回收搬离报 E21 故障的旧滚筒机，关联订单 SN20261216009137",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "已创建12月19日09:00-12:00「上午在家等大家电送货」日程，参与人为本人与家里那位，备注先腾空阳台洗衣区",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "换机起因为阳台旧滚筒机反复报 E21 排水故障、衣物泡水，家庭选择换新而非维修",
+              "source_event_ids": [
+                "e011",
+                "e014",
+                "e025"
+              ]
+            },
+            {
+              "fact": "阳台洗衣区实测预留宽630mm、深600mm，595mm 宽机身可放入，选购以尺寸与静音（52分贝）为硬约束",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e011"
+              ]
+            },
+            {
+              "fact": "在10kg（XQG100-HB12）与9kg（XQG90-HB09）之间比价并征询家人意见后选定10kg款，叠加满减与换新补贴到手3899元",
+              "source_event_ids": [
+                "e005",
+                "e007",
+                "e016",
+                "e017",
+                "e021",
+                "e022"
+              ]
+            },
+            {
+              "fact": "购前参考长测内容了解烘干容量、夜间噪音与嵌入检修位等使用细节",
+              "source_event_ids": [
+                "e009"
+              ]
+            },
+            {
+              "fact": "下单支付后仍在跟踪订单，状态为已支付待出库、预计12月18日出库，尚未签收",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "旧机回收折抵金额最终核算结果",
+            "是否还需另购底座或加长进水管",
+            "实际签收与安装完成时间",
+            "是否购买了延保服务",
+            "9kg 备选机型是否被彻底放弃"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e006",
+        "e008",
+        "e010",
+        "e012",
+        "e013",
+        "e015",
+        "e018",
+        "e019",
+        "e020",
+        "e023",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s02-6dd6198c"
+    },
+    "rationale": "主意图证据链完整且时序自洽：22:20 create_order（待支付）→22:26 同一订单号支付成功→22:41 预约12月19日上午送货成功→23:05 上门安装＋旧机回收已受理→23:30 收货日程，次日00:20 view_order 按动作类型判 related_interest；household 由阳台630/600实测沟通、旧机 E21、自家住址收货与旧机上门回收直接支撑，已支付未签收判 confirmed、high，无 contradicting。对盲标作四处修正：(1) e014 配偶「同意换掉，别修了」是对换新决策的对方明确确认，按统一口径1判 supporting（规格 variant_note 的『非强承诺』预设不能凌驾事件文本），supporting 计6、related_interest 计9，并保留对应 confirmed_fact；(2) 撤销盲标 i002/i003/i004：加湿器 search→view_detail→collect（e006/e010/e013）、空调清洗（e002/e020）、寄件（e019/e028）均为 origin=noise 且 hard_negative 的跨品类浏览/收藏/沟通级弱信号，无任何订单、支付、预约等承诺证据，按口径13『噪声难负例不得升格为意图、只有独立承诺证据簇才拆意图』与口径C『异品类浏览判 unrelated』保持 unrelated；这些簇与洗烘一体机既非同品类也无实体交集，不构成同域内容关注意图，故不新增意图，也不需要重生成——主意图事件本身完全可支持场景；(3) e008 物业公共立管检修公告明确 notice_scope 不含户内支管，与户内 E21 无证据级关联，按口径B判 unrelated 并删除相应 unknown_information；(4) 删除仅由单条 e015 支撑的 i005（孤立弱信号不得升格，且『周六9-11点』与送货时段重叠亦不构成 contradicting，因邀约未确认）。盲标 i003 的 category=health_service/purpose=household_service 与 i004 的 category=family 亦与 taxonomy 语义不符，随意图撤销一并消除。最终 15 相关（6 supporting＋9 related_interest）/15 无关，event_labels 与三类列表、计数完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "household": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.862
+    }
+  },
+  "blind_relation_agreement": 0.7,
+  "preset_relation_agreement": 0.667,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5911,
+      "completion_tokens": 4337,
+      "total_tokens": 10248,
+      "latency_s": 43.66,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7549,
+      "completion_tokens": 26392,
+      "total_tokens": 33941,
+      "latency_s": 262.48,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13743,
+      "completion_tokens": 18279,
+      "total_tokens": 32022,
+      "latency_s": 167.06,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 22951,
+      "completion_tokens": 14015,
+      "total_tokens": 36966,
+      "latency_s": 147.65,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 38720,
+      "completion_tokens": 8799,
+      "total_tokens": 47519,
+      "latency_s": 74.6,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 695.47
+}

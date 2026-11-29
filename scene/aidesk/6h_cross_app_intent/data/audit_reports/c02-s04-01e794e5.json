@@ -1,0 +1,1035 @@
+{
+  "sample_id": "c02-s04-01e794e5",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主线证据完全支持单一工作意图：客户询价(e001)→内部成本与折扣沟通(e013/e015/e017)→报价单 V1 生成(e019)与 V2 本人锁定(e020)→带附件对外发送(e024)→客户盖章接受(e027)→合同评审日程创建(e028)→本人确认邮件(e029)，金额自洽（368160×0.88=323980.80，预付 97194.24），purpose=business_development、status=confirmed、confidence=high 均有直接证据，无需重生成。修正三处：(1) 按统一规范第 13 条，origin=noise 事件不得升格为独立意图，撤销盲标 i002（体检测算 e009/e025/e023，均为 hard_negative 或配套噪声）、i004（年会询价 e021/e026，hard_negative）、i003（投保名单 e022/e012/e014）与 i005（单车课 e002），这些事件与恒锐报价意图无任何业务语义关联，全部回归 unrelated；审查报告指出的噪声动作强度偏高属生成侧配比问题，但不影响本样本主线的可判性，故不触发 regenerate，仅建议后续生成侧将难负例降级为弱信号。(2) e019 为内部 V1 草稿（18 分钟后即被 e020 修订锁定，条款未变，非被替换的旧方案，故不标 contradicting），不属于订单创建/支付/预订/本人敲定等决定性动作，按 supporting 判据下调为 related_interest，supporting 收敛为 e020/e024/e027/e028/e029 共 5 条、related_interest 10 条。(3) 修正事实引用：『余款发货前结清』补引 e024；涉及 e019 的价格明细与草稿事实移入 inferred_facts；赵总授权无回复事件，写入 unknown_information，不宣称已获内部批准。e030 备货协同、e001 询价、e003/e004 比价、e008 规格浏览、e010 联系人查看、e013/e015/e017 内部议价均按弱证据判 related_interest。最终 1 个意图、15 条相关、15 条无关，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n015",
+        "generated:n002",
+        "generated:n014",
+        "generated:n008",
+        "generated:n001",
+        "generated:n005",
+        "generated:n004",
+        "generated:n003",
+        "generated:n012",
+        "generated:n006",
+        "generated:n010",
+        "generated:n011",
+        "generated:n009",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n001",
+        "generated:n003",
+        "generated:n006",
+        "generated:n009",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.913
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "苏州恒锐自动化 EG-200 网关 120 台批量报价与合同推进",
+        "category": "work",
+        "purpose": "business_development",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e024",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e004",
+          "e008",
+          "e010",
+          "e013",
+          "e015",
+          "e017",
+          "e019",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "报价单 Q-20261210-07 V2 已由本人锁定，折后总额 323980.80 元，付款条件为预付 30%、余款发货前结清，折扣 88 折",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "已向客户陈磊发送 V2 报价邮件，含 120 台网关、三年延保与配套导轨电源，报价有效期至 12月24日",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "客户苏州恒锐自动化内部已同意折后 323980.80 元与预付 30% 条件，并回传盖章确认的报价回执",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "已创建 12月18日 14:00-15:30 公司三楼会议室「恒锐自动化合同评审」日程，参与人为销售总监赵总、产品经理林悦与法务",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "本人已邮件确认正式合同 12月15日前发出、12月18日 14:00 进行合同评审",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "需求源自客户新产线数采改造，采购 120 台边缘网关并配套导轨电源、含三年延保，要求 12月15日前回复",
+            "source_event_ids": [
+              "e001",
+              "e019"
+            ]
+          },
+          {
+            "fact": "报价前做了同类工业网关与 DIN 导轨电源的市场比价，并核对了 EG-200 规格与延保条款",
+            "source_event_ids": [
+              "e003",
+              "e004",
+              "e008"
+            ]
+          },
+          {
+            "fact": "内部先与产品部对齐延保成本 180 元/台与 88 折下限，再向销售部申请折扣与预付比例授权，最终形成 V1 报价草稿",
+            "source_event_ids": [
+              "e013",
+              "e015",
+              "e017",
+              "e019"
+            ]
+          },
+          {
+            "fact": "客户接受报价后已通知供应链按 120 台口径安排备货与导轨电源配套",
+            "source_event_ids": [
+              "e027",
+              "e030"
+            ]
+          },
+          {
+            "fact": "陈磊为客户方采购负责人，是该报价与合同对接人",
+            "source_event_ids": [
+              "e010",
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "正式合同是否已在 12月15日前发出并签署",
+          "预付款 97194.24 元是否到账",
+          "120 台网关与配套电源的实际交付时间与备货进度",
+          "12月18日合同评审是否如期举行及结论"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "员工年度体检套餐（60 人）方案测算与机构考察",
+        "category": "health_service",
+        "purpose": "checkup",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e023",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e009"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "体检费用测算表 TJ-20261210-03 V2 已由本人锁定，折后合计 45360.00 元，付款方式改为体检当月转账，彩超与加项单列行项，团体 9 折保留",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "已创建 12月17日 10:00-11:00「体检机构现场踩点」日程，地点朝阳区体检中心一楼前台，参与人人事周敏、行政李强",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "体检方案覆盖 60 人，含基础套餐 480 元/人、肿瘤标志物加项 210 元/人、肝胆彩超 150 元/人，报价有效期至 12月28日",
+            "source_event_ids": [
+              "e009",
+              "e025"
+            ]
+          },
+          {
+            "fact": "体检机构仍处于考察比选阶段，关注采血区排队动线与早餐供应",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已与体检机构签约或支付费用",
+          "实际体检日期与 60 人名单是否最终确定",
+          "踩点结果与最终选定的体检机构"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "员工补充医疗保险投保名单提交（60 人，含 12 人齿科加保）",
+        "category": "work",
+        "purpose": "project",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e022"
+        ],
+        "related_interest_event_ids": [
+          "e012",
+          "e014"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已向北京安途保险经纪客户经理何静发送 60 人员工补充医疗投保名单（附件 员工投保名单_12月.xlsx），其中 12 人勾选齿科加保，要求核对身份证号与生效日期后回传确认单",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "提交名单前查阅了补充医疗理赔指引，确认齿科与常规体检不在报销范围、需单独加保",
+            "source_event_ids": [
+              "e014",
+              "e022"
+            ]
+          },
+          {
+            "fact": "何静是长期对接员工团险续保与理赔进度的保险经纪联系人",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "保险经纪是否已回传确认单、承保是否生效",
+          "保费金额、生效日期与支付情况",
+          "该团险与年度体检方案是否最终打包执行"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "部门年会 60 人自助晚餐场地与餐标询价",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e021",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "拟为部门年会预订 60 人自助晚餐，需要素食单独出餐并询问周末档期",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "对方反馈自助餐标最低 128 元/位、素食同价、周末档期需提前一周锁定、自带酒水收开瓶费",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "年会餐饮预算尚待与行政确认，未形成预订承诺",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "年会具体日期与是否锁定周末档期",
+          "最终餐标、预算与是否下单预订",
+          "承办餐厅/场地名称"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "12月12日晚动感单车间歇训练课预约",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e002"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已预约 12月12日 19:30-20:15 望京店二层单车房「动感单车间歇训练」课程，教练小柯，预约状态为已预约，需自带骑行鞋",
+            "source_event_ids": [
+              "e002"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "为线下场馆的固定时段团体训练安排，装备需自行准备",
+            "source_event_ids": [
+              "e002"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否实际到场参加",
+          "是否为周期性训练计划的一部分"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e005",
+      "e006",
+      "e007",
+      "e011",
+      "e016",
+      "e018"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 6
+    }
+  },
+  "review": {
+    "sample_id": "c02-s04-01e794e5",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e009",
+          "e025",
+          "e021",
+          "e026",
+          "e023"
+        ],
+        "description": "盲标把明确标记为 hard_negative 的事件升格为独立意图：i002『员工年度体检套餐测算与机构考察』完全建立在 e009(hard_negative, docs create_document TJ-20261210-03)、e025(hard_negative, finalize_document_version V2 已锁定) 之上，再拉入噪声 e023；i004『部门年会 60 人自助晚餐询价』完全建立在 e021、e026(均 hard_negative) 之上。口径 D 明确规定难负例不得升格为意图，这两条意图属于口径违规产出，而非 Gold 漏标。",
+        "suggested_action": "裁决器删除 i002、i004，将 e009/e021/e023/e025/e026 恢复为 unrelated（intent_ids 置空），并同步修正 global_observations 计数；不得以『盲标发现了新意图』为由采纳。"
+      },
+      {
+        "issue_type": "noise_forms_independent_commitment_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e009",
+          "e023",
+          "e025",
+          "e021",
+          "e026",
+          "e012",
+          "e014",
+          "e022",
+          "e002"
+        ],
+        "description": "噪声注入本身存在设计缺陷，使样本在口径上不可判：体检簇形成『创建测算表(e009)→本人锁定 V2(e025)→创建带参与人的踩点日程(e023)』完整承诺链；保险簇形成『查联系人(e012)→查制度(e014)→带附件发送投保名单(e022)』；年会簇形成『发起询价(e021)→对方给出餐标与档期条件(e026)』；e002 为 booking_status=已预约 的课程预订。按口径 A，finalize_document_version(本人锁定)、create_event(已创建日程)、book_class(预订) 都是决定性动作，按口径 4 它们拥有独立证据簇，天然应被读成独立意图，却被 Gold 一律判为 unrelated。这不是盲标单方面失误，而是难负例被赋予了 supporting 级动作与完整业务闭环，与『难负例不得升格』互相矛盾。",
+        "suggested_action": "重生成噪声：把 hard_negative 降级为 search / view_detail / browse / collect 等弱信号且不成链（例如体检只保留一次浏览套餐页、年会只保留一次搜索），删除 e025 的锁定动作与 e023 的日程创建；若确要保留这些承诺链，则必须把它们写入 scenario_spec 作为正式多意图并重新分配 evidence budget，不能继续标 unrelated。"
+      },
+      {
+        "issue_type": "extra_intent_from_background_noise",
+        "severity": "medium",
+        "event_ids": [
+          "e022",
+          "e012",
+          "e014",
+          "e002"
+        ],
+        "description": "盲标 i003（补充医疗投保名单，supporting=e022）与 i005（12月12日单车课，supporting=e002，status=confirmed）虽未使用 hard_negative，但同样是把背景噪声抬成独立意图。Gold 为单意图样本，这些事件与 i001 无任何语义关联，按口径 1 应判 unrelated。与上一条同源：噪声动作强度过高导致意图边界不可判。",
+        "suggested_action": "裁决器统一口径：本样本按单意图裁定，i003/i005 撤销、相关事件回归 unrelated；同时在生成侧限制噪声中出现 send_mail 带附件提交、book_class 已预约等承诺级动作。"
+      },
+      {
+        "issue_type": "supporting_vs_related_interest_divergence",
+        "severity": "medium",
+        "event_ids": [
+          "e019",
+          "e020"
+        ],
+        "description": "唯一实质标签分歧：e019（docs create_document 报价单 Q-20261210-07 V1）Gold=supporting，盲标=related_interest。e019 只是内部过程草稿（随后被 e020 修订并锁定 V2），既非订单创建/支付/预订，也非本人明确敲定或外部确认，按口径 A 更接近过程性弱证据；scenario_spec 的 time_profile 却把 13:30 的『生成并修订』整体称为首批决定性证据，口径内部不自洽。该分歧直接导致 supporting 6 vs 5、related_interest 9 vs 10 的计数差。",
+        "suggested_action": "二选一并写死口径：推荐采纳 related_interest（V1 草稿为过程证据），把 supporting 收敛为 e020/e024/e027/e028/e029 共 5 条、related_interest 10 条，并同步修改 scenario_spec 的 required_evidence 与 budget；若坚持 supporting，须在 spec 中明确『正式对外报价单的创建视同订单创建』的判据，避免同模板样本摇摆。"
+      },
+      {
+        "issue_type": "fact_evidence_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e020",
+          "e024"
+        ],
+        "description": "盲标 i001 的 confirmed_fact『…付款条件为预付 30%、余款发货前结清…』仅引用 e020，但 e020 的 change_summary 只出现『预付 30% 写入付款条件』，『余款发货前结清』实际来自 e019/e024。引用不完整，属证据 ID 未完全支持事实。",
+        "suggested_action": "该事实 source_event_ids 补为 [e020, e024]（e024 为 supporting，符合 confirmed_facts 引用约束）。"
+      },
+      {
+        "issue_type": "business_logic_gap",
+        "severity": "low",
+        "event_ids": [
+          "e017",
+          "e020"
+        ],
+        "description": "内部授权链未闭环：e017 向销售总监赵总申请『88 折 + 预付 30%』授权后，全样本没有任何赵总回复事件；e020 的 change_summary 却称『按内部沟通意见把预付 30% 写入付款条件』，而预付 30% 实为本人在 e017 中自行提出的方案，可证的内部意见只有林悦的 e015（延保成本与 88 折下限）。措辞暗示了不存在的审批证据。",
+        "suggested_action": "重新生成时补一条销售总监明确授权回复（作为 supporting），或把 e020 的 change_summary 改为『按产品部成本口径与本人拟定付款方案定稿』；不要在没有回复事件的情况下宣称已获内部批准。"
+      }
+    ],
+    "summary": "主线 i001 的证据链（询价→内部议价→V2 锁定→带附件发送→客户盖章接受→合同评审日程→本人确认邮件）扎实，金额自洽（368160×0.88=323980.80，预付 97194.24），status=confirmed、purpose=business_development 均有直接证据，时间线可行，无答案泄露，e030 备货协同正确判为弱证据。但样本存在两处 high 级问题：一是盲标把 e009/e025/e021/e026 等 hard_negative 升格为 i002、i004，违反口径 D；二是噪声注入本身把体检、保险、年会、健身做成了含锁定文档、创建日程、已预约课程等决定性动作的完整独立承诺簇，与 Gold 全判 unrelated 相互矛盾，使意图边界不可判，需重生成弱信号噪声或正式纳入多意图。另有 e019（报价单 V1 草稿）supporting/related_interest 的口径分歧（medium，直接影响 6/9 与 5/10 的计数）、盲标 i003/i005 的噪声升格（medium），以及一处事实引用不完整与内部授权链缺回复的 low 级问题。存在 high 问题，判定不通过。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s04-01e794e5",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "苏州恒锐自动化 EG-200 网关 120 台批量报价与合同推进",
+          "category": "work",
+          "purpose": "business_development",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e024",
+            "e027",
+            "e028",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e004",
+            "e008",
+            "e010",
+            "e013",
+            "e015",
+            "e017",
+            "e019",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "报价单 Q-20261210-07 V2 已由本人锁定，保留批量 88 折，折后总额 323980.80 元，付款条件为预付 30%、余款发货前结清",
+              "source_event_ids": [
+                "e020",
+                "e024"
+              ]
+            },
+            {
+              "fact": "已以附件『恒锐自动化_网关报价单_V2.pdf』向客户陈磊发出 120 台批量报价邮件，含三年延保与配套导轨电源，报价有效期至 12月24日",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "客户苏州恒锐自动化内部已同意折后 323980.80 元与预付 30% 条件，回传盖章确认的报价回执，并要求 12月15日前出正式合同、12月18日做合同评审",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "已创建 12月18日 14:00-15:30 公司三楼会议室『恒锐自动化合同评审』日程，参与人为销售总监赵总、产品经理林悦与法务同事，议题含 120 台交付节奏、付款账期与违约条款",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "本人已邮件向客户确认报价按 V2 定稿执行、正式合同 12月15日前发出、12月18日 14:00 在三楼会议室评审",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "需求源自客户新产线数采改造，采购 120 台边缘网关并配套导轨电源、含三年延保，要求 12月15日前给出报价",
+              "source_event_ids": [
+                "e001",
+                "e019"
+              ]
+            },
+            {
+              "fact": "报价前对同类工业边缘网关（2180-3450 元）与 DIN 导轨电源（96-148 元）做了市场比价，并核对 EG-200 规格与三年延保覆盖范围",
+              "source_event_ids": [
+                "e003",
+                "e004",
+                "e008"
+              ]
+            },
+            {
+              "fact": "内部先与产品部对齐延保成本 180 元/台与 88 折下限，再向销售总监提出 88 折 + 预付 30% 口径，随后生成 V1 报价单（网关 2680 元/台、电源 128 元/件、延保 260 元/台）并修订锁定为 V2",
+              "source_event_ids": [
+                "e013",
+                "e015",
+                "e017",
+                "e019",
+                "e020"
+              ]
+            },
+            {
+              "fact": "客户接受报价后已通知供应链按 120 台口径安排备货与导轨电源配套",
+              "source_event_ids": [
+                "e027",
+                "e030"
+              ]
+            },
+            {
+              "fact": "陈磊为苏州恒锐自动化采购负责人，负责产线设备与电气件集中采购，是本次报价与合同的对接人",
+              "source_event_ids": [
+                "e010",
+                "e024"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "销售总监赵总是否明确回复授权 88 折与预付 30%（窗口内无其回复事件）",
+            "正式合同是否已在 12月15日前发出并签署",
+            "预付款 97194.24 元是否到账",
+            "120 台网关与配套电源的实际交付时间与备货进度",
+            "12月18日合同评审是否如期举行及其结论",
+            "正式合同的最终付款账期与违约条款",
+            "客户首批之后是否追加订单、签约前是否需要现场演示或样机测试"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e005",
+        "e006",
+        "e007",
+        "e009",
+        "e011",
+        "e012",
+        "e014",
+        "e016",
+        "e018",
+        "e021",
+        "e022",
+        "e023",
+        "e025",
+        "e026"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c02-s04-01e794e5"
+    },
+    "rationale": "主线证据完全支持单一工作意图：客户询价(e001)→内部成本与折扣沟通(e013/e015/e017)→报价单 V1 生成(e019)与 V2 本人锁定(e020)→带附件对外发送(e024)→客户盖章接受(e027)→合同评审日程创建(e028)→本人确认邮件(e029)，金额自洽（368160×0.88=323980.80，预付 97194.24），purpose=business_development、status=confirmed、confidence=high 均有直接证据，无需重生成。修正三处：(1) 按统一规范第 13 条，origin=noise 事件不得升格为独立意图，撤销盲标 i002（体检测算 e009/e025/e023，均为 hard_negative 或配套噪声）、i004（年会询价 e021/e026，hard_negative）、i003（投保名单 e022/e012/e014）与 i005（单车课 e002），这些事件与恒锐报价意图无任何业务语义关联，全部回归 unrelated；审查报告指出的噪声动作强度偏高属生成侧配比问题，但不影响本样本主线的可判性，故不触发 regenerate，仅建议后续生成侧将难负例降级为弱信号。(2) e019 为内部 V1 草稿（18 分钟后即被 e020 修订锁定，条款未变，非被替换的旧方案，故不标 contradicting），不属于订单创建/支付/预订/本人敲定等决定性动作，按 supporting 判据下调为 related_interest，supporting 收敛为 e020/e024/e027/e028/e029 共 5 条、related_interest 10 条。(3) 修正事实引用：『余款发货前结清』补引 e024；涉及 e019 的价格明细与草稿事实移入 inferred_facts；赵总授权无回复事件，写入 unknown_information，不宣称已获内部批准。e030 备货协同、e001 询价、e003/e004 比价、e008 规格浏览、e010 联系人查看、e013/e015/e017 内部议价均按弱证据判 related_interest。最终 1 个意图、15 条相关、15 条无关，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "business_development": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "work": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.913
+    }
+  },
+  "blind_relation_agreement": 0.7,
+  "preset_relation_agreement": 0.667,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2672,
+      "completion_tokens": 2691,
+      "total_tokens": 5363,
+      "latency_s": 30.6,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3280,
+      "completion_tokens": 14489,
+      "total_tokens": 17769,
+      "latency_s": 142.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 7369,
+      "completion_tokens": 11647,
+      "total_tokens": 19016,
+      "latency_s": 105.19,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11749,
+      "completion_tokens": 6458,
+      "total_tokens": 18207,
+      "latency_s": 70.53,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 19998,
+      "completion_tokens": 4660,
+      "total_tokens": 24658,
+      "latency_s": 43.01,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 392.03
+}

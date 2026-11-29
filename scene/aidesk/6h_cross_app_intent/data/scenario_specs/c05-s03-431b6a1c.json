@@ -1,0 +1,75 @@
+{
+  "title": "周末上门深度保洁下单与确认",
+  "scenario_category": "health_service",
+  "subscenario": "生活服务",
+  "template_id": "C05-S03",
+  "difficulty": "D1_single_strong_evidence",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "4小时深度保洁套餐（含厨房重油污）",
+      "擦玻璃加项（4扇）",
+      "保洁订单金额468元"
+    ],
+    "people": [
+      "保洁师傅刘姐",
+      "家政客服小周",
+      "邻居陈姐"
+    ],
+    "dates": [
+      "12月21日"
+    ],
+    "other": [
+      "服务商：家净家政（望京店）",
+      "上门地址：北京朝阳区望京西园自住房",
+      "上门时段：12月21日09:00-13:00",
+      "支付流水时间与事件时间一致（12月19日10:15）"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "自住房周末上门保洁安排",
+      "category": "health_service",
+      "purpose": "household_service",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "home_service_app 中创建自住房深度保洁服务订单（含地址与12月21日上门时段）",
+        "home_service_app 中在同一订单上追加擦玻璃加项并更新总价",
+        "home_service_app 中提交该订单的服务预约",
+        "payment_app 中468元支付成功回执（流水时间与事件时间一致）",
+        "home_service_app 中商家接单并指派保洁师傅刘姐",
+        "mail_app 中客服发送的上门时间与服务内容确认邮件",
+        "im_app 中客服小周确认12月21日09:00上门的消息",
+        "calendar_app 中创建12月21日09:00-13:00上门保洁日程",
+        "im_app 中师傅刘姐本人确认按时上门的消息"
+      ],
+      "optional_evidence": [
+        "home_service_app 中搜索深度保洁服务",
+        "home_service_app 中查看4小时套餐详情",
+        "home_service_app 中比较两家保洁套餐价格与工时",
+        "review_app 中查看该服务商保洁评价",
+        "im_app 中向邻居陈姐咨询保洁口碑",
+        "home_service_app 中回看已支付订单详情"
+      ],
+      "unknown_information": [
+        "是否会长期签约周期性保洁，还是仅本次单次服务",
+        "另一地址（父母家）保洁套餐的浏览是否属于同一需求或另有安排",
+        "上门当天用户是否在家陪同、是否需要延长工时"
+      ],
+      "supporting_event_count": 9,
+      "related_interest_event_count": 6,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 9,
+    "related_interest": 6,
+    "contradicting": 0
+  },
+  "time_profile": "07:50-09:10 只有弱信号：搜索深度保洁、查看4小时套餐详情、两家套餐比价、看评价、向邻居陈姐问口碑；09:20 建单（待支付）→09:35 同一订单加擦玻璃项并刷新总价→09:48 提交预约→10:15 支付468元成功→11:05 商家接单派单刘姐→11:20 客服确认邮件→11:42 客服确认消息→12:30 创建12月21日上门日程→13:20 师傅本人确认；订单详情回看放在12:05（支付之后，按弱证据计）。全链条时间严格单调，支付流水号内嵌时间与事件时间一致，决定性证据集中在窗口中后段，最后半小时由师傅确认收口。",
+  "variant_note": "针对重生成提示做四处修正：(1) 唯一强承诺簇只有自住房保洁线，噪声侧不再出现任何独立完整的建单→支付→接单链，宠物医院、赛事、宽带移机类内容全部去掉已付金额、订单号、排单确认与已创建日程，仅保留无承诺的浏览或消息闲聊；(2) 难负例改为同品类不同承诺对象——父母家/另一地址的保洁套餐 search、view_package_detail、compare，以及换锁服务的 search 与 view_package_detail，均无 create_order、无 submit_reservation、无 pay、无商家接单，按 unrelated 处理并把归属歧义写入 unknown_information；(3) 业务顺序修正为建单→加项→提交预约→支付→接单，不再出现先提交后建单或先总价后建单；(4) 所有支付/订单类内容字段中的流水号、时间与事件时间戳同步。与同模板其他样本的差异：服务品类为深度保洁+擦玻璃加项（而非维修/搬家），App 组合为 home_service_app + payment_app + mail_app + im_app + calendar_app + review_app，金额468元、师傅刘姐本人确认作为收口证据，证据强度为9强6弱0反向。",
+  "scenario_id": "c05-s03-431b6a1c"
+}

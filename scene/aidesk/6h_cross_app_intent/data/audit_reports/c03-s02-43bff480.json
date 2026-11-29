@@ -1,0 +1,1085 @@
+{
+  "sample_id": "c03-s02-43bff480",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据充分且与盲标逐条镜像：搜索/详情/比价/长评/拆机视频/尺寸指南/配偶尺寸沟通/收藏备选均为 related_interest，订单创建、3899元支付成功、订单确认邮件、12月26日配送预约、12月27日安装预约、配偶明确敲定为 supporting；家庭收货地址+柜体开孔+配偶共同决策直接支持 household，已支付未送达为 confirmed/high，无口径 A/E 问题。盲标的 i003（耳机比价+长评）、i005 的兴趣部分（猫饮水机搜索+详情）均为 hard_negative 弱证据簇，i006 仅一条群内模糊邀约，按口径 13/1 一律驳回，不得升格为意图；i002 的 skill_up、i005 的 household 亦无直接证据。但本样本存在无法通过重标修复的生成缺陷，故判 regenerate：(1) 四条 origin=noise 事件携带的是决定性承诺证据而非背景弱信号——e005 外部报名确认+699元电子收据、e011 运单预约成功、e024 支付成功1260元、e028 创建订单168元，按证据优先原则它们各自构成独立承诺簇，若一律标 unrelated 则与可观察证据相悖并惩罚正确推理，若写入 Gold 又违反噪声不得升格为意图的口径，标注侧无自洽解，必须由生成侧把这些噪声降级为真正的弱信号（浏览课程页/查快递价格/查看未支付账单/加购未下单）。(2) 答案泄露：e002/e006/e008/e016/e018/e020 全链路把生成角色词「主推型号/备选型号（机型）」写进用户可见商品标题与比价对象，且无品牌无型号，等于把最终选择写在题面，削弱 D2 难度，需替换为虚构品牌+型号并保持全链路一致。(3) 尺寸链路不自洽：e010 要求预留深度580mm，e015 实测约570mm，e012 追问的净宽600mm始终无数值确认，却在 17:21 直接下单13套；应修正数值使方案自洽，或明确写成需解决的安装约束，而非用 unknown 掩盖。(4) e024 的 transaction_id 内嵌时间18:04:12与 timestamp 18:30:41 不一致，属拼装未校时。另删除原 unknown_information 中「旧洗碗机是否需要回收处理」这一无证据前提。此处给出的 gold_label 仅为按现行口径可自洽的临时版本（单意图、15相关/15无关），噪声与文案重构后须重跑标注与裁决。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n015",
+        "generated:n012",
+        "generated:n003",
+        "generated:n013",
+        "generated:n001",
+        "generated:n007",
+        "generated:n009",
+        "generated:n005",
+        "generated:n011",
+        "generated:n006",
+        "generated:n008",
+        "generated:n010",
+        "generated:n002",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n013",
+        "generated:n001",
+        "generated:n009",
+        "generated:n011",
+        "generated:n006",
+        "generated:n008",
+        "generated:n010",
+        "generated:n002",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.894
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图证据链完整且自洽：配偶明确敲定(e018)、创建订单(e020)、3899元支付成功(e021)、订单确认邮件(e023)、12月26日送货预约成功(e025)、12月27日安装预约成功(e027)共6条 supporting；搜索/详情/比价/长评/拆机视频/安装尺寸指南/柜体实测协同/备选收藏/查看订单(e029 按动作类型降级)共9条 related_interest；无反向证据。已支付未签收=confirmed，自住房收货地址+配偶共同决策直接支撑 purpose=household，confidence=high。撤销盲标新增的 i002-i006：e001/e002（儿童房升降桌）、e009/e030（猫饮水机）、e014/e026（降噪耳机）均为 hard_negative 背景噪声，虽被写成同型号弱选型簇，但无任何承诺证据，按规范第13条不得升格为独立意图，且与洗碗机为异品类（口径C）故维持 unrelated；e013 为单条群内模糊邀约（本人无回应、明确「别当准信」），孤立弱信号不成立意图；e016/e022（咖啡视频与滤纸加购）同为无承诺的异品类弱信号，不另立意图，维持 unrelated；e011 为异品类洗烘一体机安装指南（尺寸要求不同、无实体关联），按口径B保持 unrelated。盲标 i002/i003/i005 的 household/personal_use 目的无直接证据，随意图撤销一并移除。清理盲标 unknown_information 中引用 e011 的裁决备注（属标注产物），并将 spec 声明但全量事件无支撑的「洗碗粉/亮碟剂已加购」降为未知项，不据此编造事实。e023 邮件预写配送日期早于 e025 预约仅为轻微时序瑕疵，不影响承诺判定，故事件可支持场景，无需重生成；建议生成侧后续解耦噪声簇内部呼应并清理无证据实体。最终15条相关/15条无关，计数与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n007",
+        "generated:n008",
+        "generated:n011",
+        "generated:n012",
+        "generated:n001",
+        "generated:n006",
+        "generated:n009",
+        "generated:n003",
+        "generated:n005",
+        "generated:n010",
+        "generated:n013",
+        "generated:n014",
+        "generated:n004",
+        "generated:n015",
+        "generated:n002"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n008",
+        "generated:n001",
+        "generated:n006",
+        "generated:n009",
+        "generated:n003",
+        "generated:n004",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.789
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "选购并下单嵌入式洗碗机（厨房柜体适配）",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e018",
+          "e020",
+          "e021",
+          "e023",
+          "e025",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e003",
+          "e004",
+          "e006",
+          "e008",
+          "e010",
+          "e012",
+          "e015",
+          "e017",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "配偶李然明确敲定购买澜栖 LQ-D13 Pro（3899元）并要求当天下单",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "已创建订单 SH202612221721350086，澜栖 LQ-D13 Pro 嵌入式洗碗机1台，金额3899元，收货地址为北京市朝阳区静安里小区自住房",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "12月22日17:26:48 使用储蓄卡（尾号6021）向家电商城支付3899元，支付成功",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "商城订单确认邮件显示货款已收妥，配送日期为12月26日，并附电子发票",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "已预约12月26日09:00-18:00 大件送货入户，预约成功，运单关联同一订单",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "已预约12月27日嵌入式洗碗机上门安装（首次安装0元），预约成功，备注现场核对柜体开孔600mm/预留深度585mm/台面下净高825mm",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "家中厨房柜体实测开孔净宽600mm、预留深度585mm、台面下净高825mm，与澜栖 LQ-D13 Pro 官方安装尺寸要求完全匹配",
+            "source_event_ids": [
+              "e012",
+              "e015"
+            ]
+          },
+          {
+            "fact": "备选恒净 HJ-13S 机身深度600mm，超出柜体预留585mm，尺寸不匹配是被放弃的关键原因",
+            "source_event_ids": [
+              "e006",
+              "e015",
+              "e017"
+            ]
+          },
+          {
+            "fact": "下单前进行了搜索筛选、参数对比、长期使用长评与拆机视频等选型调研",
+            "source_event_ids": [
+              "e003",
+              "e004",
+              "e006",
+              "e008",
+              "e010"
+            ]
+          },
+          {
+            "fact": "该购买属于自住家庭厨房改造，由用户与配偶共同测量与决策",
+            "source_event_ids": [
+              "e015",
+              "e018",
+              "e020"
+            ]
+          },
+          {
+            "fact": "支付完成后订单处于待发货状态，预计12月26日送达",
+            "source_event_ids": [
+              "e023",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "货物是否实际送达、安装是否实际完成（窗口内仅到预约成功）",
+          "e011 中沐栖阳台嵌入式洗烘一体机的安装尺寸浏览是否属于同一家庭改造计划，缺乏实体或地点关联",
+          "安装师傅具体上门时间尚待电话确认"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "评估儿童房电动升降书桌是否适配",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e002"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "表姐提供儿童房书桌位实测：桌面净宽1100mm、进深550mm、椅面离地430mm，请用户判断升降桌是否合适",
+            "source_event_ids": [
+              "e001"
+            ]
+          },
+          {
+            "fact": "收藏的岚木 LM-120 电动升降桌桌面进深600mm、桌腿最低高度720mm，与现有椅高及桌位进深存在适配疑问",
+            "source_event_ids": [
+              "e001",
+              "e002"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终购买升降桌、由谁购买",
+          "是否考虑其他型号或可降更低的桌腿方案",
+          "预算与购买时间"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "关注静音循环猫用饮水机",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e009",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "按2.5升及以上、免安装落地式、100-300元区间搜索猫用饮水机，并进一步查看喵泉 MQ-25（189元、2.5升）的滤芯、水泵噪音与拆洗信息",
+            "source_event_ids": [
+              "e009",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否养猫及具体使用场景",
+          "是否有加购、下单或支付计划"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "比较主动降噪耳机候选机型",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e014",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在声栖 SQ-A5（899元、续航8小时）与聆野 LY-B3（649元、续航6小时）之间比较降噪深度、续航、重量与通话麦克风",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "阅读声栖 SQ-A5 通勤半年长评（读到72%），关注地铁降噪与耳压感",
+            "source_event_ids": [
+              "e014",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "购买用途（通勤/办公/其他）无本人直接证据",
+          "是否已加购或下单",
+          "预算上限与决策时间"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "手冲咖啡兴趣与滤纸器具购置",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e016",
+          "e022"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "观看手冲咖啡三段注水手法演示视频9分30秒，关注水温、闷蒸与绕圈节奏",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "将锥形手冲咖啡滤纸100张装加购2件（52元），仅加购未提交订单",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否会提交订单并支付",
+          "是否已有滤杯、手冲壶等配套器具"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "周末羽毛球群活动邀约（未定）",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e013"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "球友群发起周六上午奥森附近打球的模糊邀约，场地待问、人数凑够再定，明确表示暂不作准",
+            "source_event_ids": [
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "用户本人是否回应或参加",
+          "场地、具体时间与人数是否落实"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e005",
+      "e007",
+      "e011",
+      "e019",
+      "e024",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 6
+    }
+  },
+  "review": {
+    "sample_id": "c03-s02-43bff480",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promotion",
+        "severity": "high",
+        "event_ids": [
+          "e013"
+        ],
+        "description": "盲标把单条群内模糊邀约（e013，hard_negative=true，球友群「人凑够再定，现在别当准信」，用户本人无任何回应/报名/回应消息）升格为独立意图 i006（fitness/social, considering）。同时违反口径 D（hard_negative 不得升格为意图）与「单次孤立弱信号不得升格为独立意图」；该事件与 i001 及任何真实承诺簇均无关联。Gold 的 unrelated 判定正确。",
+        "suggested_action": "裁决器撤销 i006，e013 维持 relation=unrelated、intent_ids=[]；不得因盲标扩展而修改 Gold。"
+      },
+      {
+        "issue_type": "noise_cluster_coherence_conflict",
+        "severity": "high",
+        "event_ids": [
+          "e001",
+          "e002",
+          "e009",
+          "e030",
+          "e014",
+          "e026"
+        ],
+        "description": "三组被标为 hard_negative 的噪声各自构成跨事件、同品牌型号、同决策逻辑的自洽弱证据簇：e001 表姐柜位实测+e002 岚木 LM-120 收藏（且附尺寸适配疑问）；e009 猫饮水机搜索(2.5升/100-300元)+e030 喵泉 MQ-25 2.5升详情；e014 声栖 SQ-A5/聆野 LY-B3 比价+e026 声栖 SQ-A5 长评。盲标据此新建 i002/i003/i004，使意图数由 spec 的 1 变为 6，unrelated 事件由 15 降为 6，属结构性分歧。variant_note 声称已「降级为真正弱信号或硬负例以避免升格争议」，但实际把噪声写成了完整的选型调研链（搜索→详情、比价→长评、实测→收藏），与主意图的推理模式同构，分歧根因在生成侧而非盲标侧。",
+        "suggested_action": "按口径 D 裁决维持 e001/e002/e009/e030/e014/e026 为 unrelated 并撤销 i002-i004；同时要求生成器解耦噪声簇：去掉跨事件同型号呼应与尺寸适配推理，改为彼此孤立的单点弱信号（或显式在 spec 中登记为次要意图），否则重生成噪声池。"
+      },
+      {
+        "issue_type": "noise_intent_upgrade",
+        "severity": "medium",
+        "event_ids": [
+          "e016",
+          "e022"
+        ],
+        "description": "非 hard_negative 噪声 e016（手冲咖啡视频）与 e022（咖啡滤纸加购未下单）被盲标合并为 i005「手冲咖啡兴趣与滤纸器具购置」(shopping, considering)。二者分属内容观看与耗材加购，spec 未登记该意图，且无任何承诺证据；属于「同域弱兴趣是否成簇」的口径边界，当前 Gold 与盲标不一致且无人裁决。",
+        "suggested_action": "裁决器二选一并落库：维持 unrelated（推荐，与 spec 单意图结构一致），或在 spec 中显式登记为独立弱兴趣意图并同步 related_event_budget；不得保留 Gold/盲标默默分歧的状态。"
+      },
+      {
+        "issue_type": "purpose_unsupported",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e002",
+          "e009",
+          "e030",
+          "e016",
+          "e022"
+        ],
+        "description": "盲标 i002、i003 的 purpose=household 与 i005 的 purpose=personal_use 均无直接事件证据：e001 只说「儿童房书桌位我量好了」，房屋归属（表姐家/本人家）未确立；i003 自身 unknown_information 还写着「是否养猫及具体使用场景」，却同时断言 household，自相矛盾；咖啡器具亦无自用/送礼证据。违反口径 B（purpose 必须有直接证据，否则 unknown）。",
+        "suggested_action": "若这些意图被保留，purpose 一律改为 unknown，并把房屋归属、是否养猫、器具用途留在 unknown_information；不得由 App 或商品类目推断 purpose。"
+      },
+      {
+        "issue_type": "spec_entity_without_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e022"
+        ],
+        "description": "scenario_spec.key_entities.products 声明「洗碗机专用洗碗粉/亮碟剂（仅加购未下单）」，但 30 条事件中不存在任何洗碗机耗材加购事件——唯一 add_to_cart（e022）是咖啡滤纸。同时 i001.unknown_information 又问「是否同时购买洗碗粉、亮碟剂等耗材」，spec 内部（已断言加购 vs 未知）与 spec-事件之间双重不一致，疑似上一版残留实体未清理。",
+        "suggested_action": "从 key_entities 删除该耗材实体（推荐），或整份重生成时补入真实加购事件并同步 unknown_information；禁止事后补造单条事件来对齐实体清单。"
+      },
+      {
+        "issue_type": "timeline_plausibility",
+        "severity": "low",
+        "event_ids": [
+          "e023",
+          "e025"
+        ],
+        "description": "17:44 的订单确认邮件正文已写死「配送日期12月26日」，而用户 18:12 才在 delivery_app 预约 12月26日送货并返回「预约成功」。确定性配送日期早于配送预约动作，业务先后略显倒置（虽非不可行）。",
+        "suggested_action": "将 e023 邮件措辞改为「预计配送12月26日，以预约结果为准」或删除具体日期，保持确认邮件与配送预约的因果顺序自然。"
+      },
+      {
+        "issue_type": "annotation_artifact",
+        "severity": "low",
+        "event_ids": [
+          "e011"
+        ],
+        "description": "盲标 i001.unknown_information 中混入「e011 中沐栖阳台嵌入式洗烘一体机的安装尺寸浏览是否属于同一家庭改造计划，缺乏实体或地点关联」——这是对噪声事件的裁决备注并直接引用 event_id，不属于该意图层面「证据无法回答的重要问题」，污染 unknown_information 字段语义。",
+        "suggested_action": "将该条移至 global_observations 或裁决备注；e011 为不同品类、不同尺寸要求的硬负例，unrelated 判定本身正确，无需改动标签。"
+      }
+    ],
+    "summary": "主意图 i001 本身质量良好：6 条 supporting（配偶敲定 e018、创建订单 e020、3899元支付 e021、确认邮件 e023、送货预约 e025、安装预约 e027）与 9 条弱证据划分完全符合口径 A/E，view_order(e029) 正确降级为 related_interest，已支付未送达=confirmed 正确，household 有自住房地址+配偶共同决策直接支撑，流水号/订单号与 timestamp 对齐，事实证据 ID 真实且镜像一致，无答案泄露。核心问题在噪声侧：被标为 hard_negative 的噪声被写成跨事件同型号的自洽选型簇，导致盲标把意图数从 1 扩到 6（其中 e013 单条模糊邀约升格明显违反口径 D），Gold 与盲标出现结构性分歧；另有 spec 声明的洗碗机耗材实体在全量事件中无支撑、盲标多个新意图 purpose 无证据。建议裁决维持单意图与全部硬负例 unrelated，并要求生成器解耦噪声簇内部一致性、清理无证据实体后重生成噪声部分。存在 high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s02-43bff480",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "厨房嵌入式洗碗机购置（澜栖 LQ-D13 Pro）",
+          "category": "shopping",
+          "purpose": "household",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e018",
+            "e020",
+            "e021",
+            "e023",
+            "e025",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e003",
+            "e004",
+            "e006",
+            "e008",
+            "e010",
+            "e012",
+            "e015",
+            "e017",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "配偶李然明确敲定购买澜栖 LQ-D13 Pro 并同意3899元价格，要求当天下单",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "已创建订单 SH202612221721350086：澜栖 LQ-D13 Pro 嵌入式洗碗机1台，金额3899元，收货地址为北京市朝阳区静安里小区自住房",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "12月22日17:26:48 以储蓄卡（尾号6021）向家电商城支付3899元，支付成功，流水关联同一订单",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "商城订单确认邮件确认货款已收妥，型号与金额一致，收货地址为同一家庭住址，并附电子发票",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "已预约12月26日09:00-18:00 大件送货入户，预约成功，运单关联同一订单与同一家庭地址",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "已预约12月27日嵌入式洗碗机上门安装（首次安装0元），预约成功，备注现场核对开孔净宽600mm、预留深度585mm、台面下净高825mm",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "厨房柜体实测开孔净宽600mm、预留深度585mm、台面下净高825mm，与所选机型官方安装尺寸要求匹配",
+              "source_event_ids": [
+                "e012",
+                "e015"
+              ]
+            },
+            {
+              "fact": "备选恒净 HJ-13S 机身深度600mm 超出预留585mm，尺寸不匹配是其被放弃而仅收藏的关键原因",
+              "source_event_ids": [
+                "e006",
+                "e015",
+                "e017"
+              ]
+            },
+            {
+              "fact": "下单前完成搜索筛选、参数详情、双机比价、长期使用长评与拆机视频等选型调研",
+              "source_event_ids": [
+                "e003",
+                "e004",
+                "e006",
+                "e008",
+                "e010"
+              ]
+            },
+            {
+              "fact": "该购买用于自住家庭厨房改造，由用户与配偶共同测量并共同决策",
+              "source_event_ids": [
+                "e015",
+                "e018",
+                "e020"
+              ]
+            },
+            {
+              "fact": "支付后订单仍处待发货状态，预计12月26日送达，尚未签收或安装",
+              "source_event_ids": [
+                "e029",
+                "e023",
+                "e025"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否加购官方延保服务",
+            "12月27日安装师傅的具体上门时段（事件显示待电话确认）",
+            "是否同时购买洗碗粉、亮碟剂等洗碗机耗材（窗口内无相关事件）",
+            "货物是否实际送达、安装是否实际完成"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e002",
+        "e005",
+        "e007",
+        "e009",
+        "e011",
+        "e013",
+        "e014",
+        "e016",
+        "e019",
+        "e022",
+        "e024",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s02-43bff480"
+    },
+    "rationale": "主意图证据链完整且自洽：配偶明确敲定(e018)、创建订单(e020)、3899元支付成功(e021)、订单确认邮件(e023)、12月26日送货预约成功(e025)、12月27日安装预约成功(e027)共6条 supporting；搜索/详情/比价/长评/拆机视频/安装尺寸指南/柜体实测协同/备选收藏/查看订单(e029 按动作类型降级)共9条 related_interest；无反向证据。已支付未签收=confirmed，自住房收货地址+配偶共同决策直接支撑 purpose=household，confidence=high。撤销盲标新增的 i002-i006：e001/e002（儿童房升降桌）、e009/e030（猫饮水机）、e014/e026（降噪耳机）均为 hard_negative 背景噪声，虽被写成同型号弱选型簇，但无任何承诺证据，按规范第13条不得升格为独立意图，且与洗碗机为异品类（口径C）故维持 unrelated；e013 为单条群内模糊邀约（本人无回应、明确「别当准信」），孤立弱信号不成立意图；e016/e022（咖啡视频与滤纸加购）同为无承诺的异品类弱信号，不另立意图，维持 unrelated；e011 为异品类洗烘一体机安装指南（尺寸要求不同、无实体关联），按口径B保持 unrelated。盲标 i002/i003/i005 的 household/personal_use 目的无直接证据，随意图撤销一并移除。清理盲标 unknown_information 中引用 e011 的裁决备注（属标注产物），并将 spec 声明但全量事件无支撑的「洗碗粉/亮碟剂已加购」降为未知项，不据此编造事实。e023 邮件预写配送日期早于 e025 预约仅为轻微时序瑕疵，不影响承诺判定，故事件可支持场景，无需重生成；建议生成侧后续解耦噪声簇内部呼应并清理无证据实体。最终15条相关/15条无关，计数与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "household": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.789
+    }
+  },
+  "blind_relation_agreement": 0.7,
+  "preset_relation_agreement": 0.7,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5981,
+      "completion_tokens": 6337,
+      "total_tokens": 12318,
+      "latency_s": 63.31,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7778,
+      "completion_tokens": 20841,
+      "total_tokens": 28619,
+      "latency_s": 194.07,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13399,
+      "completion_tokens": 16398,
+      "total_tokens": 29797,
+      "latency_s": 162.05,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 22743,
+      "completion_tokens": 16070,
+      "total_tokens": 38813,
+      "latency_s": 169.79,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 38066,
+      "completion_tokens": 9454,
+      "total_tokens": 47520,
+      "latency_s": 87.07,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 676.31
+}

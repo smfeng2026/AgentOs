@@ -1,0 +1,895 @@
+{
+  "sample_id": "c01-s02-1b9b9d15",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "generation",
+      "errors": [
+        "n014: non-natural purpose/intent field(s) leak the label: ['weekly_goal_progress']"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.951
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "目标意图证据充分且自洽：15条事件全部为 search/view_detail/compare/save_favorite/search_route/view_forecast/send-receive 模糊邀约/view_schedule 类弱证据，无任何订单、支付、预订或日程创建，故 supporting 为空、status=considering、purpose=unknown（机票+酒店不能证明 tourism/business）。按口径2，多条一致但非决定性证据只能给 medium，盲标 high 予以回调。盲标新增的 i002（无锡婚礼住宿）与 i003（羽毛球凑局）全部由 origin=noise 事件构成（e005/e016/e024、e023/e025，其中多条 hard_negative=true），按规则13与统一规范4，背景噪声尤其难负例不得升格为独立意图，且这些事件在城市（无锡/石家庄/郑州—武汉/沈阳—海口）、日期（12月18—20日、2027年1月）与人物（老周）上均与昆明12月26—29日行程无实体关联，按口径B保持 unrelated，并把歧义写入 unknown_information。e024 的日历条目属其他日期既有安排，非本意图的承诺证据，不能据此判 planned。事件本身完全能支撑 D3 单意图弱证据场景（相关15/无关15），无需重生成；噪声簇跨事件耦合的设计瑕疵已记录，但不影响 Gold 标签的证据一致性，故采取 revise_label：合并回单意图、修正置信度、保持镜像一致的事件标注与计数。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n007",
+        "generated:n002",
+        "generated:n009",
+        "generated:n005",
+        "generated:n006",
+        "generated:n015",
+        "generated:n001",
+        "generated:n003",
+        "generated:n011",
+        "generated:n012",
+        "generated:n010",
+        "generated:n008",
+        "generated:n013",
+        "generated:n004",
+        "generated:n014"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n002",
+        "generated:n005",
+        "generated:n006",
+        "generated:n001",
+        "generated:n003",
+        "generated:n011",
+        "generated:n010",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.944
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "筹划12月26日—29日北京往返昆明的行程（交通与住宿比选）",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e004",
+          "e006",
+          "e007",
+          "e008",
+          "e009",
+          "e010",
+          "e012",
+          "e013",
+          "e017",
+          "e020",
+          "e022",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在比选12月26日去、12月29日回的北京—昆明经济舱航班，含直飞与经西安中转方案，并做了三平台比价",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e003",
+              "e004"
+            ]
+          },
+          {
+            "fact": "同时查看同日北京西—昆明南高铁G403作为替代交通方式，尚未进入选座",
+            "source_event_ids": [
+              "e006",
+              "e007"
+            ]
+          },
+          {
+            "fact": "关注该航线价格走势，当前1280元高于近30天低点960元，未开启降价提醒",
+            "source_event_ids": [
+              "e008"
+            ]
+          },
+          {
+            "fact": "搜索并收藏12月26—29日昆明五华区两家酒店，备注“先存着还没定”",
+            "source_event_ids": [
+              "e009",
+              "e010",
+              "e012"
+            ]
+          },
+          {
+            "fact": "查询12月26日长水机场到翠湖一带的接驳路线及昆明12月24—30日天气",
+            "source_event_ids": [
+              "e013",
+              "e017"
+            ]
+          },
+          {
+            "fact": "向小林发出同行邀约，对方排班未出、无法确认，同行人数仍未定",
+            "source_event_ids": [
+              "e020",
+              "e022"
+            ]
+          },
+          {
+            "fact": "12月26—29日日历为空，年假剩余3天但尚未提交申请",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "此次赴昆明的真实目的（旅游/探亲/办事/商务）无证据",
+          "最终是否成行、选择飞机还是高铁、是否下单支付",
+          "酒店是否预订、是否只身前往还是与他人同行",
+          "年假是否申请获批"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月19日赴无锡参加同学婚礼的住宿与返程安排",
+        "category": "travel",
+        "purpose": "visiting",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005",
+          "e016",
+          "e024"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "日历中已存在12月19日“同学婚礼 无锡”与12月20日“返程高铁待选”条目",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "收藏12月19—20日无锡两家酒店，备注离办婚礼的酒楼近，打算次日再比较",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "查看无锡梁溪河畔酒店高级双床房，398元/晚含双早，12月17日18点前可免费取消",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "酒店是否已预订",
+          "北京往返无锡的车次与购票情况",
+          "婚礼具体时间与返程日期是否最终确定"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "组织12月19日周六上午的羽毛球凑局",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e023",
+          "e025"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "向老周发出12月19日周六上午羽毛球邀约，缺一人，场地费四人AA、打两小时",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "老周未确认参加，可能要帮姐姐搬家，建议先找备选",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "场地是否已预订、是否已付费",
+          "最终能否凑齐人数成局",
+          "该时段与同日无锡婚礼行程如何取舍（无明确说明）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e011",
+      "e014",
+      "e015",
+      "e018",
+      "e019",
+      "e021",
+      "e026",
+      "e027",
+      "e029",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 10
+    }
+  },
+  "review": {
+    "sample_id": "c01-s02-1b9b9d15",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_cluster_forms_competing_intent",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e016",
+          "e024"
+        ],
+        "description": "三条 origin=noise 且 hard_negative=true/false 的事件并非孤立弱信号，而是相互印证的第二条旅行证据簇：e005 收藏无锡 12月19—20日两家酒店并备注“离办婚礼的酒楼近”，e016 查看同一家“无锡梁溪河畔酒店”同价位房型（398元/晚、12月17日前免费取消），e024 日历中已存在“12月19日 同学婚礼 无锡”“12月20日 返程高铁待选”。盲标据此新建 i002（planned/visiting），直接违反口径 D（难负例不得升格为意图），也破坏本样本 D3_weak_evidence 的单意图设计；scenario_spec 声称“整个窗口没有任何创建日程”，但 e024 携带的既有日程条目本身属于口径 A 的 supporting 级证据，与规格自相矛盾。问题根源在噪声构造，而非盲标误判。",
+        "suggested_action": "重新生成该噪声簇：拆散城市/日期/酒店名的跨事件重合（去掉 e024 中的婚礼与返程日程条目，或让 e005/e016 指向不同城市与日期），使噪声退化为单点孤立弱信号；不要通过把 e005/e016/e024 升格为正式意图来“修补”样本，也不要在保留该簇的情况下仍标 unrelated。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e023",
+          "e025"
+        ],
+        "description": "e025（向老周发出 12月19日羽毛球凑局邀约）与 e023（老周引用该邀约并回复可能搬家、让先找备选）构成完整的“邀约—回复”闭环，且 hard_negative=true。盲标将其升格为独立意图 i003（fitness/social/considering）。按口径 D，难负例不得成为意图；按口径 1，单次孤立弱信号不得升格，但此处噪声本身被写成了有承诺结构的社交簇，属于噪声设计缺陷，导致 Gold 的 unrelated 标注与真实语义冲突。",
+        "suggested_action": "重写该噪声对：删除引用关系与具体日期/人数/AA 细节，或改为与目标窗口无时间耦合的单条中性通知；若保留闭环结构则必须从 hard_negative 池中移除并重新设计意图集合，不能同时声称 unrelated。"
+      },
+      {
+        "issue_type": "status_and_evidence_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e024",
+          "e005",
+          "e016"
+        ],
+        "description": "盲标 i002 给出 status=planned，但 supporting_event_ids 为空，三条证据全为 search/favorite/view_detail/view_schedule 弱证据。按口径 E，仅有弱兴趣信号应为 emerging/considering；若认为 e024 的既有婚礼日程构成“具体安排”，则该事件按口径 A 应为 supporting 而非 related_interest。当前写法在状态与证据等级之间自相矛盾。purpose=visiting 也仅由一条日历标题与酒店备注支撑，证据链单薄。",
+        "suggested_action": "若该意图被保留（不推荐，见上一条），须将 status 降为 considering 并把 e024 明确按 supporting 处理，或将 purpose 改为 unknown；优先按上一条重生成噪声后整体删除 i002。"
+      },
+      {
+        "issue_type": "unnatural_timeline_and_missing_conflict",
+        "severity": "medium",
+        "event_ids": [
+          "e021",
+          "e029",
+          "e024",
+          "e025",
+          "e005"
+        ],
+        "description": "噪声在 12月19日堆叠了三个互不相容的安排：无锡同学婚礼（e005/e016/e024）、北京周六上午羽毛球凑局（e025/e023）、郑州东→武汉 12月19日高铁查询与车次详情（e021/e029），而用户当日通勤与居住线索均在北京（e018/e026）。这属于不自然业务逻辑，且盲标 i002/i003 的 conflicts 均为空，仅在 unknown_information 中含糊提及“如何取舍”，未按口径记录真实冲突。",
+        "suggested_action": "分散噪声日期，避免多个噪声簇与同一日期强耦合；若保留冲突则应在相应意图的 conflicts/contradicting 中明确表达，或整体重生成噪声。"
+      },
+      {
+        "issue_type": "confidence_level_divergence",
+        "severity": "low",
+        "event_ids": [
+          "e001",
+          "e009",
+          "e020",
+          "e022",
+          "e028"
+        ],
+        "description": "i001 预设 confidence_level=medium，盲标为 high。该意图无任何 supporting 证据、status=considering、同行与交通方式均未定，按口径 2“多条一致但非决定性证据用 medium”，high 属于证据充分度被抬高。",
+        "suggested_action": "裁决时将 i001 的 confidence_level 统一为 medium，并在标注说明中强调弱证据簇不得因数量多而升为 high。"
+      }
+    ],
+    "summary": "目标意图 i001 的 15 条弱证据标注与口径 A/E 一致（搜索、比价、房型查看、收藏、模糊邀约与不确定回复、view_schedule 均为 related_interest，purpose=unknown、status=considering 正确），无答案泄露。主要缺陷在噪声侧：无锡婚礼簇（e005/e016/e024）与羽毛球邀约闭环（e023/e025）被写成有跨事件印证甚至既有日程的第二、第三条意图，导致盲标合法地新建 i002/i003，违反口径 D 并破坏 D3 单意图弱证据设计；同时 12月19日出现三重不相容安排、i002 状态与证据等级不一致、i001 置信度被抬高。存在 high 问题，判定不通过，建议按上述意见重生成噪声簇后重标，而非将难负例升格为意图。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s02-1b9b9d15",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "年末昆明行程构想（12月26日—29日北京往返昆明，交通与住宿比选中）",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e004",
+            "e006",
+            "e007",
+            "e008",
+            "e009",
+            "e010",
+            "e012",
+            "e013",
+            "e017",
+            "e020",
+            "e022",
+            "e028"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "反复搜索并查看12月26日去、12月29日回的北京—昆明经济舱航班，既看直飞（LK2361，1280元）也看经西安中转（最低1780元），并在三个平台做同一航班组合比价（最低2265元）",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e003",
+                "e004"
+              ]
+            },
+            {
+              "fact": "同日查询北京西—昆明南高铁并查看G403详情（12小时30分，二等座1147元），作为替代交通方式权衡，未进入选座",
+              "source_event_ids": [
+                "e006",
+                "e007"
+              ]
+            },
+            {
+              "fact": "关注该航线近30天价格走势，当前1280元高于历史低点960元，且未开启降价提醒",
+              "source_event_ids": [
+                "e008"
+              ]
+            },
+            {
+              "fact": "搜索12月26—29日昆明五华区250—450元区间酒店，查看翠湖云栖酒店高级大床房（328元/晚、3晚），并收藏两家酒店，备注“先存着还没定”",
+              "source_event_ids": [
+                "e009",
+                "e010",
+                "e012"
+              ]
+            },
+            {
+              "fact": "查询12月26日长水机场到翠湖一带的机场大巴+地铁接驳（约1小时25分、25元），并浏览昆明12月24—30日天气",
+              "source_event_ids": [
+                "e013",
+                "e017"
+              ]
+            },
+            {
+              "fact": "向朋友小林发出模糊同行邀约并明说“还没定”，对方回复排班下周才出、先别按两个人算，同行与否未确定",
+              "source_event_ids": [
+                "e020",
+                "e022"
+              ]
+            },
+            {
+              "fact": "查看12月下旬日历，12月26—29日为空档，年假剩余3天但尚未提交申请，未创建任何行程日程",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "此次赴昆明的真实目的（旅游、探亲、办事或公务），窗口内无会议邀请、景点门票等目的性证据",
+            "最终是否成行：全程无订单创建、支付、预订或日程创建",
+            "最终选择飞机（直飞/中转）还是高铁，以及具体航班车次",
+            "住宿是否预订、预算与最终酒店未定",
+            "朋友小林是否同行，对方仅称排班未出",
+            "年假是否申请与获批",
+            "窗口内另有无锡12月19—20日酒店收藏/房型查看、12月14—20日日历中的婚礼与返程条目、12月19日羽毛球邀约与回复、郑州东—武汉高铁查询等背景内容，与本次昆明行程无城市/日期/人物关联，无法判定其归属，暂不作为本意图证据"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e005",
+        "e011",
+        "e014",
+        "e015",
+        "e016",
+        "e018",
+        "e019",
+        "e021",
+        "e023",
+        "e024",
+        "e025",
+        "e026",
+        "e027",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s02-1b9b9d15"
+    },
+    "rationale": "目标意图证据充分且自洽：15条事件全部为 search/view_detail/compare/save_favorite/search_route/view_forecast/send-receive 模糊邀约/view_schedule 类弱证据，无任何订单、支付、预订或日程创建，故 supporting 为空、status=considering、purpose=unknown（机票+酒店不能证明 tourism/business）。按口径2，多条一致但非决定性证据只能给 medium，盲标 high 予以回调。盲标新增的 i002（无锡婚礼住宿）与 i003（羽毛球凑局）全部由 origin=noise 事件构成（e005/e016/e024、e023/e025，其中多条 hard_negative=true），按规则13与统一规范4，背景噪声尤其难负例不得升格为独立意图，且这些事件在城市（无锡/石家庄/郑州—武汉/沈阳—海口）、日期（12月18—20日、2027年1月）与人物（老周）上均与昆明12月26—29日行程无实体关联，按口径B保持 unrelated，并把歧义写入 unknown_information。e024 的日历条目属其他日期既有安排，非本意图的承诺证据，不能据此判 planned。事件本身完全能支撑 D3 单意图弱证据场景（相关15/无关15），无需重生成；噪声簇跨事件耦合的设计瑕疵已记录，但不影响 Gold 标签的证据一致性，故采取 revise_label：合并回单意图、修正置信度、保持镜像一致的事件标注与计数。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.944
+    }
+  },
+  "blind_relation_agreement": 0.833,
+  "preset_relation_agreement": 0.833,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5385,
+      "completion_tokens": 2907,
+      "total_tokens": 8292,
+      "latency_s": 33.45,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 6454,
+      "completion_tokens": 27483,
+      "total_tokens": 33937,
+      "latency_s": 257.35,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 7170,
+      "completion_tokens": 5804,
+      "total_tokens": 12974,
+      "latency_s": 49.85,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10620,
+      "completion_tokens": 5417,
+      "total_tokens": 16037,
+      "latency_s": 57.23,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 18200,
+      "completion_tokens": 3003,
+      "total_tokens": 21203,
+      "latency_s": 27.77,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 425.65
+}

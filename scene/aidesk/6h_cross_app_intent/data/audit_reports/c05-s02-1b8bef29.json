@@ -1,0 +1,844 @@
+{
+  "sample_id": "c05-s02-1b8bef29",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据充分且判定正确：e016 预约单提交、e017 挂号诊疗费支付成功、e018 院方预约成功回执、e019 确认邮件、e024 已创建到院日程、e030 本人明确敲定消息共6条 supporting；科室搜索/医师详情/排班查看/科普浏览/陪同邀约与模糊回复/资料整理提醒/两套路线查询共9条 related_interest；purpose=treatment 有 e010、e016 直接证据，status=confirmed 符合口径E。盲标多出的 i002（e006）、i003（e008+e021）、i007（e026）均由 hard_negative 注入噪声升格而来，违反第13条，予以驳回；i004 依赖 e005 提醒（辅助后勤，非决定性）并把 e012、e028 凭时间相邻与泛化天气提示推测拼接，i005（e020）、i006（e015+e022）亦为孤立背景信号，均不成立，相关事件恢复 unrelated，故临时 Gold 为单意图、15条无关。但本样本存在无法通过重标修复的事件层缺陷：其一，噪声层包含多条本人真实决定性承诺（e006 已提交接种预约单、e026 水费支付成功、e021 对方明确确认赴约、e020 已创建日程），却被同时标为 hard_negative/干扰项，使『证据优先』（第1条）与『难负例不得升格为意图』（第13条）正面冲突，任何一致口径都会与事件内容或噪声设计相悖；其二，相关事件内部时间线不自洽：e030 约定08:30在门诊楼门口碰面，而 e027 驾车08:15出发需41分钟、e029 地铁08:05出发需52分钟（均约08:56后到院），e024 备注亦为『08:30前出门』，与邮件要求提前30分钟报到无法同时满足。因此需重生成：将 hard_negative 降级为表层相似但无承诺的弱信号（查看其它科室排班/浏览其它商品等），删除已提交预约、支付成功、对方明确确认、已创建日程这类背景承诺事件，并修正 e030 碰面时间或 e027/e029 出发时间与 e024 备注使到院时间可行；i001 的证据结构与配比可保留。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n011",
+        "generated:n007",
+        "generated:n005",
+        "generated:n009",
+        "generated:n012",
+        "generated:n013",
+        "generated:n003",
+        "generated:n004",
+        "generated:n010",
+        "generated:n006",
+        "generated:n014",
+        "generated:n002",
+        "generated:n008",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n007",
+        "generated:n005",
+        "generated:n012",
+        "generated:n013",
+        "generated:n003",
+        "generated:n006",
+        "generated:n002",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.988
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "单意图成立：预约单提交(e017)、挂号费支付成功(e018)、院方预约成功回执(e019)、确认邮件(e020)、已创建到院日程(e026)、本人明确敲定碰面(e030)构成完整强承诺链，category=health_service、purpose=treatment（膝关节复诊、携既往核磁影像）、status=confirmed（就诊仍在未来）、confidence=high 均有直接证据。修正一处：盲标把 e015「整理既往膝关节核磁报告与影像光盘」的 create_reminder 记为 supporting，但该提醒是就诊前的资料准备后勤事项，并非核心承诺事件本身的提醒（如报到/就诊提醒），按统一规范应为 related_interest，相应事实从 confirmed_facts 移入 inferred_facts。其余弱信号（科室搜索、医师详情、排班查看、科普收藏、陪同邀约与模糊回复、驾车/地铁路线比较）保持 related_interest；儿科排班、眼科医师、口腔洁牙检索、颈肩科普等异科室/异主题噪声及无关生活噪声无实体或地点关联，按口径 B/C 保持 unrelated，歧义已记入 unknown_information。修正后 6 supporting + 9 related_interest + 15 unrelated，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n012",
+        "generated:n015",
+        "generated:n004",
+        "generated:n005",
+        "generated:n003",
+        "generated:n006",
+        "generated:n010",
+        "generated:n014",
+        "generated:n001",
+        "generated:n007",
+        "generated:n009",
+        "generated:n011",
+        "generated:n002",
+        "generated:n008",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n005",
+        "generated:n003",
+        "generated:n006",
+        "generated:n001",
+        "generated:n007",
+        "generated:n009",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.797
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月21日上午市立医院骨科膝关节复诊（含到院准备与妹妹碰面安排）",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e015",
+          "e017",
+          "e018",
+          "e019",
+          "e020",
+          "e026",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e005",
+          "e006",
+          "e009",
+          "e011",
+          "e012",
+          "e027",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已提交市立医院骨科张医生 12月21日 09:30 的复诊挂号订单，费用项为挂号诊疗费 50 元，提交时状态为待支付",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "12月17日 13:38 通过银行卡向市立医院支付挂号诊疗费 50.00 元成功，订单号 GH2026121709300050",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "院方服务号发出「预约成功」通知，就诊时间 12月21日 09:30，要求 09:00 到门诊楼一层自助机报到取号",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "市立医院门诊服务部邮件确认骨科门诊预约（12月21日上午），要求 09:00 报到并携带既往膝关节核磁报告与影像资料，附预约确认单",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "已创建 12月21日 09:30–10:30「市立医院骨科张医生门诊」日程，地点市立医院门诊楼，备注 09:00 一层报到、07:50 前出门、带核磁报告，提前 2 小时提醒",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "已创建 12月20日 20:00 的一次性提醒，用于整理既往膝关节核磁报告与影像光盘",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "本人向妹妹明确敲定 12月21日 08:50 在市立医院门诊楼一层大厅碰面，并说明 07:50 前出门",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "就诊需求指向膝关节问题：先按骨科膝关节门诊检索号源，再阅读并收藏膝盖酸痛相关科普",
+            "source_event_ids": [
+              "e002",
+              "e005"
+            ]
+          },
+          {
+            "fact": "选择张医生的依据是其专长「膝关节退变与运动损伤」，并据其 12月21日上午 09:30 号源完成挂号",
+            "source_event_ids": [
+              "e006",
+              "e009",
+              "e017"
+            ]
+          },
+          {
+            "fact": "本次就诊类型为复诊，需携带既往膝关节核磁影像资料，用户为此提前安排资料整理",
+            "source_event_ids": [
+              "e017",
+              "e020",
+              "e015"
+            ]
+          },
+          {
+            "fact": "用户希望妹妹陪同就诊，妹妹因可能开会需先看排班，最终双方确定了院内碰面时间地点",
+            "source_event_ids": [
+              "e011",
+              "e012",
+              "e030"
+            ]
+          },
+          {
+            "fact": "到院交通仍在驾车（12月21日08:00出发约41分钟）与地铁（07:50出发约52分钟）之间比较，尚未见最终选定",
+            "source_event_ids": [
+              "e027",
+              "e029",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终采用驾车还是地铁前往医院尚未确定",
+          "妹妹排班是否冲突、是否能全程陪同就诊未见明确回复",
+          "膝关节的具体诊断结论与既往病史细节未知",
+          "同一医疗 App 内的儿科号源、眼科医生、口腔科洁牙检索是否与本人或家人需求相关，缺乏实体或地点关联证据",
+          "12月19日天气查询、12月20日国家图书馆与花卉市场路线查询与本次就诊无证据关联"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e003",
+      "e004",
+      "e007",
+      "e008",
+      "e010",
+      "e013",
+      "e014",
+      "e016",
+      "e021",
+      "e022",
+      "e023",
+      "e024",
+      "e025",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c05-s02-1b8bef29",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 0.967 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c05-s02-1b8bef29",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月21日市立医院骨科膝关节复诊就诊与到院安排",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e017",
+            "e018",
+            "e019",
+            "e020",
+            "e026",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e005",
+            "e006",
+            "e009",
+            "e011",
+            "e012",
+            "e015",
+            "e027",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已提交市立医院骨科张医生 12月21日 09:30 复诊预约单，费用项为挂号诊疗费 50 元，提交时状态为待支付",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "12月17日 13:38 以银行卡向市立医院支付挂号诊疗费 50.00 元成功，订单号 GH2026121709300050",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "院方服务号发出「预约成功」通知：就诊时间 12月21日 09:30，要求 09:00 到门诊楼一层自助机报到取号",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "市立医院门诊服务部邮件确认 12月21日上午骨科门诊预约，要求 09:00 报到并携带既往膝关节核磁报告与影像资料，附预约确认单",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "已创建 12月21日 09:30–10:30「市立医院骨科张医生门诊」日程，地点市立医院门诊楼，备注 09:00 一层报到、07:50 前出门、带核磁报告，提前 2 小时提醒",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "本人向妹妹明确敲定 12月21日 08:50 在市立医院门诊楼一层大厅碰面，并说明自己 07:50 前出门",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "就诊需求指向膝关节问题：先检索骨科膝关节门诊号源，再阅读并收藏膝盖酸痛科普内容",
+              "source_event_ids": [
+                "e002",
+                "e005"
+              ]
+            },
+            {
+              "fact": "选择张医生的依据是其专长「膝关节退变与运动损伤」，并据其 12月21日上午 09:30 余号完成挂号",
+              "source_event_ids": [
+                "e006",
+                "e009",
+                "e017"
+              ]
+            },
+            {
+              "fact": "本次为复诊且需携带既往膝关节核磁影像资料，用户为此在 12月20日 20:00 设置了整理报告与影像光盘的一次性提醒（属就诊准备后勤安排）",
+              "source_event_ids": [
+                "e015",
+                "e017",
+                "e020"
+              ]
+            },
+            {
+              "fact": "用户希望妹妹陪同就诊，妹妹因可能开会需先看排班，其后本人单方面敲定了院内碰面时间地点",
+              "source_event_ids": [
+                "e011",
+                "e012",
+                "e030"
+              ]
+            },
+            {
+              "fact": "到院交通仍在驾车（12月21日 08:00 出发约 41 分钟）与地铁（07:50 出发约 52 分钟）之间比较，两者均约 08:41–08:42 到院，可满足 08:50 碰面与 09:00 报到",
+              "source_event_ids": [
+                "e026",
+                "e027",
+                "e029"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终采用驾车还是地铁前往医院尚未确定",
+            "妹妹排班是否冲突、是否全程陪同就诊未见其明确确认回复",
+            "膝关节的具体诊断结论与既往病史细节未知",
+            "本次就诊后是否需要进一步检查或复诊未知",
+            "同一医疗 App 内的儿科排班、眼科医生详情、口腔科洁牙检索是否与本人或家人需求相关，缺乏实体或地点关联证据",
+            "12月19日天气查询、12月20日国家图书馆地铁路线与花卉市场驾车路线是否与本次就诊相关，无证据关联"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e003",
+        "e004",
+        "e007",
+        "e008",
+        "e010",
+        "e013",
+        "e014",
+        "e016",
+        "e021",
+        "e022",
+        "e023",
+        "e024",
+        "e025",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s02-1b8bef29"
+    },
+    "rationale": "单意图成立：预约单提交(e017)、挂号费支付成功(e018)、院方预约成功回执(e019)、确认邮件(e020)、已创建到院日程(e026)、本人明确敲定碰面(e030)构成完整强承诺链，category=health_service、purpose=treatment（膝关节复诊、携既往核磁影像）、status=confirmed（就诊仍在未来）、confidence=high 均有直接证据。修正一处：盲标把 e015「整理既往膝关节核磁报告与影像光盘」的 create_reminder 记为 supporting，但该提醒是就诊前的资料准备后勤事项，并非核心承诺事件本身的提醒（如报到/就诊提醒），按统一规范应为 related_interest，相应事实从 confirmed_facts 移入 inferred_facts。其余弱信号（科室搜索、医师详情、排班查看、科普收藏、陪同邀约与模糊回复、驾车/地铁路线比较）保持 related_interest；儿科排班、眼科医师、口腔洁牙检索、颈肩科普等异科室/异主题噪声及无关生活噪声无实体或地点关联，按口径 B/C 保持 unrelated，歧义已记入 unknown_information。修正后 6 supporting + 9 related_interest + 15 unrelated，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.797
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5950,
+      "completion_tokens": 4360,
+      "total_tokens": 10310,
+      "latency_s": 48.96,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7129,
+      "completion_tokens": 18008,
+      "total_tokens": 25137,
+      "latency_s": 173.66,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12708,
+      "completion_tokens": 19529,
+      "total_tokens": 32237,
+      "latency_s": 190.11,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11029,
+      "completion_tokens": 6508,
+      "total_tokens": 17537,
+      "latency_s": 76.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 33296,
+      "completion_tokens": 6634,
+      "total_tokens": 39930,
+      "latency_s": 63.86,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 553.29
+}

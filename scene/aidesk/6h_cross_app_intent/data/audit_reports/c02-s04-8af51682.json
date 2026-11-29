@@ -1,0 +1,935 @@
+{
+  "sample_id": "c02-s04-8af51682",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "标签层面已按统一口径修正：e021（报价单V3定稿，本人明确敲定交付物）与 e024（带定稿附件的正式报价函已发出）恢复为 supporting，并把定稿条款与发函事实移入 confirmed_facts；e019/e025/e027 维持 supporting，e030 为辅助后勤提醒保持 related_interest，GW-50 不另立意图，i001 的 work/business_development/confirmed/high 成立，形成 5 supporting + 10 related_interest + 15 unrelated 的自洽标注。但样本本身存在必须重生成的生成缺陷：(1) 注入噪声 e002/e004/e010/e012/e020/e023/e026 并非背景碎片，而是含上级明确批准预算、方案定稿、对外确认函、外部方明确确认、日程创建的完整第二承诺链，且全部标记 hard_negative=true——按口径D不得升格为意图，按证据原则又不应把结构完整的强承诺链一律当作无关背景，规则冲突源于噪声设计而非标注，需削弱该簇（删除 e002/e010/e012/e023 等强承诺事件，仅保留 1–2 条孤立弱信号如单条无关搜索/浏览）。(2) 价格链角色与算术不一致：shopping_app/price_compare_app 被设定为成本调研，500台档采购价238元/台却对外报219元/台（低于成本19元、整单亏9500元）且无特价补贴证据；GW-50折后1058元取自市场均价1150×0.92，与WT-200的挂牌基数口径不一致，需明确挂牌价角色并统一折扣基数或调整成本数值。(3) 噪声链时间线不可行：e004 于13:34已把『员工年会执行方案_V2.pdf』发给外部，而同一V2的定稿 e023 发生在17:53，需前移定稿时间或改为V1附件。以上三点无法通过改标签消除，故判定 regenerate；此处给出的 gold_label 为按现行事件可得到的最一致版本，重生成后需重跑盲标校验。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n006",
+        "generated:n001",
+        "generated:n008",
+        "generated:n013",
+        "generated:n009",
+        "generated:n015",
+        "generated:n010",
+        "generated:n003",
+        "generated:n012",
+        "generated:n005",
+        "generated:n004",
+        "generated:n007",
+        "generated:n011",
+        "generated:n014",
+        "generated:n002"
+      ],
+      "hard_negative_ids": [
+        "generated:n006",
+        "generated:n001",
+        "generated:n008",
+        "generated:n009",
+        "generated:n010",
+        "generated:n003",
+        "generated:n005",
+        "generated:n004",
+        "generated:n007",
+        "generated:n011",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.939
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图 i001 证据链完整且自洽：客户询价(e002)→官方挂牌价与竞品区间、公司成本表(e004/e006/e008/e009/e010)→V1草稿与向主管征询让价(e012/e015)→16:40 主管邮件批复(e019)→17:21 V3定稿锁定(e022)→17:46 带定稿附件发函(e024)→18:26 客户书面认可价格并进入合同流程(e026)→18:51 双方敲定12月08日反馈节点且对方已确认(e028)。折扣与算术一致（280×0.85=238、1150×0.9=1035、238×500+1035×20=139700、毛利23500），报价均高于成本；purpose=business_development 有 B2B 询价与批复直接证据，status=confirmed 由客户书面确认支撑，confidence=high。修正三处盲标偏差：(1) 删除 i002——e011 为单条孤立噪声，仅『周末约师傅看看』的模糊打算，无预约/服务商/日程/订单等任何配套证据，按规范不得升格为独立意图（且盲标 planned 与 health_service/household_service 组合亦不成立），恢复 unrelated；(2) 删除 i003——e027 为 hard_negative（个人云盘装修主材单价表，表面形似公司成本表，语义与对外报价无关），e030 为孤立旧家具回收闲聊，二者无共同对象与承诺关联，难负例与孤立弱信号均不得成意图，purpose=renovation 无直接证据，恢复 unrelated；(3) e029 为催促客户反馈的辅助后勤跟进提醒，非核心承诺事件本身的提醒，按口径 A 判 related_interest，并把『已创建12月08日跟进提醒』一条从 confirmed_facts 降为 inferred_facts，supporting 保持 5 条。其余生活背景噪声（奶茶、天气、通勤、家庭出行草稿、宠物医生联系人、办公椅/路由器/牙刷异类商品、图书馆到期、停暖通知、音乐、相册）与报价意图无业务语义关联，保持 unrelated。最终 5 supporting / 10 related_interest / 0 contradicting / 15 unrelated，共 30 条，各意图三类列表与 event_labels 完全镜像。事件本身足以支撑场景，无需重新生成；审查提出的噪声文本弱化建议属生成侧优化，不影响本样本可判定性。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n011",
+        "generated:n006",
+        "generated:n012",
+        "generated:n007",
+        "generated:n008",
+        "generated:n002",
+        "generated:n009",
+        "generated:n003",
+        "generated:n004",
+        "generated:n001",
+        "generated:n013",
+        "generated:n014",
+        "generated:n005",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n003",
+        "generated:n004",
+        "generated:n005"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.916
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "恒信楼宇科技温控器与网关报价及合同推进",
+        "category": "work",
+        "purpose": "business_development",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e019",
+          "e022",
+          "e024",
+          "e026",
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e004",
+          "e006",
+          "e008",
+          "e009",
+          "e010",
+          "e012",
+          "e015",
+          "e016"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "商务主管李总监邮件同意执行折扣：以官方挂牌价为基数，WT-200按85折238元/台、GW-50按9折1035元/台，整单毛利23500元",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "对外报价单V3已由本人定稿锁定，单价238元/台与1035元/台，数量500台温控器与20台网关，总价139700元，有效期至12月17日",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "已向恒信楼宇科技王经理发送报价函并附V3定稿，报价139700元，承诺12月22日到货交付",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "客户王经理回复认可238元/台、1035元/台单价及139700元总价，同意按此价格进入合同流程",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "本人要求12月08日前反馈合同签署时间以安排排产发货，对方已确认",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "已创建12月08日09:30「恒信合同签署时间反馈跟进」提醒，提前30分钟提醒",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "客户初始询价需求为无线温控器500台、边缘网关20台，要求12月22日到货、12月08日前完成合同相关反馈",
+            "source_event_ids": [
+              "e002",
+              "e022",
+              "e028"
+            ]
+          },
+          {
+            "fact": "本人先查看WT-200与GW-50官方挂牌价及市场价位区间，再对照公司成本价表核算折扣空间",
+            "source_event_ids": [
+              "e004",
+              "e006",
+              "e008",
+              "e009",
+              "e010"
+            ]
+          },
+          {
+            "fact": "报价从含V1草稿的模板演进到向李总监申请折扣区间，获批后形成V3定稿并对外发送",
+            "source_event_ids": [
+              "e012",
+              "e015",
+              "e019",
+              "e022",
+              "e024"
+            ]
+          },
+          {
+            "fact": "查看客户方采购负责人王经理联系方式用于报价与合同沟通",
+            "source_event_ids": [
+              "e016",
+              "e024",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "合同是否已正式签署及签署具体日期",
+          "实际排产、发货与12月22日到货是否能落实",
+          "付款方式与结算条款",
+          "12月08日客户反馈的具体内容"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "家中热水器渗水安排师傅上门检修",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "planned",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e011"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "家中厨房热水器底部渗水，本人告知妈妈周末约师傅上门查看并提醒不要自行拆外壳，对方已回复",
+            "source_event_ids": [
+              "e011"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已实际预约到维修师傅及上门的具体时间",
+          "维修服务商与费用",
+          "渗水原因与是否需要更换设备"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "家庭装修筹备与旧家具处理关注",
+        "category": "family",
+        "purpose": "renovation",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e027",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "查看个人云盘中的家里装修材料预算表主材单价（地砖78元/㎡、乳胶漆268元/桶、踢脚线12元/米）",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "向表姐询问旧家具回收是否仍营业，想处理阳台旧柜子并问纸箱能否一起收走，对方已回复",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "装修是否已确定开工时间与预算总额",
+          "旧家具回收是否已约定上门时间",
+          "旧家具处理与装修是否为同一项计划"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e003",
+      "e005",
+      "e007",
+      "e013",
+      "e014",
+      "e017",
+      "e018",
+      "e020",
+      "e021",
+      "e023",
+      "e025"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c02-s04-8af51682",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "spurious_intent_from_isolated_noise",
+        "severity": "high",
+        "event_ids": [
+          "e011"
+        ],
+        "description": "盲标把单条噪声事件 e011（与妈妈单聊『周末约师傅上门看看热水器渗水』，origin=noise、无 hard_negative 标记）升格为独立意图 i002，违反口径『单次孤立弱信号不得升格为独立意图』。该事件无任何配套证据簇（无维修预约、无服务商联系方式、无日程、无订单），且盲标给出 status=planned 也不成立：『周末约师傅』属模糊打算，最多 considering/emerging，planned 需要具体安排。category=health_service 与 purpose=household_service 亦相互错配（热水器维修属家庭后勤，非健康服务）。Gold 将其判为 unrelated 是正确的。",
+        "suggested_action": "裁决器删除 i002，e011 恢复 unrelated/intent_ids=[]；不得为坐实该意图补造维修预约类事件。若确需家庭维修意图，应由生成器另行构造完整证据簇后重新生成样本。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e027",
+          "e030"
+        ],
+        "description": "盲标 i003 由 hard_negative=true 的 e027（个人云盘『家里装修材料预算表』浏览，其设计角色是对标 e010 公司成本表的难负例）与孤立噪声 e030（问表姐旧家具回收）拼合而成，直接违反口径 D『难负例不得升格为意图』。两条事件亦非同一证据簇：装修主材预算查看与旧柜子/纸箱回收询问既无共同对象也无时间或承诺关联，属强行合并；purpose=renovation 无直接证据（仅一次表格浏览），按规范应为 unknown 或根本不成立意图。",
+        "suggested_action": "裁决器删除 i003，e027、e030 恢复 unrelated；保持 e027 的 hard_negative 角色（表面同为 docs 成本/单价表，语义与对外报价无关），不得因盲标结果改标为 related_interest。"
+      },
+      {
+        "issue_type": "supporting_misuse_and_fact_evidence_violation",
+        "severity": "medium",
+        "event_ids": [
+          "e029"
+        ],
+        "description": "预设 e029（12月08日『恒信合同签署时间反馈跟进』提醒）为 related_interest，盲标改判 supporting 并写入 confirmed_facts。该提醒是催促客户反馈的辅助后勤跟进提醒，不是核心承诺事件本身（报价函/客户价格确认/合同签署）的提醒，按口径 A 应为 related_interest；scenario_spec 的 time_profile 也明确其『仅作辅助后勤弱证据』。盲标此举使 supporting 数变为 6，超出 related_event_budget=5；且若该事件为弱证据，以其为唯一来源的 confirmed_fact 违反『confirmed_facts 只能引用 supporting/contradicting』。",
+        "suggested_action": "裁决器维持 e029=related_interest，将盲标中『已创建12月08日09:30跟进提醒』一条从 confirmed_facts 降为 inferred_facts；i001 的 supporting 保持 e019/e022/e024/e026/e028 五条。"
+      },
+      {
+        "issue_type": "noise_cluster_design_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e005",
+          "e011",
+          "e027",
+          "e030"
+        ],
+        "description": "variant_note 声称噪声簇『彻底削弱』、仅生活背景碎片、最多保留 2 条孤立弱信号且不含任何承诺链，但实际噪声中同时存在家庭出行行程草稿（e005，含预算/民宿/高铁数字）、家庭维修计划并『对方已回复』（e011）、家庭装修主材预算表（e027）、旧家具回收询问并『对方已回复』（e030），四条可被读成一条连贯的『家庭装修/居家事务』主题簇，且两条含本人计划表述+对方回复，正是盲标产生 i002/i003 的诱因。噪声语义强度与规格声明不一致，制造了可复现的标注歧义。",
+        "suggested_action": "弱化 e011/e030 文本为纯闲聊或纯浏览（去掉『我周末约师傅上门』『对方已确认/已回复』等计划与确认信号），或拆散 e005/e027/e030 的家庭装修主题使其互不成簇；同时在裁决口径中显式固定这些事件为 unrelated，避免不同标注者反复摇摆。"
+      }
+    ],
+    "summary": "Gold 主意图 i001 本身质量良好：询价→查挂牌价/竞品/成本→与主管协同→16:40 批复→17:21 V3定稿→17:46 带定稿附件发函→18:26 客户书面认可→18:51 双方敲定反馈节点，时间线单向可行；折扣与算术自洽（280×0.85=238、1150×0.9=1035、238×500+1035×20=139700、毛利23500），报价均高于成本；purpose=business_development 有 B2B 询价与批复直接证据，status=confirmed 有客户确认支撑，5/10/0 证据预算与标签镜像一致，无答案泄露字段。问题集中在盲标侧与噪声设计：盲标将孤立噪声 e011 与难负例 e027（+e030）违规升格为 i002、i003（含 planned 状态与 renovation 目的无据），并把辅助后勤提醒 e029 误判为 supporting 且写入 confirmed_facts；噪声簇实际含多条家庭事务主题事件，与 variant_note 的『彻底削弱』声明不符。建议裁决保留 Gold i001 与 e029=related_interest，删除 i002/i003 并恢复相关事件为 unrelated，同时按上述建议弱化噪声文本后再复用该样本；存在 high 级分歧，故不通过。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s04-8af51682",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "恒信楼宇科技温控器与网关批量采购对外报价及合同推进",
+          "category": "work",
+          "purpose": "business_development",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e019",
+            "e022",
+            "e024",
+            "e026",
+            "e028"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e004",
+            "e006",
+            "e008",
+            "e009",
+            "e010",
+            "e012",
+            "e015",
+            "e016",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "商务主管李总监邮件批复同意执行折扣方案：以官方挂牌价为基数，WT-200按85折238元/台、GW-50按9折1035元/台，整单毛利23500元、毛利率高于公司底线",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "对外报价单V3已由本人定稿锁定为只读：WT-200 238元/台×500台、GW-50 1035元/台×20台，总价139700元，报价有效期至12月17日",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "已向恒信楼宇科技王经理发出正式报价函并附『对外报价单V3.pdf』，报价总额139700元、有效期至12月17日、承诺12月22日到货交付，邮件已发送",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "客户王经理邮件书面确认收到V3报价，认可238元/台与1035元/台单价及139700元总价，同意按此价格进入合同流程",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "本人在即时通讯中要求客户12月08日前反馈合同签署时间以便按12月22日到货安排排产发货，对方已确认",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "客户初始询价需求为无线温控器500台、边缘网关20台，要求12月22日到货交付、12月08日前完成合同相关反馈",
+              "source_event_ids": [
+                "e002",
+                "e022",
+                "e028"
+              ]
+            },
+            {
+              "fact": "报价前先查询WT-200官方挂牌价280元/台与GW-50官方挂牌价1150元/台，并参考同类温控器（212–306元，中位259元）与网关（965–1290元，中位1128元）市场区间，再对照公司成本价表198元/台与860元/台核算让价空间",
+              "source_event_ids": [
+                "e004",
+                "e006",
+                "e008",
+                "e009",
+                "e010"
+              ]
+            },
+            {
+              "fact": "报价从含V1草稿（温控器260元/台、网关1090元/台）的模板演进，先与李总监沟通85折/9折让价区间（当时待回复），获批后形成V3定稿并对外发函",
+              "source_event_ids": [
+                "e012",
+                "e015",
+                "e019",
+                "e022",
+                "e024"
+              ]
+            },
+            {
+              "fact": "查看客户方采购负责人王经理（恒信楼宇科技）的联系方式用于报价与合同沟通",
+              "source_event_ids": [
+                "e016",
+                "e024",
+                "e028"
+              ]
+            },
+            {
+              "fact": "已创建12月08日09:30『恒信合同签署时间反馈跟进』提醒（提前30分钟、不重复），用于当天电话跟进客户反馈，属辅助后勤安排",
+              "source_event_ids": [
+                "e029",
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "合同是否最终签署及签署的具体日期",
+            "付款方式、账期与结算/质保条款",
+            "实际排产、发货与12月22日到货能否落实",
+            "12月08日客户反馈的具体内容",
+            "500台之外是否存在后续追加订单或现场演示/样机测试需求"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e003",
+        "e005",
+        "e007",
+        "e011",
+        "e013",
+        "e014",
+        "e017",
+        "e018",
+        "e020",
+        "e021",
+        "e023",
+        "e025",
+        "e027",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c02-s04-8af51682"
+    },
+    "rationale": "主意图 i001 证据链完整且自洽：客户询价(e002)→官方挂牌价与竞品区间、公司成本表(e004/e006/e008/e009/e010)→V1草稿与向主管征询让价(e012/e015)→16:40 主管邮件批复(e019)→17:21 V3定稿锁定(e022)→17:46 带定稿附件发函(e024)→18:26 客户书面认可价格并进入合同流程(e026)→18:51 双方敲定12月08日反馈节点且对方已确认(e028)。折扣与算术一致（280×0.85=238、1150×0.9=1035、238×500+1035×20=139700、毛利23500），报价均高于成本；purpose=business_development 有 B2B 询价与批复直接证据，status=confirmed 由客户书面确认支撑，confidence=high。修正三处盲标偏差：(1) 删除 i002——e011 为单条孤立噪声，仅『周末约师傅看看』的模糊打算，无预约/服务商/日程/订单等任何配套证据，按规范不得升格为独立意图（且盲标 planned 与 health_service/household_service 组合亦不成立），恢复 unrelated；(2) 删除 i003——e027 为 hard_negative（个人云盘装修主材单价表，表面形似公司成本表，语义与对外报价无关），e030 为孤立旧家具回收闲聊，二者无共同对象与承诺关联，难负例与孤立弱信号均不得成意图，purpose=renovation 无直接证据，恢复 unrelated；(3) e029 为催促客户反馈的辅助后勤跟进提醒，非核心承诺事件本身的提醒，按口径 A 判 related_interest，并把『已创建12月08日跟进提醒』一条从 confirmed_facts 降为 inferred_facts，supporting 保持 5 条。其余生活背景噪声（奶茶、天气、通勤、家庭出行草稿、宠物医生联系人、办公椅/路由器/牙刷异类商品、图书馆到期、停暖通知、音乐、相册）与报价意图无业务语义关联，保持 unrelated。最终 5 supporting / 10 related_interest / 0 contradicting / 15 unrelated，共 30 条，各意图三类列表与 event_labels 完全镜像。事件本身足以支撑场景，无需重新生成；审查提出的噪声文本弱化建议属生成侧优化，不影响本样本可判定性。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "business_development": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "work": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.916
+    }
+  },
+  "blind_relation_agreement": 0.867,
+  "preset_relation_agreement": 0.867,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5871,
+      "completion_tokens": 6005,
+      "total_tokens": 11876,
+      "latency_s": 63.31,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7679,
+      "completion_tokens": 23506,
+      "total_tokens": 31185,
+      "latency_s": 208.37,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13461,
+      "completion_tokens": 14978,
+      "total_tokens": 28439,
+      "latency_s": 143.69,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21577,
+      "completion_tokens": 12843,
+      "total_tokens": 34420,
+      "latency_s": 143.57,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 36227,
+      "completion_tokens": 7059,
+      "total_tokens": 43286,
+      "latency_s": 57.76,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 616.7
+}

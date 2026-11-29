@@ -1,0 +1,1087 @@
+{
+  "sample_id": "c03-s02-b191ed63",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 证据链完整且口径正确：配偶明确敲定(e019)、创建订单(e020)、支付成功(e021)、送货预约(e023)、安装预约成功(e025)、订单确认与发票邮件(e028)为决定性 supporting；前段比价、测评浏览、搜索、收藏、柜体参数查看与夫妻协同沟通(e001/e005/e008/e010/e013/e014/e015/e017/e018)为 related_interest；已支付未签收判 confirmed，purpose=household 由自家橱柜测量、家庭住址送货入户与上门安装直接支撑，confidence=high。盲标新增的 i002–i005 全部由 origin=noise、hard_negative=true 的背景事件构成（吸顶灯下单+配偶确认、晾衣架咨询与搜索、跨品类厨电浏览比价、单条物业费支付），按统一规范第13条难负例不得升格为独立意图，且这些标的与洗碗机订单无共同订单号/商品/安装单等实体关联，不构成 i001 证据，故一律恢复 unrelated 并删除 i002–i005；i004 还存在跨品类强行合并与 purpose 无证据问题。e007 消毒柜收藏、e012/e022 净水器等疑似同域但缺实体关联，按口径B保持 unrelated 并写入 unknown_information。同时修正 i001 中「夜间噪音」事实的证据引用（收敛为 e005），删除超出证据的动机推断。事件本身完全支持场景所需证据簇，无需重生成；但生成侧应改进噪声设计（避免以 hard_negative 名义投放 create_order/pay_order/配偶明确确认的完整承诺簇，修正 e003 流水号与时间戳矛盾、e016/e020 单号时序倒挂，并将 e029/e030 收回声明窗口内）。最终 15 相关 / 15 无关，计数与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n012",
+        "generated:n007",
+        "generated:n015",
+        "generated:n004",
+        "generated:n002",
+        "generated:n001",
+        "generated:n005",
+        "generated:n011",
+        "generated:n006",
+        "generated:n009",
+        "generated:n010",
+        "generated:n008",
+        "generated:n003",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n004",
+        "generated:n002",
+        "generated:n001",
+        "generated:n005",
+        "generated:n011",
+        "generated:n006",
+        "generated:n009",
+        "generated:n010",
+        "generated:n003"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.934
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "购买13套嵌入式热风烘干洗碗机并安排送装",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e019",
+          "e020",
+          "e021",
+          "e023",
+          "e025",
+          "e028"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e005",
+          "e008",
+          "e010",
+          "e013",
+          "e014",
+          "e015",
+          "e017",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "配偶明确回复「就买13套热风烘干那台，开孔尺寸没问题，你现在下单吧，收货填家里地址」",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "已创建订单DJ20261212093715：13套嵌入式洗碗机热风烘干款1台，金额4599元，送货入户并搬运至厨房，收货地址为北京市朝阳区自有住宅",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "订单DJ20261212093715已通过信用卡3期免息分期支付成功，交易号PAY20261212205812，账单类目家用电器",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "已预约12月19日09:00-12:00大件配送，搬运至厨房门口，预约状态为已预约",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "已预约12月20日14:00-16:00嵌入式家电上门安装，关联订单DJ20261212093715，预约成功，师傅需现场核对橱柜开孔600mm与进水口位置",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "商家客服邮件确认13套嵌入式热风烘干机型，预计12月19日送达，并附4599元电子发票",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "在13套热风烘干款与10套余温烘干款之间比价与收藏比较后，因碗篮可放炒锅等原因选定13套热风款",
+            "source_event_ids": [
+              "e001",
+              "e010",
+              "e018",
+              "e019"
+            ]
+          },
+          {
+            "fact": "购买前反复核实橱柜600mm开孔与机身598mm外径的适配余量，并参考嵌入安装开孔经验",
+            "source_event_ids": [
+              "e014",
+              "e015",
+              "e017",
+              "e025"
+            ]
+          },
+          {
+            "fact": "关注烘干残水、夜间噪音与单次耗水量等长期使用体验",
+            "source_event_ids": [
+              "e005",
+              "e008"
+            ]
+          },
+          {
+            "fact": "对价格敏感，曾设置低于4300元的降价提醒，最终在4599元价位下单",
+            "source_event_ids": [
+              "e013",
+              "e020",
+              "e021"
+            ]
+          },
+          {
+            "fact": "配送与上门安装是同一台洗碗机购买目标的后续后勤安排",
+            "source_event_ids": [
+              "e023",
+              "e025",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "备注中的以旧换新补贴是否核实通过、最终实付金额是否变化",
+          "12月19日配送与12月20日安装是否实际完成",
+          "安装时是否需要额外水电改动及费用"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "购买客厅无极调光吸顶灯",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e016",
+          "e026"
+        ],
+        "related_interest_event_ids": [
+          "e024"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建订单DJ20261212094102：客厅无极调光吸顶灯（直径600mm）2盏，金额1378元，快递送货上门至北京市朝阳区自有住宅，订单状态待支付",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "配偶明确确认「客厅灯就要无极调光那款，晚上能调暖光，你下单吧，收货填家里地址」",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "在便宜的三色光款与贵160元的无极调光款之间权衡后选择无极调光款，单盏到手689元与2盏1378元订单金额一致",
+            "source_event_ids": [
+              "e024",
+              "e016",
+              "e026"
+            ]
+          },
+          {
+            "fact": "该灯具用于自家客厅照明，属家庭居住改善类采购",
+            "source_event_ids": [
+              "e016",
+              "e024",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "订单DJ20261212094102是否已完成支付",
+          "灯具的配送时间与是否需要安装服务",
+          "备注中赠品灯罩同色要求是否被满足"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "阳台电动升降晾衣架选购与安装可行性咨询",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e004",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "已测量阳台墙面约1米2，并就1米1杆长晾衣架顶装是否会碰到窗扇向邻居咨询",
+            "source_event_ids": [
+              "e004"
+            ]
+          },
+          {
+            "fact": "按承重35kg以上、杆长1米1以内、支持上门安装等条件搜索阳台电动升降晾衣架（照明款）",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已选定具体机型或下单",
+          "邻居对顶装与窗扇干涉问题的答复内容",
+          "阳台储物柜规格查看是否与该晾衣架计划相关（缺明确实体关联）",
+          "安装位置与预算是否确定"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "其他厨房电器（消毒柜/油烟机/蒸烤微波/净水器）选购关注",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e007",
+          "e009",
+          "e011",
+          "e012",
+          "e022"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在同一时间窗内持续关注多类厨房配套电器的评测与价格：嵌入式消毒柜收藏、侧吸油烟机长测浏览、蒸烤一体机与台式微波炉比价、净水器价格历史与评论",
+            "source_event_ids": [
+              "e007",
+              "e009",
+              "e011",
+              "e012",
+              "e022"
+            ]
+          },
+          {
+            "fact": "消毒柜被收藏进「橱柜配套待选」文件夹，显示与橱柜配套的厨房整体配置考虑",
+            "source_event_ids": [
+              "e007"
+            ]
+          },
+          {
+            "fact": "净水器当前价1899元高于历史低价1699元，已设置低于1750元的降价提醒，倾向等待降价",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "关注油烟机吸力衰减与拆洗难度、净水器换芯周期与废水比等长期使用成本",
+            "source_event_ids": [
+              "e009",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "这些品类是否会实际下单及购买时间表",
+          "预算上限与是否与洗碗机属同一批厨房改造采购",
+          "是否已确定橱柜配套方案"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "缴纳小区物业采暖费",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e003"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "向小区物业服务中心支付1860元，储蓄卡余额支付，支付成功，关联单号WY2026121200374，账单类目为物业采暖费",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "该笔采暖费覆盖的供暖周期与计费面积",
+          "是否为周期性固定支出"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e006",
+      "e027",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 4
+    }
+  },
+  "review": {
+    "sample_id": "c03-s02-b191ed63",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e003",
+          "e004",
+          "e007",
+          "e009",
+          "e011",
+          "e012",
+          "e016",
+          "e022",
+          "e024",
+          "e026",
+          "e029"
+        ],
+        "description": "盲标把全部 hard_negative=true 的背景事件升格为 4 个新意图（i002 吸顶灯、i003 晾衣架、i004 其他厨电、i005 物业采暖费），与规格唯一意图 i001 严重分歧，违反口径 D「难负例不得升格为意图」。这些事件的商品标的（消毒柜/油烟机/蒸烤微波/净水器/吸顶灯/晾衣架）与洗碗机购置目标无实体关联（无共同订单号、无共同商品、无共同安装单），不构成 i001 的证据，也不应自立意图。i005 更是单条孤立支付事件升格。",
+        "suggested_action": "裁决器将 e003/e004/e007/e009/e011/e012/e016/e022/e024/e026/e029 全部恢复为 unrelated（intent_ids 置空），删除 i002–i005；同时按下条问题修复噪声设计，避免同类样本再次诱发升格。"
+      },
+      {
+        "issue_type": "noise_design_too_strong",
+        "severity": "high",
+        "event_ids": [
+          "e016",
+          "e024",
+          "e026",
+          "e003"
+        ],
+        "description": "生成器把「难负例」写成了完整独立承诺簇：e016 创建吸顶灯订单（1378元、同一家庭住址「北京市朝阳区自有住宅」）+ e024 本人倾向沟通 + e026 配偶明确确认「你下单吧，收货填家里地址」，联系人、措辞、地址与 i001 的 e018/e019/e020 几乎逐句镜像。按可观察语义这已是一个真实的第二笔家庭采购承诺，而非表层干扰；e003 同样是「支付成功」的强承诺事件却被标 hard_negative。此类噪声在口径上无法既要求 unrelated 又禁止补造意图，属于样本设计缺陷而非单纯盲标错误。",
+        "suggested_action": "二选一：①重写噪声为纯弱干扰（仅 search/browse/compare，删除 create_order、配偶确认回复、pay_order 成功记录，并更换联系人/地址措辞）；②若保留该承诺簇，则在 scenario_spec 中正式声明第二意图并调整 related_event_budget，不得继续以 hard_negative 名义投放强承诺事件。"
+      },
+      {
+        "issue_type": "intent_granularity",
+        "severity": "medium",
+        "event_ids": [
+          "e007",
+          "e009",
+          "e011",
+          "e012",
+          "e022"
+        ],
+        "description": "盲标 i004 把消毒柜、侧吸油烟机、蒸烤一体机/微波炉、净水器四个互不相干的商品目标拼成一个「其他厨房电器选购关注」意图。规范中的合并规则只适用于同一目标的同域弱内容兴趣，不适用于把不同购买标的打包；该意图既无共同证据簇也无任何承诺，属于人为凑意图。",
+        "suggested_action": "撤销 i004；这些事件按口径 D 判为 unrelated。若确需保留厨电泛关注，必须由生成器提供指向同一目标（如同一厨房改造清单/同一收藏夹主题）的显式关联证据。"
+      },
+      {
+        "issue_type": "purpose_without_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e009",
+          "e011",
+          "e012",
+          "e022"
+        ],
+        "description": "盲标给 i004 直接写 purpose=household，但支撑事件仅为油烟机测评浏览、蒸烤/微波比价、净水器价格历史与评论，无任何自家住宅、家庭成员或安装地址的直接证据；商品品类本身不能证明家庭用途。",
+        "suggested_action": "若保留相关意图，purpose 一律改为 unknown；本样本建议随 i004 一并撤销。"
+      },
+      {
+        "issue_type": "internal_data_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e003",
+          "e016",
+          "e020"
+        ],
+        "description": "字段与时间线自相矛盾：e003 事件时间为 17:17:20，但 transaction_id 为 PAY20261212211047（编码 21:10:47），与本样本 e021「PAY20261212205812 ↔ 20:58:12」的编码规则冲突，疑似从镜像强事件复制流水号未改。另 e016（19:42）订单号 DJ20261212094102 大于 e020（20:52）的 DJ20261212093715，同平台单号时序倒挂。",
+        "suggested_action": "修正 e003 流水号使其与事件时间一致；统一订单号生成规则或去除时间/序号暗示，避免制造不可行业务逻辑。"
+      },
+      {
+        "issue_type": "speculative_inference",
+        "severity": "low",
+        "event_ids": [
+          "e012",
+          "e007"
+        ],
+        "description": "盲标 i004 的 inferred_facts 中「倾向等待降价」超出证据：e012 仅记录设置低于1750元提醒，不能推出等待策略；「显示与橱柜配套的厨房整体配置考虑」由收藏夹名过度外推为整体改造计划。",
+        "suggested_action": "删除或降级为 unknown_information，不得用推测填补动机。"
+      },
+      {
+        "issue_type": "weak_evidence_citation",
+        "severity": "low",
+        "event_ids": [
+          "e005",
+          "e008"
+        ],
+        "description": "i001 的 inferred_fact「关注烘干残水、夜间噪音与单次耗水量」引用 e008，但 e008 搜索条件仅含 600mm/一级水效/上门安装，不支持「夜间噪音」；该点仅 e005 支持。",
+        "suggested_action": "将该事实的证据 ID 收敛为 e005（耗水部分可保留 e008），确保证据 ID 逐项支持事实。"
+      },
+      {
+        "issue_type": "time_window_violation",
+        "severity": "low",
+        "event_ids": [
+          "e029",
+          "e030"
+        ],
+        "description": "time_profile 声明窗口截至 22:50，但 e029（22:57:16）、e030（23:00:22）落在窗口之外。",
+        "suggested_action": "将两条噪声时间收回 22:50 前，或在 time_profile 中显式扩展窗口边界。"
+      }
+    ],
+    "summary": "Gold 唯一意图 i001（洗碗机购置，confirmed/household，6 supporting + 9 related_interest）本身口径正确：配偶敲定、下单、支付、送货预约、安装预约、订单确认邮件均为决定性证据，前段比价/测评/收藏/协同沟通均正确判为 related_interest，已支付未签收判 confirmed 无误，purpose=household 有自家橱柜、家庭住址与上门安装的直接支撑，盲标对 i001 完全一致。核心问题在噪声侧：盲标把 11 条 hard_negative 事件升格为 i002–i005 四个额外意图（违反口径 D），而生成器又确实把吸顶灯噪声写成了「下单+配偶明确确认」的完整承诺簇、把物业费噪声写成支付成功强事件，使 unrelated 判定在语义上难以自洽；另有 i004 跨品类强行合并、purpose 无证据、e003 流水号与时间戳矛盾等问题。存在 high 级问题，样本不通过：需裁决器恢复噪声为 unrelated，并重写或正式声明该强噪声簇后重新生成。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s02-b191ed63",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "购买13套嵌入式热风烘干洗碗机并安排送货与上门安装",
+          "category": "shopping",
+          "purpose": "household",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e019",
+            "e020",
+            "e021",
+            "e023",
+            "e025",
+            "e028"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e005",
+            "e008",
+            "e010",
+            "e013",
+            "e014",
+            "e015",
+            "e017",
+            "e018"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "配偶林女士明确回复「就买13套热风烘干那台，开孔尺寸没问题，你现在下单吧，收货填家里地址」",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "已创建订单DJ20261212093715：13套嵌入式洗碗机热风烘干款1台，金额4599元，送货入户并搬运至厨房，收货地址为北京市朝阳区自有住宅，备注以旧换新补贴待客服核实",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "订单DJ20261212093715以信用卡3期免息分期支付成功，交易号PAY20261212205812，金额4599元，账单类目家用电器",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "已预约12月19日09:00-12:00大件配送至北京市朝阳区家庭住址，搬运至厨房门口，预约状态已预约",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "已预约12月20日14:00-16:00嵌入式家电上门安装，关联订单DJ20261212093715，预约成功，师傅现场核对橱柜开孔600mm并检查进水口位置，基础安装免费、水电改动另计",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "商家客服邮件确认13套嵌入式热风烘干机型，预计12月19日送达，并附4599元电子发票",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "在13套热风烘干款与10套余温烘干款之间比价、收藏与比较后，因碗篮可放炒锅等原因选定13套热风款",
+              "source_event_ids": [
+                "e001",
+                "e010",
+                "e018",
+                "e019"
+              ]
+            },
+            {
+              "fact": "下单前反复核实自家橱柜600mm开孔与机身598mm外径的适配余量，并参考他人嵌入安装开孔经验",
+              "source_event_ids": [
+                "e014",
+                "e015",
+                "e017",
+                "e025"
+              ]
+            },
+            {
+              "fact": "关注热风烘干结束后的碗篮残水、夜间噪音与单次耗水量等长期使用体验",
+              "source_event_ids": [
+                "e005"
+              ]
+            },
+            {
+              "fact": "选购时限定机身宽度600mm以内、一级水效并要求支持上门安装",
+              "source_event_ids": [
+                "e008"
+              ]
+            },
+            {
+              "fact": "对价格敏感，曾设置低于4300元的降价提醒，最终在4599元价位下单支付",
+              "source_event_ids": [
+                "e013",
+                "e020",
+                "e021"
+              ]
+            },
+            {
+              "fact": "送货预约、上门安装预约与订单确认邮件均围绕同一台洗碗机（同一订单号/同一家庭住址）的后续落地安排，属家庭自用采购",
+              "source_event_ids": [
+                "e015",
+                "e020",
+                "e023",
+                "e025",
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "备注中的以旧换新补贴是否核实通过、最终实付金额是否变化",
+            "12月19日配送与12月20日安装是否实际完成",
+            "上门安装时是否需要额外厨房水电位改造及其费用",
+            "是否一并购买洗碗机专用软水盐等耗材",
+            "同窗口出现的消毒柜收藏、油烟机/蒸烤微波/净水器比价与测评是否与本次厨房采购属同一批次计划（无共同订单、商品或安装单等实体关联，暂按无关处理）"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e004",
+        "e006",
+        "e007",
+        "e009",
+        "e011",
+        "e012",
+        "e016",
+        "e022",
+        "e024",
+        "e026",
+        "e027",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s02-b191ed63"
+    },
+    "rationale": "i001 证据链完整且口径正确：配偶明确敲定(e019)、创建订单(e020)、支付成功(e021)、送货预约(e023)、安装预约成功(e025)、订单确认与发票邮件(e028)为决定性 supporting；前段比价、测评浏览、搜索、收藏、柜体参数查看与夫妻协同沟通(e001/e005/e008/e010/e013/e014/e015/e017/e018)为 related_interest；已支付未签收判 confirmed，purpose=household 由自家橱柜测量、家庭住址送货入户与上门安装直接支撑，confidence=high。盲标新增的 i002–i005 全部由 origin=noise、hard_negative=true 的背景事件构成（吸顶灯下单+配偶确认、晾衣架咨询与搜索、跨品类厨电浏览比价、单条物业费支付），按统一规范第13条难负例不得升格为独立意图，且这些标的与洗碗机订单无共同订单号/商品/安装单等实体关联，不构成 i001 证据，故一律恢复 unrelated 并删除 i002–i005；i004 还存在跨品类强行合并与 purpose 无证据问题。e007 消毒柜收藏、e012/e022 净水器等疑似同域但缺实体关联，按口径B保持 unrelated 并写入 unknown_information。同时修正 i001 中「夜间噪音」事实的证据引用（收敛为 e005），删除超出证据的动机推断。事件本身完全支持场景所需证据簇，无需重生成；但生成侧应改进噪声设计（避免以 hard_negative 名义投放 create_order/pay_order/配偶明确确认的完整承诺簇，修正 e003 流水号与时间戳矛盾、e016/e020 单号时序倒挂，并将 e029/e030 收回声明窗口内）。最终 15 相关 / 15 无关，计数与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "household": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.934
+    }
+  },
+  "blind_relation_agreement": 0.633,
+  "preset_relation_agreement": 0.633,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2665,
+      "completion_tokens": 2057,
+      "total_tokens": 4722,
+      "latency_s": 21.97,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3191,
+      "completion_tokens": 10337,
+      "total_tokens": 13528,
+      "latency_s": 97.42,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6393,
+      "completion_tokens": 8732,
+      "total_tokens": 15125,
+      "latency_s": 76.99,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10695,
+      "completion_tokens": 6666,
+      "total_tokens": 17361,
+      "latency_s": 70.0,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17922,
+      "completion_tokens": 3858,
+      "total_tokens": 21780,
+      "latency_s": 31.99,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 298.38
+}

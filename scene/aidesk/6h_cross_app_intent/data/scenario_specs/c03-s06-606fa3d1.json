@@ -1,0 +1,75 @@
+{
+  "title": "主卧空气净化器下单后当日取消并申请退款",
+  "scenario_category": "shopping",
+  "subscenario": "取消购买",
+  "template_id": "C03-S06",
+  "difficulty": "D6_conflict_state_change",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "空气净化器 AP-500（标称适用 22 ㎡、夜间档 34dB、额定功率 45W）",
+      "HD-210 加湿器（异品类，仅一次浅层浏览，硬干扰）",
+      "胶囊咖啡机（异品类，仅一次孤立比价，硬干扰）",
+      "便携榨汁杯（无关商品浏览，硬干扰）"
+    ],
+    "people": [
+      "配偶（李女士）",
+      "店铺客服"
+    ],
+    "dates": [
+      "12月07日",
+      "12月08日"
+    ],
+    "other": [
+      "主卧面积约 22 ㎡",
+      "家中收货地址：北京市朝阳区同一住址（非公司）",
+      "11月家庭电费账单",
+      "12月07日为原订单预计送达日",
+      "12月08日为退款预计原路到账日",
+      "物流口径：08:26 创建订单 → 08:29 支付 → 09:20 揽收扫描 → 上午出库发货，扫描时间严格晚于支付"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "主卧空气净化器购置计划取消",
+      "category": "shopping",
+      "purpose": "household",
+      "status": "cancelled",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中对 AP-500 空气净化器订单提交取消申请（cancel）",
+        "shopping_app 收到平台「订单已取消」确认通知（receive_message）",
+        "payment_app 对该笔已支付货款发起退款（refund）",
+        "payment_app 收到退款已受理、原路退回的确认通知（receive_message）"
+      ],
+      "optional_evidence": [
+        "原订单创建与支付记录（历史证据）",
+        "09:20 揽收扫描与订单页物流复核（历史证据）",
+        "商品详情页中 22 ㎡ 适用面积、夜间 34dB、45W 功率参数浏览",
+        "与配偶就夜间噪音与月度电费的即时消息往来",
+        "banking_app 查看 11 月家庭电费账单",
+        "price_compare_app 对同价位机型能耗与价格的比较",
+        "订单中家用收货地址的查看确认"
+      ],
+      "unknown_information": [
+        "退款最终能否成功（客服称包裹上午已出库、无法拦截，签收后退款可能被追回）",
+        "取消后是否会改购其他机型、转向线下或无限期延后",
+        "家中是否已有可替代的净化设备",
+        "取消的直接触发因素在噪音顾虑与电费顾虑之间的权重"
+      ],
+      "supporting_event_count": 4,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 1
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 4,
+    "related_interest": 10,
+    "contradicting": 1
+  },
+  "time_profile": "07:25–08:25 仅有弱信号：商品详情页看 22 ㎡ 适用面积与夜间噪音/功率参数、与配偶讨论夜间声响和电费、查看 11 月家庭电费账单、同类机型能耗比价、确认家中收货地址；08:26 创建 AP-500 订单、08:29 完成支付（按 D6 完全取消口径记为历史 related_interest）；09:20 物流揽收扫描（严格晚于支付，不再出现下单前已在途的时间倒挂）；11:05 订单页复核物流与收货信息，仍为弱证据；12:20–13:05 连续出现四条决定性证据：提交取消申请、平台取消成功通知、发起退款、退款受理通知；13:15 店铺客服回复「上午已出库发货、无法拦截，若包裹签收退款可能被追回」，作为唯一真实冲突落在窗口最后十分钟。全程仅一个订单/支付/取消簇，配比保持 4 supporting / 10 related_interest / 1 contradicting，另 15 条无关事件。",
+  "variant_note": "相对同模板其他样本的差异：(1) 修复物流时间线——揽收扫描改为 09:20，晚于 08:26 创建与 08:29 支付，客服措辞统一改为「上午已出库发货」，不再出现包裹先于下单在途的不可行情节；(2) 商品锁定为家用空气净化器 AP-500，purpose=household 由主卧 22 ㎡ 适用面积详情、夫妻噪音与电费沟通、11 月家庭电费账单、家中收货地址四类直接证据支撑，而非仅凭订单推断；(3) 删除缺乏证据的滤芯 F-360 实体，原无商品名事件补明为无关商品「便携榨汁杯」浏览并保持 unrelated；(4) HD-210 加湿器弱化为单次浅层浏览、胶囊咖啡机保持单次孤立比价，二者均为异品类 hard_negative，不合并、不升格为独立意图，intent_count 仍为 1；(5) App 组合为 shopping_app + payment_app + delivery_app + im_app + banking_app + price_compare_app，取消与退款集中在窗口末段，冲突证据来自客服而非平台状态本身；(6) 状态口径固定为完全取消：取消/退款/取消确认为 supporting，原订单、原支付、物流与订单复核为历史 related_interest，仅客服「无法拦截、退款可能被追回」为 contradicting。",
+  "scenario_id": "c03-s06-606fa3d1"
+}

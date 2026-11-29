@@ -1,0 +1,1043 @@
+{
+  "sample_id": "c03-s03-b682a4fa",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "generation",
+      "errors": [
+        "n014: non-natural purpose/intent field(s) leak the label: ['weekly_goal_progress']"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 1.019
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "目标意图 i001 证据充分：生日聊天(e001)+礼品包装/手写生日贺卡/「李萌 12.20」刻字与收货人为李萌的订单(e016)+支付成功(e017)+商家确认与发货通知(e018/e019)+收件人本人确认地址与送达时间(e024)+配送预约成功(e026)，purpose=gift、status=confirmed（已支付未签收）、confidence=high 均由可观察证据支撑，无需重生成。据规则13/口径D，origin=noise 且 hard_negative=true 的背景事件不得升格为独立意图：盲标 i002（宠物身份牌 e005/e023/e025）、i004（牙科日程 e022）虽自身证据成链，但属生成器注入的镜像难负例背景承诺，按统一口径不计入意图集，相关事件回退 unrelated；i003 仅由单条群聊 e014（他人挂号、本人只问是否空腹）构成孤立弱信号，i005 把四条互不同品类、无共同承诺的难负例浏览(e008/e020/e021/e028)拼成购买意图，均撤销并改判 unrelated；e012 猫用饮水机搜索同理与礼物意图无关。e027「李萌生日」日历为纪念日/背景日期辅助提醒，核心承诺是耳机订单与18日配送，按口径A判 related_interest，相应事实移入 inferred_facts；e030 view_order 按动作类型保持弱证据。unknown_information 删除已被 e027 回答的「是否有聚餐」，改为聚餐时间地点参与人未知，并补记18元金额差额无明细与背景事务归属歧义。最终 6 supporting / 9 related_interest / 0 contradicting / 15 unrelated，镜像与计数一致。金额链轻微不自洽与 surface_match 元数据错位属程序侧可修补问题，不影响意图判定，故不触发 regenerate。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n001",
+        "generated:n008",
+        "generated:n015",
+        "generated:n004",
+        "generated:n013",
+        "generated:n002",
+        "generated:n011",
+        "generated:n006",
+        "generated:n005",
+        "generated:n012",
+        "generated:n009",
+        "generated:n010",
+        "generated:n003",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n008",
+        "generated:n004",
+        "generated:n002",
+        "generated:n006",
+        "generated:n005",
+        "generated:n009",
+        "generated:n010",
+        "generated:n003",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.898
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "为李萌生日购买降噪耳机并安排12月18日送达",
+        "category": "shopping",
+        "purpose": "gift",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e016",
+          "e017",
+          "e018",
+          "e019",
+          "e024",
+          "e026",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e007",
+          "e009",
+          "e011",
+          "e013",
+          "e015",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建静界 Pro 主动降噪蓝牙耳机（深空灰）订单202612127741035，金额1317.00元，含礼品包装盒、手写贺卡与外壳刻字「李萌 12.20」",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "该订单已于12月12日12:57用储蓄卡（尾号3308）支付成功，实付1317.00元",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "商家客服确认订单并登记礼品包装与手写贺卡，收件人李萌，地址海淀区中关村南大街12号院3号楼1502，预计12月17日出库",
+            "source_event_ids": [
+              "e018",
+              "e019"
+            ]
+          },
+          {
+            "fact": "收件人李萌本人确认地址未变，18号下午在家，要求当面交付不放驿站",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "已成功预约同城配送TC2026121288621，12月18日14:00-16:00送达李萌地址，运费18.00元，备注本人签收勿投驿站",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "已创建12月20日「李萌生日」全天日程并设提前1天20:00提醒，备注东西18号先送到她那儿",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "礼物在降噪耳机与羊绒围巾之间权衡后选定耳机，围巾仅作为备选收藏未下单",
+            "source_event_ids": [
+              "e001",
+              "e009",
+              "e011",
+              "e016"
+            ]
+          },
+          {
+            "fact": "选择降噪耳机与李萌吐槽地铁太吵、日常通勤降噪需求直接相关",
+            "source_event_ids": [
+              "e001",
+              "e004",
+              "e013"
+            ]
+          },
+          {
+            "fact": "先查询同城急送时效再预约18日时段，目的是赶在20日生日前把礼物送到",
+            "source_event_ids": [
+              "e015",
+              "e026",
+              "e027"
+            ]
+          },
+          {
+            "fact": "下单前进行了到手价比价与长评阅读，关注佩戴舒适度与地铁低频降噪效果",
+            "source_event_ids": [
+              "e007",
+              "e011",
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "礼物是否最终按时送达并被签收",
+          "外壳刻字排版审核是否通过、是否需客服再确认",
+          "备选的羊绒围巾是否还会购买",
+          "20日生日当天家里聚餐的具体时间地点与参与人"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "定制两块宠物身份牌（豆豆、花卷）",
+        "category": "family",
+        "purpose": "pet_care",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e005",
+          "e023",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e012"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建黄铜宠物身份牌定制订单202612126620914，数量2，金额86.00元，刻字「豆豆/花卷」，加急制作与边缘打磨，收件人周昊（朝阳区望京西园四区7号楼802）",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "该订单已于12月12日13:34用零钱余额支付成功，实付86.00元，账单分类为宠物用品",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "商家确认订单与刻字排版，电话仅保留前七位，预计12月16日制作完成后寄出",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户家中养有名为豆豆、花卷的宠物，并在同期关注宠物饮水机等宠物用品",
+            "source_event_ids": [
+              "e005",
+              "e012"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "收件人周昊与用户的关系（本人或他人代收）",
+          "猫用静音饮水机是否会进一步下单",
+          "身份牌是否已制作完成并送达"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "安排宠物豆豆去宠物医院驱虫",
+        "category": "health_service",
+        "purpose": "pet_care",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e014"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户表示豆豆该驱虫了，并请群友代问是否需要空腹；群友提议次日7:30在西门草坪结伴前往宠物医院，其本人已挂15号上午的号",
+            "source_event_ids": [
+              "e014"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "用户是否已自行挂号或确定同行日期",
+          "驱虫是否需要空腹的答复",
+          "具体就诊的宠物医院与门诊时间"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月19日牙科复诊安排",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e022"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建12月19日15:30「牙科复诊」日程，地点国贸门诊三楼，提前2小时提醒，备注带上次拍的片子并先取号",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "是否已在医院完成挂号或预约确认",
+          "复诊的具体治疗项目与费用"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "家居用品换新的浏览与比价关注",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e008",
+          "e020",
+          "e021",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在同一时段关注铸铁炖锅、记忆棉颈椎枕、扫拖机器人、人体工学办公椅等家居用品，收藏炖锅并注明「等年终奖下来再说，先存着比价」",
+            "source_event_ids": [
+              "e008",
+              "e020",
+              "e021",
+              "e028"
+            ]
+          },
+          {
+            "fact": "对扫拖机器人做了到手价与历史低价、补贴叠加的比较，尚未产生任何下单或支付",
+            "source_event_ids": [
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否有明确的购买预算与时间点",
+          "最终会选购哪一件家居用品",
+          "年终奖到账时间对购买决策的影响"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e003",
+      "e006",
+      "e010",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 5
+    }
+  },
+  "review": {
+    "sample_id": "c03-s03-b682a4fa",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_forms_independent_commitment_intent / hard_negative_promotion",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e023",
+          "e025",
+          "e022"
+        ],
+        "description": "背景噪声不是弱信号，而是两条完整的独立承诺链：e005（宠物身份牌 create_order）+e023（支付成功）+e025（商家确认邮件）构成与目标礼物链结构完全镜像的已支付承诺簇；e022 是已创建的 12月19日牙科复诊日程（按统一口径属 supporting 级证据）。盲标据此正当地新建了 i002（confirmed/high）与 i004（planned/medium），使意图数从 Gold 的 1 变为 5。这同时触发两条相互冲突的口径：按第4条『独立承诺或独立证据簇才拆多意图』盲标有理，按口径 D『hard_negative 不得升格为意图』Gold 有理。e005/e023/e025/e022 均被标记 hard_negative=true 或指向 related 事件的 surface_match，说明生成器本意是难负例，但实际证据强度已超出难负例范围，样本存在系统性意图数歧义。",
+        "suggested_action": "不要丢弃样本。二选一并统一：(a) 裁决器按口径 D 将 i002/i004 撤销，e005/e022/e023/e025 回退为 unrelated（intent_ids 置空），并在样本说明中显式声明『背景承诺链不计入意图集』；或 (b) 重生成噪声，削弱其承诺强度——宠物身份牌只保留浏览/收藏或待付款单条事件，删除 e023 支付与 e025 确认邮件，牙科日程改为提醒查看或聊天提及，使背景中不存在任何独立强承诺簇。推荐 (b)，从根源消除歧义。"
+      },
+      {
+        "issue_type": "weak_signal_intent_promotion / unrelated_hard_negatives_merged_into_intent",
+        "severity": "high",
+        "event_ids": [
+          "e014",
+          "e008",
+          "e020",
+          "e021",
+          "e028"
+        ],
+        "description": "盲标 i003 仅由单条群聊消息 e014（他人挂号、我方只问『要不要空腹』）升格为独立意图，直接违反『单次孤立弱信号不得升格为独立意图』；i005 把四条互不相干、且全部 hard_negative=true 的浏览/收藏/比价事件（炖锅、颈椎枕、扫拖机器人、办公椅）拼成一个『家居用品换新』意图，属于把口径 D 明令禁止升格的难负例包装成意图，且这些事件之间并无同一目标的证据簇（不同品类、不同店铺、无共同承诺）。第4条的『同域弱内容兴趣合并』针对内容关注意图，不能用于把随机商品浏览拼成购买意图。",
+        "suggested_action": "裁决器撤销 i003 与 i005，将 e014/e008/e020/e021/e028 全部改判 unrelated、intent_ids 置空；unrelated_event_count 相应更新为 10（e002,e003,e005,e006,e008,e010,e014,e020,e021,e022,e023,e025,e028,e029 中按最终裁决口径计数），并同步修正 global_observations。"
+      },
+      {
+        "issue_type": "label_divergence_supporting_vs_related_interest",
+        "severity": "medium",
+        "event_ids": [
+          "e027"
+        ],
+        "description": "Gold 将 12月20日『李萌生日』日历创建标为 related_interest（计入 9 条弱证据预算），盲标标为 supporting 并写入 confirmed_facts。该日程是生日日期的辅助提醒，核心承诺是耳机订单与 12月18日配送，按口径 A『辅助后勤提醒=related_interest，核心承诺事件本身的提醒才 supporting』应判 related_interest；但统一口径第1条又把『已创建或确认的日程』笼统列为 supporting，条文本身存在可被两读的歧义，导致本事件必然产生分歧。若采纳 Gold 判法，盲标引用 e027 的 confirmed_fact 还违反第6条（confirmed_facts 只能引 supporting/contradicting）。",
+        "suggested_action": "裁决器裁定 e027=related_interest（保持 Gold 的 6/9 预算），把盲标中『已创建12月20日生日日程』一条从 confirmed_facts 移入 inferred_facts；同时在标注口径中补一句区分：『已创建的日程』仅当该日程即核心承诺事件本身时才算 supporting，纪念日/背景日期提醒按弱证据处理。"
+      },
+      {
+        "issue_type": "unknown_information_contradicted_by_evidence",
+        "severity": "low",
+        "event_ids": [
+          "e027"
+        ],
+        "description": "场景规格 i001 的 unknown_information 含『是否另外准备生日蛋糕或聚餐安排』，但 e027 备注已明确写『当天家里聚餐』，聚餐是否存在已被证据回答，只有时间/地点/参与人未知。unknown_information 不应保留已被证据回答的问题。",
+        "suggested_action": "改为『生日当天家庭聚餐的具体时间、地点与参与人未知；是否另备蛋糕未知』，与盲标写法对齐。"
+      },
+      {
+        "issue_type": "amount_consistency",
+        "severity": "low",
+        "event_ids": [
+          "e011",
+          "e016",
+          "e017",
+          "e026"
+        ],
+        "description": "e011 给出到手价 1299 元且称『店铺券100＋平台补贴20可叠加』（应为 1279），而 e016/e017 实付 1317 元，差额 18 元无任何服务费/刻字费明细字段支撑；18 元恰好等于 e026 中单独支付的同城配送费，易被误读为重复计费。属可观察金额链的轻微不自洽，不影响意图判定。",
+        "suggested_action": "在 e016 增加自然的费用明细字段（如 item_price 1299.00 元 + 刻字服务费 18.00 元），或把订单金额改为 1299.00 元并同步 e017/e018，避免与配送费混淆。"
+      },
+      {
+        "issue_type": "metadata_surface_match_misalignment",
+        "severity": "low",
+        "event_ids": [
+          "e008",
+          "e012",
+          "e020",
+          "e021",
+          "e023",
+          "e025",
+          "e028",
+          "e029"
+        ],
+        "description": "多条噪声的 surface_match_generator_event_id 与 surface_match_event_id 指向不同目标（如 e008 分别指 e004/e009，e012 指 e002（天气）/e004，e023 指 e009/e017），且生成侧引用用的是 event_id 形式而非 g0xx 生成 ID，与 related 事件的 generator_event_id 命名体系不一致。虽不影响用户可见文本与标签判定，但会干扰难负例配对的可追溯性。",
+        "suggested_action": "程序侧统一 surface_match_generator_event_id 使用 g0xx 生成 ID，并校验其与 surface_match_event_id 指向同一条 related 事件。"
+      }
+    ],
+    "summary": "目标意图 i001 本身质量合格：礼物属性由生日聊天、贺卡/礼品包装备注、收件人为妹妹三类自然线索支撑，purpose=gift、status=confirmed（已支付未签收）、confidence=high 均有据；e030 view_order 正确降为弱证据，无 intent_name 泄露或非自然目的字段，时间线可行。主要问题在噪声与盲标：背景噪声包含一条完整的已支付宠物身份牌承诺链（e005/e023/e025）和一条已创建的牙科日程（e022），证据强度超出难负例设计，盲标据此新增 i002/i004；同时又把单条群聊 e014 与四条互不相干的难负例浏览拼成 i003/i005，违反『孤立弱信号不得升格』与口径 D，意图数 1→5。另有 e027 生日日历提醒的 supporting/related_interest 口径歧义、Gold unknown_information 与 e027 证据冲突、金额链 18 元差额无明细等问题。存在 high 级问题，判定不通过；建议按口径 D 回退 i002–i005 并削弱噪声承诺强度后重生成，而非丢弃样本。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s03-b682a4fa",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "为妹妹李萌购买生日礼物（降噪耳机）并安排12月18日送达",
+          "category": "shopping",
+          "purpose": "gift",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e016",
+            "e017",
+            "e018",
+            "e019",
+            "e024",
+            "e026"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e007",
+            "e009",
+            "e011",
+            "e013",
+            "e015",
+            "e027",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建静界 Pro 主动降噪蓝牙耳机（深空灰）订单202612127741035，数量1，金额1317.00元，附加礼品包装盒、手写贺卡与外壳刻字「李萌 12.20」，收货人李萌，地址北京市海淀区中关村南大街12号院3号楼1502，备注要求12月18日送到、本人签收",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "该订单于12月12日12:57以储蓄卡（尾号3308）支付成功，实付1317.00元，商户为静界数码旗舰店",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "商家客服邮件确认订单202612127741035，礼品包装盒与手写贺卡已按备注登记，收件人李萌及海淀地址核对一致，预计12月17日出库",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "商家发货通知称12月17日18:00前出库并交接同城配送，12月18日可送达海淀收件地址；外壳刻字内容已提交制作组审核，若不合规客服会另行联系",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "收件人李萌本人回复确认收货地址未变（海淀区中关村南大街12号院3号楼1502），18号下午一直在家，要求当面交付、不放驿站",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "同城配送预约TC2026121288621预约成功，取货点朝阳区静界数码商家仓，12月18日14:00-16:00送达李萌海淀地址，运费18.00元，备注本人签收、勿投驿站、外包装勿拆",
+              "source_event_ids": [
+                "e026"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该购买为生日礼物：好友提到李萌20号过生日并商量送什么，订单含礼品包装、手写生日贺卡与「李萌 12.20」刻字，收货人为李萌本人",
+              "source_event_ids": [
+                "e001",
+                "e016",
+                "e018",
+                "e027"
+              ]
+            },
+            {
+              "fact": "礼物在降噪耳机与羊绒围巾之间权衡后选定耳机，围巾仅收藏于「备选清单」未下单",
+              "source_event_ids": [
+                "e001",
+                "e009",
+                "e016"
+              ]
+            },
+            {
+              "fact": "选择降噪耳机与李萌吐槽地铁太吵、通勤降噪需求相关，下单前阅读了佩戴舒适度与地铁低频降噪的长评",
+              "source_event_ids": [
+                "e001",
+                "e004",
+                "e013"
+              ]
+            },
+            {
+              "fact": "下单前做过两款耳机到手价与历史价格比较，并查看商品页的礼品包装/贺卡/刻字服务",
+              "source_event_ids": [
+                "e007",
+                "e011"
+              ]
+            },
+            {
+              "fact": "先查询同城急送时效再预约18日下午时段，目的是赶在20日生日前把礼物送到；日历中已建12月20日「李萌生日」全天提醒，备注当天家里聚餐、东西18号先送到她那儿",
+              "source_event_ids": [
+                "e015",
+                "e026",
+                "e027"
+              ]
+            },
+            {
+              "fact": "截至窗口结束配送仍为「已预约，等待商家出库交接／待揽收」，礼物尚未送达签收",
+              "source_event_ids": [
+                "e026",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "礼物预算上限是多少",
+            "妹妹是否已经拥有同类降噪耳机",
+            "外壳刻字排版审核是否通过、是否需要客服再确认",
+            "礼物是否最终按时送达并被本人签收",
+            "备选的羊绒围巾是否还会购买",
+            "生日当天家庭聚餐的具体时间、地点与参与人（聚餐存在已由日历备注确认），是否另备生日蛋糕",
+            "订单实付1317.00元与比价到手价1299.00元之间18元差额的构成（是否为刻字等服务费）无明细字段说明",
+            "窗口内出现的宠物身份牌订单、宠物驱虫群聊与牙科复诊日程属于背景事务，与本礼物意图无证据关联，其归属与后续不在本意图判定范围"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e005",
+        "e006",
+        "e008",
+        "e010",
+        "e012",
+        "e014",
+        "e020",
+        "e021",
+        "e022",
+        "e023",
+        "e025",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s03-b682a4fa"
+    },
+    "rationale": "目标意图 i001 证据充分：生日聊天(e001)+礼品包装/手写生日贺卡/「李萌 12.20」刻字与收货人为李萌的订单(e016)+支付成功(e017)+商家确认与发货通知(e018/e019)+收件人本人确认地址与送达时间(e024)+配送预约成功(e026)，purpose=gift、status=confirmed（已支付未签收）、confidence=high 均由可观察证据支撑，无需重生成。据规则13/口径D，origin=noise 且 hard_negative=true 的背景事件不得升格为独立意图：盲标 i002（宠物身份牌 e005/e023/e025）、i004（牙科日程 e022）虽自身证据成链，但属生成器注入的镜像难负例背景承诺，按统一口径不计入意图集，相关事件回退 unrelated；i003 仅由单条群聊 e014（他人挂号、本人只问是否空腹）构成孤立弱信号，i005 把四条互不同品类、无共同承诺的难负例浏览(e008/e020/e021/e028)拼成购买意图，均撤销并改判 unrelated；e012 猫用饮水机搜索同理与礼物意图无关。e027「李萌生日」日历为纪念日/背景日期辅助提醒，核心承诺是耳机订单与18日配送，按口径A判 related_interest，相应事实移入 inferred_facts；e030 view_order 按动作类型保持弱证据。unknown_information 删除已被 e027 回答的「是否有聚餐」，改为聚餐时间地点参与人未知，并补记18元金额差额无明细与背景事务归属歧义。最终 6 supporting / 9 related_interest / 0 contradicting / 15 unrelated，镜像与计数一致。金额链轻微不自洽与 surface_match 元数据错位属程序侧可修补问题，不影响意图判定，故不触发 regenerate。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "gift": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.898
+    }
+  },
+  "blind_relation_agreement": 0.633,
+  "preset_relation_agreement": 0.633,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5379,
+      "completion_tokens": 4624,
+      "total_tokens": 10003,
+      "latency_s": 51.09,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 6422,
+      "completion_tokens": 29148,
+      "total_tokens": 35570,
+      "latency_s": 280.26,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 7285,
+      "completion_tokens": 11756,
+      "total_tokens": 19041,
+      "latency_s": 109.28,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11378,
+      "completion_tokens": 6982,
+      "total_tokens": 18360,
+      "latency_s": 78.03,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 19651,
+      "completion_tokens": 3859,
+      "total_tokens": 23510,
+      "latency_s": 32.96,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 551.63
+}

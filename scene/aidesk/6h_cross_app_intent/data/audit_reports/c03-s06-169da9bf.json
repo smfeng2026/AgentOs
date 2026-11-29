@@ -1,0 +1,1118 @@
+{
+  "sample_id": "c03-s06-169da9bf",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图证据充分：e023 取消申请、e025 客服拦截关单、e028 退款成功、e029 银行入账、e030 本人告知配偶构成完整取消闭环，status=cancelled、purpose=household 成立；原下单 e010 与支付 e011 按完全取消口径计 related_interest（历史），e019『已出库无法取消』为与取消结果相反的反向证据保留 contradicting；盲标把配偶实测消息 e016 升为 supporting 不当，已回调为 related_interest 并将该事实移入 inferred_facts；e022 单条发起邀约不足以成立意图，归 unrelated。但样本存在无法通过改标修复的生成缺陷：办公耗材噪声簇（e003/e012/e020/e026）与目标意图同构，形成第二条完整取消退款链，使 D6『唯一取消闭环』判别目标失效；且其内部状态机不可行——08:48 已关单、09:57 银行退款已入账，却晚至 12:44 才提交取消申请且状态回退为待处理、13:56 才退款成功，订单号同一，属时间线矛盾而非可推断事实。此外 e018+e027（下单+支付）、e013（对方确认上门安装）、e015（对方明确拒绝拦截）均为携带决定性承诺的噪声，按证据优先必须承认为独立意图（已在上方给出证据忠实的临时标签，intent_count=5、unrelated_event_count=7），与规划的单意图 D6 设计严重偏离。故要求重做噪声层：将办公耗材簇降级为纯搜索/浏览/查看订单类弱信号或整体删除并修复时间线，将猫砂盆、窗帘安装、绘本簇改写为弱信号或在 spec 中正式登记为多意图并同步预算；同时消除 e017 天气日期与配送日 12月05日的表面耦合、统一或声明第二处收货地址。上方 gold_label 仅为当前事件的忠实快照，重生成后需重新裁决。",
+      "errors": [
+        "unrelated count 7 outside [10, 20]"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e003', 'e012', 'e013', 'e015']"
+      ],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n012",
+        "generated:n005",
+        "generated:n002",
+        "generated:n014",
+        "generated:n009",
+        "generated:n010",
+        "generated:n015",
+        "generated:n006",
+        "generated:n011",
+        "generated:n001",
+        "generated:n008",
+        "generated:n004",
+        "generated:n013",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n012",
+        "generated:n002",
+        "generated:n014",
+        "generated:n009",
+        "generated:n010",
+        "generated:n006",
+        "generated:n011",
+        "generated:n013",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 14,
+        "paired_fraction": 0.933,
+        "median_length_ratio": 0.972
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主链证据完全支持单一意图：e022 取消申请→e024 客服关单→e025 订单关闭通知→e026 退款成功→e027 银行同额入账→e029 本人告知配偶，6 条决定性证据时间单向，按 D6 完全取消口径标 supporting；原订单 e001、原支付 e004、原物流 e003、配偶实测尺寸 e007、退款政策 e012、比价 e014、耗材浏览 e018、取消后台式机收藏 e030 均为历史或弱证据，标 related_interest；商家『已出库无法取消』(e010) 与最终成功取消真实冲突，是唯一 contradicting。purpose=household 由家用大容量机型、送货到朝阳区家中、与配偶讨论橱柜洞口直接支持；status=cancelled、confidence=high 成立。修正盲标两处：(1) i002『改用台式机型』仅由 compare_price+collect_item 两条弱证据支撑，无独立承诺，且与 i001 同一购置目标，按规范 4/13 合并回 i001，e030 补回 related_interest 镜像，替代选型不确定性留在 unknown_information。(2) i003–i006 由背景噪声支撑，全部驳回：办公耗材簇 (e005/e011/e015/e020) 只有比价/搜索/看详情/查看已完成历史订单，无任何下单支付或承诺，且 e020 为已签收历史订单不能支撑 considering；窗帘 (e008/e023)、猫砂盆 (e017/e028)、停水储水 (e002/e006) 同样只有浏览、收藏、客服泛化答复与生活提醒转达，其中 e002/e006/e008/e020/e028 为 hard_negative，按规范 13 不得升格为独立意图；这些簇主题彼此异质、与洗碗机意图无实体关联，按规范 16 保持 unrelated，歧义（尾号5216包裹、停水日期不一致）记入 unknown_information 而非臆造意图。噪声虽偏连贯，但均为无承诺的弱信号，不足以推翻规范对噪声升格的禁止，主意图证据链完整且无答案泄露，故不需重生成，采用修正后的 1 意图 / 15 无关配比。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n008",
+        "generated:n005",
+        "generated:n006",
+        "generated:n003",
+        "generated:n001",
+        "generated:n007",
+        "generated:n009",
+        "generated:n004",
+        "generated:n012",
+        "generated:n015",
+        "generated:n002",
+        "generated:n014",
+        "generated:n013",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n011",
+        "generated:n005",
+        "generated:n006",
+        "generated:n003",
+        "generated:n007",
+        "generated:n002",
+        "generated:n010"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.957
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "取消嵌入式洗碗机订单（尾号8842）并收回4299元退款",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e022",
+          "e024",
+          "e025",
+          "e026",
+          "e027",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e004",
+          "e007",
+          "e012",
+          "e014",
+          "e018"
+        ],
+        "contradicting_event_ids": [
+          "e010"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "12:53 用户对尾号8842的嵌入式13套洗碗机订单提交取消申请，退款金额4299元，退回原支付银行卡尾号6207，状态为等待商家处理",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "商家客服小周先答复该单仓库已出库、系统无法取消，只能签收后走退货流程",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "13:07 商家客服告知仓库拦截成功，尾号8842订单已关闭，货款按原支付渠道退回",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "13:19 平台订单状态通知显示订单已关闭，退款已受理，金额4299元",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "13:34 支付应用通知4299元退款成功，退回尾号6207储蓄卡；13:52 银行通知同一笔4299元退款已入账",
+            "source_event_ids": [
+              "e026",
+              "e027"
+            ]
+          },
+          {
+            "fact": "14:11 用户本人告知李女士洗碗机订单已取消、4299元已退回6207卡，并表示橱柜洞口先留着不动",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该订单原为家用大件家电采购：嵌入式13套洗碗机，含1项上门安装服务，收货地址为北京市朝阳区家中，支付4299元",
+            "source_event_ids": [
+              "e001",
+              "e004"
+            ]
+          },
+          {
+            "fact": "取消前用户持续跟踪该单物流（已揽收、预计12月05日送达），并查阅大家电未签收订单的取消拦截与退款到账时效政策",
+            "source_event_ids": [
+              "e003",
+              "e012"
+            ]
+          },
+          {
+            "fact": "取消可能与嵌入式安装适配有关：家人实测橱柜洞口净宽595毫米并提示需留散热位，用户随后比较嵌入式13套与台式8套的容量、摆放方式与橱柜开孔要求",
+            "source_event_ids": [
+              "e007",
+              "e014",
+              "e022"
+            ]
+          },
+          {
+            "fact": "用户在取消前还浏览过洗碗机专用洗碗块耗材，说明原计划包含后续使用配套",
+            "source_event_ids": [
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "取消的具体原因（选项为“其他原因”，未填写补充说明）",
+          "随单购买的上门安装服务是否同步取消或退费",
+          "退款后是否会重新购买洗碗机及最终选型",
+          "同日查看的尾号5216普通快递包裹（预计12月03日到）商品与用途不明，无法判断是否与本意图相关"
+        ],
+        "conflicts": [
+          {
+            "description": "商家先称已出库无法取消（只能签收后退货），随后又称拦截成功并关闭订单退款，前后口径不一致，最终以后者及银行入账为准",
+            "event_ids": [
+              "e010",
+              "e024",
+              "e026"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "考虑改用台式免安装洗碗机作为替代方案",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e014",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在比价工具中比较嵌入式13套与台式8套洗碗机（2199元至4299元），关注容量、摆放方式与橱柜开孔要求",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "14:28 用户收藏2199元台式8套免安装洗碗机（台面摆放、不用改橱柜）到“家电备选清单”，尚未下单",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已决定购买台式方案",
+          "购买时间、预算与最终型号",
+          "是否还会考虑其他嵌入式机型或改造橱柜"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "办公耗材（硒鼓与A4复印纸）选购与补货关注",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005",
+          "e011",
+          "e015",
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在比价工具比较原装硒鼓与兼容硒鼓（189元至459元，2个平台），关注打印页数与保修条款",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "用户浏览268元黑色高容量激光打印机硒鼓详情55秒，商品有货",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "用户搜索“A4复印纸 70g 整箱”，筛选包邮/5箱装并按销量排序",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "用户查看尾号3170的A4复印纸5箱装订单（328元，已完成已签收，收货至北京朝阳区家中）",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "硒鼓是否最终下单、选择原装还是兼容",
+          "耗材用于工作办公还是家庭打印场景，无法由现有证据判定",
+          "打印机型号与耗材消耗周期",
+          "复印纸是否需要再次补货"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "客厅全遮光窗帘定制选购咨询",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e008",
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "家居店在线客服答复该款全遮光帘支持按窗宽定制，工期与褶皱倍数以详情页尺寸表为准，会话已结束",
+            "source_event_ids": [
+              "e008"
+            ]
+          },
+          {
+            "fact": "用户浏览客厅定制款全遮光窗帘详情（每米128元，宽2.6米/高2.7米，三层加厚遮光布）1分10秒",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已下单或支付定金",
+          "实际窗户尺寸与定制方案",
+          "上门测量与安装时间安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "应对小区管道检修停水，提前储水备用",
+        "category": "family",
+        "purpose": "unknown",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002",
+          "e006"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "物业管家在业主通知群发布3号楼12月03日上午9点至11点管道检修停水通知，并附检修通知图，建议提前接两桶水备用",
+            "source_event_ids": [
+              "e006"
+            ]
+          },
+          {
+            "fact": "用户已向李女士转达停水信息并安排出门前接两桶水放卫生间",
+            "source_event_ids": [
+              "e002"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "用户消息中称停水在“明天上午”（12月02日），与物业通知的12月03日不一致，实际停水日期无法确定",
+          "储水安排是否已实际执行",
+          "是否有其他用水应对措施"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "为幼猫挑选猫砂盆",
+        "category": "family",
+        "purpose": "pet_care",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e017",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户阅读“幼猫换砂期怎么挑选猫砂盆”图文攻略（新手养猫话题），读到第三段",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "用户收藏159元全封闭式大号猫砂盆（带除臭抽屉，备注阳台角落摆放、配脚踏垫）到“宠物用品清单”，尚未下单",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已下单购买",
+          "幼猫是否已到家、换砂时间安排",
+          "是否还需要猫砂等配套用品"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e009",
+      "e013",
+      "e016",
+      "e019",
+      "e021"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 5
+    }
+  },
+  "review": {
+    "sample_id": "c03-s06-169da9bf",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e002",
+          "e006",
+          "e008",
+          "e020",
+          "e028"
+        ],
+        "description": "盲标把多个 hard_negative=true 的噪声事件升格为独立意图证据簇：e020→i003（办公耗材）、e008→i004（窗帘）、e002/e006→i005（停水储水）、e028→i006（猫砂盆）。口径 D 明确禁止 hard_negative 升格为意图，这些事件在 Gold 中均为 unrelated。分歧不是个别标签误差，而是直接把 intent_count 从 1 抬到 6、unrelated 从 15 降到 5。",
+        "suggested_action": "裁决器按口径 D 驳回 i003–i006 中由 hard_negative 支撑的意图，恢复这些事件为 unrelated；若判定噪声本身语义过强，则回到生成侧削弱噪声，不得默认丢弃样本。"
+      },
+      {
+        "issue_type": "noise_cluster_too_coherent / intent_count_divergence",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e011",
+          "e015",
+          "e020",
+          "e008",
+          "e023",
+          "e017",
+          "e028",
+          "e002",
+          "e006"
+        ],
+        "description": "variant_note 声称噪声已降级为『不构成独立意图』的纯弱信号，但实际生成的是四条语义高度连贯的多事件簇：办公耗材（比价→搜索→看详情→看已完成订单，4 事件）、窗帘（客服定制答复+详情浏览）、猫砂盆（攻略阅读+收藏）、停水（物业通知+本人转达安排）。这已超出『单次孤立弱信号』的界定，盲标据此合理地读出 4 个额外意图，说明噪声设计与 intent_count=1 / unrelated=15 的规格自相矛盾。此外 e020 是已完成已签收的历史订单，被盲标当作 considering 的当前选购证据，状态判据也不成立。",
+        "suggested_action": "二选一并重生成噪声层：要么把每簇打散为跨域、无延续性的孤立单事件（去掉同簇的搜索-详情-收藏-客服闭环），要么承认这些弱意图并同步修改 scenario_spec 的 intent_count/预算与 unrelated 计数；不要保留『规格说 1、数据看起来 6』的中间态。"
+      },
+      {
+        "issue_type": "intent_over_split",
+        "severity": "medium",
+        "event_ids": [
+          "e014",
+          "e030"
+        ],
+        "description": "盲标另立 i002『考虑改用台式免安装洗碗机』，仅由 compare_price(e014) 与 collect_item(e030) 两条弱证据支撑，无任何独立承诺；规格与口径 4/D6 均要求取消后的替代机型比价收藏作为同一意图的弱余波，不另立意图。该拆分同时导致 i001 的 related_interest 镜像列表漏掉 e030（Gold 8 条 vs 盲标 7 条）。",
+        "suggested_action": "裁决器合并 i002 入 i001，将 e030 补回 i001.related_interest_event_ids，e014 保持单归属 i001；替代选型不确定性保留在 unknown_information。"
+      },
+      {
+        "issue_type": "noise_timeline_infeasible",
+        "severity": "medium",
+        "event_ids": [
+          "e002",
+          "e006"
+        ],
+        "description": "噪声层时间线不可行且自相矛盾：e002（12-01 08:52 本人向配偶转达『物业说明天上午9点到11点停水』=12月02日）早于 e006（12-01 09:18 物业群通知『12月03日上午9点到11点检修停水』），既出现先转达后收到通知的因果倒置，又出现 12/02 与 12/03 的日期冲突。盲标把该冲突塞进 unknown_information 而非 conflicts，也未标 contradicting。",
+        "suggested_action": "修正噪声时间戳与日期使其单向一致（通知在前、转达在后，日期统一），或删除其中一条；若保留 i005 则需按口径 F 将真实冲突信息标 contradicting，而不是仅记为 unknown。"
+      },
+      {
+        "issue_type": "status_without_commitment",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e006"
+        ],
+        "description": "盲标 i005 在 supporting_event_ids 为空、仅有提醒类弱证据的情况下给出 status=planned、confidence=medium，不符合口径 E（planned 需已有具体安排）。生活提醒转达至多为 considering/emerging。",
+        "suggested_action": "若该意图最终被保留，降级为 emerging/considering 并按证据充分度重估 confidence；否则随 issue 1 一并驳回。"
+      },
+      {
+        "issue_type": "business_logic_plausibility",
+        "severity": "low",
+        "event_ids": [
+          "e012",
+          "e026",
+          "e027"
+        ],
+        "description": "e012 明确大家电退款『1至3个工作日』原路退回银行卡，而 e026（13:34 退款成功）到 e027（13:52 银行同额入账）仅 18 分钟，与自述时效口径存在张力，削弱闭环的业务真实感（不影响 cancelled 状态判定）。",
+        "suggested_action": "将银行入账挪到次日或把政策文案改为『最快实时、最长1至3个工作日』，使时效自洽。"
+      }
+    ],
+    "summary": "目标意图 i001 的 Gold 主链本身合规：取消申请/客服关单/订单关闭通知/退款成功/银行入账/本人告知配偶 6 条 supporting 与 D6 完全取消口径一致，原订单与原支付按历史证据计 related_interest，商家『已出库无法取消』作为唯一真实冲突标 contradicting，status=cancelled、purpose=household 均有直接证据，时间线单向且无答案泄露。问题集中在噪声层与盲标：四条多事件噪声簇过于连贯，且含 5 个 hard_negative 被盲标升格为意图，造成 intent_count 1 vs 6、unrelated 15 vs 5 的重大分歧；另有替代机型被过度拆分（e030 脱离 i001 镜像）与停水噪声的因果/日期倒置。存在 high 问题，判定不通过，建议按上述项重生成噪声层并由裁决器统一意图粒度。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s06-169da9bf",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "家用嵌入式洗碗机订单（尾号8842）取消与退款闭环",
+          "category": "shopping",
+          "purpose": "household",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e022",
+            "e024",
+            "e025",
+            "e026",
+            "e027",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e004",
+            "e007",
+            "e012",
+            "e014",
+            "e018",
+            "e030"
+          ],
+          "contradicting_event_ids": [
+            "e010"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "12:53 本人对尾号8842的嵌入式13套洗碗机订单提交取消申请，退款金额4299元，退回原支付银行卡（尾号6207），状态为等待商家处理",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "10:04 商家客服小周答复该单仓库已出库、系统无法取消，只能签收后走退货流程，与最终成功取消的结果相冲突",
+              "source_event_ids": [
+                "e010"
+              ]
+            },
+            {
+              "fact": "13:07 商家客服小周确认仓库拦截成功，尾号8842订单已关闭，货款按原支付渠道退回",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "13:19 平台订单状态通知显示尾号8842订单已关闭，退款已受理，金额4299元",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "13:34 支付应用通知4299元退款成功、退回尾号6207储蓄卡；13:52 银行通知同额4299元退款入账，退款金额与原支付一致且回到同一张卡",
+              "source_event_ids": [
+                "e026",
+                "e027"
+              ]
+            },
+            {
+              "fact": "14:11 本人向配偶李女士明确说明洗碗机订单已取消、4299元已退回6207卡，橱柜洞口先留着不动",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "被取消的是家用大件家电采购：嵌入式13套洗碗机，含1项上门安装服务，收货地址为北京市朝阳区家中，原支付4299元（尾号6207储蓄卡）",
+              "source_event_ids": [
+                "e001",
+                "e004"
+              ]
+            },
+            {
+              "fact": "取消前该单已揽收、原预计12月05日送达家中，用户随后查阅大家电未签收订单的取消拦截与原路退款到账时效政策",
+              "source_event_ids": [
+                "e003",
+                "e012"
+              ]
+            },
+            {
+              "fact": "取消可能与嵌入式安装适配有关：配偶实测橱柜洞口净宽595毫米并提示两侧需留散热位，用户比价时重点关注容量、摆放方式与橱柜开孔要求；但取消原因选项为“其他原因”且未填写说明，无法确证",
+              "source_event_ids": [
+                "e007",
+                "e014",
+                "e022"
+              ]
+            },
+            {
+              "fact": "取消后用户仍留有同品类弱余波：收藏2199元台式8套免安装洗碗机（台面摆放、不用改橱柜）到“家电备选清单”，尚未下单，属同一购置目标的替代选型探索而非独立承诺",
+              "source_event_ids": [
+                "e014",
+                "e030"
+              ]
+            },
+            {
+              "fact": "用户曾浏览洗碗机专用洗碗块耗材，说明原计划包含后续配套使用",
+              "source_event_ids": [
+                "e018"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "取消的直接原因（尺寸不合、预算调整或其他），事件仅记录“其他原因（未填写补充说明）”",
+            "随单购买的上门安装服务是否同步取消或退费",
+            "退款后是否会改买台式机型、改造橱柜继续买嵌入式，还是彻底放弃该品类",
+            "同日查看的尾号5216普通快递包裹（预计12月03日到同一住址）商品与用途不明，缺乏与本意图的实体关联，按歧义噪声保持 unrelated"
+          ],
+          "conflicts": [
+            {
+              "description": "商家先称已出库无法取消、只能签收后退货（e010），随后又称拦截成功并关闭订单退款（e024），最终以后者及支付/银行退款到账为准；e010 为与最终取消结果真实冲突的反向信息",
+              "event_ids": [
+                "e010",
+                "e024",
+                "e026"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e005",
+        "e006",
+        "e008",
+        "e009",
+        "e011",
+        "e013",
+        "e015",
+        "e016",
+        "e017",
+        "e019",
+        "e020",
+        "e021",
+        "e023",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s06-169da9bf"
+    },
+    "rationale": "主链证据完全支持单一意图：e022 取消申请→e024 客服关单→e025 订单关闭通知→e026 退款成功→e027 银行同额入账→e029 本人告知配偶，6 条决定性证据时间单向，按 D6 完全取消口径标 supporting；原订单 e001、原支付 e004、原物流 e003、配偶实测尺寸 e007、退款政策 e012、比价 e014、耗材浏览 e018、取消后台式机收藏 e030 均为历史或弱证据，标 related_interest；商家『已出库无法取消』(e010) 与最终成功取消真实冲突，是唯一 contradicting。purpose=household 由家用大容量机型、送货到朝阳区家中、与配偶讨论橱柜洞口直接支持；status=cancelled、confidence=high 成立。修正盲标两处：(1) i002『改用台式机型』仅由 compare_price+collect_item 两条弱证据支撑，无独立承诺，且与 i001 同一购置目标，按规范 4/13 合并回 i001，e030 补回 related_interest 镜像，替代选型不确定性留在 unknown_information。(2) i003–i006 由背景噪声支撑，全部驳回：办公耗材簇 (e005/e011/e015/e020) 只有比价/搜索/看详情/查看已完成历史订单，无任何下单支付或承诺，且 e020 为已签收历史订单不能支撑 considering；窗帘 (e008/e023)、猫砂盆 (e017/e028)、停水储水 (e002/e006) 同样只有浏览、收藏、客服泛化答复与生活提醒转达，其中 e002/e006/e008/e020/e028 为 hard_negative，按规范 13 不得升格为独立意图；这些簇主题彼此异质、与洗碗机意图无实体关联，按规范 16 保持 unrelated，歧义（尾号5216包裹、停水日期不一致）记入 unknown_information 而非臆造意图。噪声虽偏连贯，但均为无承诺的弱信号，不足以推翻规范对噪声升格的禁止，主意图证据链完整且无答案泄露，故不需重生成，采用修正后的 1 意图 / 15 无关配比。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 8,
+      "contradicting": 1,
+      "purposes": {
+        "household": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.957
+    }
+  },
+  "blind_relation_agreement": 0.667,
+  "preset_relation_agreement": 0.667,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5825,
+      "completion_tokens": 5960,
+      "total_tokens": 11785,
+      "latency_s": 72.39,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7171,
+      "completion_tokens": 23365,
+      "total_tokens": 30536,
+      "latency_s": 257.22,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12291,
+      "completion_tokens": 23010,
+      "total_tokens": 35301,
+      "latency_s": 239.44,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21713,
+      "completion_tokens": 10413,
+      "total_tokens": 32126,
+      "latency_s": 127.25,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 35375,
+      "completion_tokens": 9778,
+      "total_tokens": 45153,
+      "latency_s": 81.83,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 778.13
+}

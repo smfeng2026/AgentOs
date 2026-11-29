@@ -1,0 +1,959 @@
+{
+  "sample_id": "c01-s06-524b6b46",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图口径本身正确：完全取消框架下 e012/e013/e017/e020/e021/e022 与对方明确拒绝 e008 为 supporting，原机票/酒店 view_order、攻略浏览、门票收藏、原日程查看为历史弱证据 related_interest，客服「不可取消房型、房间仍保留」与取消确认邮件构成真实冲突标 contradicting；e028/e029 仅为取消后的模糊邀约与比价，无独立承诺簇，应合并回 i001 并保留在 unknown_information，盲标 i002 属粒度拆分错误。盲标另有 i003（单条 view_schedule）、i011（单条浏览+难负例收藏）弱信号升格，以及把 e026 生鲜退款与 e007 团购退出臆造关联，均须回调。但样本存在无法通过改标修复的生成侧缺陷：(1) 噪声层强度设计不当——e010 青岛退票、e018 天津酒店取消、e011 读书会明确缺席、e007 团购退出等 hard_negative 本身即决定性承诺动作，e014 已支付药房订单、e015 已完成学时、e023 移机受理确认、e026 退款到账、e009 已支付杭州住宿同样自带独立承诺证据；按口径这些不得升格为意图，但把它们标 unrelated 又与证据优先原则冲突，导致意图数在 1 与 11 之间无法稳定收敛；(2) 噪声层时间线自相矛盾：e009 显示本人 12/19–21 在杭州住宿，却同时有 12/19 北京复诊、12/20 北京读书会主持、12/20 北京晚场话剧与 12/20 上午新址宽带上门；(3) 业务时效不合理：e013 15:22 提交退票仍待航司审核，e020 16:07 即使 4380 元退款到卡，与同场景酒店「7 个工作日到账」口径矛盾。因此判定 regenerate：保留主意图事件簇与冲突设计，重生成噪声层（将强承诺噪声降级为 browse/search/view_order/查看通知列表等弱信号，重排 12/19–21 噪声日期避免与主时间线及彼此冲突），并把机票退款改为受理/审核通过通知或将到账时间推后数日；同时修正 scenario_spec 中 required_evidence 与 supporting_event_count=7 的计数不一致（e008 应计入必需证据）。上方 gold_label 为按统一口径修正后的参考标签，噪声重生成后需据实复核 unrelated 集合与计数。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n007",
+        "generated:n002",
+        "generated:n008",
+        "generated:n006",
+        "generated:n013",
+        "generated:n015",
+        "generated:n003",
+        "generated:n009",
+        "generated:n004",
+        "generated:n011",
+        "generated:n012",
+        "generated:n010",
+        "generated:n001",
+        "generated:n014"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n002",
+        "generated:n008",
+        "generated:n006",
+        "generated:n009",
+        "generated:n004",
+        "generated:n012",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.98
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件证据充分支持单一「已整体取消的厦门三日休闲行程」意图：好友明确拒绝 e011、机票退票提交 e014 与航司审核通过通知 e019、民宿取消 e016 与取消确认函 e025、联票取消成功 e017、日程改为已取消 e018 均为决定性证据（supporting）；完全取消口径下原机票/民宿 view_order（e001/e003）、攻略浏览 e005、原日程 view_schedule e007 为历史弱证据（related_interest）；客服 e022 与房东 e024 称房间仍保留，与 e025 取消确认函构成真实冲突，标 contradicting。tourism 由鼓浪屿景点联票、厦门休闲路线攻略与「厦门三日休闲行程」日程直接支撑，status=cancelled、confidence=high 有据。据此修正盲标两处：(1) 删除 i002——e027（无日期无目的地的模糊再约）与 e029（同目的地1月机票比价、未设提醒、无下单）只是取消后的延续性弱兴趣，无独立承诺证据簇，按规范第4/13条合并回 i001，e029 改挂 i001，related_interest 恢复 6 条，intent_count=1，并把「是否1月重新成行、目的地与同行人是否不变」写入 unknown_information；(2) 改写退款相关 inferred_fact，避免把「审核通过、7个工作日内退回」与存在冲突的免费取消结论表述为退款已完成。e011 措辞与已出票状态略有不自洽，但其「本次无法同行」的明确拒绝对取消判定仍是决定性证据，且 e014/e016/e017/e018 独立印证整段取消，不影响标签成立，无需重新生成。15 条噪声（含天津待支付订单、昆明已关闭订单、苏州攻略、插画展模糊邀约、加湿器比价、普拉提名额等难负例，以及北京本地天气 e008）与任一意图均无业务语义关联，维持 unrelated，实际 unrelated_event_count=15。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n007",
+        "generated:n010",
+        "generated:n002",
+        "generated:n011",
+        "generated:n004",
+        "generated:n013",
+        "generated:n012",
+        "generated:n015",
+        "generated:n001",
+        "generated:n014",
+        "generated:n008",
+        "generated:n003",
+        "generated:n005",
+        "generated:n009",
+        "generated:n006"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n001",
+        "generated:n003",
+        "generated:n005",
+        "generated:n009",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.78
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "取消12月19–21日与林悦同行的厦门行程（机票、民宿、景点联票及日程）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e011",
+          "e014",
+          "e016",
+          "e017",
+          "e018",
+          "e019",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e007",
+          "e027"
+        ],
+        "contradicting_event_ids": [
+          "e022",
+          "e024"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "同行人林悦于12月16日明确表示12月19日那趟无法前往，并要求不要为其订票、本人也先别定",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "航旅订单2026110900734（12月19日北京大兴—厦门高崎、12月21日返程，2人）已提交自愿退票，预计退款4180元",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "航司邮件通知该订单两段退票审核已通过，应退4180元将于7个工作日内退回原支付银行卡",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "厦门环岛路听潮海景民宿订单H26110932（12月19–21日两晚）已提交取消申请，取消理由为同行人无法出行、整段行程取消",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "鼓浪屿往返轮渡＋五景点联票订单T26111058（12月20日使用、2张）取消成功，票款原路退回处理中",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "日历中“厦门三日休闲行程”（12月19–21日）已更新为已取消，备注机票与住宿均已申请取消，并已同步给林悦",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "民宿预订中心发来取消确认函，称H26110932两晚预订已在其系统取消、房间已释放、不收消费用、房费原渠道退回",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "民宿在线客服称该海景大床房为不可取消房型、后台无法取消、房间仍保留",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "民宿房东称未收到平台取消通知、两晚预订仍有效、19号下午可直接入住",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "原计划为12月19日至21日与林悦两人赴厦门的休闲观光行程，已支付往返机票4380元与两晚海景民宿1360元",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e007"
+            ]
+          },
+          {
+            "fact": "行程内容以观光休闲为主，包含沙坡尾、鼓浪屿、环岛路等景点安排，并已购买景点联票",
+            "source_event_ids": [
+              "e005",
+              "e007",
+              "e017"
+            ]
+          },
+          {
+            "fact": "整段行程取消的触发原因是同行人临时无法出行，用户随后逐项办理退票、退房、退票联票并取消日程",
+            "source_event_ids": [
+              "e011",
+              "e014",
+              "e016",
+              "e017",
+              "e018"
+            ]
+          },
+          {
+            "fact": "用户已向林悦告知行程相关款项均已退掉",
+            "source_event_ids": [
+              "e027",
+              "e019",
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "机票退票手续费最终核算金额与退款实际到账时间",
+          "民宿房费退款的具体金额与到账时间",
+          "民宿客服/房东口径与预订中心取消确认函之间的冲突最终如何解决、19日房间是否真的释放",
+          "用户是否考虑改为独自前往厦门（无证据）",
+          "是否存在其他未在本窗口出现的行程相关支出或保险"
+        ],
+        "conflicts": [
+          {
+            "description": "民宿在线客服与房东均称不可取消、房间仍为用户保留，但民宿预订中心的取消确认函称订单已取消、房间已释放并退款",
+            "event_ids": [
+              "e022",
+              "e024",
+              "e025"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "取消后重新考虑后续出行（比价1月北京—厦门机票、与林悦另约时间）",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e027",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在原行程取消后比价北京—厦门往返机票，候选日期为01月09日—01月12日与01月16日—01月19日，价格1980–2650元，未设置降价提醒",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "用户向林悦提出等对方忙完后另找共同空闲时间再出行，目的地与时间均未确定",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否真的会在1月出行以及具体日期",
+          "目的地是否仍为厦门",
+          "是否与林悦同行",
+          "是否已决定购票或预订住宿",
+          "出行目的（休闲、探亲或其他）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e006",
+      "e008",
+      "e009",
+      "e010",
+      "e012",
+      "e013",
+      "e015",
+      "e020",
+      "e021",
+      "e023",
+      "e026",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c01-s06-524b6b46",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "intent_granularity_over_split",
+        "severity": "high",
+        "event_ids": [
+          "e027",
+          "e029"
+        ],
+        "description": "盲标在 i001 之外新建 i002「取消后重新考虑后续出行」，其全部证据只有两条弱信号：e027（无具体日期、无目的地的模糊再约）与 e029（1月北京—厦门机票比价，未设降价提醒、无下单）。二者既无独立承诺，也无独立证据簇，且 e029 与 i001 是同一目的地（厦门）的延续性弱兴趣，按统一规范第4条（同域弱兴趣合并、单次孤立弱信号不得升格为独立意图）及场景 variant_note「取消后的模糊邀约与比价合并回 i001，不另立意图」，应合并回 i001。该拆分同时造成 e029 未挂到 i001（Gold: related_interest→i001；盲标: related_interest→i002），i001 的 related_interest 由 6 条缩为 5 条，global_observations.intent_count=2 与规格的单意图、related_interest 预算 6 不一致。",
+        "suggested_action": "裁决器按真实语义合并：删除 i002，将 e027、e029 均标为 related_interest 且 intent_ids=[i001]，i001 的 related_interest 恢复为 e001/e003/e005/e007/e027/e029（6 条），intent_count 改为 1；把「是否会在1月重新成行、目的地与同行人是否不变」写入 i001 的 unknown_information，不得为此另立意图或补造下单事件。"
+      },
+      {
+        "issue_type": "unnatural_business_logic",
+        "severity": "medium",
+        "event_ids": [
+          "e011",
+          "e001",
+          "e014"
+        ],
+        "description": "e001 显示航旅订单2026110900734（11月下单、含本人与林悦2人、已支付4380元）在窗口开始前即已出票，e014 也是对同一订单的退票；但触发点 e011 中林悦说「12月19日那趟千万别帮我订票，你自己的也先别急着定」，措辞预设尚未订票，与已支付出票的事实状态不符，属对话与订单状态的业务逻辑不自然（该措辞源自 required_evidence 的简略表述）。",
+        "suggested_action": "在不新增事件的前提下微调 e011 文本，使其与已出票状态自洽（例如「12月19日那趟我去不了了，票你帮我退掉，别替我留着」或明示其不知已出票），保持「同行好友明确拒绝」这一决定性证据性质与 supporting 标签不变；若无法改写则重新生成该条。"
+      },
+      {
+        "issue_type": "fact_overstatement",
+        "severity": "low",
+        "event_ids": [
+          "e027",
+          "e019",
+          "e025"
+        ],
+        "description": "盲标 i001 的 inferred_fact「用户已向林悦告知行程相关款项均已退掉」引用 e027/e019/e025，但 e019 仅为退票审核通过、7个工作日内退回（窗口内无到账事件），e025 的免费取消结论又与 e022/e024 直接冲突。该表述容易被读成退款已完成，超出现有证据。",
+        "suggested_action": "改写为「用户在消息中向林悦称『都退掉了』，但机票退款尚在7个工作日处理期、民宿退款与房间释放存在客服/房东与预订中心的口径冲突」，并保留相应 unknown_information（实际到账时间、冲突最终结果）。"
+      }
+    ],
+    "summary": "Gold 侧口径基本正确：完全取消框架下 e014/e016/e017/e018/e019/e025 与好友明确拒绝 e011 为 supporting，原机票/民宿 view_order（e001/e003）、攻略浏览 e005、原日程 view_schedule e007 均正确降级为 related_interest；e022/e024 与 e025 构成真实冲突标 contradicting 符合口径 F；status=cancelled、confidence=high 有据，tourism 由鼓浪屿景点联票订单 e017 与「厦门三日休闲行程」日程 e007、攻略 e005 直接支撑，不属仅凭机票酒店推断。噪声层 15 条（含 5 条 hard_negative：天津待支付订单、昆明已关闭订单、苏州攻略、插画展模糊邀约、加湿器比价、普拉提名额）均被正确判为 unrelated，未被升格为意图；e008 为北京本地天气而非目的地天气，维持 unrelated 合理。主要问题在盲标：把取消后的模糊再约 e027 与同目的地机票比价 e029 拆成独立意图 i002，违反弱兴趣合并与单意图规格，并使 e029 脱离 i001、意图计数不一致（high）；另有 e011 措辞与已出票状态不自洽（medium）及一条退款事实表述过度（low）。建议裁决器合并 i002 回 i001、修正 e029 归属与计数，并微调 e011 文本后放行，不需补造事件。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s06-524b6b46",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "与林悦同行的12月19–21日厦门三日休闲行程（已整体取消，民宿不可取消房型留冲突）",
+          "category": "travel",
+          "purpose": "tourism",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e011",
+            "e014",
+            "e016",
+            "e017",
+            "e018",
+            "e019",
+            "e025"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e007",
+            "e027",
+            "e029"
+          ],
+          "contradicting_event_ids": [
+            "e022",
+            "e024"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "同行好友林悦在12月16日14:10明确回复本次厦门无法同行（家里临时有事），并要求不要为其安排12月19日那趟行程",
+              "source_event_ids": [
+                "e011"
+              ]
+            },
+            {
+              "fact": "航旅订单2026110900734（12月19日北京大兴—厦门高崎、12月21日返程，2人）已提交自愿退票申请，预计退款4180元，提交时状态为等待航司审核",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "航司邮件通知该订单去程与返程两段退票审核已通过，应退4180元将于7个工作日内退回原支付银行卡，实际到账以银行处理为准",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "厦门环岛路听潮海景民宿订单H26110932（12月19–21日两晚、不可取消房型）已提交取消申请，取消理由为同行人无法出行、整段行程取消，页面提示以商家确认为准",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "鼓浪屿往返轮渡＋日光岩等五景点联票订单T26111058（12月20日使用、2张）取消成功，票款原路退回处理中",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "日历中「厦门三日休闲行程」（12月19–21日）已更新为已取消，备注好友无法同行、机票与住宿均已申请取消，并已同步给林悦",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "民宿预订中心发来取消确认函，称H26110932两晚预订已在其系统取消、房间已释放、本单不收取取消费用、已付房费按原渠道退回",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "民宿在线客服称该正面海景大床房属不可取消房型、后台无法执行取消、12月19–21日两晚房间仍为用户保留",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "民宿房东称未收到平台取消通知、两晚预订仍然有效、19号下午可直接入住",
+              "source_event_ids": [
+                "e024"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "原计划为12月19日至21日与林悦两人赴厦门的休闲行程，已支付往返机票4380元与两晚海景民宿1360元",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e007"
+              ]
+            },
+            {
+              "fact": "行程以观光休闲为主，包含沙坡尾、鼓浪屿、环岛路等安排，并已购买鼓浪屿轮渡与景点联票",
+              "source_event_ids": [
+                "e005",
+                "e007",
+                "e017"
+              ]
+            },
+            {
+              "fact": "整段行程取消的触发点是同行人临时无法出行，用户随后逐项办理机票退票、民宿取消、联票取消并把日程改为已取消",
+              "source_event_ids": [
+                "e011",
+                "e014",
+                "e016",
+                "e017",
+                "e018"
+              ]
+            },
+            {
+              "fact": "用户在消息中向林悦称「都退掉了」，但机票退款仅到审核通过、7个工作日内退回阶段，民宿退款与房间是否释放仍存在客服/房东与预订中心的口径冲突",
+              "source_event_ids": [
+                "e027",
+                "e019",
+                "e025",
+                "e022",
+                "e024"
+              ]
+            },
+            {
+              "fact": "取消后用户仅有模糊再约与同目的地其他日期机票比价的延续性弱兴趣，未出现任何新的下单或预订承诺",
+              "source_event_ids": [
+                "e027",
+                "e029"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "机票退票手续费最终核算金额与退款实际到账时间",
+            "民宿房费退款的具体金额与到账时间，不可取消房型是否真的免费取消",
+            "民宿客服/房东口径与预订中心取消确认函的冲突最终如何解决、19日房间是否真的释放",
+            "是否会在更晚日期（如1月09日或1月16日）重新成行，目的地与同行人是否不变（仅有模糊再约与比价，无新承诺）",
+            "用户是否考虑改为独自前往厦门（无证据）",
+            "是否存在本窗口未出现的其他行程相关支出或保险"
+          ],
+          "conflicts": [
+            {
+              "description": "民宿在线客服与房东均称房型不可取消、预订仍有效、房间仍为用户保留，而民宿预订中心的取消确认函称订单已取消、房间已释放且不收取消费用并退款",
+              "event_ids": [
+                "e022",
+                "e024",
+                "e025"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e006",
+        "e008",
+        "e009",
+        "e010",
+        "e012",
+        "e013",
+        "e015",
+        "e020",
+        "e021",
+        "e023",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s06-524b6b46"
+    },
+    "rationale": "事件证据充分支持单一「已整体取消的厦门三日休闲行程」意图：好友明确拒绝 e011、机票退票提交 e014 与航司审核通过通知 e019、民宿取消 e016 与取消确认函 e025、联票取消成功 e017、日程改为已取消 e018 均为决定性证据（supporting）；完全取消口径下原机票/民宿 view_order（e001/e003）、攻略浏览 e005、原日程 view_schedule e007 为历史弱证据（related_interest）；客服 e022 与房东 e024 称房间仍保留，与 e025 取消确认函构成真实冲突，标 contradicting。tourism 由鼓浪屿景点联票、厦门休闲路线攻略与「厦门三日休闲行程」日程直接支撑，status=cancelled、confidence=high 有据。据此修正盲标两处：(1) 删除 i002——e027（无日期无目的地的模糊再约）与 e029（同目的地1月机票比价、未设提醒、无下单）只是取消后的延续性弱兴趣，无独立承诺证据簇，按规范第4/13条合并回 i001，e029 改挂 i001，related_interest 恢复 6 条，intent_count=1，并把「是否1月重新成行、目的地与同行人是否不变」写入 unknown_information；(2) 改写退款相关 inferred_fact，避免把「审核通过、7个工作日内退回」与存在冲突的免费取消结论表述为退款已完成。e011 措辞与已出票状态略有不自洽，但其「本次无法同行」的明确拒绝对取消判定仍是决定性证据，且 e014/e016/e017/e018 独立印证整段取消，不影响标签成立，无需重新生成。15 条噪声（含天津待支付订单、昆明已关闭订单、苏州攻略、插画展模糊邀约、加湿器比价、普拉提名额等难负例，以及北京本地天气 e008）与任一意图均无业务语义关联，维持 unrelated，实际 unrelated_event_count=15。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 7,
+      "related_interest": 6,
+      "contradicting": 2,
+      "purposes": {
+        "tourism": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.78
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5994,
+      "completion_tokens": 5630,
+      "total_tokens": 11624,
+      "latency_s": 63.32,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7292,
+      "completion_tokens": 26659,
+      "total_tokens": 33951,
+      "latency_s": 277.82,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13692,
+      "completion_tokens": 25468,
+      "total_tokens": 39160,
+      "latency_s": 234.84,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 23238,
+      "completion_tokens": 12675,
+      "total_tokens": 35913,
+      "latency_s": 127.13,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 38559,
+      "completion_tokens": 6527,
+      "total_tokens": 45086,
+      "latency_s": 53.46,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 937.67
+}

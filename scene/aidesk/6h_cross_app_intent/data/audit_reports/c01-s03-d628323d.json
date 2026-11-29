@@ -1,0 +1,1087 @@
+{
+  "sample_id": "c01-s03-d628323d",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 侧证据完整且与盲标一致：机票下单(e016)+支付成功(e017)+酒店预订成功(e019)+冰雪大世界双人票出票(e020)+行程单与酒店确认函(e024)+已创建并共享的三日日程(e025)+本人向小林明确敲定(e029)共7条决定性证据，status=confirmed、confidence=high；purpose=tourism 由观光攻略(e001)与冰雪大世界观光门票(e009/e020)直接支撑，非仅凭机票+酒店推断。攻略收藏、机票搜索、天气、酒店比较、路线查询、门票详情、朋友未定的备选景点、保暖装备仅收藏共8条按动作类型判 related_interest，无取消/改期反向证据，contradicting 为空。盲标扩出的 i002—i006 全部删除：e010（车险续保）、e022（昌平温泉亲子房）、e023（话剧出票）、e002（海洋馆亲子票）均为 hard_negative 背景噪声，按统一规范§13/口径D 不得升格为独立意图，且与 i001 在目的地、日期、同行人上无任何交集；盲标把 e002 与 e022 拼成『同一次亲子周末出游』属对噪声的过度叙事化推断，不予采纳。e012+e021（12月16日车辆年检与路线）虽自洽，但同为注入噪声、与任何当前意图无关，按噪声处理保持 unrelated；e007 元旦聚餐为单条明确『还没说定/等长辈拍板』的孤立弱信号，不足以成立意图。故恢复上述事件 relation=unrelated、intent_ids=[]，实际配比为15相关/15无关，与目标一致。同时修正盲标一处事实证据不精确：交通方式比选事实的 source_event_ids 收敛为 [e008]（e009 为门票详情，不含交通信息）。e010 的 timestamp(11:56) 与 content.pay_time(13:26) 存在内部不一致，但该事件判为 unrelated 且未进入任何事实，不影响 i001 的证据链与标签，故不触发重生成；噪声侧大量使用决定性承诺动作并跨事件耦合的设计问题已记录，建议后续生成时弱化难负例动作强度并打散日期/人数/地点耦合。本样本 i001 证据充分、时间线可行、无答案泄露，保留并以修正后标签作为 Gold。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n006",
+        "generated:n015",
+        "generated:n007",
+        "generated:n009",
+        "generated:n012",
+        "generated:n008",
+        "generated:n004",
+        "generated:n002",
+        "generated:n005",
+        "generated:n010",
+        "generated:n011",
+        "generated:n003",
+        "generated:n013",
+        "generated:n014",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n006",
+        "generated:n009",
+        "generated:n004",
+        "generated:n002",
+        "generated:n010",
+        "generated:n011",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.899
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26—29日北京—哈尔滨冬季三日观光行程（与小林同行）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e016",
+          "e017",
+          "e019",
+          "e020",
+          "e024",
+          "e025",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e005",
+          "e006",
+          "e008",
+          "e009",
+          "e011",
+          "e013"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建北京首都→哈尔滨太平往返机票订单FLT2612120931（12月26日08:05去程、12月29日19:40返程，1人经济舱，1,860元）",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "13:19以储蓄卡（尾号6274）支付该往返机票票款1,860元，支付成功",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "栖雪酒店（中央大街北段店）高级双床房含双早，12月26日入住、12月29日退房共3晚、2人，预订成功，金额1,254元",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "冰雪大世界12月27日成人双人夜场套票2张出票成功（656元，16:00后入园）",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "预订平台发送北京—哈尔滨往返电子行程单及酒店确认函，引用订单FLT2612120931与HTL2612124471，邮件已读",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "日历已创建12月26—29日「哈尔滨三日行程」，含出发航班、冰雪大世界夜场与返程航班，并与小林共享",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "本人向小林明确告知机票与中央大街酒店已订好、27号冰雪大世界双人票已出票，并索要对方航班号核对落地时间",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "此行以冬季观光休闲为主（中央大街、索菲亚教堂、冰雪大世界夜场、老道外等玩法）",
+            "source_event_ids": [
+              "e001",
+              "e009",
+              "e020"
+            ]
+          },
+          {
+            "fact": "行程至少2人同行，同行人为小林",
+            "source_event_ids": [
+              "e019",
+              "e020",
+              "e025",
+              "e029",
+              "e011"
+            ]
+          },
+          {
+            "fact": "出行前在比对航班与中央大街周边住宿，最终选择与该比价窗口一致的日期与区域",
+            "source_event_ids": [
+              "e003",
+              "e006",
+              "e016",
+              "e019"
+            ]
+          },
+          {
+            "fact": "针对哈尔滨零下24℃至-11℃、夜间体感可能低于-30℃的天气准备极寒装备，目前仅收藏未下单",
+            "source_event_ids": [
+              "e005",
+              "e013"
+            ]
+          },
+          {
+            "fact": "12月27日下午中央大街至冰雪大世界的交通方式（公交/驾车）仍在比选，尚未确定",
+            "source_event_ids": [
+              "e008",
+              "e009"
+            ]
+          },
+          {
+            "fact": "雪乡、亚布力一日游仍在商量中，未纳入已确定的三日行程",
+            "source_event_ids": [
+              "e011",
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "小林所乘航班及落地时间尚未核对完成",
+          "雪乡/亚布力一日游最终是否加入行程",
+          "羽绒服、雪地靴等保暖装备是否会实际下单",
+          "当地城际与园区交通最终选择哪种方式",
+          "是否存在观光之外的其他出行目的"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "家用轿车商业险续保缴费",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e010"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "向城市财产保险服务支付家用轿车商业险续保保费2,340元（保单尾号3390），信用卡尾号8135，支付成功，支付时间13:26",
+            "source_event_ids": [
+              "e010"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该笔续保为已完成的家庭车辆保险事务性支出，而非新增消费或出行预订",
+            "source_event_ids": [
+              "e010"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "保单生效起止日期与承保范围",
+          "该车辆是否与12月16日年检保养为同一辆车",
+          "续保是否由本人独自决定"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月16日家用轿车年检与保养办理",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "planned",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e012"
+        ],
+        "related_interest_event_ids": [
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "日历已创建12月16日「家用轿车年检与保养」日程，地点朝阳区机动车检测场，子项含09:00尾气与灯光检测、10:30更换刹车片、12:00取车，设提前1天提醒并与父亲共享",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "计划12月16日08:30从望京西园四区出发前往检测场，驾车约36分钟，驾车为较可行方式",
+            "source_event_ids": [
+              "e021",
+              "e012"
+            ]
+          },
+          {
+            "fact": "该事务与父亲协同办理或需告知父亲",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "检测场与维修店是否已实际预约",
+          "刹车片等配件是否已采购",
+          "当日是否由本人驾车送修"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月19—20日昌平小汤山亲子温泉度假及海洋馆周末出游",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e022"
+        ],
+        "related_interest_event_ids": [
+          "e002"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "汤泉谷温泉度假酒店亲子家庭房（含温泉票）12月19日入住、12月20日退房1晚、3人预订成功，金额898元，位于昌平小汤山并含儿童温泉戏水区",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "12月20日城市海洋馆亲子家庭票（3张、含海豚表演）与该温泉住宿属同一次亲子周末出游，人数与日期一致",
+            "source_event_ids": [
+              "e002",
+              "e022"
+            ]
+          },
+          {
+            "fact": "海洋馆门票仍处于查看详情阶段，尚未购买，且当日不可退需先确定行程",
+            "source_event_ids": [
+              "e002"
+            ]
+          },
+          {
+            "fact": "该出游为本地家庭亲子休闲，与哈尔滨长途行程分属不同安排",
+            "source_event_ids": [
+              "e022",
+              "e002"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "海洋馆门票是否最终购买",
+          "同行家庭成员构成（是否含儿童及具体人数）",
+          "往返温泉酒店与海洋馆的交通安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "12月18日晚城市大剧院话剧《雷雨》观演",
+        "category": "entertainment",
+        "purpose": "leisure",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e023"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "城市大剧院话剧《雷雨》12月18日一层池座双人票2张出票成功，金额760元，19:30开演、提前30分钟入场",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "为双人休闲观演活动，可能与同伴一同前往",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "同行对象身份",
+          "是否与周末亲子出游为同一批同行人",
+          "前往剧院的交通与当日其他安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "元旦老家家庭聚餐安排（日期待长辈确定）",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e007"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "元旦家庭聚餐日期尚未说定，姑姑一家可能初三才到，需等长辈拍板",
+            "source_event_ids": [
+              "e007"
+            ]
+          },
+          {
+            "fact": "表姐在家庭群中要求暂缓购买礼盒，采购动作被明确推迟",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "聚餐最终日期与地点（老家县城或姑姑家）",
+          "是否需要购买礼盒及品类预算",
+          "本人是否承担筹备或返乡交通安排"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e014",
+      "e015",
+      "e018",
+      "e026",
+      "e027",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 8
+    }
+  },
+  "review": {
+    "sample_id": "c01-s03-d628323d",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e002",
+          "e010",
+          "e022",
+          "e023"
+        ],
+        "description": "盲标将 4 条 hard_negative=true 的噪声事件升格为三个独立意图：i002（e010 车险续保支付）、i004（e022 温泉酒店预订 + e002 海洋馆票详情）、i005（e023 话剧出票）。这些事件与 i001（北京—哈尔滨 12/26—29 冰雪行程）在目的地、日期、同行人上均无交集，口径 D 明确规定难负例不得升格为意图，Gold 的 unrelated + 空 intent_ids 是正确的。盲标 i004 还把 e002（12/20 亲子票 3 张）与 e022（12/19—20 亲子房 3 人）拼成一次『亲子周末出游』，属于对噪声的过度叙事化推断。",
+        "suggested_action": "裁决器删除 i002/i004/i005，将 e002/e010/e022/e023 恢复 relation=unrelated、intent_ids=[]，并同步修正 global_observations 计数；不要因此丢弃样本，i001 侧标注完好。"
+      },
+      {
+        "issue_type": "noise_promoted_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e007",
+          "e012",
+          "e021"
+        ],
+        "description": "盲标 i006（元旦家庭聚餐）仅由 e007 一条家庭群模糊消息支撑，且消息本身明确『还没说定/等长辈拍板』，属规范§1『单次孤立弱信号不得升格为独立意图』的直接违规。i003（12/16 车辆年检保养）由噪声 e012 日程 + e021 路线构成，虽为两条自洽事件，但与场景任何当前意图无关，属噪声侧自建意图，Gold 未规划该意图。",
+        "suggested_action": "删除 i006；i003 建议同样按噪声处理恢复 unrelated（若裁决器认可其为真实独立承诺簇，须在裁决说明中显式记录依据并同步更新场景意图清单，不得默认接受盲标扩意图）。"
+      },
+      {
+        "issue_type": "noise_design_independent_commitment_cluster",
+        "severity": "medium",
+        "event_ids": [
+          "e010",
+          "e022",
+          "e023",
+          "e002",
+          "e012",
+          "e021"
+        ],
+        "description": "生成/注入的噪声大量使用决定性承诺动作（pay_order 支付成功、create_booking 预订成功、issue_ticket 出票成功、create_event 已建日程），且跨事件语义自洽：e022（12/19—20，3 人亲子）与 e002（12/20，3 张亲子票）日期人数吻合；e012（12/16 朝阳区检测场日程）与 e021（12/16 08:30 到同一检测场路线）地点日期吻合；e010 车险又与车辆事务呼应。这在客观上构成了规范§4 意义上的『独立承诺簇』，与口径 D『难负例不得升格』产生可预期的口径冲突，是本次盲标大规模扩意图的诱因，而非纯盲标失误。",
+        "suggested_action": "重生成噪声侧：hard_negative 改用弱动作（search/compare/view_detail/browse），并打散跨噪声事件的日期/人数/地点耦合（如让 e002 与 e022 日期或人数不一致）；若保留现版本，须在样本裁决说明中写明口径 D 优先于§4，避免下游训练信号自相矛盾。"
+      },
+      {
+        "issue_type": "internal_timestamp_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e010"
+        ],
+        "description": "e010 事件 timestamp 为 2026-12-12T11:56:08+08:00，但 content.pay_time='13:26'、payment_no='PAY26121213261182' 均编码 13:26，事件时间与业务时间自相矛盾（对照 e017 的 timestamp 13:19 与 pay_time 13:19 一致）。盲标又把 '支付时间13:26' 原样写入 i002 的 confirmed_fact，放大了该不一致。",
+        "suggested_action": "修正 e010 的 timestamp 至 13:26（或改写 pay_time/payment_no 与 11:56 对齐）；该事件仍应为 unrelated，修正后不影响 i001。"
+      },
+      {
+        "issue_type": "fact_evidence_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e009",
+          "e008"
+        ],
+        "description": "盲标 i001 的 inferred_fact『12月27日下午中央大街至冰雪大世界的交通方式仍在比选，尚未确定』引用 e008+e009，但 e009 是门票详情浏览，不含任何交通比选信息，仅 e008 支持该事实。",
+        "suggested_action": "将该 inferred_fact 的 source_event_ids 收敛为 [\"e008\"]，或改写事实表述为『园区 16:00 后入园约束下的前往方式尚未定』再保留 e009。"
+      }
+    ],
+    "summary": "i001 侧 Gold 与盲标完全一致且合规：7 条 supporting（下单/支付/酒店预订/出票/确认邮件/已建日程/本人敲定）与 8 条 related_interest（攻略收藏、机票搜索、天气、酒店比较、路线、门票详情、朋友模糊备选、装备仅收藏）划分正确，purpose=tourism 有冰雪大世界门票与观光攻略直接支撑，status=confirmed 符合口径 E，无答案泄露、无时间线不可行、无取消改期口径问题，预算 7/8/0 与实际一致。主要问题集中在噪声侧：盲标把 4 条 hard_negative 及 3 条普通噪声升格为 5 个额外意图（i002—i006），违反口径 D 与『孤立弱信号不得立意图』；同时噪声本身使用决定性承诺动作并跨事件自洽，构成口径冲突的设计诱因。另有 e010 时间戳与 pay_time 矛盾、一处事实证据 ID 不精确。建议裁决器恢复噪声为 unrelated、删除 i002—i006、修正 e010 时间戳并弱化噪声承诺强度；样本可保留但需上述裁决与噪声整改后方可通过。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s03-d628323d",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26—29日北京—哈尔滨冰雪季自由行（与朋友小林同行）",
+          "category": "travel",
+          "purpose": "tourism",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e016",
+            "e017",
+            "e019",
+            "e020",
+            "e024",
+            "e025",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e006",
+            "e008",
+            "e009",
+            "e011",
+            "e013"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建北京首都→哈尔滨太平往返机票订单FLT2612120931（12月26日08:05去程、12月29日19:40返程，1人经济舱，1,860元）",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "以储蓄卡（尾号6274）支付该往返机票票款1,860元，支付成功，订单号与FLT2612120931一致",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "栖雪酒店（中央大街北段店）高级双床房含双早，12月26日入住、12月29日退房共3晚、2人，预订成功，金额1,254元",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "冰雪大世界12月27日成人双人夜场套票2张出票成功（656元，16:00后入园）",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "收到预订平台发送的北京—哈尔滨往返电子行程单与酒店确认函，引用订单FLT2612120931与HTL2612124471，邮件已读",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "日历已创建12月26—29日「哈尔滨三日行程」，含26日08:05出发、27日16:00冰雪大世界夜场、29日19:40返程，并与小林共享",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "本人向小林明确告知机票与中央大街酒店已订好、27号冰雪大世界双人票已出票、自己走26日08:05航班，并索要对方航班号核对落地时间",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "此行以冬季观光休闲为主，围绕中央大街、索菲亚教堂、冰雪大世界夜场、老道外等玩法安排",
+              "source_event_ids": [
+                "e001",
+                "e009",
+                "e020"
+              ]
+            },
+            {
+              "fact": "行程至少2人同行，同行人为朋友小林（酒店2人、双人门票、日程共享与单聊敲定一致）",
+              "source_event_ids": [
+                "e019",
+                "e020",
+                "e025",
+                "e029",
+                "e011"
+              ]
+            },
+            {
+              "fact": "下单前曾比较北京—哈尔滨航班与中央大街周边住宿，最终订单日期与区域与比价窗口一致",
+              "source_event_ids": [
+                "e003",
+                "e006",
+                "e016",
+                "e019"
+              ]
+            },
+            {
+              "fact": "针对哈尔滨-24℃至-11℃、夜间体感可能低于-30℃的天气浏览并收藏极寒保暖装备，目前仅收藏未下单",
+              "source_event_ids": [
+                "e005",
+                "e013"
+              ]
+            },
+            {
+              "fact": "12月27日下午中央大街至冰雪大世界的交通方式（公交约52分钟/驾车约28分钟）仍在比选，尚未确定",
+              "source_event_ids": [
+                "e008"
+              ]
+            },
+            {
+              "fact": "雪乡、亚布力一日游仍在商量中，未纳入已确定的三日行程",
+              "source_event_ids": [
+                "e011",
+                "e025"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "小林所乘航班号及落地时间尚未核对完成，其是否已自行订票未知",
+            "雪乡/亚布力一日游最终是否加入行程",
+            "羽绒服、雪地靴等保暖装备是否会实际下单",
+            "当地城际与园区交通最终选择哪种方式",
+            "本次出行的预算上限",
+            "窗口内其他支付/预订/出票/日程类事件（车险续保、昌平温泉酒店、话剧门票、12月16日车辆年检、元旦家庭聚餐、异地机票与酒店比价）与本行程在目的地、日期、同行人上均无交集，其与本人其他安排的归属关系无法从现有证据判定，按无关处理"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e007",
+        "e010",
+        "e012",
+        "e014",
+        "e015",
+        "e018",
+        "e021",
+        "e022",
+        "e023",
+        "e026",
+        "e027",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s03-d628323d"
+    },
+    "rationale": "i001 侧证据完整且与盲标一致：机票下单(e016)+支付成功(e017)+酒店预订成功(e019)+冰雪大世界双人票出票(e020)+行程单与酒店确认函(e024)+已创建并共享的三日日程(e025)+本人向小林明确敲定(e029)共7条决定性证据，status=confirmed、confidence=high；purpose=tourism 由观光攻略(e001)与冰雪大世界观光门票(e009/e020)直接支撑，非仅凭机票+酒店推断。攻略收藏、机票搜索、天气、酒店比较、路线查询、门票详情、朋友未定的备选景点、保暖装备仅收藏共8条按动作类型判 related_interest，无取消/改期反向证据，contradicting 为空。盲标扩出的 i002—i006 全部删除：e010（车险续保）、e022（昌平温泉亲子房）、e023（话剧出票）、e002（海洋馆亲子票）均为 hard_negative 背景噪声，按统一规范§13/口径D 不得升格为独立意图，且与 i001 在目的地、日期、同行人上无任何交集；盲标把 e002 与 e022 拼成『同一次亲子周末出游』属对噪声的过度叙事化推断，不予采纳。e012+e021（12月16日车辆年检与路线）虽自洽，但同为注入噪声、与任何当前意图无关，按噪声处理保持 unrelated；e007 元旦聚餐为单条明确『还没说定/等长辈拍板』的孤立弱信号，不足以成立意图。故恢复上述事件 relation=unrelated、intent_ids=[]，实际配比为15相关/15无关，与目标一致。同时修正盲标一处事实证据不精确：交通方式比选事实的 source_event_ids 收敛为 [e008]（e009 为门票详情，不含交通信息）。e010 的 timestamp(11:56) 与 content.pay_time(13:26) 存在内部不一致，但该事件判为 unrelated 且未进入任何事实，不影响 i001 的证据链与标签，故不触发重生成；噪声侧大量使用决定性承诺动作并跨事件耦合的设计问题已记录，建议后续生成时弱化难负例动作强度并打散日期/人数/地点耦合。本样本 i001 证据充分、时间线可行、无答案泄露，保留并以修正后标签作为 Gold。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 7,
+      "related_interest": 8,
+      "contradicting": 0,
+      "purposes": {
+        "tourism": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.899
+    }
+  },
+  "blind_relation_agreement": 0.767,
+  "preset_relation_agreement": 0.767,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2672,
+      "completion_tokens": 2161,
+      "total_tokens": 4833,
+      "latency_s": 21.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3225,
+      "completion_tokens": 11265,
+      "total_tokens": 14490,
+      "latency_s": 106.42,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6907,
+      "completion_tokens": 11041,
+      "total_tokens": 17948,
+      "latency_s": 102.47,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11481,
+      "completion_tokens": 7697,
+      "total_tokens": 19178,
+      "latency_s": 89.24,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 18933,
+      "completion_tokens": 3396,
+      "total_tokens": 22329,
+      "latency_s": 28.16,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 347.99
+}

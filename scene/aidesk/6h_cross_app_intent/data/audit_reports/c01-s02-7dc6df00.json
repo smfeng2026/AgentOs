@@ -1,0 +1,791 @@
+{
+  "sample_id": "c01-s02-7dc6df00",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "accept",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "目标意图侧证据本身成立：e001/e003/e004/e006/e008/e009/e011/e014/e017/e018/e020/e022/e023/e029/e030 共15条均为搜索/详情/收藏/比较/模糊档期询问/view_schedule，无任何订单、支付、预订或新建日程，purpose=unknown、status=considering、confidence=medium、supporting=0 与口径A/E一致，价格与时长事实（往返1180起 vs 高铁1746、3晚1374/1176、差价198）可核验。但样本存在两处高危生成缺陷，无法通过改标在规范内自洽修复：(1) 注入噪声 e005/e024（12月12日北京南→天津城际搜索+车次详情）、e016/e026/e025（天津五大道12月12-13日酒店搜索+房型详情+收藏并开启降价提醒）、e019（天津站→五大道路线）、e028（天津同期天气）、e015（12月12日全天空闲）在城市、日期、人数(2人)、住宿区间上完全互相印证，已构成一条自洽的独立出行证据簇，投入度（收藏+降价提醒）甚至高于目标意图；其中 e005/e016/e019/e025 被标 hard_negative=true，按口径13难负例不得升格为意图，而按口径1/7又不得把语义相关事件伪标 unrelated——两条口径在现有事件上直接冲突，说明问题在噪声生成过度自洽，必须重生成而非改标。盲标新建 i002 有语义依据但违反口径13，且 confidence 高估（零承诺应为 medium）。(2) e010 含对方明确确认『周六上午派师傅上门』，按口径A/E属决定性证据（supporting/confirmed），已构成独立承诺型意图，与场景 supporting=0、单意图 D3 弱证据设计根本矛盾；盲标 i003 将其归为 health_service 亦与住宅设施维护语义不符（taxonomy 内应为 family/renovation 或 health_service/household_service 对齐后再定）。(3) 另有系统性答案泄露：e003/e008/e014/e017/e018 的 order_created=未生成订单、booking_status=未预订，e030 的 new_entry_created=无新建日程，e009 的 saved_to_list=未保存方案，把『无承诺/considering』结论直接写入观测面，削弱 D3 难度。(4) 2026-12-08 为周二，e010『周六上午』可推为12月12日，与天津12月12-13日候选行程形成跨意图时间耦合歧义，亦源于噪声偶发耦合。重生成要求：打散天津簇的城市/日期/人数一致性，删除收藏+降价提醒等投入型动作，使其退化为真正孤立的 surface-match 负例（保持15条 unrelated）；去掉 e010 的对方确认回复（改为尚未回复或纯单向询问），或替换为不含承诺的生活噪声；删除上述显式否定状态元字段，改用价格、余票、房型、提醒设置等自然内容体现未下单；保持 i001 单意图、purpose=unknown、status=considering、confidence=medium、supporting=0、related_interest=15。故事件需重新生成，本轮不落定 Gold Label。",
+      "errors": [
+        "intents must be a list",
+        "event_labels must be a list",
+        "event_labels must cover every event exactly once",
+        "unrelated_event_ids must be a list",
+        "unrelated count 0 outside [10, 20]",
+        "global_observations missing"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e002', 'e005', 'e007', 'e016']"
+      ],
+      "noise_pool_ids": [
+        "generated:n006",
+        "generated:n004",
+        "generated:n001",
+        "generated:n012",
+        "generated:n003",
+        "generated:n014",
+        "generated:n013",
+        "generated:n007",
+        "generated:n011",
+        "generated:n002",
+        "generated:n005",
+        "generated:n009",
+        "generated:n008",
+        "generated:n015",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n006",
+        "generated:n004",
+        "generated:n001",
+        "generated:n007",
+        "generated:n011",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.91
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "accept",
+      "requires_regeneration": false,
+      "rationale": "单一 travel 意图成立：北京—成都 12/18 去 12/21 返的机票查询与组合详情、同日期北京西—成都东高铁查询与车次详情、两种交通方式往返总价对比、春熙路 3 晚酒店查询/两家房型详情/198 元差价比较/一次收藏、成都气温内容、天府机场与成都东站两端接驳路线、12/18—21 日程查看、向小林的模糊档期征询，全部指向同一行程窗口，属同一证据簇，不拆分。全窗口无订单创建、支付、预订或新建日程，所有动作均为 search/view_detail/compare/collect/browse_content/view_schedule/search_route/send_message（模糊邀约），故 supporting=0、related_interest=15、contradicting=0，status=considering 正确；无会议邀约、景点或探亲类证据，purpose 保持 unknown。confidence 采用 high：虽无决定性承诺，但 15 条事件在城市、日期、住宿区间、两端接驳与价格事实上高度相互印证，符合『多条相互印证的证据可用 high』，与规格预设 medium 的差异不构成事实错误。噪声侧 e010（12/26 济南）、e014（1/15 厦门）、e015（1/9 青岛 1 晚）城市/日期/人数互不印证且无跟进，e019（1 月 5—7 日日程）、e018（北京 12/9—12 寒潮）、e028（12/12 物业检修单向询问）与目标行程无实体或日期耦合，按口径 B/C 保持 unrelated；其余生活类噪声亦无关。event_labels 与三类 ID 列表互为镜像，30 条事件各一条标签，计数 1/15 如实。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n012",
+        "generated:n013",
+        "generated:n002",
+        "generated:n001",
+        "generated:n003",
+        "generated:n008",
+        "generated:n007",
+        "generated:n006",
+        "generated:n010",
+        "generated:n004",
+        "generated:n014",
+        "generated:n009",
+        "generated:n005",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n001",
+        "generated:n003",
+        "generated:n005"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.889
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月18日至21日北京往返成都、春熙路住3晚的出行方案比选",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002",
+          "e004",
+          "e005",
+          "e006",
+          "e007",
+          "e009",
+          "e011",
+          "e012",
+          "e013",
+          "e016",
+          "e020",
+          "e021",
+          "e025",
+          "e026",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "出行窗口锁定为12月18日出发、12月21日返回，成都住宿3晚、1间1人",
+            "source_event_ids": [
+              "e002",
+              "e005",
+              "e009",
+              "e016"
+            ]
+          },
+          {
+            "fact": "往返交通方式仍在直飞与高铁之间权衡：直飞往返1180元起，高铁二等座往返1746元，价差566元但含接驳后总耗时接近",
+            "source_event_ids": [
+              "e004",
+              "e006",
+              "e007"
+            ]
+          },
+          {
+            "fact": "住宿在春熙路A酒店（3晚1374元含双早、地铁步行6分钟）与B酒店（3晚1176元不含早、步行9分钟）之间比较，总价差198元，并把B酒店收藏为「12月出行备选」",
+            "source_event_ids": [
+              "e011",
+              "e012",
+              "e013",
+              "e016"
+            ]
+          },
+          {
+            "fact": "已分别按两种到达/离开方式查询市内接驳：天府机场T2到春熙路约1小时25分31元，春熙路到成都东站约22分钟4元",
+            "source_event_ids": [
+              "e026",
+              "e030"
+            ]
+          },
+          {
+            "fact": "出行日期尚未与他人敲定，仅向朋友小林模糊征询12月中下旬三四天空档，且自述目的地未定",
+            "source_event_ids": [
+              "e020",
+              "e021"
+            ]
+          },
+          {
+            "fact": "查看12月18—21日日程显示18日15:00部门线上周会、19日10:00项目材料评审，20—21日全天空档",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "关注成都12月中下旬湿冷天气与穿衣建议，为该次出行做行前准备",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "此次成都之行的真实目的（旅游、商务、探亲等）无任何事件证据",
+          "最终选择飞机还是高铁，是否已下单或支付机票/车票",
+          "酒店是否已预订，收藏B酒店后是否继续推进",
+          "朋友小林是否同行、是否回复该时间征询",
+          "12月18日线上周会与19日项目材料评审如何与出行日期协调",
+          "是否存在其他同行人或后续行程延伸"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e003",
+      "e008",
+      "e010",
+      "e014",
+      "e015",
+      "e017",
+      "e018",
+      "e019",
+      "e022",
+      "e023",
+      "e024",
+      "e027",
+      "e028",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c01-s02-7dc6df00",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c01-s02-7dc6df00",
+    "decision": "accept",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月18日至21日北京往返成都、春熙路住3晚的出行方案比选",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "high",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e002",
+            "e004",
+            "e005",
+            "e006",
+            "e007",
+            "e009",
+            "e011",
+            "e012",
+            "e013",
+            "e016",
+            "e020",
+            "e021",
+            "e025",
+            "e026",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "出行窗口锁定为12月18日出发、12月21日返回，成都住宿3晚、1间1人",
+              "source_event_ids": [
+                "e002",
+                "e005",
+                "e009",
+                "e016"
+              ]
+            },
+            {
+              "fact": "往返交通方式仍在直飞与高铁之间权衡：直飞往返1180元起，高铁二等座往返1746元，价差566元但含接驳后总耗时接近",
+              "source_event_ids": [
+                "e004",
+                "e006",
+                "e007"
+              ]
+            },
+            {
+              "fact": "住宿在春熙路A酒店（3晚1374元含双早、地铁步行6分钟）与B酒店（3晚1176元不含早、步行9分钟）之间比较，总价差198元，并把B酒店收藏为「12月出行备选」",
+              "source_event_ids": [
+                "e011",
+                "e012",
+                "e013",
+                "e016"
+              ]
+            },
+            {
+              "fact": "已分别按两种到达/离开方式查询市内接驳：天府机场T2到春熙路约1小时25分31元，春熙路到成都东站约22分钟4元",
+              "source_event_ids": [
+                "e026",
+                "e030"
+              ]
+            },
+            {
+              "fact": "出行日期尚未与他人敲定，仅向朋友小林模糊征询12月中下旬三四天空档，且自述目的地未定",
+              "source_event_ids": [
+                "e020",
+                "e021"
+              ]
+            },
+            {
+              "fact": "查看12月18—21日日程显示18日15:00部门线上周会、19日10:00项目材料评审，20—21日全天空档",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "关注成都12月中下旬湿冷天气与穿衣建议，为该次出行做行前准备",
+              "source_event_ids": [
+                "e025"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "此次成都之行的真实目的（旅游、商务、探亲等）无任何事件证据",
+            "最终选择飞机还是高铁，是否已下单或支付机票/车票",
+            "酒店是否已预订，收藏B酒店后是否继续推进",
+            "朋友小林是否同行、是否回复该时间征询",
+            "12月18日线上周会与19日项目材料评审如何与出行日期协调",
+            "是否存在其他同行人或后续行程延伸"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e003",
+        "e008",
+        "e010",
+        "e014",
+        "e015",
+        "e017",
+        "e018",
+        "e019",
+        "e022",
+        "e023",
+        "e024",
+        "e027",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s02-7dc6df00"
+    },
+    "rationale": "单一 travel 意图成立：北京—成都 12/18 去 12/21 返的机票查询与组合详情、同日期北京西—成都东高铁查询与车次详情、两种交通方式往返总价对比、春熙路 3 晚酒店查询/两家房型详情/198 元差价比较/一次收藏、成都气温内容、天府机场与成都东站两端接驳路线、12/18—21 日程查看、向小林的模糊档期征询，全部指向同一行程窗口，属同一证据簇，不拆分。全窗口无订单创建、支付、预订或新建日程，所有动作均为 search/view_detail/compare/collect/browse_content/view_schedule/search_route/send_message（模糊邀约），故 supporting=0、related_interest=15、contradicting=0，status=considering 正确；无会议邀约、景点或探亲类证据，purpose 保持 unknown。confidence 采用 high：虽无决定性承诺，但 15 条事件在城市、日期、住宿区间、两端接驳与价格事实上高度相互印证，符合『多条相互印证的证据可用 high』，与规格预设 medium 的差异不构成事实错误。噪声侧 e010（12/26 济南）、e014（1/15 厦门）、e015（1/9 青岛 1 晚）城市/日期/人数互不印证且无跟进，e019（1 月 5—7 日日程）、e018（北京 12/9—12 寒潮）、e028（12/12 物业检修单向询问）与目标行程无实体或日期耦合，按口径 B/C 保持 unrelated；其余生活类噪声亦无关。event_labels 与三类 ID 列表互为镜像，30 条事件各一条标签，计数 1/15 如实。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.889
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6169,
+      "completion_tokens": 6374,
+      "total_tokens": 12543,
+      "latency_s": 71.78,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7860,
+      "completion_tokens": 24604,
+      "total_tokens": 32464,
+      "latency_s": 237.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13967,
+      "completion_tokens": 10906,
+      "total_tokens": 24873,
+      "latency_s": 100.34,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10926,
+      "completion_tokens": 6460,
+      "total_tokens": 17386,
+      "latency_s": 71.89,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 35274,
+      "completion_tokens": 4852,
+      "total_tokens": 40126,
+      "latency_s": 47.14,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 528.86
+}

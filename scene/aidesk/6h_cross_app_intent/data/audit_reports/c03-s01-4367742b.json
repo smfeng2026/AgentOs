@@ -1,0 +1,1138 @@
+{
+  "sample_id": "c03-s01-4367742b",
+  "pipeline_version": "1.2.0",
+  "status": "NEEDS_HUMAN_REVIEW",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "i001（自用换机）证据链完整且口径正确：订单创建 e013、支付成功 e014、本人敲定消息 e015、配送预约成功 e019、旧机上门回收预约成功 e021、官方确认与发票 e022 为决定性 supporting；search/compare/view_review/收藏/估价/额度查看/view_logistics/view_order 一律 related_interest；已支付未签收判 confirmed，personal_use 有本人收货+旧机 X3 回收直接旁证。e007（尾号5108卡额度与账单分期）与订单8842、支付卡3721 无任何关联字段，按口径 B 保持 unrelated 并写入 unknown_information，盲标将其纳入购机推断属过度归因，已剔除。被标为 hard_negative/unrelated 的 e003/e005/e008/e016/e028/e030 并非表层相似弱干扰，而是『下单→支付成功→官方发票确认→配送预约成功→旧家电回收预约成功→本人向母亲明确敲定』的完整强承诺闭环，加 e010 比价、e018 估价，按口径 1/4/7 已构成真实独立购物意图，不能为凑 unrelated 数而伪标；故给出临时 i002，purpose 取 household（寄父母住址、母亲签收、本人付款只能证明家庭用途，不足以证明 gift 赠礼场景），旧洗衣机回收与扫地机同日同址、无独立新洗衣机订单，暂按同一父母家电更新目标合并并在 unknown 中记录绑定证据缺失。但样本仍须重出：(1) D4 难负例设计失效——噪声簇含全套决定性承诺证据，与『难负例应为可区分弱信号』的设计目标正面冲突，无法仅靠改标自洽；(2) 噪声簇时序不可行——e003(09:20)/e005(09:26)/e008(09:55) 均早于订单创建 e016(11:23)，且 e008.transaction_time=11:26、e005.received_time=12:31 与事件时间戳错配；(3) 相关簇时序不可行——e015(11:19) 已声称配送与回收『已约』，而 e019(11:44)、e021(12:03) 才创建预约；(4) e023 message_time 与事件时间戳不符。这些是事件层生成缺陷，改标无法修复。建议重生成时二选一：把该噪声簇降级为浏览/比价/估价/客服咨询等弱信号（保留 e010/e018 即可），或正式在 spec 中新增第二意图并重排全簇时间戳与 content 时间；同时把 e015 移到 e019/e021 之后或改为未承诺措辞，并同步 time_profile 与 related_event_budget。上方 gold_label 为按现有证据得到的临时正确标注，非最终可发布版本。",
+      "errors": [
+        "unrelated count 7 outside [10, 20]"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e003', 'e005', 'e008', 'e010']"
+      ],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n013",
+        "generated:n007",
+        "generated:n009",
+        "generated:n002",
+        "generated:n008",
+        "generated:n003",
+        "generated:n006",
+        "generated:n005",
+        "generated:n004",
+        "generated:n014",
+        "generated:n015",
+        "generated:n012",
+        "generated:n001",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n011",
+        "generated:n013",
+        "generated:n009",
+        "generated:n002",
+        "generated:n008",
+        "generated:n006",
+        "generated:n012",
+        "generated:n010"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.903
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 主意图维持：下单(e012)、支付(e013)、配送预约(e017)、回收预约(e018)、官方确认与发票邮件(e020)、本人在两条预约之后的明确敲定消息(e022)为六条决定性 supporting；搜索/比价/评测/收藏/估价/客服咨询/母亲模糊意见/view_order/view_logistics 九条按动作类型判 related_interest；已支付未签收故 confirmed，personal_use 由本人收货人、本人北京住址、本人旧机回收与个人发票抬头直接支撑。噪声侧按真实语义改标：e026 搜索→e021 收藏进「父母家电备选」（石家庄仓）→e010 石家庄收货地与旧机搬运客服咨询→e004 父母家旧洗衣机估价，加上同域 e003/e008 扫地机比价与评测，构成自洽的多事件弱兴趣簇，不是孤立弱信号，也不能整体伪标 unrelated；但无任何订单/支付/预约等独立承诺，故按同域弱内容兴趣合并为单一「家电选购关注」意图 i002（不拆洗衣机/扫地机），category=shopping、purpose=unknown（出资人与受益人无直接证据）、status=considering、confidence=medium、supporting 为空，六条事件全部 related_interest。e024（尾号5108卡，无订单号/支付卡号关联）、e015（济南朋友订单5520物流）、e028（跑鞋订单6307 view_order）等仍为孤立或无关联信号，保持 unrelated，歧义写入 unknown_information。同时修正盲标的证据问题：母亲态度事实仅引 e011；价格事实不再宣称比价券与订单优惠为同一路径；删除客服话术与发票开具「相符」的断言并改记入 unknown_information；分期未知项改为「无关联字段不能归因」。实际 unrelated_event_count=9，intent_count=2，各意图三类事件列表与 event_labels 完全镜像。",
+      "errors": [
+        "unrelated count 9 outside [10, 20]"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e003', 'e004', 'e008', 'e010']"
+      ],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n005",
+        "generated:n003",
+        "generated:n006",
+        "generated:n014",
+        "generated:n010",
+        "generated:n007",
+        "generated:n008",
+        "generated:n004",
+        "generated:n013",
+        "generated:n011",
+        "generated:n001",
+        "generated:n009",
+        "generated:n015",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n005",
+        "generated:n003",
+        "generated:n006",
+        "generated:n010",
+        "generated:n007",
+        "generated:n008",
+        "generated:n004",
+        "generated:n011",
+        "generated:n001",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.808
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "购买 X5 Pro 512G 手机并以旧机 X3 换新（本人自用）",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e012",
+          "e013",
+          "e017",
+          "e018",
+          "e020",
+          "e022"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e005",
+          "e006",
+          "e007",
+          "e009",
+          "e011",
+          "e025",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "在官方旗舰店创建订单8842，商品为 X5 Pro 512G 全网通双卡 深空黑，标价5299元、优惠250元、应付5049元，收货人为本人、地址为北京市朝阳区自有住址，备注旧机 X3 参与以旧换新",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "2026-12-16 11:24 通过银行卡快捷支付（卡尾号3721）向官方旗舰店支付订单8842 共5049元，交易状态为支付成功",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "订单8842 配送预约成功，时间为12月18日上午09:00-12:00，送至北京市朝阳区自有住址，可与回收员同段交接",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "旧机 X3 256G 上门回收预约成功，12月18日上午09:00-12:00 于同一地址取件，预估抵扣680元，质检确认后返还至原支付卡",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "官方旗舰店订单确认邮件载明订单8842 已付款5049元，开具个人本人抬头电子发票，预计12月18日上午送达北京朝阳收货地址",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "本人向母亲明确告知手机已下单付款（订单8842），并约定12月18日上午新机送达、旧机 X3 同上午上门收走",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "购机为本人自用而非送礼：收货人本人、寄往本人北京住址、发票抬头为个人本人姓名",
+            "source_event_ids": [
+              "e012",
+              "e020",
+              "e009"
+            ]
+          },
+          {
+            "fact": "下单前经过搜索、跨渠道比价与长测阅读，最终到手价5049元低于近30天最低到手价5099元",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e005",
+              "e012",
+              "e013"
+            ]
+          },
+          {
+            "fact": "旧机 X3 256G 线上估价680元、上门取件当面质检，与最终回收预约的预估抵扣金额一致",
+            "source_event_ids": [
+              "e007",
+              "e018"
+            ]
+          },
+          {
+            "fact": "客服确认发票可在订单完成后自行下载、旧机由回收员上门质检无需自寄，与实际开具电子发票及上门回收预约相符",
+            "source_event_ids": [
+              "e009",
+              "e020",
+              "e018"
+            ]
+          },
+          {
+            "fact": "母亲对换机表示由本人自行决定并建议旧机折价回收，未反对该购买",
+            "source_event_ids": [
+              "e011",
+              "e007"
+            ]
+          },
+          {
+            "fact": "截至13:40 订单仍处已付款待发货/商家备货中，尚未揽收，配送仍指向12月18日上午",
+            "source_event_ids": [
+              "e025",
+              "e027"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "新机是否按12月18日上午实际送达并签收",
+          "旧机 X3 当面质检后的最终抵扣金额是否等于680元",
+          "是否存在分期或其他资金安排（窗口内无对应证据）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "为父母家（石家庄）挑选更换滚筒洗衣机",
+        "category": "family",
+        "purpose": "household_purchase",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e004",
+          "e010",
+          "e021",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "候选机型为家电自营「变频滚筒洗衣机 10公斤 除菌洗」，标价2699元，石家庄仓有货，被收藏进「父母家电备选」文件夹",
+            "source_event_ids": [
+              "e021",
+              "e026"
+            ]
+          },
+          {
+            "fact": "咨询家电自营客服石家庄老小区六楼能否送货上楼及旧洗衣机搬运，答复为市区支持送货上楼、旧机搬运需另行付费",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "父母家旧机为8公斤波轮洗衣机，使用九年脱水异响，线上回收估价仅60元且需自行送至线下回收点，估价有效期至12月22日",
+            "source_event_ids": [
+              "e004"
+            ]
+          },
+          {
+            "fact": "该家电更换仍处于搜索、比价咨询与收藏阶段，窗口内未见下单或支付",
+            "source_event_ids": [
+              "e026",
+              "e021",
+              "e010"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终下单、由谁出资、预算上限",
+          "期望的送货与安装时间",
+          "旧波轮洗衣机最终是自行送回收点还是付费上门搬运"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "关注扫地机器人（自集尘款）的价格与使用口碑",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e003",
+          "e008"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "对扫地机器人自集尘款进行跨渠道比价，叠加品类券150元后估算到手1899元，低于近30天最低到手价1949元",
+            "source_event_ids": [
+              "e003"
+            ]
+          },
+          {
+            "fact": "阅读半年使用评测约4分钟，关注拖布自清洁效果一般与夜间噪音偏大等负面点",
+            "source_event_ids": [
+              "e008"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "使用地点是本人住所还是父母家",
+          "是否有明确购买计划、预算与品牌型号偏好",
+          "是否与洗衣机选购属于同一次家电采购决策"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e014",
+      "e015",
+      "e016",
+      "e019",
+      "e023",
+      "e024",
+      "e028",
+      "e029",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 9
+    }
+  },
+  "review": {
+    "sample_id": "c03-s01-4367742b",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_semantics_vs_gold_unrelated",
+        "severity": "high",
+        "event_ids": [
+          "e003",
+          "e004",
+          "e008",
+          "e010",
+          "e021",
+          "e026"
+        ],
+        "description": "Gold 把整簇家电事件标为 unrelated 并打 hard_negative=true，但这不是表层相似难负例，而是一个语义自洽、目标明确的独立证据簇：e026 搜索滚筒洗衣机→e021 收藏进专用文件夹「父母家电备选」（石家庄仓有货）→e010 就「石家庄老小区六楼送货上楼/旧洗衣机搬走」咨询家电客服→e004 对「父母家旧机」波轮洗衣机做回收估价；e003/e008 为同域（家电）比价+长测阅读。按口径 1（unrelated 必须与所有当前意图均无关）与口径 4（独立证据簇即可立意图，非单次孤立弱信号），这些事件不能被整体判为 unrelated。Gold 自身也在 unknown_information 里写「父母家洗衣机/扫地机是否另有购买计划」，等于承认存在潜在第二意图，却仍标 unrelated，内部口径不一致。盲标据此补出意图属于合理发现，而非幻觉。",
+        "suggested_action": "交裁决器按真实语义改标：将 e003/e004/e008/e010/e021/e026 改为 related_interest，归入一个合并后的「家电（洗衣机/扫地机）选购关注」意图（status=considering 或 emerging，confidence≤medium，purpose=unknown，supporting 为空），并撤销这些事件的 hard_negative 标记；同步修正 scenario_spec 的 intents/related_event_budget/unknown_information。若必须保留单意图 D4 结构，则重新生成噪声：把家电簇压成 1–2 条真正孤立、无专用收藏夹/无收货地客服/无旧机估价的弱信号，不要补造订单。"
+      },
+      {
+        "issue_type": "intent_over_split",
+        "severity": "medium",
+        "event_ids": [
+          "e003",
+          "e008",
+          "e004",
+          "e010",
+          "e021",
+          "e026"
+        ],
+        "description": "盲标把同域弱家电兴趣拆成 i002（洗衣机，4 条弱证据）与 i003（扫地机，2 条弱证据）两个意图。二者均无订单、支付、预约等独立承诺，属口径 4「同域弱内容兴趣合并为一个内容关注意图」的情形；扫地机使用地点/受益人本身在盲标 unknown 中也未确定，无法证明是与父母家电采购不同的独立决策簇。",
+        "suggested_action": "合并 i002 与 i003 为单一家电关注意图，e003/e008 与 e004/e010/e021/e026 同挂 related_interest；把「扫地机是否与洗衣机属同一次采购」保留在 unknown_information，而不是用拆分意图来消解不确定性。"
+      },
+      {
+        "issue_type": "purpose_taxonomy_and_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e004",
+          "e010",
+          "e021",
+          "e026"
+        ],
+        "description": "盲标 i002 使用 category=\"family\"、purpose=\"household_purchase\"，非规范用途枚举；且「为父母家挑选更换」中的出资人/受益人（自用代购 vs 送父母）无直接证据，仅有收货地咨询与收藏夹命名可旁证地点，不能确证购买目的。intent_name 直接写死「为父母家（石家庄）挑选更换」也超出证据可断言范围。",
+        "suggested_action": "category 归为 shopping，purpose 改为 unknown（或按枚举取值并给出直接证据）；intent_name 弱化为「关注/挑选家用洗衣机等家电（收货地指向石家庄）」，把受益人与出资方写入 unknown_information。"
+      },
+      {
+        "issue_type": "inferred_fact_evidence_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e007",
+          "e011"
+        ],
+        "description": "盲标 i001 的 inferred_fact「母亲对换机表示由本人自行决定并建议旧机折价回收，未反对该购买」引用 e007（X3 线上估价页）。e007 与母亲态度无任何关联，属凑证据 ID。",
+        "suggested_action": "该事实 source_event_ids 仅保留 e011；旧机折价意愿如需引用估价页，另立一条事实。"
+      },
+      {
+        "issue_type": "inferred_fact_overreach",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e012",
+          "e013"
+        ],
+        "description": "盲标推断「跨渠道比价后最终到手价5049元低于近30天最低5099元」把比价页与成交串成同一价格链：e002 的 estimated_final_price 5049 对应自营商城 5249−200 券，而实际成交为官方旗舰店 5299−250 优惠（券额不同）。数值巧合被当作因果链，属轻度过度推断（生成侧价格设计也过于巧合）。",
+        "suggested_action": "事实改写为「比价页最低估算到手价5049元；实际官方旗舰店成交应付5049元（优惠250元）」，不宣称同一优惠路径；生成侧可让比价券额与订单优惠额区分开。"
+      },
+      {
+        "issue_type": "business_logic_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e009",
+          "e020"
+        ],
+        "description": "e009 客服答「发票在订单完成后可自行下载」，但 e020 在订单仍为已付款待发货（e025/e027 证实未揽收）时即随确认邮件附送电子发票；盲标 inferred_fact 还断言二者「相符」，掩盖了这处轻微业务逻辑冲突。",
+        "suggested_action": "将 e009 客服话术改为「付款后可开具电子发票并随确认邮件发送」，或把 e020 改为仅订单确认通知；同时删除盲标中「与实际开具电子发票相符」的断言。"
+      },
+      {
+        "issue_type": "unknown_information_accuracy",
+        "severity": "low",
+        "event_ids": [
+          "e024"
+        ],
+        "description": "盲标 i001 的 unknown_information 写「是否存在分期或其他资金安排（窗口内无对应证据）」，但窗口内确有 e024（尾号5108信用卡额度与分期费率查询），只是无订单号/支付卡号关联字段而不能归因。表述与事实不符。",
+        "suggested_action": "改为与 Gold 一致的表述：「尾号5108卡额度与分期查询是否与本次购机相关——无关联字段，不能归因」，e024 仍保持 unrelated。"
+      },
+      {
+        "issue_type": "metadata_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e004",
+          "e021",
+          "e028",
+          "e024"
+        ],
+        "description": "surface_match_generator_event_id 使用 e-编号命名空间（相关事件的 generator_event_id 实为 g001–g015），且与 surface_match_event_id 指向不一致：e004 指 g/e005（评测）却 surface_match e007（估价）；e021 指 e004 却 surface_match e006（收藏）；e028 指 e014（音乐）却 surface_match e025（订单页）。另 e024 hard_negative=true 但两个 surface_match 字段均为 null。",
+        "suggested_action": "统一 surface_match_generator_event_id 的命名空间并与 surface_match_event_id 对齐；无表层锚点的事件（e024）不应标 hard_negative=true。"
+      },
+      {
+        "issue_type": "message_naturalness",
+        "severity": "low",
+        "event_ids": [
+          "e022"
+        ],
+        "description": "本人敲定消息塞入完整订单号并以「你和我爸那边不用操心」收尾，措辞更像为区分噪声簇而写的判别提示，而非自然家人对话；虽未泄露 intent_name，仍有关键词堆叠倾向。",
+        "suggested_action": "自然化措辞（保留「已下单付款/12月18日上午送新收旧」的敲定要素，订单号可省略或后置），删除刻意划清父母家电的提示句。"
+      }
+    ],
+    "summary": "i001 主意图的意图边界、六条 supporting（下单/支付/配送预约/回收预约/官方确认邮件/本人敲定）与九条弱证据划分、confirmed（已支付未签收）与 personal_use 判定均与盲标完全一致，时序与金额链路自洽，无口径 A/E/F 违规。核心问题在噪声侧：被标为 hard_negative 的家电簇（搜索+专用收藏夹+石家庄收货地客服+父母家旧机估价+扫地机比价评测）实际构成独立且自洽的弱兴趣证据簇，Gold 整体判 unrelated 与口径 1/4 冲突，且与自身 unknown_information 自相矛盾；盲标发现该意图正确但过度拆分为两个意图，并使用了非规范 purpose/category 且对受益人过度断言。其余为证据引用、业务逻辑与元数据层面的轻微问题。建议裁决器合并为单一家电关注意图（related_interest、purpose=unknown、无 supporting）并撤销 hard_negative，或重新生成更弱的噪声后再入库；当前存在 high 问题，不予通过。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s01-4367742b",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "更换主力手机（X5 Pro 512G，本人自用，含旧机 X3 以旧换新）",
+          "category": "shopping",
+          "purpose": "personal_use",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e012",
+            "e013",
+            "e017",
+            "e018",
+            "e020",
+            "e022"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e005",
+            "e006",
+            "e007",
+            "e009",
+            "e011",
+            "e025",
+            "e027"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "在官方旗舰店创建订单8842：X5 Pro 512G 全网通双卡 深空黑，标价5299元、优惠250元、应付5049元，收货人为本人、地址为北京市朝阳区自有住址，备注旧机 X3 参与以旧换新",
+              "source_event_ids": [
+                "e012"
+              ]
+            },
+            {
+              "fact": "2026-12-16 11:24 以银行卡快捷支付（卡尾号3721）向官方旗舰店支付订单8842 共5049元，交易状态为支付成功",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "订单8842 配送预约成功：12月18日上午09:00-12:00 送至北京市朝阳区自有住址，收件人本人，可与回收员同段交接",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "旧机 X3 256G 上门回收预约成功：12月18日上午09:00-12:00 同一地址取件，预估抵扣680元，质检确认后返还至原支付卡",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "官方旗舰店订单确认邮件载明订单8842 已付款5049元，附个人本人抬头电子发票，预计12月18日上午送达北京朝阳收货地址",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "本人于12:20 向母亲明确告知已下单付款（订单8842），并说明12月18日上午送新机、旧机 X3 同上午上门收走",
+              "source_event_ids": [
+                "e022"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "购机为本人自用：收货人为本人、寄往本人北京朝阳住址、发票抬头为个人本人姓名，且回收的是本人旧机 X3",
+              "source_event_ids": [
+                "e012",
+                "e020",
+                "e018"
+              ]
+            },
+            {
+              "fact": "下单前经过机型搜索、跨渠道比价、长测阅读与商品收藏等准备",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e005",
+                "e006"
+              ]
+            },
+            {
+              "fact": "比价页最低估算到手价为5049元（自营商城5249元叠200元平台券）；实际成交为官方旗舰店5299元减250元优惠、应付5049元，两者优惠路径不同，仅金额巧合",
+              "source_event_ids": [
+                "e002",
+                "e012",
+                "e013"
+              ]
+            },
+            {
+              "fact": "旧机 X3 256G 线上估价680元、上门取件当面质检，与回收预约中的预估抵扣金额一致",
+              "source_event_ids": [
+                "e007",
+                "e018"
+              ]
+            },
+            {
+              "fact": "客服告知旧机由回收员上门当面质检、无需自行寄回，与实际预约的上门取件方式一致",
+              "source_event_ids": [
+                "e009",
+                "e018"
+              ]
+            },
+            {
+              "fact": "母亲对换机表示由本人自行决定，并建议旧机折价回收，未反对该购买",
+              "source_event_ids": [
+                "e011"
+              ]
+            },
+            {
+              "fact": "截至13:40 订单仍为已付款待发货、商家备货中尚未揽收，配送仍指向12月18日上午，故为已支付未签收",
+              "source_event_ids": [
+                "e025",
+                "e027"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "新机是否按12月18日上午实际送达并签收",
+            "旧机 X3 当面质检后的最终抵扣金额是否等于线上估价680元",
+            "尾号5108信用卡额度与账单分期查询是否与本次购机相关——无订单号、无支付卡号等关联字段，不能归因",
+            "是否会另行加购保护壳、贴膜等配件",
+            "客服称发票需订单完成后自行下载，但确认邮件在待发货阶段即附电子发票，实际开票时点规则不明"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "家电选购关注：滚筒洗衣机与扫地机器人（收货地咨询指向石家庄）",
+          "category": "shopping",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e003",
+            "e004",
+            "e008",
+            "e010",
+            "e021",
+            "e026"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "候选洗衣机为家电自营「变频滚筒洗衣机 10公斤 除菌洗」，标价2699元、石家庄仓有货，先按价格从低到高搜索后收藏进「父母家电备选」文件夹",
+              "source_event_ids": [
+                "e026",
+                "e021"
+              ]
+            },
+            {
+              "fact": "就石家庄老小区六楼能否送货上楼、旧洗衣机是否帮忙搬走咨询家电自营客服，答复为市区支持送货上楼、旧机搬运需另行付费",
+              "source_event_ids": [
+                "e010"
+              ]
+            },
+            {
+              "fact": "对父母家旧机（8公斤波轮洗衣机，使用九年、脱水异响）做线上回收估价，仅60元且需自行送至线下回收点，估价有效期至12月22日",
+              "source_event_ids": [
+                "e004"
+              ]
+            },
+            {
+              "fact": "同时对扫地机器人自集尘款跨渠道比价（叠品类券150元后估算到手1899元），并阅读半年使用评测，关注拖布自清洁一般与夜间噪音偏大",
+              "source_event_ids": [
+                "e003",
+                "e008"
+              ]
+            },
+            {
+              "fact": "该家电方向在窗口内仅有搜索、比价、评测阅读、收藏、客服咨询与旧机估价，未见任何订单、支付、发票或配送/回收预约，仍处权衡阶段",
+              "source_event_ids": [
+                "e026",
+                "e021",
+                "e010",
+                "e004",
+                "e003",
+                "e008"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "出资人与实际受益人（本人自用、代购还是送父母）无直接证据",
+            "是否最终下单、预算上限与期望送货安装时间",
+            "扫地机器人的使用地点，以及是否与洗衣机属同一次家电采购决策",
+            "父母家旧波轮洗衣机最终自行送回收点还是付费上门搬运"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e014",
+        "e015",
+        "e016",
+        "e019",
+        "e023",
+        "e024",
+        "e028",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 9
+      },
+      "sample_id": "c03-s01-4367742b"
+    },
+    "rationale": "i001 主意图维持：下单(e012)、支付(e013)、配送预约(e017)、回收预约(e018)、官方确认与发票邮件(e020)、本人在两条预约之后的明确敲定消息(e022)为六条决定性 supporting；搜索/比价/评测/收藏/估价/客服咨询/母亲模糊意见/view_order/view_logistics 九条按动作类型判 related_interest；已支付未签收故 confirmed，personal_use 由本人收货人、本人北京住址、本人旧机回收与个人发票抬头直接支撑。噪声侧按真实语义改标：e026 搜索→e021 收藏进「父母家电备选」（石家庄仓）→e010 石家庄收货地与旧机搬运客服咨询→e004 父母家旧洗衣机估价，加上同域 e003/e008 扫地机比价与评测，构成自洽的多事件弱兴趣簇，不是孤立弱信号，也不能整体伪标 unrelated；但无任何订单/支付/预约等独立承诺，故按同域弱内容兴趣合并为单一「家电选购关注」意图 i002（不拆洗衣机/扫地机），category=shopping、purpose=unknown（出资人与受益人无直接证据）、status=considering、confidence=medium、supporting 为空，六条事件全部 related_interest。e024（尾号5108卡，无订单号/支付卡号关联）、e015（济南朋友订单5520物流）、e028（跑鞋订单6307 view_order）等仍为孤立或无关联信号，保持 unrelated，歧义写入 unknown_information。同时修正盲标的证据问题：母亲态度事实仅引 e011；价格事实不再宣称比价券与订单优惠为同一路径；删除客服话术与发票开具「相符」的断言并改记入 unknown_information；分期未知项改为「无关联字段不能归因」。实际 unrelated_event_count=9，intent_count=2，各意图三类事件列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [
+      "unrelated count 9 outside [10, 20]"
+    ],
+    "warnings": [
+      "hard-negative noise labeled non-unrelated (caliber D): ['e003', 'e004', 'e008', 'e010']"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 9,
+      "supporting": 6,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "personal_use": 1,
+        "unknown": 1
+      },
+      "statuses": {
+        "confirmed": 1,
+        "considering": 1
+      },
+      "categories": {
+        "shopping": 2
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.808
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 0.8,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6060,
+      "completion_tokens": 5775,
+      "total_tokens": 11835,
+      "latency_s": 58.47,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7756,
+      "completion_tokens": 24983,
+      "total_tokens": 32739,
+      "latency_s": 230.19,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13225,
+      "completion_tokens": 16333,
+      "total_tokens": 29558,
+      "latency_s": 139.88,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21761,
+      "completion_tokens": 16427,
+      "total_tokens": 38188,
+      "latency_s": 174.05,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 37290,
+      "completion_tokens": 10191,
+      "total_tokens": 47481,
+      "latency_s": 105.36,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 707.95
+}

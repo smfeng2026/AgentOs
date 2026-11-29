@@ -1,0 +1,1128 @@
+{
+  "sample_id": "c01-s05-f60df8cd",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "标签层面已按统一规范修正：(1) 盲标 i002（围巾/护膝礼品）无下单无支付，仅为寿宴行程的备礼后勤，按粒度口径合并回 i001，e010/e011 恢复为 i001 的 related_interest，e013/e014 单挂 i001，礼品未定写入 unknown_information；(2) i003（济南西↔徐州东）、i004（12月13日杭州门店包间）、i005（宽带上门）、i006（供暖缴费）均由 hard_negative/背景噪声支撑，与长春探亲行程无地点、日期、人物关联，按口径13不得升格为意图，相关事件恢复 unrelated，歧义写入 unknown_information；(3) i007（物业密封条咨询）、i008（羽毛球邀约）为单次孤立弱信号，且 i008 无承诺却判 planned、i005/i007 类目错配为 health_service，一并撤销。修正后 i001 保持 6 supporting / 9 related_interest / 0 contradicting、15 unrelated，visiting 目的由 e001/e013/e023 直接支撑，status=confirmed 有支付、出票、母亲确认、日程与包间预订。但样本仍须重出：其一，核心承诺证据时间线物理不可行——e015 去程 G913 北京朝阳07:52开，而 e023 母亲确认与 e025 日程均为10:20长春西站接站（约2h28跑完约1000公里），与 e030 同区间返程5h32自相矛盾，且去程缺 arrival_time，无法仅靠改标签消除；其二，生成侧把 create_order+issue_ticket 的完整往返承诺簇（e002/e018）、预订成功付定金（e008）、外部确认通知（e020）、1860元支付成功（e022）塞进 hard_negative 噪声，语义上自足却要求判 unrelated，客观诱导标注膨胀，另有 e020 message_time 晚于 timestamp、e022 单号编码与时间不符、e008 杭州门店无赴杭前提等内部不一致。请生成侧修正去返程运行时长与接站/日程时段，并将难负例噪声降级为 search/compare/view/browse 等弱动作（或显式承认为独立背景意图并去掉 hard_negative 标记），同时修复时间与单号一致性后重出该样本。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n008",
+        "generated:n002",
+        "generated:n011",
+        "generated:n015",
+        "generated:n006",
+        "generated:n005",
+        "generated:n012",
+        "generated:n013",
+        "generated:n010",
+        "generated:n014",
+        "generated:n009",
+        "generated:n003",
+        "generated:n004",
+        "generated:n001",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n002",
+        "generated:n011",
+        "generated:n012",
+        "generated:n010",
+        "generated:n003",
+        "generated:n004",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.952
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件证据自足支持单一探亲意图：e001本人提出13号回长春陪母亲过生日、e019母亲明确确认13:50接站与13号中午家宴，visiting目的有直接人物与日期证据，非仅由车票推断；承诺链e012下单→e015支付930元（=465×2，单号一致）→e016出票时间戳严格递增，加上e021长春包间预订成功与e025日程创建，共6条supporting，status=confirmed（已支付出票、活动仍在未来），confidence=high。按口径4，家宴是本次探亲行程的目的本身、礼品搜索收藏是同一目标下的备货弱信号，均无独立承诺证据簇，故驳回盲标i002、i003并合并回i001：e021恢复supporting，e002/e028/e007/e010为related_interest。盲标i004（e005/e013/e017，含hard_negative）、i005（e020单条模糊邀约且原文「现在别急着定」）、i006（e018/e023孤立家居浏览）违反难负例不得升格与孤立弱信号规则，且与i001无日期/人物/地点关联，全部驳回，相关事件维持unrelated、intent_ids置空。e027为view_order、e030为路线查询、e001/e002为邀约与协同沟通，按口径A一律related_interest。无取消/改期/真实冲突证据，contradicting=0；母亲「别乱买东西」仅为态度张力，不构成反向证据，已补入unknown_information。噪声侧济南西↔徐州东、杭州门店等歧义按口径B保持unrelated并记入unknown。噪声IM问答e017/e013事件流顺序倒置属程序侧时间戳瑕疵，不影响核心承诺簇与标签判定，无需重生成。最终supporting 6 / related_interest 9 / unrelated 15，计数与event_labels完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n010",
+        "generated:n014",
+        "generated:n009",
+        "generated:n004",
+        "generated:n007",
+        "generated:n013",
+        "generated:n001",
+        "generated:n005",
+        "generated:n002",
+        "generated:n008",
+        "generated:n015",
+        "generated:n011",
+        "generated:n012",
+        "generated:n006"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n004",
+        "generated:n007",
+        "generated:n001",
+        "generated:n002",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.771
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月12—14日北京往返长春探望母亲（陪母亲过生日）",
+        "category": "travel",
+        "purpose": "visiting",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e012",
+          "e015",
+          "e016",
+          "e019",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e006",
+          "e027",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建往返车票订单R20261202094712365：12月12日G939北京朝阳08:05—长春西13:38，12月14日G940长春西14:20—北京朝阳19:52，二等座1人，930元",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "930元票款于12月02日10:06以储蓄卡（尾号6417）支付成功",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "往返电子客票已出票成功，去程07车12F、返程05车08A，凭身份证进站",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "母亲明确确认12月12日13:50在长春西站出站口接站，并认可购票安排",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "日历已创建12月12日「去程乘车与站口接站」日程（08:05上车、13:38到站、13:50碰面），提前2小时提醒",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "出行目的是回长春陪母亲过12月13日生日，属探亲性质而非旅游或公务",
+            "source_event_ids": [
+              "e001",
+              "e019"
+            ]
+          },
+          {
+            "fact": "在G939与G921之间比较到站时间后，选择了13:38更早到达的G939，以配合13:50接站",
+            "source_event_ids": [
+              "e006",
+              "e012",
+              "e019"
+            ]
+          },
+          {
+            "fact": "抵达长春西后计划前往母亲家（长春朝阳区湖西路兴顺小区），已收藏驾车方案（约22分钟9.6公里）",
+            "source_event_ids": [
+              "e027",
+              "e030"
+            ]
+          },
+          {
+            "fact": "出行前按12月12日上午出发、高铁动车、二等座条件筛选车次",
+            "source_event_ids": [
+              "e004",
+              "e006"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "在长春期间的住宿安排（住母亲家还是酒店）无证据",
+          "12月14日返程后是否另有安排未知",
+          "除本人外是否还有其他同行人（订单仅1人）未进一步说明"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月13日中午长春老菜馆包间母亲生日家宴",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e019",
+          "e021",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "老菜馆（红旗街旗舰店）12月13日12:00二楼牡丹厅（10人台）预订成功，8位，免定金到店点菜，确认号CC1213B07",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "母亲确认13号中午在家附近那家菜馆过生日，且已与二姨说好",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "日历已创建12月13日12:00—14:00「母亲生日家宴」日程，地点长春红旗街老菜馆二楼牡丹厅，提前2小时提醒",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "家宴拟邀请二姨、姨夫、表弟等亲属，先按人数征询再定包间大小，最终按8位预订",
+            "source_event_ids": [
+              "e002",
+              "e021"
+            ]
+          },
+          {
+            "fact": "预订成功后仍在查看该店包间套餐与人均（八人888元/十人1188元、人均约90元、最低消费600元、可自带酒水），用于决定点菜方式",
+            "source_event_ids": [
+              "e021",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "二姨一家实际回复的到场人数未知，8位是否为最终人数不确定",
+          "是否选择套餐或纯到店点菜、是否自带酒水未定",
+          "生日蛋糕、礼物等其他庆生安排无证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "为母亲挑选保暖类礼物（羊绒围巾、保暖护膝）",
+        "category": "shopping",
+        "purpose": "gift",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e007",
+          "e010"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "按销量优先搜索200—600元中老年女士加厚羊绒围巾，浏览驼色双面羊绒长巾与酒红格纹款约4分钟",
+            "source_event_ids": [
+              "e007"
+            ]
+          },
+          {
+            "fact": "收藏129元中老年羊毛保暖护膝（均码深灰），放入「给妈的保暖用品」收藏夹，备注「等围巾一起再看看」，说明在权衡组合购买",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "选购对象明确指向母亲，属送礼而非自用",
+            "source_event_ids": [
+              "e007",
+              "e010"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终下单、何时下单无证据",
+          "礼物是否用于12月13日生日当面赠送，事件本身未直接说明",
+          "母亲在聊天中表达的「别乱买东西」态度是否会改变购买决定无法判定",
+          "总预算与是否还挑选其他品类未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "家中上门维修/检测咨询（卧室窗户密封条、宽带故障检测）",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005",
+          "e013",
+          "e017"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "卧室窗户漏风，向小区物业咨询密封条是统一上门还是自行找人及每米价格，并明确表示「先了解一下不着急」",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "物业答复不上门更换密封条，需业主自行采购（五金店约8元一米），已提供维修师傅电话由业主自行约时间",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "同期查看社区宽带服务站的宽带故障上门检测（12月05日下午/06日上午可约，检测免费、换光猫另收80元），停留约1分钟",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "目前处于了解方案与价格阶段，尚未预约任何上门服务或采购材料",
+            "source_event_ids": [
+              "e005",
+              "e013",
+              "e017"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否联系维修师傅、是否采购密封条及上门时间均未确定",
+          "宽带是否确实存在故障、是否会预约12月05/06日检测无后续证据",
+          "宽带检测与窗户密封条是否属同一处住所、是否同一批家务安排无法确认"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "本周六下午与球友约羽毛球（先凑人数再定场地）",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在群聊「周末羽毛球」发起本周六下午打球的邀约，先统计人数，人够再去看场地，并明确「现在别急着定」",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "球友是否回应、能到几人未知",
+          "具体场地、时间与是否预订均未确定",
+          "活动最终是否成行无证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "家居日用品弱选购关注（厨房沥水篮、阳台晾衣架）",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e018",
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "搜索30—90元不锈钢可伸缩厨房水槽沥水篮，浏览伸缩沥水架与双层灰色款约3分钟",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "按价格从低到高搜索80—200元阳台落地不锈钢折叠晾衣架，浏览双杆伸缩与翼型折叠款约2分钟",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "两次均为家居日用品类浏览，无收藏、加购或下单等承诺信号",
+            "source_event_ids": [
+              "e018",
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否存在真实购买需求或仅为随手浏览",
+          "是否与窗户漏风、供暖等家务安排相关无证据",
+          "预算与最终选购品类未定"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e008",
+      "e009",
+      "e011",
+      "e014",
+      "e022",
+      "e024",
+      "e026",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 6,
+      "unrelated_event_count": 9
+    }
+  },
+  "review": {
+    "sample_id": "c01-s05-f60df8cd",
+    "passed": true,
+    "issues": [
+      {
+        "issue_type": "intent_granularity_blind_over_split",
+        "severity": "medium",
+        "event_ids": [
+          "e002",
+          "e019",
+          "e021",
+          "e025",
+          "e028"
+        ],
+        "description": "盲标把 12月13日家宴拆为独立意图 i002（social_dining/family_gathering），并据此把 e021 从 i001 的 supporting 中移走、e002/e028 改挂 i002。但家宴正是本次探亲行程的目的本身（e001「13号你生日我想回去陪你过」、e019 母亲确认「13号中午就在家附近那家菜馆过」），属口径4「同一目标的后勤、交通和目的不拆成独立意图」，与 scenario_spec 的单意图设计一致。Gold 合并正确，盲标为过度拆分，导致 i001 supporting 由 6 条缩为 5 条。",
+        "suggested_action": "裁决器按口径4将 i002 合并回 i001，e021 恢复为 i001 supporting，e002/e028 恢复为 i001 related_interest；保留包间预订事实与「实际到场人数/费用承担」unknown。无需重生成。"
+      },
+      {
+        "issue_type": "weak_signal_promotion_blind",
+        "severity": "medium",
+        "event_ids": [
+          "e007",
+          "e010"
+        ],
+        "description": "盲标将为母亲挑选保暖礼物（search + collect，无下单无支付）拆为独立意图 i003（shopping/gift, considering, medium）。该簇无任何承诺证据，且与庆生探亲同一目标，scenario_spec 的 regeneration_hint 已明确要求合并回 i001；口径4规定只有独立承诺或独立证据簇才拆意图。Gold 的 related_interest 归属与 unknown（是否购买、买哪件）处理正确。",
+        "suggested_action": "裁决器将 i003 合并回 i001，e007/e010 保持 related_interest；礼物未定继续写入 i001 的 unknown_information，不得因盲标拆分而新增购物意图。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e005",
+          "e013",
+          "e017",
+          "e018",
+          "e020",
+          "e023"
+        ],
+        "description": "盲标把设计侧噪声升格为三个独立意图：i004（e017/e013 物业密封条问答 + e005 宽带检测浏览，其中 e013/e017 hard_negative=true）、i005（e020 羽毛球模糊邀约，hard_negative=true，仅 1 条弱信号且原文「现在别急着定」）、i006（e018/e023 两次孤立家居浏览，hard_negative=false 但无收藏/下单）。这违反口径 D「难负例不得升格为意图」与口径1「单次孤立弱信号不得升格为独立意图」。这些事件与 i001 无任何日期/人物/地点关联，Gold 标 unrelated 正确；分歧源自盲标过度生成，而非样本语义缺陷。",
+        "suggested_action": "裁决器驳回 i004/i005/i006，e005/e013/e017/e018/e020/e023 维持 unrelated、intent_ids 置空；unrelated 计数恢复为 15。不要为迎合盲标而补造承诺事件或新增意图。"
+      },
+      {
+        "issue_type": "timeline_inconsistency_noise",
+        "severity": "medium",
+        "event_ids": [
+          "e013",
+          "e017"
+        ],
+        "description": "噪声侧 IM 事件流顺序与消息时间倒置：提问事件 e017 的 timestamp 为 10:37:15（message_time 08:24），而物业回复事件 e013 的 timestamp 为 09:49:41（message_time 09:02 / receive_time 09:05）。按 timestamp 排序时「回复先于提问」，属不自然业务逻辑，也正是盲标 i004 编出因果叙事的诱因。variant_note 声称已修复消息时间一致性，实际只满足 message_time ≤ timestamp，未保证问答事件在流中的先后。另 e017 的 message_time 与 timestamp 相差 2h13、e020 相差 3h00，注入时间戳偏移偏大。",
+        "suggested_action": "程序侧对同一会话的噪声事件按 message_time 重排 timestamp（e017 应早于 e013），并压缩 message_time 与 timestamp 的偏移；核心承诺簇（e012/e015/e016/e019/e021/e025）时间戳严格递增，无需改动。"
+      },
+      {
+        "issue_type": "hard_negative_design_risk",
+        "severity": "low",
+        "event_ids": [
+          "e013",
+          "e017"
+        ],
+        "description": "e017（本人咨询）+ e013（物业明确答复「不上门更换，自行采购，师傅电话发你了」）构成语义自足的双向问答簇，且外部答复在口径 A 中本属强证据类型，容易被标注者读成一个独立的家务服务意图。虽与 i001 无关、unrelated 判定无误，但作为难负例其自足性偏高，是本样本盲标分歧的主要来源。",
+        "suggested_action": "可保留样本；若后续再生成同模板，建议将该难负例弱化为单向浏览/搜索（如 view_service_detail 或搜索密封条价格），去掉外部明确答复，降低被误升格的概率。"
+      },
+      {
+        "issue_type": "category_misuse_blind",
+        "severity": "low",
+        "event_ids": [
+          "e005",
+          "e013",
+          "e017"
+        ],
+        "description": "盲标 i004 将窗户密封条与宽带上门检测归为 category=health_service，与事件语义（家政/维修服务）不符；i002 的 social_dining/family_gathering 亦非本场景约定类目。属盲标侧类目使用不当，随意图驳回/合并即可消解。",
+        "suggested_action": "裁决器在驳回 i004、合并 i002 后统一使用 scenario_spec 的 travel/visiting 类目，不引入额外类目。"
+      },
+      {
+        "issue_type": "missing_unknown_detail",
+        "severity": "low",
+        "event_ids": [
+          "e007",
+          "e010",
+          "e019"
+        ],
+        "description": "e019 母亲明确表示「别乱买东西」，与 e007/e010 的礼品浏览收藏存在态度上的张力。Gold 的 unknown_information 只写了「礼物是否购买、买哪一件」，未记录母亲的态度；盲标反而捕捉到了这一点。该张力不构成口径 F 的真实冲突（无购买承诺、无取消动作），contradicting=0 正确。",
+        "suggested_action": "在 i001 的 unknown_information 中补一句「母亲在 e019 中表示别乱买东西，是否仍购买保暖礼物未定」，引用 e019/e007/e010；不得据此新增 contradicting 事件。"
+      }
+    ],
+    "summary": "Gold 侧核心质量达标：单意图 i001 的 visiting 目的由 e001/e019 直接证据支撑（非仅靠车票推断）；承诺链 e012 下单→e015 支付→e016 出票时间戳严格递增、单号/流水日期段与时间戳一致、930元=465×2 与订单一致；e019 外部确认、e021 包间预订成功、e025 日程创建为 supporting，e027 view_order、e001/e002 邀约与协同沟通、e007/e010 搜索收藏、e028 浏览、e030 路线查询均正确降级为 related_interest（口径 A）；status=confirmed 符合口径 E（已支付出票但活动在未来）；无取消改期，contradicting=0 合规；G939/G940 去返程时长与 13:50 接站物理自洽；supporting 6 / related 9 / unrelated 15 与预算一致；无 intent_name 泄露或非自然目的字段；噪声（济南西↔徐州东、杭州门店、昆明天气、供暖缴费等）确与 i001 无关，unrelated 判定正确。主要问题集中在盲标侧：把家宴与礼品弱兴趣过度拆分为 i002/i003，并把设计噪声与难负例升格为 i004/i005/i006（违反口径 D 与孤立弱信号规则），需裁决器合并/驳回而非丢弃样本。数据侧唯一实质瑕疵是噪声 IM 问答（e017/e013）事件流顺序倒置，建议程序修正时间戳。无 critical/high 问题，判定通过。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s05-f60df8cd",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月12—14日北京往返长春陪母亲过生日（含12月13日中午家宴）",
+          "category": "travel",
+          "purpose": "visiting",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e012",
+            "e015",
+            "e016",
+            "e019",
+            "e021",
+            "e025"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e006",
+            "e007",
+            "e010",
+            "e027",
+            "e028",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建往返车票订单R20261202094712365：12月12日G939次北京朝阳08:05开—长春西13:38到，12月14日G940次长春西14:20开—北京朝阳19:52到，二等座1人（本人），总额930.00元",
+              "source_event_ids": [
+                "e012"
+              ]
+            },
+            {
+              "fact": "930.00元票款于12月02日10:06以储蓄卡（尾号6417）向铁路客运售票平台支付成功，关联单号与订单一致",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "同一订单往返电子客票出票成功：去程12月12日G939次07车12F、返程12月14日G940次05车08A，凭身份证刷证进站",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "母亲明确回复确认12月12日13:50在长春西站出站口接站，并确认12月13日中午在家附近菜馆过生日、已与二姨说好",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "长春老菜馆（红旗街旗舰店）12月13日12:00二楼牡丹厅（10人台）包间预订成功，登记8位，免定金到店点菜，确认号CC1213B07",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "日历已创建两条日程：12月12日「去程乘车与站口接站」（08:05上车、13:38到长春西、13:50出站口碰面）与12月13日12:00—14:00「母亲生日家宴」（长春红旗街老菜馆二楼牡丹厅），各提前2小时提醒",
+              "source_event_ids": [
+                "e025"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次出行目的为回长春陪母亲过12月13日生日，属探亲性质，而非旅游或公务",
+              "source_event_ids": [
+                "e001",
+                "e019",
+                "e025"
+              ]
+            },
+            {
+              "fact": "在G939与G921之间按到站时间比较后选择13:38到达的G939，以配合母亲13:50站口接站",
+              "source_event_ids": [
+                "e004",
+                "e006",
+                "e012",
+                "e019"
+              ]
+            },
+            {
+              "fact": "家宴人数先向二姨征询（二姨、姨夫、表弟等），最终按8位预订10人台包间",
+              "source_event_ids": [
+                "e002",
+                "e021"
+              ]
+            },
+            {
+              "fact": "包间预订成功后仍在查看该店套餐与人均（八人888元、十人1188元、人均约90元、最低消费600元、可自带酒水），用于决定点菜方式",
+              "source_event_ids": [
+                "e021",
+                "e028"
+              ]
+            },
+            {
+              "fact": "抵达长春西站后计划前往母亲家（长春朝阳区湖西路兴顺小区），已收藏驾车方案（约22分钟9.6公里）",
+              "source_event_ids": [
+                "e027",
+                "e030"
+              ]
+            },
+            {
+              "fact": "同期为母亲挑选保暖类礼物（搜索200—600元中老年女士加厚羊绒围巾、收藏129元羊毛保暖护膝至「给妈的保暖用品」并备注等围巾一起再看看），窗口内仅搜索与收藏，无下单无支付",
+              "source_event_ids": [
+                "e007",
+                "e010"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "给母亲的保暖礼物最终是否购买、买哪一件未定；母亲在e019中表示「别乱买东西」，是否仍购买无后续证据（e007/e010仅搜索收藏）",
+            "12月13日家宴实际到场人数（预订登记8位）与费用由谁承担未确定",
+            "是否选择包间套餐或纯到店点菜、是否自带酒水未定",
+            "除本人外是否有同行人（订单仅1人）无进一步说明",
+            "在长春期间的住宿安排（是否住母亲家）无任何事件说明",
+            "窗口内济南西↔徐州东车次查询（12月19/20日）与杭州江畔酒楼包间浏览缺乏日期、人物与地点关联，是否与本人另有安排有关无法判断，按歧义噪声保持unrelated"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e008",
+        "e009",
+        "e011",
+        "e013",
+        "e014",
+        "e017",
+        "e018",
+        "e020",
+        "e022",
+        "e023",
+        "e024",
+        "e026",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s05-f60df8cd"
+    },
+    "rationale": "事件证据自足支持单一探亲意图：e001本人提出13号回长春陪母亲过生日、e019母亲明确确认13:50接站与13号中午家宴，visiting目的有直接人物与日期证据，非仅由车票推断；承诺链e012下单→e015支付930元（=465×2，单号一致）→e016出票时间戳严格递增，加上e021长春包间预订成功与e025日程创建，共6条supporting，status=confirmed（已支付出票、活动仍在未来），confidence=high。按口径4，家宴是本次探亲行程的目的本身、礼品搜索收藏是同一目标下的备货弱信号，均无独立承诺证据簇，故驳回盲标i002、i003并合并回i001：e021恢复supporting，e002/e028/e007/e010为related_interest。盲标i004（e005/e013/e017，含hard_negative）、i005（e020单条模糊邀约且原文「现在别急着定」）、i006（e018/e023孤立家居浏览）违反难负例不得升格与孤立弱信号规则，且与i001无日期/人物/地点关联，全部驳回，相关事件维持unrelated、intent_ids置空。e027为view_order、e030为路线查询、e001/e002为邀约与协同沟通，按口径A一律related_interest。无取消/改期/真实冲突证据，contradicting=0；母亲「别乱买东西」仅为态度张力，不构成反向证据，已补入unknown_information。噪声侧济南西↔徐州东、杭州门店等歧义按口径B保持unrelated并记入unknown。噪声IM问答e017/e013事件流顺序倒置属程序侧时间戳瑕疵，不影响核心承诺簇与标签判定，无需重生成。最终supporting 6 / related_interest 9 / unrelated 15，计数与event_labels完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "visiting": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.771
+    }
+  },
+  "blind_relation_agreement": 0.8,
+  "preset_relation_agreement": 0.8,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5940,
+      "completion_tokens": 5254,
+      "total_tokens": 11194,
+      "latency_s": 61.58,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7878,
+      "completion_tokens": 22578,
+      "total_tokens": 30456,
+      "latency_s": 185.13,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13444,
+      "completion_tokens": 27173,
+      "total_tokens": 40617,
+      "latency_s": 244.67,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 23661,
+      "completion_tokens": 16602,
+      "total_tokens": 40263,
+      "latency_s": 175.38,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 39055,
+      "completion_tokens": 7402,
+      "total_tokens": 46457,
+      "latency_s": 55.3,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 722.08
+}

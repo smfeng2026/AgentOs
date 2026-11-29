@@ -1,0 +1,848 @@
+{
+  "sample_id": "c04-s02-6b7be40e",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "accept",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据链完整（e010对方确认、e022预订成功、e023定金支付、e024餐厅确认邮件、e027本人敲定并涉续约条款、e029建日程），purpose=business_entertainment 由 e017/e027 直接支持，未来活动+已付定金判 confirmed 正确，予以保留。但样本存在必须重生成才能修复的事件级缺陷：(1) 噪声侧设计违规——注入的 hard_negative 携带支付成功(e007)、预订成功(e015)、外部确认邮件(e008)、已创建日程(e030)等决定性证据，并与 e004/e009/e028/e021 形成同实体闭环簇，按证据优先与口径1/4 无法判为 unrelated，导致 spec 声明的单意图/15无关与实际语义（5意图/7无关）结构性冲突，且这些承诺事件落在声称『只有弱信号』的前三分之二窗口，破坏 D2 难度设计；(2) e001 口语文本『下周三』与 mentioned_date=12月11日（周五）自相矛盾，污染核心日期推理，需改写文本；(3) e029 participants 仅3个主体却标『共4位』，与 e017 无李助理出席证据不自洽，需修正字段；(4) e010/e004 使用 confirmed_date/confirmed_time 等结论式字段名，应改为中性字段。上方 gold_label 为按当前事件真实语义给出的临时校正版本：承认 i002–i005 四个独立承诺簇（不将相关事件伪标 unrelated），删除盲标仅凭单条模糊邀约 e020 成立的 i006（改判 unrelated），e005 仅日期巧合无量尺线索改判 unrelated，e016/e026 缺实体或区域-品类关联保持 unrelated，并修正 i002 事实时序（搜索13:55→预订15:32→详情17:48）、把重复预订与人数不自洽记入 unknown_information。重生成要求：噪声只保留搜索/浏览/比较等弱信号且不得含支付成功、预订成功、外部确认、已创建日程或同实体闭环；修复 e001 日期表述、e029 参与者名单与结论式字段名；若确需多意图样本则同步重写 scenario_spec 与证据预算。",
+      "errors": [
+        "unrelated count 7 outside [10, 20]"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e004', 'e007', 'e008', 'e009']"
+      ],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n004",
+        "generated:n008",
+        "generated:n010",
+        "generated:n011",
+        "generated:n002",
+        "generated:n009",
+        "generated:n007",
+        "generated:n013",
+        "generated:n001",
+        "generated:n006",
+        "generated:n015",
+        "generated:n005",
+        "generated:n003",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n010",
+        "generated:n011",
+        "generated:n002",
+        "generated:n009",
+        "generated:n007",
+        "generated:n001",
+        "generated:n005",
+        "generated:n003"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.938
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "accept",
+      "requires_regeneration": false,
+      "rationale": "盲标与证据完全吻合：e020 客户明确确认日期时间与两位出席、e022 预订成功、e023 定金支付成功、e025 餐厅确认邮件、e026 本人敲定并说明过续约条款、e027 已创建4人日程，六条决定性证据支撑 confirmed/high；e004、e026 的『明年续约』『年度续约条款』与 client 身份共同支持 business_entertainment，无需回退 unknown。e001 模糊邀约、e004 发起提议、e007/e009/e011/e012 搜索浏览比较、e015 协同核对、e029 view_order、e030 路程查询均按动作类型判为 related_interest，符合规范。噪声中 e014（望京早餐）、e028（望京面馆无包间、人均38元）虽同为餐饮域但区域与场景均不匹配，按口径C保持 unrelated；e021 仅日期巧合、e019/e005 单条模糊邀约不足以立独立意图，均 unrelated。无取消/退款/改期，contradicting 为空。三类事件列表与 event_labels 互为镜像，30 条事件各一条标签，计数 1 意图 / 15 无关如实。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n010",
+        "generated:n005",
+        "generated:n002",
+        "generated:n011",
+        "generated:n008",
+        "generated:n012",
+        "generated:n007",
+        "generated:n003",
+        "generated:n009",
+        "generated:n013",
+        "generated:n015",
+        "generated:n001",
+        "generated:n014",
+        "generated:n006",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n007",
+        "generated:n003",
+        "generated:n009",
+        "generated:n001",
+        "generated:n014",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.884
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月11日18:30 国贸叙园包间商务宴请客户并洽谈年度续约",
+        "category": "social_dining",
+        "purpose": "business_entertainment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e020",
+          "e022",
+          "e023",
+          "e025",
+          "e026",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e007",
+          "e009",
+          "e011",
+          "e012",
+          "e015",
+          "e029",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "客户陈总监明确确认12月11日（周五）18:30，并与采购周经理两人一同出席",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "在叙园·国贸店预订8人包间（按4位开台），12月11日18:30、4位，预订成功，备注一位忌海鲜、一位不吃香菜",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "通过企业信用卡（尾号3082）向叙园·国贸店支付包间定金500元，支付成功",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "店家预订部邮件确认定金已收到，包间保留至18:50，忌口已在厨房备注",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "本人向陈总监发出最终敲定消息：12月11日18:30叙园·国贸店8人包间按4位开台，我方本人与李助理、客户方陈总监与周经理，当晚过年度续约条款",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "日历已创建2026-12-11 18:30–21:00「叙园包间（4位）」日程，地点为叙园·国贸店8人包间，参与人含两位客户，提前60分钟提醒",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次饭局由客户方发起碰面、本人做东，目的为商务招待并洽谈明年续约",
+            "source_event_ids": [
+              "e001",
+              "e004",
+              "e026"
+            ]
+          },
+          {
+            "fact": "选址集中在国贸/建外SOHO一带、要求安静且可预订的包间，重视隔音与适合谈事的环境",
+            "source_event_ids": [
+              "e007",
+              "e009",
+              "e012"
+            ]
+          },
+          {
+            "fact": "在叙园8人包间与栖庐小馆6人包间之间比较后，因栖庐最低按6位开台不适合4人而选择叙园",
+            "source_event_ids": [
+              "e011",
+              "e022"
+            ]
+          },
+          {
+            "fact": "与李助理协同核对人数与忌口，最终按我方2人＋客户2人共4位安排",
+            "source_event_ids": [
+              "e015",
+              "e026"
+            ]
+          },
+          {
+            "fact": "计划12月11日17:50从公司（建外SOHO东区）驾车前往餐厅，约12分钟车程",
+            "source_event_ids": [
+              "e030",
+              "e027"
+            ]
+          },
+          {
+            "fact": "订单当前为「定金已付，待到店」，饭局尚未实际发生",
+            "source_event_ids": [
+              "e029",
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终餐费金额与结算/报销方式未知",
+          "年度续约条款的具体内容与洽谈结果未知",
+          "包间保留至18:50后若迟到如何处理未知",
+          "饭后是否有续场或其他安排未知"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e003",
+      "e005",
+      "e006",
+      "e008",
+      "e010",
+      "e013",
+      "e014",
+      "e016",
+      "e017",
+      "e018",
+      "e019",
+      "e021",
+      "e024",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c04-s02-6b7be40e",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c04-s02-6b7be40e",
+    "decision": "accept",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月11日18:30 国贸叙园包间商务宴请客户并洽谈年度续约",
+          "category": "social_dining",
+          "purpose": "business_entertainment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e022",
+            "e023",
+            "e025",
+            "e026",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e007",
+            "e009",
+            "e011",
+            "e012",
+            "e015",
+            "e029",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "客户陈总监明确确认12月11日（周五）18:30，并与采购周经理两人一同出席",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "在叙园·国贸店预订8人包间（按4位开台），12月11日18:30、4位，预订成功，备注一位忌海鲜、一位不吃香菜",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "通过企业信用卡（尾号3082）向叙园·国贸店支付包间定金500元，支付成功",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "店家预订部邮件确认定金已收到，包间保留至18:50，忌口已在厨房备注",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "本人向陈总监发出最终敲定消息：12月11日18:30叙园·国贸店8人包间按4位开台，我方本人与李助理、客户方陈总监与周经理，当晚一并过年度续约条款",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "日历已创建2026-12-11 18:30–21:00「叙园包间（4位）」日程，地点为叙园·国贸店8人包间，参与人含两位客户，提前60分钟提醒",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次饭局由客户方发起碰面、本人做东，目的为商务招待并洽谈明年续约",
+              "source_event_ids": [
+                "e001",
+                "e004",
+                "e026"
+              ]
+            },
+            {
+              "fact": "选址集中在国贸/建外SOHO一带，要求安静、可预订且适合谈事的包间",
+              "source_event_ids": [
+                "e007",
+                "e009",
+                "e012"
+              ]
+            },
+            {
+              "fact": "在叙园8人包间与栖庐小馆6人包间之间比较后，因栖庐最低按6位开台不适合4人而选择叙园",
+              "source_event_ids": [
+                "e011",
+                "e022"
+              ]
+            },
+            {
+              "fact": "与李助理协同核对人数与忌口，最终按我方2人＋客户2人共4位安排",
+              "source_event_ids": [
+                "e015",
+                "e026"
+              ]
+            },
+            {
+              "fact": "计划12月11日17:50从公司（建外SOHO东区）驾车前往餐厅，约12分钟车程",
+              "source_event_ids": [
+                "e030",
+                "e027"
+              ]
+            },
+            {
+              "fact": "订单当前为「定金已付，待到店」，饭局尚未实际发生",
+              "source_event_ids": [
+                "e029",
+                "e023"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终餐费金额与结算/报销方式未知",
+            "年度续约条款的具体内容与洽谈结果（是否当晚签署）未知",
+            "客户方是否会临时增减出席人数未知",
+            "包间保留至18:50后若迟到如何处理、宴后是否安排送客用车未知"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e005",
+        "e006",
+        "e008",
+        "e010",
+        "e013",
+        "e014",
+        "e016",
+        "e017",
+        "e018",
+        "e019",
+        "e021",
+        "e024",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s02-6b7be40e"
+    },
+    "rationale": "盲标与证据完全吻合：e020 客户明确确认日期时间与两位出席、e022 预订成功、e023 定金支付成功、e025 餐厅确认邮件、e026 本人敲定并说明过续约条款、e027 已创建4人日程，六条决定性证据支撑 confirmed/high；e004、e026 的『明年续约』『年度续约条款』与 client 身份共同支持 business_entertainment，无需回退 unknown。e001 模糊邀约、e004 发起提议、e007/e009/e011/e012 搜索浏览比较、e015 协同核对、e029 view_order、e030 路程查询均按动作类型判为 related_interest，符合规范。噪声中 e014（望京早餐）、e028（望京面馆无包间、人均38元）虽同为餐饮域但区域与场景均不匹配，按口径C保持 unrelated；e021 仅日期巧合、e019/e005 单条模糊邀约不足以立独立意图，均 unrelated。无取消/退款/改期，contradicting 为空。三类事件列表与 event_labels 互为镜像，30 条事件各一条标签，计数 1 意图 / 15 无关如实。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "business_entertainment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.884
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5911,
+      "completion_tokens": 5130,
+      "total_tokens": 11041,
+      "latency_s": 58.22,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7440,
+      "completion_tokens": 23221,
+      "total_tokens": 30661,
+      "latency_s": 224.48,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13161,
+      "completion_tokens": 18565,
+      "total_tokens": 31726,
+      "latency_s": 188.66,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11485,
+      "completion_tokens": 7077,
+      "total_tokens": 18562,
+      "latency_s": 75.9,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34719,
+      "completion_tokens": 8630,
+      "total_tokens": 43349,
+      "latency_s": 72.2,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 619.47
+}

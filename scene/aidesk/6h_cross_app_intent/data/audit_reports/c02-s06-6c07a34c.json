@@ -1,0 +1,1140 @@
+{
+  "sample_id": "c02-s06-6c07a34c",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图链（e018外部取消通知、e020对方确认、e022日程取消、e024线上会议取消、e025退订、e027退款入账）证据充分，完全取消口径下原日程/原订单/会前材料按历史证据计related_interest、contradicting=0、status=cancelled成立；e029为取消落地后的协同归档沟通，按口径降为related_interest（supporting 6 / related 9）；退款相关unknown已被e027回答，改写为服务费能否申诉与重启时间。但样本存在无法通过重标修复的生成缺陷：标注为hard_negative的羽毛球簇（e004/e007/e015/e019/e023/e026/e030）实际构成与Gold一一对应的完整承诺级D6取消链（已支付订单+外部停用通知+退订+真实退款+对方确认），业委会簇（e013/e028）亦含决定性cancel_event，噪声抬升出两个独立cancelled意图，彻底破坏本样本单意图D6设计与证据预算；且噪声内部时序不可行——同一订单VB202612050442的退款18:30已入账（108元、手续费已核定不退）早于21:47退订受理（120元、手续费待核定），金额口径互斥；e007已读后e023仍发原场地安排制造出非设计意图的伪冲突，污染D6冲突判定。这些是事件层面的矛盾，重标只能记录冲突而不能消除，故要求重新生成噪声：仅保留view_order/闲聊/浏览等弱表面相似信号，剔除支付、退款、退订、外部取消通知与cancel_event等承诺级事件，并修正退款时序；主链保留，另建议将e025的expected_arrival改为原路即时退回以与e027自洽。另按口径13删除仅由单条弱IM（e021高铁候补）支撑的探亲意图，e021标unrelated；e012为已支付订单属决定性证据，保留为social_dining/purpose unknown/confirmed。上方gold_label为当前事件下的如实 interim 标注，重生成后需重新裁定。",
+      "errors": [
+        "unrelated count 5 outside [10, 20]"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e004', 'e007', 'e013', 'e015']"
+      ],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n006",
+        "generated:n008",
+        "generated:n015",
+        "generated:n002",
+        "generated:n013",
+        "generated:n010",
+        "generated:n012",
+        "generated:n003",
+        "generated:n004",
+        "generated:n005",
+        "generated:n007",
+        "generated:n009",
+        "generated:n001",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n006",
+        "generated:n008",
+        "generated:n010",
+        "generated:n012",
+        "generated:n004",
+        "generated:n007",
+        "generated:n009",
+        "generated:n001",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.958
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "generation",
+      "errors": [
+        "n012: content keys must be snake_case English: ['生活指数']"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.846
+      }
+    },
+    {
+      "attempt": 2,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "唯一意图为12月18日恒远年度合同评审会的取消状态：对方单聊取消通知(e011)、正式取消函(e013)、本人日历标记取消(e015)、线上会议取消(e017)、会议室取消退款(e019)构成决定性证据，按D6完全取消口径全部记 supporting，status=cancelled、purpose=meeting、confidence=high 均有直接证据。历史原约定与准备类弱证据（view_schedule e001、view_order e002、文档阅读/检索 e004/e005、材料往来与协同沟通 e006/e009、联系人查看 e008、12月22日模糊邀约 e025）按动作类型记 related_interest，不因 view_order 显示已预订或模糊邀约而升格。e023 群内『照常开会』与 e024 未同步自动提醒为真实冲突信息，记 contradicting。盲标新增的 i002–i007 全部由背景噪声支撑：宠物疫苗(e007/e016)、合唱排练(e021/e030)、羽毛球(e003/e020)、私教课(e029)、家庭聚餐(e026)、外卖(e027)与评审会在人物、实体、日期、目标上均无交集，多为 hard_negative 难负例或单次孤立信号，按口径不得升格为独立意图，故删除并全部回归 unrelated；e021 与 e030 亦无同一活动标识可证合并。修正后 15 条相关 / 15 条无关，计数与镜像关系一致，事件本身可支持场景，无需重生成。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n004",
+        "generated:n003",
+        "generated:n012",
+        "generated:n015",
+        "generated:n010",
+        "generated:n011",
+        "generated:n009",
+        "generated:n008",
+        "generated:n001",
+        "generated:n006",
+        "generated:n013",
+        "generated:n014",
+        "generated:n005",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n004",
+        "generated:n010",
+        "generated:n008",
+        "generated:n001",
+        "generated:n006",
+        "generated:n005",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 1.128
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月18日恒远年度合同评审会（已取消，改期待定）",
+        "category": "work",
+        "purpose": "meeting",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e011",
+          "e013",
+          "e015",
+          "e017",
+          "e019"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e005",
+          "e006",
+          "e008",
+          "e009",
+          "e025"
+        ],
+        "contradicting_event_ids": [
+          "e023",
+          "e024"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "恒远供应商张主管通知：因总部合规审计提前进驻，18号下午的评审会由对方取消，后续再约时间",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "恒远供应有限公司商务部发来《关于取消12月18日年度合同评审会的函》，改期时间另行通知",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "日历中12月18日14:00的「恒远年度合同评审」已标记为已取消，并通知李工、陈律师",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "12月18日14:00-16:30的「年度合同条款线上评审」会议已取消，取消通知已发送给6名参会人",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "国贸三期共享会议室12月18日13:30-17:00的预订（GB3-20261218-07）已取消，480元退款处理中",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "项目群同事李工仍称排期表未改、18号下午照常开会，与已取消状态冲突",
+            "source_event_ids": [
+              "e023",
+              "e015"
+            ]
+          },
+          {
+            "fact": "日程提醒服务邮件仍按原日程称会议12月18日14:00如期举行，与取消通知冲突",
+            "source_event_ids": [
+              "e024",
+              "e013"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "取消前用户已在推进评审准备：阅读38页评审材料V3、检索上次评审纪要、向张主管发送材料并请李工复核数量条款",
+            "source_event_ids": [
+              "e004",
+              "e005",
+              "e006",
+              "e009",
+              "e008"
+            ]
+          },
+          {
+            "fact": "原安排包含12月18日14:00-16:30的日程与国贸三期共享会议室13:30-17:00的场地预订（12人、480元）",
+            "source_event_ids": [
+              "e001",
+              "e002"
+            ]
+          },
+          {
+            "fact": "用户尝试将评审顺延至12月22日下午并预留时间，但对方尚未回复，改期未达成",
+            "source_event_ids": [
+              "e025",
+              "e011"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "改期后的具体日期与时间是否最终确定",
+          "张主管是否接受12月22日的顺延提议",
+          "480元场地退款是否到账",
+          "李工与日程提醒服务的『照常举行』信息是否已被澄清纠正"
+        ],
+        "conflicts": [
+          {
+            "description": "对方单聊取消通知、正式取消函与本人日历/会议/场地取消操作，与项目群李工『18号照常开会』的说法冲突",
+            "event_ids": [
+              "e011",
+              "e013",
+              "e015",
+              "e017",
+              "e023"
+            ]
+          },
+          {
+            "description": "日程提醒服务邮件称会议如期举行，与官方取消函及已取消状态冲突",
+            "event_ids": [
+              "e024",
+              "e013",
+              "e015"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "宠物疫苗接种预约（12月19日已取消，等待到苗重排）",
+        "category": "health_service",
+        "purpose": "pet_care",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e007"
+        ],
+        "related_interest_event_ids": [
+          "e016"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "宠物医院刘医生通知：疫苗到货推迟，19号上午的接种预约取消，到苗后再通知",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户已知悉取消并主动询问能否改到23号上午、愿意预留该时段，但对方尚未回复，新预约未成立",
+            "source_event_ids": [
+              "e007",
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "疫苗实际到货时间",
+          "23号上午是否可排",
+          "宠物种类与疫苗种类",
+          "原预约是否已付费及是否涉及退款"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月21日晚社区合唱排练（线下排练室与线上排练均已取消）",
+        "category": "entertainment",
+        "purpose": "leisure",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e021",
+          "e030"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "星光琴房三号排练室12月21日19:30-21:00预订（QF-20261221-03）因合唱团排练临时取消而取消，160元退款处理中",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "12月21日20:00-21:00的「社区合唱线上排练」会议因指挥出差返程延误取消，取消通知已发送给9名参与者",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "同日晚间的线下排练室预订与线上合唱排练属同一合唱排练安排，一并被取消",
+            "source_event_ids": [
+              "e021",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否安排补排及补排时间",
+          "160元退款是否到账",
+          "用户在合唱团中的具体角色"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "12月20日晚与球友羽毛球约球",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e003",
+          "e020"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "存在朝阳体育中心羽毛球馆12月20日19:00-20:30、4人场地（含两支租拍、120元）的已预订订单，用户查看了该订单",
+            "source_event_ids": [
+              "e003"
+            ]
+          },
+          {
+            "fact": "球友群中老赵@用户询问20号晚是否照常打球，安排仍在群内确认中",
+            "source_event_ids": [
+              "e020",
+              "e003"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "用户是否已在群内回复确认",
+          "其他球友是否全部确认参加",
+          "该场约球最终是否成行"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "12月19日晚私教体验课（机构通知取消）",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "cancelled",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e029"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "城南健身工作室会员部通知：因教练外出培训，原定12月19日晚的私教体验课取消，补课时间另行短信通知",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "补课时间",
+          "体验课是否已付费或涉及退款",
+          "用户是否继续该健身房的后续课程"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "12月21日家庭冬至聚餐时间调整至19:00",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e026"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "日历中「家庭冬至聚餐」由12月21日18:00改为19:00，原因为姑姑下班晚，并已通知姑姑、表弟",
+            "source_event_ids": [
+              "e026"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "聚餐地点",
+          "姑姑、表弟是否确认新时间",
+          "是否已有餐位预订或采购安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i007",
+        "intent_name": "当晚砂锅粥外卖晚餐配送到家",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e027"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "在「巷口砂锅粥」下单海鲜砂锅粥1份、蒜蓉青菜1份，共56元，已支付，配送地址为家里，预计12月8日22:40送达",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [],
+        "unknown_information": [
+          "用餐人数及是否与他人共餐",
+          "订单是否按时送达"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i007"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e010",
+      "e012",
+      "e014",
+      "e018",
+      "e022",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 7,
+      "unrelated_event_count": 6
+    }
+  },
+  "review": {
+    "sample_id": "c02-s06-6c07a34c",
+    "passed": true,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e007",
+          "e016",
+          "e021",
+          "e030",
+          "e026",
+          "e029",
+          "e003"
+        ],
+        "description": "盲标把 7 个 hard_negative=true 的噪声事件升格为 5 个独立意图（i002 宠物疫苗 e007/e016、i003 合唱排练 e021/e030、i004 羽毛球 e003、i005 私教课 e029、i006 家庭聚餐 e026），直接违反口径 D「难负例不得升格为意图」。这些事件与 i001（恒远年度合同评审会取消）在人物、实体、日期、目标上均无交集（宠物医院/琴房/羽毛球馆/健身工作室/家庭聚餐），gold 的 unrelated + intent_ids=[] 判定正确。盲标还给 e007/e021/e026/e029/e030 打了 supporting，属于在噪声域内自建承诺簇，而非发现 Gold 漏掉的意图。",
+        "suggested_action": "裁决器以 gold 为准：e003/e007/e016/e021/e026/e029/e030 全部维持 unrelated、intent_ids 置空，删除盲标 i002–i006；不得据此判 Gold 漏标或丢弃样本。"
+      },
+      {
+        "issue_type": "isolated_noise_signal_promoted",
+        "severity": "medium",
+        "event_ids": [
+          "e027",
+          "e020"
+        ],
+        "description": "盲标 i007（砂锅粥外卖）仅由单条噪声下单事件 e027 支撑，i004 的另一条证据 e020 只是球友群「20号还照常打吧？」的群内询问弱信号。二者与评审会意图无任何关联，属背景生活噪声；按口径 1「单次孤立弱信号不得升格为独立意图」及噪声处置口径，不应新建意图。盲标 unrelated_event_count=6 与实际噪声规模（15 条）严重不符。",
+        "suggested_action": "维持 e020/e027 为 unrelated，删除 i007 与 i004；重算 global_observations（应为 intent_count=1、unrelated_event_count=15）。"
+      },
+      {
+        "issue_type": "speculative_intent_merge",
+        "severity": "low",
+        "event_ids": [
+          "e021",
+          "e030"
+        ],
+        "description": "盲标 i003 将 12月21日 19:30-21:00 星光琴房排练室取消（原因：合唱团排练临时取消）与 20:00-21:00 社区合唱线上排练取消（原因：指挥出差返程延误）断定为「同一合唱排练安排」。两条事件时间段不完全重合、取消原因不同，无任何事件证明二者为同一活动，属无证据合并（即便该意图本不应存在）。",
+        "suggested_action": "随 i003 一并删除；如后续样本需保留此类簇，必须提供同一活动标识（同一组织人/同一活动名）方可合并，否则拆列并写入 unknown_information。"
+      },
+      {
+        "issue_type": "metadata_field_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e007",
+          "e016",
+          "e020",
+          "e021",
+          "e026",
+          "e029",
+          "e030"
+        ],
+        "description": "噪声事件的 surface_match_generator_event_id 填成 e0XX 形式且与 surface_match_event_id 指向不同事件（如 e007：surface_match_generator_event_id=e008 而 surface_match_event_id=e011；e021：e012 vs e019），实际对应的是 g0XX 生成器编号。字段名义与取值口径不一致，审计时易被误读为「难负例指向了错误的相关事件」。不影响标签正确性。",
+        "suggested_action": "统一 surface_match_generator_event_id 取值为真实 generator_event_id（g008/g015/g013/g012/g010/g009/g011），与 surface_match_event_id 保持一一映射。"
+      }
+    ],
+    "summary": "Gold 侧 i001 合规：5 条 supporting 全为对方取消通知、正式取消函、本人日历标记取消、线上会议取消、会议室取消退款（口径 A/F 完全取消口径）；8 条弱证据（view_schedule/view_order/文档阅读检索/材料往来/联系人查看/协同沟通/12月22日模糊邀约 e025）均正确记为 related_interest，未把模糊邀约或 view_order 升格；e023 群内「照常开会」与 e024 未同步自动提醒为真实冲突，contradicting 使用克制；status=cancelled、purpose=meeting 有直接证据，无 intent_name 泄露、无中文键、时间线（12月8日操作 12月18日日程）可行，计数与预算一致。主要问题在盲标：将 7 个 hard_negative 及 2 条孤立噪声升格为 6 个额外意图（i002–i007），违反口径 D 与意图粒度规则，并导致 unrelated 计数失真。建议裁决器全面采纳 gold 的 unrelated 判定、删除盲标多余意图，样本本身无需重生成，故 passed=true。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s06-6c07a34c",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月18日恒远年度合同评审会取消（改期待定）",
+          "category": "work",
+          "purpose": "meeting",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e011",
+            "e013",
+            "e015",
+            "e017",
+            "e019"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e005",
+            "e006",
+            "e008",
+            "e009",
+            "e025"
+          ],
+          "contradicting_event_ids": [
+            "e023",
+            "e024"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "恒远供应商张主管在单聊中明确告知：总部合规审计提前进驻，18号下午的评审会由对方取消，后续再约时间",
+              "source_event_ids": [
+                "e011"
+              ]
+            },
+            {
+              "fact": "恒远供应有限公司商务部发来《关于取消12月18日年度合同评审会的函》，说明因总部合规审计安排调整取消，改期时间另行通知",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "日历中12月18日14:00「恒远年度合同评审」已被标记为已取消，备注改期时间待定，并通知李工、陈律师",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "12月18日14:00-16:30「年度合同条款线上评审」（会议号882-431-076）已取消，取消通知已发送给6名参会人",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "国贸三期共享会议室12月18日13:30-17:00预订（GB3-20261218-07）已取消，480元退款处理中",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "恒远合同项目群中同事李工称排期表未改、18号下午照常开会，与已取消状态存在冲突",
+              "source_event_ids": [
+                "e023",
+                "e015"
+              ]
+            },
+            {
+              "fact": "日程提醒服务邮件仍按原日程称会议12月18日14:00在国贸三期共享会议室如期举行，与正式取消函冲突",
+              "source_event_ids": [
+                "e024",
+                "e013"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "取消前用户已在推进评审准备：阅读38页《恒远供应合同评审材料V3》、检索上次评审纪要、向张主管发送材料V3并请李工复核数量条款",
+              "source_event_ids": [
+                "e004",
+                "e005",
+                "e006",
+                "e009"
+              ]
+            },
+            {
+              "fact": "原安排为12月18日14:00-16:30在国贸三期共享会议室与张主管、李工、陈律师评审，并配套13:30-17:00的12人会议室预订（480元）",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e008"
+              ]
+            },
+            {
+              "fact": "用户尝试将评审顺延至12月22日下午并预留时间，但对方尚未回复，改期未达成",
+              "source_event_ids": [
+                "e025",
+                "e011"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否最终改期到12月22日或其他日期",
+            "改期后是否改为线上形式",
+            "对方总部合规审计何时结束",
+            "是否需要重新预订会议室及480元退款是否到账",
+            "李工与自动提醒邮件的『照常举行』信息是否已被澄清纠正"
+          ],
+          "conflicts": [
+            {
+              "description": "对方取消通知、正式取消函与本人日历/线上会议/会议室取消操作，与项目群李工称18号照常开会的说法冲突",
+              "event_ids": [
+                "e011",
+                "e013",
+                "e015",
+                "e017",
+                "e019",
+                "e023"
+              ]
+            },
+            {
+              "description": "日程提醒服务自动邮件称会议如期举行，与官方取消函及已取消状态冲突",
+              "event_ids": [
+                "e024",
+                "e013",
+                "e015"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e007",
+        "e010",
+        "e012",
+        "e014",
+        "e016",
+        "e018",
+        "e020",
+        "e021",
+        "e022",
+        "e026",
+        "e027",
+        "e028",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c02-s06-6c07a34c"
+    },
+    "rationale": "唯一意图为12月18日恒远年度合同评审会的取消状态：对方单聊取消通知(e011)、正式取消函(e013)、本人日历标记取消(e015)、线上会议取消(e017)、会议室取消退款(e019)构成决定性证据，按D6完全取消口径全部记 supporting，status=cancelled、purpose=meeting、confidence=high 均有直接证据。历史原约定与准备类弱证据（view_schedule e001、view_order e002、文档阅读/检索 e004/e005、材料往来与协同沟通 e006/e009、联系人查看 e008、12月22日模糊邀约 e025）按动作类型记 related_interest，不因 view_order 显示已预订或模糊邀约而升格。e023 群内『照常开会』与 e024 未同步自动提醒为真实冲突信息，记 contradicting。盲标新增的 i002–i007 全部由背景噪声支撑：宠物疫苗(e007/e016)、合唱排练(e021/e030)、羽毛球(e003/e020)、私教课(e029)、家庭聚餐(e026)、外卖(e027)与评审会在人物、实体、日期、目标上均无交集，多为 hard_negative 难负例或单次孤立信号，按口径不得升格为独立意图，故删除并全部回归 unrelated；e021 与 e030 亦无同一活动标识可证合并。修正后 15 条相关 / 15 条无关，计数与镜像关系一致，事件本身可支持场景，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 8,
+      "contradicting": 2,
+      "purposes": {
+        "meeting": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "work": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 1.128
+    }
+  },
+  "blind_relation_agreement": 0.7,
+  "preset_relation_agreement": 0.7,
+  "usage": {
+    "planner": {
+      "calls": 3,
+      "prompt_tokens": 8575,
+      "completion_tokens": 6671,
+      "total_tokens": 15246,
+      "latency_s": 72.48,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 3,
+      "prompt_tokens": 10201,
+      "completion_tokens": 34321,
+      "total_tokens": 44522,
+      "latency_s": 307.69,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13027,
+      "completion_tokens": 18810,
+      "total_tokens": 31837,
+      "latency_s": 168.36,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21742,
+      "completion_tokens": 13578,
+      "total_tokens": 35320,
+      "latency_s": 143.38,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 36104,
+      "completion_tokens": 8452,
+      "total_tokens": 44556,
+      "latency_s": 73.96,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 765.87
+}

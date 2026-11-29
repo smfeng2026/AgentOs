@@ -1,0 +1,1005 @@
+{
+  "sample_id": "c04-s03-bcc701d4",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心约会簇本身成立（e001/e004/e006/e009/e012 弱证据，e019 对方确认、e020 本人敲定、e023 订座成功、e026 定金支付、e029 日历创建为决定性证据，e030 同场约会延伸并入同一意图，purpose=dating 由 e001/e019/e020 的『介绍人牵线、第一次单独见面、就我们俩』直接支撑，status=confirmed），但样本在噪声层存在不可通过标注修复的结构性缺陷，故事件需重生成而非改标：\n1) 口径冲突不可调和：e015（宠物医院 300 元支付成功）、e016（12月13日 09:00-11:00 与教练的已创建日历）、e017（8 人圆桌预订成功）、e018（240 元 3 张演出票已支付）、e025（本人明确敲定周日 14:00 儿童医院碰头）被标为 origin=noise/hard_negative=true，但按证据原则它们各自是完整独立的强承诺簇，任何标注者都会读成独立意图。若承认它们（盲标的 i002–i006）则违反『难负例不得升格为意图』且与单意图 D2 设计、15/15 配比根本不符；若强行按 unrelated 处理又违反『不得把语义相关事件伪标为 unrelated』。两种出路都不合法，说明问题在生成侧而非标注侧。\n2) 噪声内部业务逻辑不可行：12月13日 09:00-11:00 驾校练车（e016）与 10:30 市少年宫开演（e018）时间重叠，09:30 回龙观出发去宜家、约 71 分钟行程（e024）又与练车重叠，再叠加 12:00 双井 8 人火锅（e017）与 14:00 儿童医院碰头（e025），构成同日互斥的多个强承诺，背景不自然并进一步诱导多意图误读。\n3) 弱证据归属无据：e022（浅蓝色修身衬衫浏览）字段与被判 unrelated 的 e008 完全同构，内容中没有任何可观察线索关联 12月12日约会穿搭，按口径 B 应判 unrelated，Gold 将其记为 related_interest 并据此写入『衬衫是否最终购买』属于无证据关联，需靠补自然线索或从场景预算中移除来解决，不能靠改标掩盖。\n重生成要求：(a) 将上述 5 条噪声降级为真正的弱信号形态（仅浏览宠物医院评价、搜索驾校、查看演出详情、与表姐模糊商量、查看聚餐餐厅），去掉支付成功/预订成功/日历创建/本人敲定等承诺字段，恢复 hard_negative 语义；(b) 对同日噪声做日程排期校验，消除互斥时段；(c) e022 要么补入自然关联线索（如『周六见面穿搭』收藏夹或约会衬衫搜索词），要么从 optional_evidence 与 related_interest 预算中删除并同步 unknown_information；(d) 保留 e014 为 contradicting（对方明确表示周六无法出席、与最终确认的周六计划真实冲突，后被 e019 加班取消撤回），并把 variant_note/time_profile 中『被替换的旧时间方案』改写为『被后续消息撤回的改期提议』，避免误用 D6 替换型口径；(e) 修正 e015 receipt_no（ZF20261210183541）与 timestamp 16:20:46 不一致；(f) 可分散 e019/e020 中堆叠的关系性质表述以提升自然度。修正后重新出 Gold，预期回到单意图、e014 唯一反向证据的形态。",
+      "errors": [
+        "event_labels must cover every event exactly once",
+        "unrelated count 0 outside [10, 20]"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e007', 'e011', 'e015', 'e016']"
+      ],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n013",
+        "generated:n003",
+        "generated:n004",
+        "generated:n006",
+        "generated:n014",
+        "generated:n001",
+        "generated:n010",
+        "generated:n008",
+        "generated:n011",
+        "generated:n007",
+        "generated:n012",
+        "generated:n002",
+        "generated:n009",
+        "generated:n005"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n001",
+        "generated:n008",
+        "generated:n011",
+        "generated:n007",
+        "generated:n012",
+        "generated:n002",
+        "generated:n005"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.929
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主线证据链完整且自洽：e023 预订成功、e024 定金支付成功（流水号与时间戳一致、关联同一预订号）、e018 对方明确确认周六18:30且仅两人、e021 本人明确敲定时间地点、e026 已创建日程，五条 supporting 成立，未来活动+已付定金按口径 E 判 confirmed 而非 completed，confidence high。e013 发起邀约、e005/e007 浏览与评价、e008 路线查询、e009/e012 穿搭搜索与浏览（收藏夹「周六见面穿搭」提供自然关联）、e029/e030 餐后延伸浏览均为弱证据 related_interest；e014 是与最终周六方案真实冲突的反向证据（后被 e018 撤回），标 contradicting，主线未发生方案替换，不套用 D6 替换口径。修正一：删除盲标 i002/i003/i004——e003（模糊羽毛球邀约，自述日期未定）、e011（家庭聚餐日子未定）、e025（读书会组织者一条不确定通知）均为单次孤立弱信号且为 hard_negative 噪声，无独立承诺证据簇，按规则13不得升格为独立意图，恢复 unrelated；e028 双井火锅八人圆桌与 e011 之间缺人物/地点关联，按口径 B 保持 unrelated 并把歧义写入 unknown_information。修正二：purpose 由 dating 改为 unknown——e001 仅有牵线加联系人措辞，无「介绍对象/相亲/第一次单独见面」等直接表述，e018「就我们俩」只证明人数，穿搭收藏夹与安静环境属旁证，按规则2「purpose 必须由直接事件证据支持，证据不足一律 unknown」回调，相关推断保留在 inferred_facts。category/status/confidence 不变。噪声语义与地理锚点等生成层瑕疵不影响可标注性，主线证据充分，无需重生成。最终 1 个意图、15 条相关（5 supporting / 9 related_interest / 1 contradicting）、15 条 unrelated，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n007",
+        "generated:n006",
+        "generated:n011",
+        "generated:n010",
+        "generated:n001",
+        "generated:n015",
+        "generated:n014",
+        "generated:n003",
+        "generated:n009",
+        "generated:n005",
+        "generated:n012",
+        "generated:n008",
+        "generated:n013",
+        "generated:n002"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n006",
+        "generated:n010",
+        "generated:n001",
+        "generated:n003",
+        "generated:n009",
+        "generated:n005",
+        "generated:n008",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 1.019
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月12日周六18:30与林悦在三里屯云隐小馆两人晚餐见面",
+        "category": "social_dining",
+        "purpose": "dating",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e018",
+          "e021",
+          "e023",
+          "e024",
+          "e026"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e005",
+          "e007",
+          "e008",
+          "e009",
+          "e012",
+          "e013",
+          "e029",
+          "e030"
+        ],
+        "contradicting_event_ids": [
+          "e014"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "云隐小馆（三里屯融合菜）12月12日周六18:30靠窗双人座2人预订成功，预订号YD20261210182014，定金200元",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "200元订座定金支付成功（绑定储蓄卡尾号3417），交易号ZF20261210183541，关联预订号YD20261210182014",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "林悦告知加班取消，确认仍按12月12日周六18:30到场，并明确只两人、不改到周日、不叫别人",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "用户向林悦明确敲定12月12日周六18:30云隐小馆门口见，并发送餐厅位置",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "已创建12月12日18:30–20:30「三里屯晚餐·与林悦」日程，地点云隐小馆（三里屯商圈北区），2人，提前60分钟提醒，备注定金已付",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "林悦曾以公司临时安排周六加班为由表示12月12日无法到场，并提议改到12月13日周日",
+            "source_event_ids": [
+              "e014"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次见面由同事张姐牵线介绍林悦（已分享微信名片、用户刚加上联系人），属介绍认识后的单独两人约会性质见面",
+            "source_event_ids": [
+              "e001",
+              "e013",
+              "e018",
+              "e023"
+            ]
+          },
+          {
+            "fact": "用户为周六见面准备穿搭，搜索并细看浅蓝色免烫修身长袖衬衫（M码，239元），收藏夹名为「周六见面穿搭」",
+            "source_event_ids": [
+              "e009",
+              "e012"
+            ]
+          },
+          {
+            "fact": "选店时关注安静、适合两人交谈的环境与双人座/卡座、晚间营业时段",
+            "source_event_ids": [
+              "e005",
+              "e007"
+            ]
+          },
+          {
+            "fact": "赴约交通倾向12月12日17:40从望京西园四区出发，地铁+步行约42分钟，与日程中「出门前留出地铁时间」一致",
+            "source_event_ids": [
+              "e008",
+              "e026"
+            ]
+          },
+          {
+            "fact": "可能在晚餐后延伸安排：查看距餐厅步行6分钟的三里屯甜品店晚间营业，以及12月12日20:50/21:35三里屯影院场次，但均未下单或选座",
+            "source_event_ids": [
+              "e029",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "12月12日晚餐是否实际发生（尚无到店、消费或签收类记录）",
+          "浅蓝衬衫是否最终购买",
+          "是否购买电影票或确定甜品店等餐后安排",
+          "用户与林悦的关系是否会进一步发展",
+          "餐厅位置是否已由用户自行前往踩点或仅线上查看"
+        ],
+        "conflicts": [
+          "e014（林悦称周六加班、12月12日到不了并提议改12月13日周日）与最终确立的周六方案冲突；e018中林悦撤回改期提议，e021/e023/e024/e026确立并支付了12月12日18:30的订座，冲突已解决，当前计划为周六。"
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "与老同学周然约晚上去羽毛球馆打球（日期未定）",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e003"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户主动向老同学周然发出模糊羽毛球邀约，附「城西羽毛球馆场地介绍」，表示具体哪天还没想好，先看对方是否有空",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体打球日期与时间",
+          "周然是否回应、是否有空",
+          "是否预订羽毛球场地",
+          "是否与望京瑜伽课表浏览属同一运动安排（无证据关联）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "组建家庭群并筹备家里人一起吃饭（日期未定）",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e011"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户向表姐发送家庭群邀请链接，提议等大家有空时叫上家里人吃饭，日子未定，打算先征询小舅",
+            "source_event_ids": [
+              "e011"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "聚餐的日期、地点与参加人数",
+          "小舅及其他家人是否回应",
+          "家庭群是否已建立成功",
+          "e028双井火锅「八人圆桌」浏览是否为此次家庭聚餐选店（缺人物与地点关联，无法确认）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "参加社区读书会周日分享会（活动室未获批，可能延期）",
+        "category": "learning",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e025"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户此前询问周日分享会是否仍在原活动室，组织者回复物业尚未批准、可能往后挪，待回复后在群里通知",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "分享会是否延期、新的时间与地点",
+          "分享会主题与用户在其中的角色（听众或分享者）",
+          "是否最终取消",
+          "用户是否已报名或做过其他准备"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e006",
+      "e010",
+      "e015",
+      "e016",
+      "e017",
+      "e019",
+      "e020",
+      "e022",
+      "e027",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c04-s03-bcc701d4",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promotion / intent_over_split",
+        "severity": "high",
+        "event_ids": [
+          "e003",
+          "e011",
+          "e025"
+        ],
+        "description": "盲标把三条 hard_negative=true 的孤立弱噪声各自升格为独立意图（i002 羽毛球、i003 家庭聚餐、i004 社区读书会），intent_count 由 1 变 4。三者均为单事件、无承诺、无第二证据簇（e003 模糊邀约且自述『具体哪天我还没想好』；e011『日子我还没定』；e025 仅为组织者一条不确定通知），按口径 D 与粒度规则『单次孤立弱信号不得升格为独立意图』，Gold 的 unrelated 判定成立，盲标结构错误。分歧属结构性（意图数与 unrelated 计数全部改变），必须裁决。",
+        "suggested_action": "以 Gold 为准：e003/e011/e025 保持 unrelated、intent_ids 为空；删除盲标 i002/i003/i004，intent_count 回归 1、unrelated_event_count 回归 15。若裁决器认为邀约型噪声天然可被读成意图，则重写噪声层（见下一条），不要通过新增意图来消解分歧。"
+      },
+      {
+        "issue_type": "noise_semantics_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e025"
+        ],
+        "description": "variant_note 与 time_profile 声称『全部噪声均为浏览/搜索/模糊商量』，但 e025 是读书会组织者对既有安排的状态通知，且 quoted_message_text 显示本人此前已问过『周日分享会还在原来那间活动室吗？』——这隐含一个已存在的周日参与承诺，语义上不是浏览或模糊商量，而是 D6 意义上的状态变化线索，直接诱发盲标建立 i004。噪声语义与声明不符。",
+        "suggested_action": "将 e025 改写为纯弱信号（如 browse 读书会活动详情页 / 搜索『周日 读书会 活动』，去掉 quoted_message 与组织者延期通知），或改为与本人无既有承诺关系的群发公告；保持 unrelated 不变。"
+      },
+      {
+        "issue_type": "purpose_evidence_insufficient",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e012",
+          "e013",
+          "e018"
+        ],
+        "description": "purpose=dating 缺少直接措辞证据。required_evidence 要求『张姐牵线介绍、说明这是两人第一次单独线下见面』，但 e001 实际只有『人我已经加上了，谢谢你想着我／她那边我还没单独聊过』，未出现介绍对象/相亲/第一次单独见面等表述；e018 的『就我们俩』只证明人数不证明恋爱目的；e012 收藏夹『周六见面穿搭』与 e007 安静环境属间接旁证。当前 dating 是由多条旁证推断而非直接证据支撑，与『purpose 必须由直接事件证据支持』的口径存在张力（盲标也只能把它写进 inferred_facts）。",
+        "suggested_action": "二选一：(a) 在 e001 中补一句自然直接证据（如张姐『给你介绍的这个姑娘，先单独见一面看看』），使 dating 有单条可引证据；(b) 不补事件则将 purpose 改为 unknown（category 仍 social_dining），并同步修改 scenario_spec 与盲标 inferred_facts 措辞。禁止凭旁证硬保 dating。"
+      },
+      {
+        "issue_type": "noise_cluster_risk",
+        "severity": "medium",
+        "event_ids": [
+          "e011",
+          "e028"
+        ],
+        "description": "噪声之间残留可成簇的语义线索：e011 是与表姐模糊商量『叫上家里人吃个饭』，e028 是火锅餐厅『八人圆桌与锅底介绍』浏览。人数规模与家庭聚餐高度契合，盲标已在 i003 的 unknown_information 中主动提出二者是否关联。这使 e011 不再是『单次孤立弱信号』，为难负例升格提供了第二条证据，削弱噪声隔离设计。",
+        "suggested_action": "解耦：把 e028 的 viewed_sections 改为双人小桌/单人套餐或换成明显非聚餐品类浏览，或把 e011 的聚餐对象改为与餐饮无关的事项；确保家庭聚餐线索在噪声层只出现一次。"
+      },
+      {
+        "issue_type": "keyword_stacking / answer_leakage",
+        "severity": "low",
+        "event_ids": [
+          "e009"
+        ],
+        "description": "搜索词『浅蓝色修身衬衫 周六见面穿搭』把目的短语与收藏夹名逐字拼进 query，属目的关键词堆叠，真实用户极少这样检索；且 e012 的 folder_name 已提供自然关联线索，e009 的堆叠是冗余泄题。",
+        "suggested_action": "e009 keyword 改为『浅蓝修身长袖衬衫 免烫』等自然检索词，关联线索仅保留在 e012 收藏夹名中；relation 仍为 related_interest。"
+      },
+      {
+        "issue_type": "entity_consistency",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e008",
+          "e010",
+          "e017",
+          "e019"
+        ],
+        "description": "地理锚点不一致：主线 e008 出发地为『望京西园四区』（e016 瑜伽亦为望京馆），而噪声 e002 出发地为『回龙观龙泽苑』，e010/e017/e019 商户均在回龙观。同一用户出现两个互不相干的居住/活动重心，虽不改变标签，但会让『出发地=本人住所』的推断失真，并可能被误读为跨区行程。",
+        "suggested_action": "统一噪声地理锚点到望京/朝阳一带，或在 e002 中显式标注为代他人查询/目的地非本人出发点；不影响现有 relation。"
+      }
+    ],
+    "summary": "主线 i001 的证据链与状态判定基本合规：e018/e021/e023/e024/e026 五条 supporting 与预算一致，订座号 YD20261210182014 与支付流水 ZF20261210183541 时间戳自洽，未来活动+已付定金正确判为 confirmed 而非 completed，模糊邀约 e013、路线 e008、穿搭 e009/e012、餐后延伸 e029/e030 均正确降为 related_interest，e014 作为被撤回的真实冲突标 contradicting 与盲标一致，无分歧。主要问题在噪声层与目的证据：盲标将 e003/e011/e025 三条 hard_negative 升格为 i002–i004，违反口径 D 与意图粒度（high，须以 Gold unrelated 为准）；e025 语义与『噪声全为浏览/模糊商量』的声明不符，e011+e028 残留可成簇线索，二者是诱发过度拆分的根因；purpose=dating 缺少直接措辞证据，建议补证或改 unknown。另有 e009 目的关键词堆叠与噪声地理锚点不一致两处低危问题。存在 high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s03-bcc701d4",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月12日周六18:30与林悦在三里屯云隐小馆的两人晚餐见面",
+          "category": "social_dining",
+          "purpose": "unknown",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e018",
+            "e021",
+            "e023",
+            "e024",
+            "e026"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e005",
+            "e007",
+            "e008",
+            "e009",
+            "e012",
+            "e013",
+            "e029",
+            "e030"
+          ],
+          "contradicting_event_ids": [
+            "e014"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "云隐小馆（三里屯融合菜）12月12日周六18:30 靠窗双人座、2人预订成功，预订号 YD20261210182014，定金200元",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "200元订座定金支付成功（储蓄卡尾号3417），交易号 ZF20261210183541，关联预订号 YD20261210182014",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "林悦告知加班取消，明确确认仍按12月12日周六18:30到场，且只有两人、不叫别人、不改到周日",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "本人向林悦明确敲定12月12日周六18:30三里屯云隐小馆门口见，并发送餐厅位置",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "已创建12月12日18:30–20:30「三里屯晚餐·与林悦」日程，地点云隐小馆（三里屯商圈北区），2人，提前60分钟提醒，备注定金已付",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "林悦曾以公司临时安排周六加班为由表示12月12日无法到场，并提议改到12月13日周日（该提议随后被其本人撤回）",
+              "source_event_ids": [
+                "e014"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次见面由同事张姐牵线，张姐分享林悦微信名片，本人刚加上联系人、尚未与对方单独聊过，随后由本人发起周六晚餐邀约",
+              "source_event_ids": [
+                "e001",
+                "e013"
+              ]
+            },
+            {
+              "fact": "本人为周六见面准备穿搭：搜索并细看浅蓝色免烫修身长袖衬衫（M码，239元），商品位于「周六见面穿搭」收藏夹",
+              "source_event_ids": [
+                "e009",
+                "e012"
+              ]
+            },
+            {
+              "fact": "选店时关注安静、便于两人交谈的环境以及双人座/卡座与晚间营业时段",
+              "source_event_ids": [
+                "e005",
+                "e007"
+              ]
+            },
+            {
+              "fact": "赴约交通倾向12月12日17:40从望京西园四区出发，地铁+步行约42分钟，与日程备注「出门前留出地铁时间」一致",
+              "source_event_ids": [
+                "e008",
+                "e026"
+              ]
+            },
+            {
+              "fact": "可能在晚餐后延伸安排：浏览距餐厅步行6分钟的三里屯甜品店晚间营业时段，以及12月12日20:50/21:35三里屯影院场次，均未下单或选座",
+              "source_event_ids": [
+                "e029",
+                "e030"
+              ]
+            },
+            {
+              "fact": "牵线介绍、只两人不带朋友、见面穿搭等旁证使本次见面带有相亲/约会色彩，但事件中无任何直接说明关系性质的措辞，故目的不作断定",
+              "source_event_ids": [
+                "e001",
+                "e012",
+                "e018"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "本次两人见面的确切关系性质（是否为恋爱性质约会/相亲），事件无直接表述",
+            "浅蓝色修身衬衫是否最终下单购买",
+            "餐后甜品或电影延伸安排是否会落实（无购票、选座或预订记录）",
+            "12月12日晚餐是否实际发生（窗口内无到店/消费记录）",
+            "e011 与表姐模糊商量的家庭聚餐与 e028 双井火锅「八人圆桌」浏览是否存在关联（缺人物与地点关联，无法确认）",
+            "见面之后的进一步安排"
+          ],
+          "conflicts": [
+            "e014（林悦称周六加班、12月12日到不了并提议改12月13日周日）与最终确立的周六方案冲突；e018 中林悦撤回改期提议，e021/e023/e024/e026 确立并支付12月12日18:30订座，冲突已解决，当前计划仍为周六18:30。"
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e004",
+        "e006",
+        "e010",
+        "e011",
+        "e015",
+        "e016",
+        "e017",
+        "e019",
+        "e020",
+        "e022",
+        "e025",
+        "e027",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s03-bcc701d4"
+    },
+    "rationale": "主线证据链完整且自洽：e023 预订成功、e024 定金支付成功（流水号与时间戳一致、关联同一预订号）、e018 对方明确确认周六18:30且仅两人、e021 本人明确敲定时间地点、e026 已创建日程，五条 supporting 成立，未来活动+已付定金按口径 E 判 confirmed 而非 completed，confidence high。e013 发起邀约、e005/e007 浏览与评价、e008 路线查询、e009/e012 穿搭搜索与浏览（收藏夹「周六见面穿搭」提供自然关联）、e029/e030 餐后延伸浏览均为弱证据 related_interest；e014 是与最终周六方案真实冲突的反向证据（后被 e018 撤回），标 contradicting，主线未发生方案替换，不套用 D6 替换口径。修正一：删除盲标 i002/i003/i004——e003（模糊羽毛球邀约，自述日期未定）、e011（家庭聚餐日子未定）、e025（读书会组织者一条不确定通知）均为单次孤立弱信号且为 hard_negative 噪声，无独立承诺证据簇，按规则13不得升格为独立意图，恢复 unrelated；e028 双井火锅八人圆桌与 e011 之间缺人物/地点关联，按口径 B 保持 unrelated 并把歧义写入 unknown_information。修正二：purpose 由 dating 改为 unknown——e001 仅有牵线加联系人措辞，无「介绍对象/相亲/第一次单独见面」等直接表述，e018「就我们俩」只证明人数，穿搭收藏夹与安静环境属旁证，按规则2「purpose 必须由直接事件证据支持，证据不足一律 unknown」回调，相关推断保留在 inferred_facts。category/status/confidence 不变。噪声语义与地理锚点等生成层瑕疵不影响可标注性，主线证据充分，无需重生成。最终 1 个意图、15 条相关（5 supporting / 9 related_interest / 1 contradicting）、15 条 unrelated，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 9,
+      "contradicting": 1,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 1.019
+    }
+  },
+  "blind_relation_agreement": 0.9,
+  "preset_relation_agreement": 0.9,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6273,
+      "completion_tokens": 5018,
+      "total_tokens": 11291,
+      "latency_s": 58.34,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7712,
+      "completion_tokens": 21628,
+      "total_tokens": 29340,
+      "latency_s": 223.29,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12964,
+      "completion_tokens": 28104,
+      "total_tokens": 41068,
+      "latency_s": 290.27,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21602,
+      "completion_tokens": 12815,
+      "total_tokens": 34417,
+      "latency_s": 144.24,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 36136,
+      "completion_tokens": 5828,
+      "total_tokens": 41964,
+      "latency_s": 55.68,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 771.84
+}

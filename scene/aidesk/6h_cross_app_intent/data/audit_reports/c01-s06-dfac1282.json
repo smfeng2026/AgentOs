@@ -1,0 +1,865 @@
+{
+  "sample_id": "c01-s06-dfac1282",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 的完全取消口径成立且证据自洽：e015 对方明确拒绝并同意取消、e022 机票取消、e023 退款到账、e025 酒店取消确认、e028 门票退款确认、e029 日程整段标记取消共 6 条 supporting；原机票/酒店/门票 view_order、攻略收藏、昆明天气、退改签规则、行程草稿、向李珊征询档期以及向母亲事后告知（e030，辅助沟通而非敲定）共 9 条 related_interest；无替代方案，contradicting=0；tourism 由石林门票订单与昆明冬季玩法攻略直接支撑，金额 2360−118=2242 与 5% 规则一致。已按审查修正 e030 为 related_interest 并将其事实移入 inferred_facts，删除规格中已被 e025/e028 回答的『是否产生不可退费用』未知项，改为退款是否最终到账。但样本存在不可通过标注调和的噪声层缺陷：15 条 noise 中 7 条携带决定性承诺证据（e007 已支付下单、e016 本人敲定聚餐+包间预订、e021 已预约课时、e012 会议改期敲定、e019 退款到账、e026 完整机票取消+退款、e027 外部取消确认邮件）。其中 e026+e008+e020 构成一个语义完整的独立『哈尔滨行程取消』证据簇，却因 hard_negative 身份被禁止立意图；而 e007/e016/e021 并非难负例，按证据优先与意图粒度规则本应各自成立独立意图，Gold 一律标 unrelated 与统一规范第 1/4 条直接冲突。任何仅依据事件内容的标注者都会读出多意图（盲标 8 意图），D6『完全取消』的评测焦点被背景承诺簇淹没，无法通过 revise_label 得到既忠于证据又符合场景口径的稳定 Gold。故判定 regenerate：保留全部核心事件与时间线，仅重做噪声层——背景事件只使用 search/browse/view_detail/view_order/collect 等弱信号，删除 place_order/book_class/cancel_order/receive_refund/取消确认邮件等承诺级噪声（或将其显式登记为带完整证据簇的背景意图）；同时修正 surface_match 元数据自指与错配、微调 e030 文案区分『已退订』与『退款已到账』、去除 e015 中重复『取消』的关键词堆叠。上方 gold_label 为核心意图的修正参考版本，噪声 unrelated 判定为待重生成的临时处置。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n015",
+        "generated:n001",
+        "generated:n003",
+        "generated:n008",
+        "generated:n007",
+        "generated:n013",
+        "generated:n009",
+        "generated:n002",
+        "generated:n011",
+        "generated:n006",
+        "generated:n014",
+        "generated:n004",
+        "generated:n010",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n003",
+        "generated:n008",
+        "generated:n002",
+        "generated:n011",
+        "generated:n006",
+        "generated:n004",
+        "generated:n010",
+        "generated:n012"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.947
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件链完整支持单一 travel 意图：李珊明确拒绝并同意整趟作废（e016）、机票取消受理（e018）、支付渠道退款通知（e019）、酒店取消确认（e022）、门票退款确认（e024）、日历整段作废（e026）共6条决定性证据，按 D6 完全取消口径全部标 supporting，status=cancelled；原机票/酒店/门票订单查看、攻略收藏、天气、退改规则、行程草稿、征询档期均为历史或弱证据，标 related_interest，contradicting=0。purpose=tourism 由石林景区门票、滇池喂海鸥/翠湖散步攻略与四天游览草稿直接支撑，confidence=high。修正盲标一处：e030 是事后向母亲告知已退订的辅助沟通（且自述退款到账未核对），非本人敲定或外部确认，按规范第10条应为 related_interest，故从 supporting 移出并把相应事实由 confirmed_facts 改为 inferred_facts。噪声层维持 unrelated：e001/e025/e008 为异地异人订单或本地话剧票，e013 为皖南写生绘画素材（hard_negative，不升格为内容关注意图），e017 行李逾重规则与 e021 北京天气均缺订单/目的地关联，按口径B保持 unrelated 并写入 unknown_information。最终 supporting 6 / related_interest 9 / unrelated 15，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n001",
+        "generated:n011",
+        "generated:n003",
+        "generated:n015",
+        "generated:n014",
+        "generated:n004",
+        "generated:n009",
+        "generated:n006",
+        "generated:n013",
+        "generated:n005",
+        "generated:n007",
+        "generated:n002",
+        "generated:n012",
+        "generated:n008",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n003",
+        "generated:n004",
+        "generated:n006",
+        "generated:n005",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.767
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "取消12月18—21日北京—昆明四天行程（本人+李珊）并退订机票、住宿、门票",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e016",
+          "e018",
+          "e019",
+          "e022",
+          "e024",
+          "e026",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e005",
+          "e006",
+          "e007",
+          "e010",
+          "e012",
+          "e014"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "同行人李珊于12月4日13:32明确回复18—21日无法请假成行，要求整趟作废并把机票、住宿、两张门票该退的退掉",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "机票订单JP2611280734（12月18日北京—昆明、12月21日昆明—北京，2人，票面2360元）已提交自愿退票并受理成功，手续费118元，应退2242元",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "支付平台通知机票退款2242元退回原储蓄卡（尾号4417），银行处理中，预计1—3个工作日入账",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "酒店订单HTL2611290518（12月18日入住、21日离店共3晚）已按客人申请撤销，房间释放，预付1044元全额退回且不收违约金",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "石林风景区门票订单SL2611300262（成人票2张，12月19日）退款350元已退回原支付账户，入园凭证码失效，无手续费",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "日历事件「翠湖·滇池·石林 四天安排」（12月18日08:25—12月21日23:05）已被标记作废、整段划除，三条提醒全部关闭，备注同行人无法成行",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "本人16:43向母亲说明昆明那趟已退订、机票与住宿手续办完，退款是否到账尚未核对，这几天在家待着",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "被取消的是本人与李珊两人12月18—21日北京往返昆明、住翠湖片区3晚的四天休闲行程，含12月19日石林一日游",
+            "source_event_ids": [
+              "e002",
+              "e003",
+              "e005",
+              "e012",
+              "e018",
+              "e022",
+              "e024"
+            ]
+          },
+          {
+            "fact": "行程内容为滇池喂海鸥、翠湖与文林街散步、西山龙门、买鲜花饼等游览活动，属休闲旅游性质",
+            "source_event_ids": [
+              "e006",
+              "e012",
+              "e005"
+            ]
+          },
+          {
+            "fact": "取消前本人仍在推进该行程：查看昆明12月5—19日天气（19日可能小雨）、收藏四天串联走法攻略、查看行程草稿",
+            "source_event_ids": [
+              "e006",
+              "e007",
+              "e012"
+            ]
+          },
+          {
+            "fact": "13:11本人向李珊征询18号早机能否请假并表示机票住宿先留着，13:32得到否定答复后行程转向取消",
+            "source_event_ids": [
+              "e014",
+              "e016"
+            ]
+          },
+          {
+            "fact": "退票前浏览的「起飞前72小时以外按票面价5%收取退票费」规则与实际收取的118元（2360元×5%）手续费一致",
+            "source_event_ids": [
+              "e010",
+              "e018"
+            ]
+          },
+          {
+            "fact": "双方仅口头约定「等开春再约」，未形成任何新的具体日期或预订",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "机票2242元与酒店1044元退款截至窗口结束是否已实际入账（机票仅显示银行处理中，酒店无到账通知）",
+          "「等开春再约」是否会落实为新的具体行程",
+          "e017 托运行李逾重规则浏览对应哪一次航班、是否与本次被取消行程有关（无订单或航线关联信息）",
+          "12月13日话剧票、12月27日表弟北京—海口机票、12月12日沈阳父母住宿是否受本次取消影响（无证据关联）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e004",
+      "e008",
+      "e009",
+      "e011",
+      "e013",
+      "e015",
+      "e017",
+      "e020",
+      "e021",
+      "e023",
+      "e025",
+      "e027",
+      "e028",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c01-s06-dfac1282",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 0.967 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c01-s06-dfac1282",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "昆明冬季休闲行程（12月18—21日，本人+李珊，已整段取消）",
+          "category": "travel",
+          "purpose": "tourism",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e016",
+            "e018",
+            "e019",
+            "e022",
+            "e024",
+            "e026"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e005",
+            "e006",
+            "e007",
+            "e010",
+            "e012",
+            "e014",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "同行人李珊于12月4日13:32明确回复18—21日无法成行，要求整趟作废并把机票、住宿、两张门票该退的都退掉",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "机票订单JP2611280734（12月18日北京—昆明、12月21日昆明—北京，2人，票面2360元）已提交自愿退票并受理成功，手续费118元（票面5%），应退2242元",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "支付渠道通知机票退款2242元退回原储蓄卡（尾号4417），扣除手续费118元，银行处理中预计1—3个工作日入账",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "酒店订单HTL2611290518（12月18日入住、21日离店共3晚）已按客人申请撤销、房间释放，预付1044元全额退回原渠道且不收违约金",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "石林风景区门票订单SL2611300262（成人票2张，12月19日）退款350元已退回原支付账户，无手续费，入园凭证码同步失效",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "日历事件「翠湖·滇池·石林 四天安排」（12月18日08:25—12月21日23:05）被标记已作废、整段划除，三条提醒全部关闭，备注同行人无法成行、全程不再执行",
+              "source_event_ids": [
+                "e026"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "被取消的是本人与李珊两人12月18—21日北京往返昆明、住翠湖片区3晚的四天行程，含12月19日石林一日游",
+              "source_event_ids": [
+                "e002",
+                "e003",
+                "e005",
+                "e012",
+                "e018",
+                "e022",
+                "e024"
+              ]
+            },
+            {
+              "fact": "行程内容为滇池喂海鸥、翠湖与文林街散步、西山龙门、买鲜花饼等游览活动，属休闲旅游性质",
+              "source_event_ids": [
+                "e006",
+                "e012",
+                "e005"
+              ]
+            },
+            {
+              "fact": "取消前本人仍在推进该行程：查看昆明12月5—19日天气（19日可能小雨）、收藏四天串联走法攻略、查看行程草稿",
+              "source_event_ids": [
+                "e006",
+                "e007",
+                "e012"
+              ]
+            },
+            {
+              "fact": "13:11本人向李珊征询18号早机能否请假并表示机票住宿先留着，13:32得到否定答复后行程转向整段取消",
+              "source_event_ids": [
+                "e014",
+                "e016"
+              ]
+            },
+            {
+              "fact": "退票前浏览的「起飞前72小时以外按票面价5%收取退票费」规则与实际收取的118元（2360元×5%）手续费一致",
+              "source_event_ids": [
+                "e010",
+                "e018"
+              ]
+            },
+            {
+              "fact": "本人16:43事后向母亲告知已退订、手续办完，但退款是否到账尚未核对，短期内在家无新的出行安排",
+              "source_event_ids": [
+                "e030",
+                "e019"
+              ]
+            },
+            {
+              "fact": "双方仅口头约定「等开春再约」，窗口内未形成任何新的具体日期、替代目的地或预订",
+              "source_event_ids": [
+                "e016",
+                "e026"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "机票2242元与酒店1044元退款截至窗口结束是否已实际入账（机票仅显示银行处理中，酒店无到账通知）",
+            "「等开春再约」是否会落实为新的具体行程或改期方案",
+            "e017 托运行李逾重收费规则浏览对应哪一次航班、是否与本次被取消的昆明行程有关（无订单号或航线关联信息）",
+            "12月13日话剧票、12月27日表弟北京—海口机票、12月12日沈阳父母住宿与本次取消是否存在关联（无证据支持）"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e004",
+        "e008",
+        "e009",
+        "e011",
+        "e013",
+        "e015",
+        "e017",
+        "e020",
+        "e021",
+        "e023",
+        "e025",
+        "e027",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s06-dfac1282"
+    },
+    "rationale": "事件链完整支持单一 travel 意图：李珊明确拒绝并同意整趟作废（e016）、机票取消受理（e018）、支付渠道退款通知（e019）、酒店取消确认（e022）、门票退款确认（e024）、日历整段作废（e026）共6条决定性证据，按 D6 完全取消口径全部标 supporting，status=cancelled；原机票/酒店/门票订单查看、攻略收藏、天气、退改规则、行程草稿、征询档期均为历史或弱证据，标 related_interest，contradicting=0。purpose=tourism 由石林景区门票、滇池喂海鸥/翠湖散步攻略与四天游览草稿直接支撑，confidence=high。修正盲标一处：e030 是事后向母亲告知已退订的辅助沟通（且自述退款到账未核对），非本人敲定或外部确认，按规范第10条应为 related_interest，故从 supporting 移出并把相应事实由 confirmed_facts 改为 inferred_facts。噪声层维持 unrelated：e001/e025/e008 为异地异人订单或本地话剧票，e013 为皖南写生绘画素材（hard_negative，不升格为内容关注意图），e017 行李逾重规则与 e021 北京天气均缺订单/目的地关联，按口径B保持 unrelated 并写入 unknown_information。最终 supporting 6 / related_interest 9 / unrelated 15，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "tourism": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.767
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5979,
+      "completion_tokens": 4434,
+      "total_tokens": 10413,
+      "latency_s": 44.04,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7273,
+      "completion_tokens": 22711,
+      "total_tokens": 29984,
+      "latency_s": 202.32,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13424,
+      "completion_tokens": 16152,
+      "total_tokens": 29576,
+      "latency_s": 137.55,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10999,
+      "completion_tokens": 7121,
+      "total_tokens": 18120,
+      "latency_s": 69.11,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 35422,
+      "completion_tokens": 6753,
+      "total_tokens": 42175,
+      "latency_s": 56.2,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 509.24
+}

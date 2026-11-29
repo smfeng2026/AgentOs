@@ -1,0 +1,968 @@
+{
+  "sample_id": "c01-s03-f83e4d8c",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据完全成立：机票下单+支付出票（e017/e018）、民宿预订+房费支付（e020/e021）、鼓浪屿轮渡船票预订成功（e024）、林悦明确确认同行（e026）、已创建出发日程（e028）共7条决定性证据；比价、房型、天气、攻略浏览收藏、发起邀约、民宿到码头路线、小吃浏览共8条按弱证据处理；purpose=tourism 由景点船票与攻略/小吃内容直接支撑，status=confirmed 符合口径E，无反向证据。问题在生成侧噪声：e012→e004→e014→e022 构成长春—海口父母出行的完整承诺簇，e029 为涠洲岛船票预订成功，e008 为已创建陪诊日程，e015 为本人明确敲定（包间已订），e019/e027 为已提交订单/已预约服务，e002 为已完成并记录学时。按统一规范第13条，origin=noise（尤其 hard_negative=true）不得升格为独立意图，因此不能采纳盲标的 i002—i008；但把这些自带决定性承诺的事件一律判 unrelated，又会使 Gold 在跨应用意图推理任务中系统性遗漏窗口内真实存在的7个承诺簇，样本意图集对模型不可判定。此外噪声继承了意图专属字段（e016 望京烧烤店带 distance_from_homestay、e004 海口酒店带 distance_to_ferry_terminal），制造虚假语义关联。故裁定 regenerate：保留 i001 的15条相关事件与时间线不变，将上述噪声降级为纯浏览/搜索/比价/查看详情类弱干扰（去掉下单、支付、预订成功、建日程、本人敲定、提交完成等承诺语义），并清除 distance_from_homestay / distance_to_ferry_terminal 等意图专属字段，改为与噪声自身场景一致的字段；重生成后 unrelated 应可稳定成立。上方 gold_label 为按现行规范第13条得出的临时口径版本，不作为最终交付标签。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n003",
+        "generated:n006",
+        "generated:n010",
+        "generated:n001",
+        "generated:n002",
+        "generated:n007",
+        "generated:n005",
+        "generated:n011",
+        "generated:n012",
+        "generated:n008",
+        "generated:n004",
+        "generated:n015",
+        "generated:n014",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n006",
+        "generated:n010",
+        "generated:n001",
+        "generated:n002",
+        "generated:n007",
+        "generated:n005",
+        "generated:n011",
+        "generated:n008",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.995
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 证据链完整且与盲标一致：e014 订单创建、e015 支付出票、e016 民宿预订成功、e017 房费扣款、e022 轮渡船票预订、e025 林悦明确确认同行、e029 已创建出发日程共 7 条 supporting；比价、房型详情、天气、鼓浪屿攻略浏览、沙坡尾收藏、本人模糊邀约、接驳路线查询、小吃点评共 8 条按动作类型判 related_interest。purpose=tourism 有 e011 本人「去厦门吹吹海风」自述及海边慢逛内容佐证，非仅凭机票酒店推断；已支付且行程在未来，status=confirmed，confidence=high。删除盲标 i002：e021 仅为一条无回复、无时间地点的模糊邀约弱信号，与厦门行程在日期、同行人、目标上均无交集，按规则 13 不得升格为独立意图，恢复 unrelated。删除盲标 i003：e002（工业遗址园区看展攻略）与 e012（城南旧书市摊位收藏）主题不同、无城市/日期/地点关联，也不构成同一目标的独立证据簇，属孤立弱信号拼簇，且「本地/持续兴趣/leisure」均无直接证据，按口径 B 保持 unrelated。其余噪声（北京天气、怀柔酒店、城西面馆、图书馆路线等）与厦门行程无真实语义关联，维持 unrelated。修正后 1 意图、15 unrelated，各意图三类事件列表与 event_labels 完全镜像，事实均带真实 source_event_ids。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n001",
+        "generated:n012",
+        "generated:n008",
+        "generated:n010",
+        "generated:n005",
+        "generated:n011",
+        "generated:n014",
+        "generated:n015",
+        "generated:n009",
+        "generated:n006",
+        "generated:n003",
+        "generated:n013",
+        "generated:n002",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n008",
+        "generated:n005",
+        "generated:n009",
+        "generated:n006",
+        "generated:n003",
+        "generated:n002",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.86
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26—28日与林悦两人赴厦门休闲旅行（机票、民宿、鼓浪屿轮渡已订）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014",
+          "e015",
+          "e016",
+          "e017",
+          "e022",
+          "e025",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e006",
+          "e008",
+          "e010",
+          "e011",
+          "e026",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "创建北京首都—厦门高崎往返机票订单FL20261214007315，去程12月26日08:25（YH2071）、回程12月28日19:40（YH2088），2名乘客，经济舱共2360元",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "机票订单FL20261214007315于12月14日16:19支付成功2360元，两张电子客票已出票",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "厦门思明区海景民宿海景大床房预订成功（HS2026121400921），12月26日入住、12月28日退房，2晚共936元",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "民宿房费936元于12月14日16:53支付成功，商户已确认收款",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "12月27日鼓浪屿轮渡往返船票2张预订成功（09:20厦鼓轮渡码头开航、16:40三丘田码头返航），100元，电子凭证已生成",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "林悦明确回复假已请下来，12月26—28日同行厦门，并认可已出的两张机票与民宿大床房",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "已创建12月26日06:10—12:10「出发赴厦门」日程，地点为北京首都机场T2至厦门高崎机场，参与人为本人与林悦，备注08:25航班、落地后前往海景民宿",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "此行目的为休闲度假：本人自述去厦门吹海风，并关注鼓浪屿、沙坡尾等海边慢逛内容",
+            "source_event_ids": [
+              "e011",
+              "e008",
+              "e010"
+            ]
+          },
+          {
+            "fact": "下单前先对北京—厦门12月26日去/28日返的单人往返含税总价进行比价（1180—1760元区间）",
+            "source_event_ids": [
+              "e001",
+              "e014"
+            ]
+          },
+          {
+            "fact": "预订前查看过该民宿海景大床房房型详情（468元/晚、可免费取消政策）",
+            "source_event_ids": [
+              "e003",
+              "e016"
+            ]
+          },
+          {
+            "fact": "行前关注厦门12月26—28日天气（14—20℃、降水概率20%）",
+            "source_event_ids": [
+              "e006"
+            ]
+          },
+          {
+            "fact": "已规划12月27日08:10从民宿前往厦鼓轮渡码头的公交加步行接驳（约42分钟），与09:20船班衔接",
+            "source_event_ids": [
+              "e026",
+              "e022"
+            ]
+          },
+          {
+            "fact": "关注厦门本地餐饮（八市老牌沙茶面等闽南小吃）作为在地行程内容",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "行程为两人同行，机票与船票均按2人预订且获同行人确认",
+            "source_event_ids": [
+              "e014",
+              "e022",
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "12月27日以外（26日落地后、28日返程前）的具体活动安排",
+          "厦门当地市内交通与返程机场接送是否已安排",
+          "此行总预算与是否还有其他同行人",
+          "沙坡尾等收藏内容是否已排入具体日程"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月20日周六上午与周敏逛花卉市场挑绿植（邀约未定）",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人向周敏提出12月20日周六上午一起去花卉市场挑两盆绿植，出发时间尚未确定，属未敲定的邀约",
+            "source_event_ids": [
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "周敏是否回复或接受邀约",
+          "具体出发时间与前往的花卉市场地点",
+          "绿植的用途（自用/家用/送人）",
+          "该邀约最终是否成行"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "本地周末闲逛（看展、旧书市）攻略内容关注",
+        "category": "entertainment",
+        "purpose": "leisure",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002",
+          "e012"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "阅读本地工业遗址园区周末逛展动线攻略（展厅分布、免费开放时段），并收藏城南旧书市摊位分布攻略至「周末闲逛收藏」夹（已有6项）",
+            "source_event_ids": [
+              "e002",
+              "e012"
+            ]
+          },
+          {
+            "fact": "对本地周末闲逛类内容存在持续兴趣，但尚未见具体日期或同行安排",
+            "source_event_ids": [
+              "e002",
+              "e012"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已确定具体前往的周末日期",
+          "是否有同行人",
+          "是否会转化为实际出行或购票行为"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e005",
+      "e007",
+      "e009",
+      "e013",
+      "e018",
+      "e019",
+      "e020",
+      "e023",
+      "e024",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c01-s03-f83e4d8c",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e021"
+        ],
+        "description": "盲标把生成器明确标记为 hard_negative=true、origin=noise 的单条模糊邀约（e021：向周敏提议12月20日逛花卉市场，出发时间未定）升格为独立意图 i002（shopping/considering/low）。该意图仅有 1 条弱证据，无订单、无对方回复、无日程、无第二次信号，违反「单次孤立弱信号不得升格为独立意图」与口径 D「hard_negative 不得升格为意图」。e021 与厦门行程在日期、同行人、目标上均无交集，Gold 判 unrelated 是正确的；分歧责任在盲标而非样本。连带导致 global_observations.intent_count=3、unrelated_event_count=12 与规格预算（1 意图 / 15 unrelated）不符。",
+        "suggested_action": "裁决器删除 i002，将 e021 恢复为 relation=unrelated、intent_ids=[]，并同步修正 intent_count 与 unrelated_event_count；不要为此补造花卉市场相关事件。"
+      },
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e002",
+          "e012"
+        ],
+        "description": "盲标用两条 hard_negative=true 的噪声弱信号（e002 工业遗址园区逛展攻略浏览、e012 城南旧书市摊位攻略收藏）拼出独立意图 i003（entertainment/emerging）。两事件主题不同（看展 vs 淘书），仅靠「周末」这一宽泛主题被人为归并，既无承诺证据也无同一地点/日期的独立证据簇，实质仍是 hard_negative 升格。虽口径 4 允许同域弱内容兴趣合并，但前提是这些事件本身构成真实内容关注簇，此处不满足；且 inferred_facts 中「本地」「持续兴趣」缺乏证据（事件未给城市，两条浏览相隔数小时不构成持续性）。",
+        "suggested_action": "建议裁决器删除 i003，e002/e012 维持 unrelated；若裁决器坚持保留内容关注意图，必须给出独立证据簇的明确理由并同步修订 Gold 与噪声预算，不得默认沿用盲标结果，同时删除「本地/持续兴趣」等无证据表述。"
+      },
+      {
+        "issue_type": "purpose_without_direct_evidence",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e012"
+        ],
+        "description": "i003 的 purpose 标为 leisure，但两条事件只有攻略标题与收藏夹名，无任何本人自述目的或出行安排证据，按口径 B 属证据不足。",
+        "suggested_action": "若 i003 被保留，purpose 改为 unknown；若按建议删除 i003 则本项自动消解。"
+      }
+    ],
+    "summary": "Gold 侧 i001 与盲标完全一致：7 条 supporting（e014 订单创建、e015 出票支付、e016 民宿预订成功、e017 房费支付、e022 船票预订、e025 林悦明确确认、e029 出发日程）与 8 条 related_interest（比价/房型详情/天气/攻略浏览收藏/模糊邀约/接驳路线/小吃点评）划分正确，口径 A 无误用；status=confirmed 符合口径 E（已支付且活动在未来）；purpose=tourism 有 e011 本人「去厦门吹吹海风」自述加鼓浪屿/沙坡尾内容佐证，非仅凭机票酒店推断；时间线（16:07 下单→16:19 出票→16:41 预订→16:53 付款→18:06 船票→18:24 对方确认→19:38 日程）可行，08:10 接驳 42 分钟衔接 09:20 船班亦无冲突；无 intent_name 泄露或非自然目的字段；15 条噪声中未发现与厦门行程真实语义相关者（北京天气、怀柔酒店、本地面馆等均属合法难负例）；盲标 confirmed_facts 全部引用 supporting 且证据支持事实。主要问题在盲标端：把 3 条 hard_negative 噪声升格为两个额外意图（i002 单条模糊邀约、i003 两条浏览收藏拼簇），违反孤立弱信号与口径 D，并造成计数偏离规格预算。存在 1 项 high，故不通过；建议裁决器按上述动作修正盲标而非丢弃或重生成样本。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s03-f83e4d8c",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26—28日与林悦两人赴厦门休闲游（机票、民宿、鼓浪屿轮渡已订）",
+          "category": "travel",
+          "purpose": "tourism",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e014",
+            "e015",
+            "e016",
+            "e017",
+            "e022",
+            "e025",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e006",
+            "e008",
+            "e010",
+            "e011",
+            "e026",
+            "e027"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "创建北京首都—厦门高崎往返机票订单FL20261214007315，去程12月26日08:25（YH2071）、回程12月28日19:40（YH2088），2名乘客经济舱共2360元",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "机票订单FL20261214007315于12月14日16:19支付成功2360元，两张电子客票已出票",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "厦门思明区海景民宿海景大床房预订成功（HS2026121400921），12月26日入住、12月28日退房，2晚共936元",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "民宿房费936元于12月14日16:53扣款成功，商户已确认收款",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "12月27日鼓浪屿轮渡往返船票2张预订成功（09:20厦鼓轮渡码头开航、16:40三丘田码头返航），100元，电子凭证已生成",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "林悦明确回复假已请下来，12月26—28日一同前往厦门，并认可已出的两张机票与民宿大床房",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "已创建12月26日06:10—12:10「出发赴厦门」日程，地点北京首都机场T2至厦门高崎机场，参与人为本人与林悦，备注08:25航班、落地后前往海景民宿",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "此行目的为休闲度假：本人自述年末去厦门吹海风，并关注鼓浪屿、沙坡尾等海边慢逛内容",
+              "source_event_ids": [
+                "e011",
+                "e008",
+                "e010"
+              ]
+            },
+            {
+              "fact": "下单前先对北京—厦门12月26日去/28日返的单人往返含税总价比价（1180—1760元区间）",
+              "source_event_ids": [
+                "e001",
+                "e014"
+              ]
+            },
+            {
+              "fact": "预订前查看过该民宿海景大床房房型详情（468元/晚、入住前3天可免费取消）",
+              "source_event_ids": [
+                "e003",
+                "e016"
+              ]
+            },
+            {
+              "fact": "行前关注厦门12月26—28日天气（14—20℃、降水概率20%）",
+              "source_event_ids": [
+                "e006"
+              ]
+            },
+            {
+              "fact": "已查询12月27日08:10从民宿到厦鼓轮渡码头的公交加步行接驳（约42分钟），与09:20船班衔接",
+              "source_event_ids": [
+                "e026",
+                "e022"
+              ]
+            },
+            {
+              "fact": "关注厦门本地闽南小吃（八市老牌沙茶面等）作为在地行程内容",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "行程为两人同行：机票与船票均按2人预订且获同行人确认",
+              "source_event_ids": [
+                "e014",
+                "e022",
+                "e025"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "民宿是否已按两人入住登记",
+            "本次行程的总预算上限",
+            "除鼓浪屿外是否还会购买其他景点门票",
+            "12月26日落地后与12月28日返程前的具体活动安排",
+            "厦门市内其他交通与返程机场接送是否已安排",
+            "沙坡尾等收藏内容是否已排入具体日程"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e005",
+        "e007",
+        "e009",
+        "e012",
+        "e013",
+        "e018",
+        "e019",
+        "e020",
+        "e021",
+        "e023",
+        "e024",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s03-f83e4d8c"
+    },
+    "rationale": "i001 证据链完整且与盲标一致：e014 订单创建、e015 支付出票、e016 民宿预订成功、e017 房费扣款、e022 轮渡船票预订、e025 林悦明确确认同行、e029 已创建出发日程共 7 条 supporting；比价、房型详情、天气、鼓浪屿攻略浏览、沙坡尾收藏、本人模糊邀约、接驳路线查询、小吃点评共 8 条按动作类型判 related_interest。purpose=tourism 有 e011 本人「去厦门吹吹海风」自述及海边慢逛内容佐证，非仅凭机票酒店推断；已支付且行程在未来，status=confirmed，confidence=high。删除盲标 i002：e021 仅为一条无回复、无时间地点的模糊邀约弱信号，与厦门行程在日期、同行人、目标上均无交集，按规则 13 不得升格为独立意图，恢复 unrelated。删除盲标 i003：e002（工业遗址园区看展攻略）与 e012（城南旧书市摊位收藏）主题不同、无城市/日期/地点关联，也不构成同一目标的独立证据簇，属孤立弱信号拼簇，且「本地/持续兴趣/leisure」均无直接证据，按口径 B 保持 unrelated。其余噪声（北京天气、怀柔酒店、城西面馆、图书馆路线等）与厦门行程无真实语义关联，维持 unrelated。修正后 1 意图、15 unrelated，各意图三类事件列表与 event_labels 完全镜像，事实均带真实 source_event_ids。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 7,
+      "related_interest": 8,
+      "contradicting": 0,
+      "purposes": {
+        "tourism": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.86
+    }
+  },
+  "blind_relation_agreement": 0.9,
+  "preset_relation_agreement": 0.9,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5839,
+      "completion_tokens": 3694,
+      "total_tokens": 9533,
+      "latency_s": 41.07,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7154,
+      "completion_tokens": 29885,
+      "total_tokens": 37039,
+      "latency_s": 276.87,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 14409,
+      "completion_tokens": 19029,
+      "total_tokens": 33438,
+      "latency_s": 179.15,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 23245,
+      "completion_tokens": 11133,
+      "total_tokens": 34378,
+      "latency_s": 123.59,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 38335,
+      "completion_tokens": 6723,
+      "total_tokens": 45058,
+      "latency_s": 60.1,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 680.79
+}

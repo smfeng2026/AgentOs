@@ -1,0 +1,883 @@
+{
+  "sample_id": "c01-s01-91406d3b",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "标签层面已按证据修正：i001 全部证据为浏览/搜索/收藏/地图查看/天气查询与一条无回复的模糊邀约，无任何交通住宿承诺，purpose 回调为 unknown（tourism 无直接证据），confidence 由 high 降为 medium，status 保持 considering，意图名收敛为未定表述，路线细节仅留在 inferred_facts。e004/e017/e019 为 hard_negative 异地难负例（泉州/潮汕），与大理簇不共享目的地、日期或同行人，不得升格为独立意图，恢复 unrelated；e005（社区医疗机构搜索）与 e007（药品查询）无共同实体、无就诊或下单动作，属孤立弱信号的推测性合并，撤销 i004 并恢复 unrelated；e008/e030 园艺内容、e022 家装收藏、e026 京郊骑行、e027 北京天气等背景事件与当前意图均无关，保持 unrelated。但样本存在无法靠改标解决的生成缺陷：噪声 e029 文本『周六家里聚餐改到中午十二点，蛋糕我已经订好了你别再买』同时含本人明确敲定与已完成预订，按统一口径属决定性证据，必须标 supporting 并成立一个 confirmed 的 social_dining 意图（此处已如实标为 i002），这与规格 time_profile 明示的『整个 6 小时窗口内不出现任何订单、支付、预订或日程创建事件』及 D3 单意图弱证据设计直接冲突，难度与意图结构失控；同时 e008（10:13 浏览某锚点视频的下方推荐）早于 e030（14:29 首次观看该锚点视频）约 4 小时，时序不自然。故要求重新生成：将 e029 改写为纯弱信号（如仅询问『周六聚餐几点？』，无预订、无敲定），修正 e008/e030 时序或改用不同锚点，并整体削弱噪声成簇强度，使背景事件保持孤立弱信号后重新过审。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 14 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n009",
+        "generated:n002",
+        "generated:n008",
+        "generated:n013",
+        "generated:n003",
+        "generated:n014",
+        "generated:n006",
+        "generated:n005",
+        "generated:n004",
+        "generated:n015",
+        "generated:n012",
+        "generated:n007",
+        "generated:n011",
+        "generated:n010",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n002",
+        "generated:n006",
+        "generated:n005",
+        "generated:n007",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.929
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件链全部为搜索/浏览/收藏/地图查看/天气查看/票价日历与车次列表停留，以及一条无回复的模糊邀约，无任何订单、支付、预订、出票或日程创建，故 supporting 与 contradicting 均为空，15 条大理相关弱证据标 related_interest，status=considering、confidence_level=medium 成立。驳回盲标两处过度推断：(1) purpose=tourism 无直接证据，攻略、风光视频、民宿与咖啡馆评价均属浏览类弱信号，不能排除探亲或办事顺带游览，按口径 2 回调为 unknown，意图名保留未定表述；(2) 盲标 i002（周六家庭聚餐）仅由单条 hard_negative 噪声消息 e007 支撑，无预订、无敲定、无回复、无第二条相关事件，违反单次孤立弱信号与难负例不得升格意图的规定，且 planned 与零承诺自相矛盾，故删除该意图，e007 维持 unrelated。e019 到达站为昆明南，与大理的关联依赖中转假设，但日期与 e030 邀约、e018 比价同窗，保留 related_interest 并把不确定性写入 unknown_information，不升格为 supporting。e026 的 15 天预报覆盖 12月26日属轻微业务逻辑瑕疵，不影响意图判定，无需重生成。泉州、潮汕、京郊骑行、济南/广州交通、北京本地天气、园艺、药品、社区医疗等均为孤立单条弱信号，不成簇，判 unrelated。最终 1 个意图、15 条相关、15 条无关，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n010",
+        "generated:n007",
+        "generated:n001",
+        "generated:n011",
+        "generated:n014",
+        "generated:n009",
+        "generated:n003",
+        "generated:n008",
+        "generated:n012",
+        "generated:n004",
+        "generated:n005",
+        "generated:n002",
+        "generated:n015",
+        "generated:n006"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n001",
+        "generated:n011",
+        "generated:n009",
+        "generated:n003",
+        "generated:n004",
+        "generated:n005",
+        "generated:n002",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 1.069
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月下旬大理慢游出行筹备",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e004",
+          "e005",
+          "e009",
+          "e010",
+          "e012",
+          "e014",
+          "e016",
+          "e018",
+          "e019",
+          "e024",
+          "e025",
+          "e026",
+          "e027",
+          "e029",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在集中研究大理目的地内容，关注古城早市与人民路、洱海环线（才村码头、挖色镇、海舌公园）、双廊与苍山索道等游览点",
+            "source_event_ids": [
+              "e004",
+              "e005",
+              "e009",
+              "e010",
+              "e012",
+              "e014",
+              "e016"
+            ]
+          },
+          {
+            "fact": "出行时间窗口指向12月下旬、约12月26日前后，但尚未确定具体日期",
+            "source_event_ids": [
+              "e018",
+              "e026",
+              "e030"
+            ]
+          },
+          {
+            "fact": "交通方案仍在比较：查看北京直飞大理12月24日至29日价格日历，同时查看12月26日北京西至昆明南高铁，未见任何购票或订单事件",
+            "source_event_ids": [
+              "e018",
+              "e019"
+            ]
+          },
+          {
+            "fact": "住宿仍在筛选阶段，比较双廊与才村片区并阅读大理古城南门院落民宿评价，未见预订",
+            "source_event_ids": [
+              "e009",
+              "e027"
+            ]
+          },
+          {
+            "fact": "活动偏好为淡季慢游、环湖观景、古城咖啡馆等休闲游览内容",
+            "source_event_ids": [
+              "e004",
+              "e005",
+              "e012",
+              "e024",
+              "e025",
+              "e029"
+            ]
+          },
+          {
+            "fact": "用户向小林发出同行邀约（12月26号前后去大理待几天），对方暂无回复，同行未确定",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "用户查询大理12月26日天气趋势，为出行季节与穿衣做准备",
+            "source_event_ids": [
+              "e026",
+              "e010"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终成行以及确切的出发/返程日期",
+          "是否已购买机票或车票（窗口内无订单、支付或出票事件）",
+          "是否已预订住宿及最终选择片区",
+          "小林是否接受同行邀约",
+          "北京西至昆明南高铁是否为前往大理的中转方案，抑或是另一段独立行程",
+          "预算与行程天数（攻略中出现三天/四天版本，未确定）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "周六家中聚餐安排确认",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "planned",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e007"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户提及周六家里已有聚餐安排，并考虑提前过去帮忙洗菜",
+            "source_event_ids": [
+              "e007"
+            ]
+          },
+          {
+            "fact": "用户向妈妈询问聚餐开始时间，消息已发送但暂无回复，具体时间与是否提前到场未确定",
+            "source_event_ids": [
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "聚餐的具体日期与开始时间",
+          "聚餐地点与参与人数",
+          "妈妈是否回复确认，用户是否提前到场帮忙",
+          "是否与窗口内其他本地事件（如北京天气查询）相关"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e002",
+      "e003",
+      "e006",
+      "e008",
+      "e011",
+      "e013",
+      "e015",
+      "e017",
+      "e020",
+      "e021",
+      "e022",
+      "e023",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 14
+    }
+  },
+  "review": {
+    "sample_id": "c01-s01-91406d3b",
+    "passed": true,
+    "issues": [
+      {
+        "issue_type": "intent_granularity_violation_blind",
+        "severity": "medium",
+        "event_ids": [
+          "e007"
+        ],
+        "description": "盲标把 origin=noise、hard_negative=true 的单条消息『周六家里聚餐几点开始？我要不要早点过去帮忙洗菜？』升格为独立意图 i002（social_dining / family_gathering / planned / low）。违反口径 1『单次孤立弱信号不得升格为独立意图』与口径 D『难负例不得升格为意图』；该事件无任何独立证据簇（无预订、无敲定、无回复、无第二条相关事件）。同时 i002 的 status=planned 也不成立：无具体安排、无承诺，按口径 E 至多为 emerging，且 supporting_event_ids 为空却标 planned 自相矛盾。金标 unrelated / intent_ids=[] 是正确判定。",
+        "suggested_action": "裁决器驳回 i002，e007 维持 unrelated、intent_ids 为空，global_observations.intent_count 回到 1、unrelated_event_count 回到 15。若希望降低该噪声的歧义度，可在再生成时把措辞改为不暗示既有安排的试探式问句（如『周六要不要一起吃个饭？』），但不得为支撑该意图补造预订/敲定事件。"
+      },
+      {
+        "issue_type": "purpose_over_inference_blind",
+        "severity": "medium",
+        "event_ids": [
+          "e004",
+          "e005",
+          "e012",
+          "e018",
+          "e024",
+          "e027",
+          "e029"
+        ],
+        "description": "purpose 分歧：金标 unknown vs 盲标 tourism。支撑 tourism 的全部是攻略搜索/阅读、风光视频、民宿与咖啡馆评价、票价日历浏览，按口径 2『仅机票、酒店或攻略不足以确认出行目的』，这些均为浏览类弱证据，不能排除探亲或办事顺带游览；spec 亦明确把『此行是休闲、探亲还是办事』列入 unknown_information。盲标意图名『12月下旬大理慢游出行筹备』中的『筹备』同样暗示已进入准备阶段，与 considering、零承诺证据存在张力。",
+        "suggested_action": "维持 purpose=unknown、status=considering、confidence=medium（多条一致弱证据，符合口径 2），意图名沿用未定表述；将盲标 tourism 记为过度推断，不据此修改金标，也不得新增支撑目的的事件。"
+      },
+      {
+        "issue_type": "event_plausibility",
+        "severity": "low",
+        "event_ids": [
+          "e026"
+        ],
+        "description": "e026 于 2026-12-10 查询 weather_app，forecast_type=『15天趋势』却给出 target_date=2026年12月26日 的预报（距查询日 16 天），超出 15 天预报覆盖范围，属轻微业务逻辑不可行。",
+        "suggested_action": "将 target_date 调整到 12月24日及以内，或把 forecast_type 改为『30天趋势/月度趋势』以覆盖 12月26日；保持 related_interest 与 i001 归属不变。"
+      },
+      {
+        "issue_type": "evidence_link_ambiguity",
+        "severity": "low",
+        "event_ids": [
+          "e019",
+          "e018"
+        ],
+        "description": "e019 车次为『北京西→昆明南』而非大理，与 i001 的关联依赖『昆明中转大理』的推断，窗口内无昆明→大理的衔接浏览证据；盲标已在 unknown_information 中显式记录该不确定性。鉴于日期 12月26日与 e030 邀约一致、与 e018 北京→大理直飞比价同窗，判 related_interest 尚可接受，但不能据此认定交通方案已选定或已确定中转路线。",
+        "suggested_action": "保留 related_interest 与 unknown 记录（是否中转/是否独立行程），不得升格为 supporting，也不得据此填写交通方式类 confirmed_fact；不建议补造衔接事件。"
+      }
+    ],
+    "summary": "金标 15 条 related_interest 与盲标完全一致，全窗口零 supporting/零 contradicting、无订单支付日程，status=considering、confidence=medium 符合 D3 弱证据与口径 A/E；噪声中的泉州、潮汕、京郊骑行、济南/广州交通、本地天气等孤立弱信号双方均判 unrelated，无答案泄露与关键词堆叠。主要分歧集中在盲标侧：把 hard_negative 单条家庭聚餐询问升格为 planned 独立意图（应驳回），以及把纯攻略类弱证据推断为 tourism（应维持 unknown）。另有 15 天预报覆盖 12月26日、昆明南到达站与大理关联依赖中转假设两处低级问题。无 critical/high 问题，样本可用，按上述建议裁决即可。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s01-91406d3b",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "大理方向的未定出行念头",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e004",
+            "e005",
+            "e009",
+            "e010",
+            "e012",
+            "e014",
+            "e016",
+            "e018",
+            "e019",
+            "e024",
+            "e025",
+            "e026",
+            "e027",
+            "e029",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "用户围绕大理古城、洱海环线、双廊、苍山等地点持续搜索与阅读攻略，并收藏一篇大理古城加洱海慢游笔记",
+              "source_event_ids": [
+                "e004",
+                "e005",
+                "e009",
+                "e010",
+                "e012"
+              ]
+            },
+            {
+              "fact": "用户在地图中查看大理古城南门并浏览古城至双廊的环湖路线，但未发起导航或叫车",
+              "source_event_ids": [
+                "e014",
+                "e016"
+              ]
+            },
+            {
+              "fact": "出行时间设想集中在12月下旬、12月26日前后：票价日历覆盖12月24日至29日，天气查询目标日为12月26日，邀约中也提到12月26号前后",
+              "source_event_ids": [
+                "e018",
+                "e026",
+                "e030"
+              ]
+            },
+            {
+              "fact": "交通方式仍在比较，既看北京直飞大理的价格日历，也看12月26日北京西至昆明南的高铁车次列表，窗口内无任何订单或支付",
+              "source_event_ids": [
+                "e018",
+                "e019"
+              ]
+            },
+            {
+              "fact": "住宿与本地消费仅在筛选比较阶段：搜索双廊住宿片区、阅读大理古城南门院落民宿与人民路咖啡馆评价，无预订动作",
+              "source_event_ids": [
+                "e009",
+                "e027",
+                "e029"
+              ]
+            },
+            {
+              "fact": "用户观看冬日洱海环湖风光视频后再浏览其下方推荐（双廊、苍山、古城早市），内容兴趣与攻略主题一致",
+              "source_event_ids": [
+                "e024",
+                "e025"
+              ]
+            },
+            {
+              "fact": "用户向小林发出含12月26日前后设想的模糊同行邀约，消息已发送但暂无回复，同行人与成行均未确定",
+              "source_event_ids": [
+                "e030"
+              ]
+            },
+            {
+              "fact": "用户查询大理12月下旬气温并阅读苍山冬季上山穿衣内容，属出行季节条件的了解",
+              "source_event_ids": [
+                "e026",
+                "e010"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否真的会成行",
+            "确切出发与返程日期与行程天数（攻略中出现三天/四天版本）",
+            "是否有同行人（小林邀约无回复）",
+            "选择飞机还是高铁；北京西至昆明南是否为前往大理的中转方案，抑或是另一段独立行程（窗口内无昆明至大理的衔接证据）",
+            "预算与住宿是否已定、最终选择哪个片区",
+            "此行是休闲、探亲还是办事（仅有攻略与风光类浏览，不足以判定目的）",
+            "是否已在窗口外完成购票或预订"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e002",
+        "e003",
+        "e006",
+        "e007",
+        "e008",
+        "e011",
+        "e013",
+        "e015",
+        "e017",
+        "e020",
+        "e021",
+        "e022",
+        "e023",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s01-91406d3b"
+    },
+    "rationale": "事件链全部为搜索/浏览/收藏/地图查看/天气查看/票价日历与车次列表停留，以及一条无回复的模糊邀约，无任何订单、支付、预订、出票或日程创建，故 supporting 与 contradicting 均为空，15 条大理相关弱证据标 related_interest，status=considering、confidence_level=medium 成立。驳回盲标两处过度推断：(1) purpose=tourism 无直接证据，攻略、风光视频、民宿与咖啡馆评价均属浏览类弱信号，不能排除探亲或办事顺带游览，按口径 2 回调为 unknown，意图名保留未定表述；(2) 盲标 i002（周六家庭聚餐）仅由单条 hard_negative 噪声消息 e007 支撑，无预订、无敲定、无回复、无第二条相关事件，违反单次孤立弱信号与难负例不得升格意图的规定，且 planned 与零承诺自相矛盾，故删除该意图，e007 维持 unrelated。e019 到达站为昆明南，与大理的关联依赖中转假设，但日期与 e030 邀约、e018 比价同窗，保留 related_interest 并把不确定性写入 unknown_information，不升格为 supporting。e026 的 15 天预报覆盖 12月26日属轻微业务逻辑瑕疵，不影响意图判定，无需重生成。泉州、潮汕、京郊骑行、济南/广州交通、北京本地天气、园艺、药品、社区医疗等均为孤立单条弱信号，不成簇，判 unrelated。最终 1 个意图、15 条相关、15 条无关，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 1.069
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5827,
+      "completion_tokens": 3887,
+      "total_tokens": 9714,
+      "latency_s": 48.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 6942,
+      "completion_tokens": 22017,
+      "total_tokens": 28959,
+      "latency_s": 222.11,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12207,
+      "completion_tokens": 17155,
+      "total_tokens": 29362,
+      "latency_s": 178.39,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 19276,
+      "completion_tokens": 9924,
+      "total_tokens": 29200,
+      "latency_s": 114.62,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 32321,
+      "completion_tokens": 6586,
+      "total_tokens": 38907,
+      "latency_s": 61.01,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 624.84
+}

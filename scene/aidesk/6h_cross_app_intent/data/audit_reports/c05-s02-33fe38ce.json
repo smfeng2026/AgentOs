@@ -1,0 +1,852 @@
+{
+  "sample_id": "c05-s02-33fe38ce",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "accept",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据链完整且与盲标一致：e015 预约成功、e016 诊查费已支付、e018 医院预约确认、e026 请假获批、e027 母亲明确确认陪同、e029 就诊日程创建为 supporting；e001/e005/e007/e012/e021/e022/e023/e024/e025 均为查看/搜索/征询类弱证据，按动作类型判 related_interest（e025 view_appointment_detail 虽含已支付仍为弱证据）。purpose=treatment 由 e001 根管治疗记录 + e015 根管第二次复诊直接支撑，status=confirmed（已支付+预约确认，就诊尚未发生）。已修正盲标 inferred_fact「最终仍在原就诊医院复诊」的无据推断，改为「未在民营门诊接续、最终预约北京口腔医院西城院区」，并保留首诊机构未知项。按口径 D/规范 1，hard_negative 噪声（e003/e004/e008/e014/e019）不得升格为意图，e008 更是单条未回复模糊邀约，故删除盲标 i002/i003/i004/i006；e006/e010 等孤立承诺型噪声亦不据此扩表，维持单意图、15 条 unrelated。但本样本仍判 regenerate：一是生成侧缺陷不可在标注端修复——噪声池混入承诺级闭环（e003 预约成功+单号；e014 预约已确认 + e019 已支付待体检；e004 已创建日程 + e020 收藏路线 + e009 配套停车；e006 供暖费已支付；e010 外卖已下单已支付），这些在语义上是真实独立承诺簇，却被要求判 unrelated，标签边界不可判，是盲标 1→7 意图膨胀的根因；二是相关事件存在事实矛盾——2026-12-11 为周五（e005 载明李医生周三/周五上午出诊），而 e012、e027 文本写「周四」，星期与日期自相矛盾，需回到生成侧把文本改为「周五」（不改日期）。建议重跑：将噪声降级为 search/view/browse/compare 等不构成承诺、且不与自身后勤形成闭环的弱信号，或在 spec 中显式登记这些承诺簇为独立意图并分配证据预算；同时修正星期表述。此处给出的 gold_label 为按现行口径的单意图临时版本，不作为最终采用标签。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n005",
+        "generated:n012",
+        "generated:n006",
+        "generated:n004",
+        "generated:n009",
+        "generated:n014",
+        "generated:n001",
+        "generated:n010",
+        "generated:n007",
+        "generated:n002",
+        "generated:n013",
+        "generated:n008",
+        "generated:n003",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n005",
+        "generated:n012",
+        "generated:n004",
+        "generated:n001",
+        "generated:n007",
+        "generated:n002",
+        "generated:n013",
+        "generated:n003",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.968
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "accept",
+      "requires_regeneration": false,
+      "rationale": "唯一意图证据充分：e009预约成功、e010诊查费支付成功、e026院方确认通知、e022主管明确批准事假、e024母亲明确答应陪同、e029已创建就诊日程，均为决定性证据，status=confirmed、confidence=high 合规；purpose=treatment 由e002既往根管处置记录与e009复诊原因直接支撑。请假与陪同属同一就诊目标的后勤协同，不另立意图。e002/e003/e004/e006/e007/e018/e020/e023/e027 为查看、搜索、浏览、发起邀约与路线查询等弱证据，按 related_interest 处理（e027 view_appointment_detail 虽显示已支付仍按动作类型判弱）。窗口内无取消或改期，contradicting 为空。噪声中眼科/中医门诊、皮肤科号源、踝关节康复、疫苗公告、西城区图书馆等虽表面同域或同区域，但缺乏与本次口腔复诊的实体关联，按口径B/C保持 unrelated；花鸟鱼虫市场路线与旧书市邀约日期与目标不同且无关联证据，亦 unrelated。盲标与预设一致，事件列表、镜像关系与计数（1意图/15无关）全部自洽，故 accept。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n006",
+        "generated:n014",
+        "generated:n015",
+        "generated:n003",
+        "generated:n010",
+        "generated:n001",
+        "generated:n013",
+        "generated:n005",
+        "generated:n007",
+        "generated:n004",
+        "generated:n002",
+        "generated:n012",
+        "generated:n011",
+        "generated:n009",
+        "generated:n008"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n001",
+        "generated:n004",
+        "generated:n002",
+        "generated:n009",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.939
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月11日北京口腔医院西城院区根管治疗复诊（含请假与母亲陪同安排）",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e009",
+          "e010",
+          "e022",
+          "e024",
+          "e026",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e004",
+          "e006",
+          "e007",
+          "e018",
+          "e020",
+          "e023",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已成功预约北京口腔医院西城院区牙体牙髓科李医生，就诊时段为12月11日（周五）上午09:30，预约号XK20261208-0731",
+            "source_event_ids": [
+              "e009",
+              "e026"
+            ]
+          },
+          {
+            "fact": "已向北京口腔医院西城院区支付牙体牙髓科复诊医事服务费50.00元，支付成功并关联该预约号",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "院方推送复诊预约确认通知，要求09:15前到三层分诊台报到，携带身份证与就诊卡，勿自行拆除暂封材料",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "部门主管周经理明确批准12月11日09:00-13:00半天事假，并在考勤系统同意",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "母亲明确答应陪同，确认12月11日上午08:40在院区门口汇合",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "已创建12月11日09:30-11:00「西城院区牙体牙髓科复诊」日程，地点为门诊楼三层，设置提前70分钟出发提醒与08:40汇合提醒",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次就诊为左下第一磨牙（牙位36）根管治疗第二次复诊，首次开髓与根管预备已完成、暂封在位，本次继续根管充填",
+            "source_event_ids": [
+              "e002",
+              "e009"
+            ]
+          },
+          {
+            "fact": "在预约前查询过李医生出诊与12月11日周五上午复诊号源余量，并了解院区位置与接诊时间",
+            "source_event_ids": [
+              "e003",
+              "e007"
+            ]
+          },
+          {
+            "fact": "曾浏览民营口腔门诊显微根管复诊流程与1200-1800元/次价目（不支持医保）作为备选比较，最终选择公立医院复诊",
+            "source_event_ids": [
+              "e004",
+              "e006",
+              "e009"
+            ]
+          },
+          {
+            "fact": "计划12月11日上午08:20从海淀住所出发前往西城院区，公共交通约52分钟、驾车约35分钟，地铁需换乘1次",
+            "source_event_ids": [
+              "e018",
+              "e007"
+            ]
+          },
+          {
+            "fact": "围绕该次复诊同步推进了半天事假申请与家属陪同邀约，并写入日程备注",
+            "source_event_ids": [
+              "e020",
+              "e022",
+              "e023",
+              "e024",
+              "e029"
+            ]
+          },
+          {
+            "fact": "预约后再次查看预约详情与就诊须知、退改规则，未做任何变更",
+            "source_event_ids": [
+              "e027",
+              "e009"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "复诊是否实际到院完成、根管充填结果及后续牙冠修复安排未知",
+          "最终采用地铁还是驾车前往尚未确定",
+          "民营口腔门诊备选是否被彻底放弃、是否另有后续比价未知",
+          "母亲陪同后的午饭是否已确定店家或时间未知",
+          "12月12日花鸟鱼虫市场路线查询、12月13日旧书市邀约、南城院区皮肤科与疫苗公告等事件与本次就诊是否存在关联缺乏实体或地点证据"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e005",
+      "e008",
+      "e011",
+      "e012",
+      "e013",
+      "e014",
+      "e015",
+      "e016",
+      "e017",
+      "e019",
+      "e021",
+      "e025",
+      "e028",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c05-s02-33fe38ce",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c05-s02-33fe38ce",
+    "decision": "accept",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月11日北京口腔医院西城院区根管治疗复诊（含请假与母亲陪同安排）",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e009",
+            "e010",
+            "e022",
+            "e024",
+            "e026",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e004",
+            "e006",
+            "e007",
+            "e018",
+            "e020",
+            "e023",
+            "e027"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已成功预约北京口腔医院西城院区牙体牙髓科李医生，就诊时段为12月11日（周五）上午09:30，预约号XK20261208-0731",
+              "source_event_ids": [
+                "e009",
+                "e026"
+              ]
+            },
+            {
+              "fact": "已向北京口腔医院西城院区支付牙体牙髓科复诊医事服务费50.00元，支付成功并关联该预约号",
+              "source_event_ids": [
+                "e010"
+              ]
+            },
+            {
+              "fact": "院方推送复诊预约确认通知，要求09:15前到三层分诊台报到，携带身份证与就诊卡，勿自行拆除暂封材料",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "部门主管周经理明确批准12月11日09:00-13:00半天事假，并在考勤系统同意",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "母亲明确答应陪同，确认12月11日上午08:40在院区门口汇合",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "已创建12月11日09:30-11:00「西城院区牙体牙髓科复诊」日程，地点为门诊楼三层，设置提前70分钟出发提醒与08:40汇合提醒",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次就诊为左下第一磨牙（牙位36）根管治疗第二次复诊，首次开髓与根管预备已完成、暂封在位，本次继续根管充填",
+              "source_event_ids": [
+                "e002",
+                "e009"
+              ]
+            },
+            {
+              "fact": "在预约前查询过李医生出诊与12月11日周五上午复诊号源余量，并了解院区位置与接诊时间",
+              "source_event_ids": [
+                "e003",
+                "e007"
+              ]
+            },
+            {
+              "fact": "曾浏览民营口腔门诊显微根管复诊流程与1200-1800元/次价目（不支持医保）作为备选比较，最终预约公立医院西城院区",
+              "source_event_ids": [
+                "e004",
+                "e006",
+                "e009"
+              ]
+            },
+            {
+              "fact": "计划12月11日上午08:20从海淀住所出发前往西城院区，公共交通约52分钟、驾车约35分钟，地铁需换乘1次",
+              "source_event_ids": [
+                "e018",
+                "e007"
+              ]
+            },
+            {
+              "fact": "围绕该次复诊同步推进了半天事假申请与家属陪同邀约，并写入日程备注",
+              "source_event_ids": [
+                "e020",
+                "e022",
+                "e023",
+                "e024",
+                "e029"
+              ]
+            },
+            {
+              "fact": "预约后再次查看预约详情与就诊须知、退改规则，未做任何变更",
+              "source_event_ids": [
+                "e027",
+                "e009"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "首次根管治疗在哪家机构完成、是否与本次院区同一机构",
+            "本次复诊总费用与医保报销比例，以及是否需要第三次复诊或后续牙冠修复",
+            "复诊是否实际到院完成及根管充填结果未知",
+            "最终采用地铁还是驾车前往、母亲以何种交通方式汇合尚未确定",
+            "民营口腔门诊备选是否被彻底放弃未知",
+            "12月12日花鸟鱼虫市场路线、12月13日旧书市邀约、南城院区皮肤科号源与疫苗公告等事件缺乏与本次就诊的实体或地点关联证据"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e005",
+        "e008",
+        "e011",
+        "e012",
+        "e013",
+        "e014",
+        "e015",
+        "e016",
+        "e017",
+        "e019",
+        "e021",
+        "e025",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s02-33fe38ce"
+    },
+    "rationale": "唯一意图证据充分：e009预约成功、e010诊查费支付成功、e026院方确认通知、e022主管明确批准事假、e024母亲明确答应陪同、e029已创建就诊日程，均为决定性证据，status=confirmed、confidence=high 合规；purpose=treatment 由e002既往根管处置记录与e009复诊原因直接支撑。请假与陪同属同一就诊目标的后勤协同，不另立意图。e002/e003/e004/e006/e007/e018/e020/e023/e027 为查看、搜索、浏览、发起邀约与路线查询等弱证据，按 related_interest 处理（e027 view_appointment_detail 虽显示已支付仍按动作类型判弱）。窗口内无取消或改期，contradicting 为空。噪声中眼科/中医门诊、皮肤科号源、踝关节康复、疫苗公告、西城区图书馆等虽表面同域或同区域，但缺乏与本次口腔复诊的实体关联，按口径B/C保持 unrelated；花鸟鱼虫市场路线与旧书市邀约日期与目标不同且无关联证据，亦 unrelated。盲标与预设一致，事件列表、镜像关系与计数（1意图/15无关）全部自洽，故 accept。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.939
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5955,
+      "completion_tokens": 4465,
+      "total_tokens": 10420,
+      "latency_s": 58.1,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7242,
+      "completion_tokens": 25819,
+      "total_tokens": 33061,
+      "latency_s": 251.18,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13376,
+      "completion_tokens": 18968,
+      "total_tokens": 32344,
+      "latency_s": 199.49,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11220,
+      "completion_tokens": 7813,
+      "total_tokens": 19033,
+      "latency_s": 88.12,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34331,
+      "completion_tokens": 6083,
+      "total_tokens": 40414,
+      "latency_s": 51.79,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 648.68
+}

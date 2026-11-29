@@ -1,0 +1,914 @@
+{
+  "sample_id": "c03-s01-9e2f00ed",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图证据链完全成立：e018 本人朝阳住址下单并勾选旧机抵扣1140元、e019 24期免息支付成功7848元、e023 关联同一订单的旧机取件单、e026 商家发货确认、e030 本人明确敲定告知，personal_use / confirmed / high 均有直接证据，金额与时间线自洽。e028 配送时段预约按统一口径属同一购机目标的辅助后勤安排，判 related_interest（盲标的 supporting 及对应 confirmed_fact 应下移）；盲标 i005（母亲按摩仪）仅单条闲聊 e007，属孤立弱信号，不予成立；e020/e024/e025/e029 等歧义噪声保持 unrelated，相关推测不写入 unknown_information。但本样本噪声设计存在生成侧硬缺陷，无法产出稳定 Gold：注入的家电链 e014（create_pickup_order，关联窗口外订单9075）＋e017（发货确认）＋e006/e027，以及 e005（submit_order 键盘）、e003（已创建日程）、e022（已支付外卖）均携带决定性承诺级证据，却被标 origin=noise 且多为 hard_negative=true。按口径 13 难负例不得升格为意图，按口径 1/7/10 这些事件又是独立承诺簇而非背景，两条口径在此样本上直接对撞，任何 Gold 都会与规范之一冲突，且盲标据此合理地多出 4 条意图，评测不可判。此外 surface_match_generator_event_id / surface_match_event_id 系统性错位并存在重复映射（e017 与 e024 同指 e013），破坏难负例可追溯性。故不丢弃场景，要求重生成噪声：家电/键盘/耳机等异类干扰仅保留 search / view_detail / compare_prices / view_trade_in_valuation 等弱证据，删除 create_pickup_order、submit_order、receive_shipping_confirmation、calendar create_event、已支付外卖等承诺级注入（或改为查看类动作），并修复一对一 surface_match 映射后重跑一致性校验。上方 gold_label 为按现行口径给出的临时核心标注，重生成后需重新裁定。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n014",
+        "generated:n009",
+        "generated:n007",
+        "generated:n006",
+        "generated:n005",
+        "generated:n010",
+        "generated:n001",
+        "generated:n011",
+        "generated:n012",
+        "generated:n013",
+        "generated:n015",
+        "generated:n008",
+        "generated:n003",
+        "generated:n002",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n007",
+        "generated:n006",
+        "generated:n010",
+        "generated:n011",
+        "generated:n008",
+        "generated:n002",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.912
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件证据支持唯一意图：本人自用换购星曜X15 Pro 512GB幻影黑。决定性证据为下单(e010)、24期免息支付成功7848元(e012)、关联订单6412的旧机取件单(e015)、商家发货确认(e028)与本人明确敲定消息(e030)，金额自洽(8988-1140=7848，7848/24=327)，已支付未签收故 status=confirmed；本人旧机抵扣＋本人收货地址直接支持 personal_use。修正三处盲标问题：(1) 删除 i002——e023 为 hard_negative 的空气炸锅浏览、e014 为泛化家电补贴资讯，均为孤立弱信号且无承诺证据簇，按口径13不得升格为意图，改回 unrelated；(2) e017 配送时段预约属同一已确认订单的辅助后勤，按口径10为 related_interest，其内容降级为 inferred_fact 并与 e010 共同引用；(3) 移除由 unrelated 噪声（驿站无单号包裹、尾号2087待付款订单、星曜Pad 9估值、尾号8106信用卡）污染的 unknown_information，仅保留意图级真实未知项。其余噪声（异品类键盘/耳机/猫砂、他人换机帖、水果团购、羽毛球邀约、母亲按摩仪闲聊、天气）与购机意图无业务关联，保持 unrelated，共15条；5强/10弱与预算一致。审查报告提到的 surface_match_generator_event_id 命名空间错位与 e016 难负例标记属元数据问题，不影响事件语义与标签，无需重生成。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n001",
+        "generated:n009",
+        "generated:n012",
+        "generated:n008",
+        "generated:n006",
+        "generated:n014",
+        "generated:n004",
+        "generated:n007",
+        "generated:n002",
+        "generated:n015",
+        "generated:n003",
+        "generated:n011",
+        "generated:n005",
+        "generated:n010"
+      ],
+      "hard_negative_ids": [
+        "generated:n001",
+        "generated:n009",
+        "generated:n004",
+        "generated:n007",
+        "generated:n002",
+        "generated:n003"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.847
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "换新购买星曜 X15 Pro 512GB 幻影黑（旧机抵扣＋24期免息）",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e010",
+          "e012",
+          "e015",
+          "e017",
+          "e028",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e004",
+          "e006",
+          "e007",
+          "e008",
+          "e009",
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已提交订单尾号6412，商品为星曜 X15 Pro 512GB 幻影黑，旧机抵扣1140元，应付7848元，分期方式24期免息，收货人为本人、地址为北京市朝阳区本人住址",
+            "source_event_ids": [
+              "e010"
+            ]
+          },
+          {
+            "fact": "12月20日14:19 使用信用卡（尾号3721）24期免息支付7848元，支付成功，每期327元",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "已创建旧机上门取件单QJ8830（星曜 X12 256GB），预约12月22日09:00-12:00 于本人住址取件，报价抵扣1140元，关联订单尾号6412",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "已为订单6412选定12月21日14:00-18:00 配送时段，收货地址为北京市朝阳区本人住址",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "旗舰店客服确认订单6412商品已出库、运单已生成（尾号7739），预计12月21日下午送达",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "本人向小林明确告知已下单付款完成（512GB幻影黑、24期免息、旧机抵1140），并表示不再考虑其他型号",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次为自用换新：以本人旧机星曜 X12 256GB 抵扣，收货人与收货地址均为本人",
+            "source_event_ids": [
+              "e004",
+              "e010",
+              "e017"
+            ]
+          },
+          {
+            "fact": "下单前经历搜索、商品详情查看、多渠道比价与旧机估值，并就容量与配色向好友征询意见后确定512GB幻影黑",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e003",
+              "e004",
+              "e006",
+              "e007",
+              "e009"
+            ]
+          },
+          {
+            "fact": "分期方案与所查信用卡（尾号3721，可用额度12600、24期免息）一致，说明先确认额度与免息再支付",
+            "source_event_ids": [
+              "e008",
+              "e012"
+            ]
+          },
+          {
+            "fact": "截至窗口结束商品已出库但尚未送达签收，处于待收货状态",
+            "source_event_ids": [
+              "e021",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "旧机上门验机后的最终抵扣金额是否维持1140元",
+          "12月21日配送与12月22日旧机取件是否实际完成",
+          "驿站待取包裹提醒未显示订单信息，无法确认是否与本次购机或其他订单相关",
+          "尾号2087的待付款订单未显示商品与店铺，无法确认其内容与归属",
+          "星曜 Pad 9 的换新估值（320元、门店验机）是否指向另一次换新购买，无订单关联证据",
+          "信用卡尾号8106的账单分期查看用途不明，与本次支付所用卡片不同"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "关注年终小家电补贴并浏览空气炸锅（潜在换新）",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e014",
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "先阅读年终家电补贴（小家电纳入范围）资讯，随后浏览标注小家电换新补贴的5.5L可视空气炸锅，显示对补贴换新的初步兴趣",
+            "source_event_ids": [
+              "e014",
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否形成实际购买计划、预算与时间安排",
+          "补贴资格与具体抵扣金额是否适用于该用户",
+          "除空气炸锅外是否还有其他小家电目标商品"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e005",
+      "e011",
+      "e013",
+      "e016",
+      "e018",
+      "e019",
+      "e020",
+      "e022",
+      "e024",
+      "e025",
+      "e026",
+      "e027",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 13
+    }
+  },
+  "review": {
+    "sample_id": "c03-s01-9e2f00ed",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e014",
+          "e023"
+        ],
+        "description": "盲标新建 i002「关注年终小家电补贴并浏览空气炸锅」，其证据簇由 hard_negative=true 的 e023（空气炸锅 view_product_detail，surface_match 指向 e002）与一条泛化消费资讯 e014 组成。口径 D 明确禁止难负例升格为意图，variant_note 也要求家电类干扰只保留浏览动作且保持 unrelated；两条事件既无订单/加购/支付等承诺，也不构成独立证据簇（资讯阅读属泛内容，非同一商品的连续兴趣链）。Gold 将两者判为 unrelated 是正确的，盲标属于过度生成意图，直接把 intent_count 从 1 抬到 2。",
+        "suggested_action": "裁决器删除 i002，将 e014、e023 改回 unrelated（intent_ids 置空），global_observations.intent_count 回到 1、unrelated_event_count 回到 15；样本本身保留，无需重生成。"
+      },
+      {
+        "issue_type": "relation_disagreement_supporting_vs_related_interest",
+        "severity": "medium",
+        "event_ids": [
+          "e017"
+        ],
+        "description": "e017（delivery_app schedule_delivery_slot，订单6412，12月21日14:00-18:00，slot_status=已选择时段）Gold=related_interest，盲标=supporting 并据此单独写入一条 confirmed_fact。该动作是同一已确认订单的辅助后勤安排，无独立承诺，scenario_spec 也把「预约配送时段」列入 optional_evidence，与 delivery_app 中旧机取件单（e015，强）角色区分一致；按口径 A 应为 related_interest。连带问题：若采纳 Gold 关系，盲标第 4 条 confirmed_fact 仅引用 e017，违反「confirmed_facts 只能引用 supporting/contradicting」。",
+        "suggested_action": "维持 e017=related_interest；把盲标该条 confirmed_fact 降级为 inferred_fact，或改以 e010/e028 为 source 表述配送预期；同时在口径中显式写明「配送时段预约=辅助后勤弱证据」以消除歧义。"
+      },
+      {
+        "issue_type": "unknown_information_pollution_by_unrelated_noise",
+        "severity": "medium",
+        "event_ids": [
+          "e005",
+          "e013",
+          "e020",
+          "e022"
+        ],
+        "description": "盲标 i001.unknown_information 中塞入四条纯噪声疑问（驿站无单号包裹、尾号2087待付款订单、星曜Pad 9 估值、尾号8106信用卡分期）。这四条对应事件盲标自身均判为 unrelated，与本意图无证据关联，属于用噪声制造「未决问题」，与 variant_note「歧义噪声保持 unrelated 且不参与任何相关推测」冲突，也稀释了真正重要的未知项（验机后实际抵扣、配送/取件是否完成、是否加购配件）。",
+        "suggested_action": "删除这四条噪声型 unknown，保留 Gold 的意图级 unknown_information；如需记录噪声歧义，放入 global_observations 而非意图字段。"
+      },
+      {
+        "issue_type": "surface_match_metadata_error",
+        "severity": "medium",
+        "event_ids": [
+          "e011",
+          "e013",
+          "e016",
+          "e018",
+          "e020",
+          "e022",
+          "e023",
+          "e025",
+          "e027",
+          "e029"
+        ],
+        "description": "所有带映射的噪声事件 surface_match_generator_event_id 填的是事件号 e0xx 而非生成器号 g0xx，造成追溯错位：e013 的该字段指向自身「e013」（应为 g013，实指 e021）；e016 填「e008」但 surface_match_event_id=e009（e008 实为 banking 查额度，语义完全不对应）；e018→e007、e022→e008、e027→e006、e029→e030 同类偏移。虽然 surface_match_event_id 层面是一对一无重复，但 generator 层字段自指/错指，违反 variant_note「难负例可逐条追溯」的要求。",
+        "suggested_action": "按 generator_event_id 回填正确 g 号：e011→g001、e013→g013、e016→g008、e018→g006、e020→g004、e022→g007、e023→g002、e025→g003、e027→g005、e029→g015；surface_match_event_id 保持不变，并加校验禁止自指。"
+      },
+      {
+        "issue_type": "hard_negative_flag_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e016"
+        ],
+        "description": "e016（猫砂 add_to_cart，内容刻意携带 trade_in_option_checked 字段以镜像 e009 的「已选旧机抵扣」）具有明确的表面混淆设计且指向 e009，却被标 hard_negative=false；而同为浏览/加购类表面匹配的 e011、e023、e025 均标 true。难负例标记口径不一致，会影响 D4 难度统计与后续按 hard_negative 的自动校验。",
+        "suggested_action": "将 e016 的 hard_negative 置为 true（或统一给出「何种表面匹配算难负例」的判定规则后批量校正），不改动其 unrelated 标签。"
+      }
+    ],
+    "summary": "Gold 侧核心判定基本成立：唯一意图 i001 证据簇完整，5 强/10 弱与预算一致，时间线（12:34-13:52 弱证据→14:06 下单→14:19 支付→15:12 取件单→17:32 发货确认→18:12 自述敲定）可行，金额自洽（8988-1140=7848，7848/24=327，额度12600充足），status=confirmed 符合口径 E（已支付未签收不判 completed），personal_use 有本人旧机抵扣＋本人收货地址的直接证据，配送与旧机回收未另立意图。主要问题集中在盲标：把难负例空气炸锅＋家电资讯升格为 i002（违反口径 D）、e017 辅助后勤被误升为 supporting 并生成越权 confirmed_fact、用四条 unrelated 噪声污染 unknown_information；Gold 侧另有 surface_match_generator_event_id 命名空间错位（含 e013 自指、e016 错指）与 e016 难负例标记不一致。建议按上述条目裁决修正标签与元数据后放行，不需要重生成事件。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s01-9e2f00ed",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "换购星曜X15 Pro 512GB 幻影黑手机（旧机抵扣＋24期免息）",
+          "category": "shopping",
+          "purpose": "personal_use",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e010",
+            "e012",
+            "e015",
+            "e028",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e004",
+            "e006",
+            "e007",
+            "e008",
+            "e009",
+            "e017",
+            "e021"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已提交订单尾号6412，商品为星曜 X15 Pro 512GB 幻影黑，勾选旧机抵扣1140元，应付7848元，24期免息，收货人为本人、地址为北京市朝阳区本人住址，预计12月21日下午送达",
+              "source_event_ids": [
+                "e010"
+              ]
+            },
+            {
+              "fact": "12月20日14:19 以信用卡（尾号3721）24期免息支付订单6412共7848元，支付成功，每期327元",
+              "source_event_ids": [
+                "e012"
+              ]
+            },
+            {
+              "fact": "已创建关联订单6412的旧机上门取件单QJ8830（星曜 X12 256GB），12月22日09:00-12:00 于本人朝阳区住址取件，报价抵扣1140元",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "星曜官方旗舰店客服确认订单6412商品已出库、运单已生成（尾号7739），预计12月21日下午送达",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "本人向朋友小林明确表示已下单付款完成（512GB幻影黑、24期免息、旧机抵1140），不再考虑其他型号，并附订单6412支付成功页截图",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次为本人自用换机：以本人旧机星曜 X12 256GB 估价抵扣，收货人与收货地址均为本人住址",
+              "source_event_ids": [
+                "e004",
+                "e010",
+                "e015"
+              ]
+            },
+            {
+              "fact": "下单前经历搜索换机关键词、查看机型详情、多渠道比价与旧机估值，并与朋友商量容量与配色后确定512GB幻影黑",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e003",
+                "e004",
+                "e006",
+                "e007",
+                "e009"
+              ]
+            },
+            {
+              "fact": "先查看信用卡（尾号3721）可用额度12600元与24期免息说明，随后以同一张卡完成24期免息支付，分期方案与额度确认一致",
+              "source_event_ids": [
+                "e008",
+                "e012"
+              ]
+            },
+            {
+              "fact": "已为订单6412选定12月21日14:00-18:00 配送时段（本人住址、本人手机尾号5082），属同一订单的后勤安排",
+              "source_event_ids": [
+                "e010",
+                "e017"
+              ]
+            },
+            {
+              "fact": "截至窗口结束订单已出库但尚未送达签收，处于待收货状态",
+              "source_event_ids": [
+                "e021",
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "旧机上门验机后实际抵扣金额是否仍为1140元",
+            "12月21日下午新机配送与12月22日旧机取件是否实际完成",
+            "是否另行购买保护壳、贴膜等配件"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e005",
+        "e011",
+        "e013",
+        "e014",
+        "e016",
+        "e018",
+        "e019",
+        "e020",
+        "e022",
+        "e023",
+        "e024",
+        "e025",
+        "e026",
+        "e027",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s01-9e2f00ed"
+    },
+    "rationale": "事件证据支持唯一意图：本人自用换购星曜X15 Pro 512GB幻影黑。决定性证据为下单(e010)、24期免息支付成功7848元(e012)、关联订单6412的旧机取件单(e015)、商家发货确认(e028)与本人明确敲定消息(e030)，金额自洽(8988-1140=7848，7848/24=327)，已支付未签收故 status=confirmed；本人旧机抵扣＋本人收货地址直接支持 personal_use。修正三处盲标问题：(1) 删除 i002——e023 为 hard_negative 的空气炸锅浏览、e014 为泛化家电补贴资讯，均为孤立弱信号且无承诺证据簇，按口径13不得升格为意图，改回 unrelated；(2) e017 配送时段预约属同一已确认订单的辅助后勤，按口径10为 related_interest，其内容降级为 inferred_fact 并与 e010 共同引用；(3) 移除由 unrelated 噪声（驿站无单号包裹、尾号2087待付款订单、星曜Pad 9估值、尾号8106信用卡）污染的 unknown_information，仅保留意图级真实未知项。其余噪声（异品类键盘/耳机/猫砂、他人换机帖、水果团购、羽毛球邀约、母亲按摩仪闲聊、天气）与购机意图无业务关联，保持 unrelated，共15条；5强/10弱与预算一致。审查报告提到的 surface_match_generator_event_id 命名空间错位与 e016 难负例标记属元数据问题，不影响事件语义与标签，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "personal_use": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.847
+    }
+  },
+  "blind_relation_agreement": 0.9,
+  "preset_relation_agreement": 0.9,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5868,
+      "completion_tokens": 4834,
+      "total_tokens": 10702,
+      "latency_s": 49.15,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7269,
+      "completion_tokens": 20366,
+      "total_tokens": 27635,
+      "latency_s": 174.0,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12916,
+      "completion_tokens": 21303,
+      "total_tokens": 34219,
+      "latency_s": 164.56,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21157,
+      "completion_tokens": 12590,
+      "total_tokens": 33747,
+      "latency_s": 140.05,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 35660,
+      "completion_tokens": 7045,
+      "total_tokens": 42705,
+      "latency_s": 60.93,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 588.69
+}

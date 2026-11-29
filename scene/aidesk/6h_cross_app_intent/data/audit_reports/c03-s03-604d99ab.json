@@ -1,0 +1,991 @@
+{
+  "sample_id": "c03-s03-604d99ab",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图本身证据充分：e021建单（收件人林悦、刻字「悦」、礼盒+贺卡）、e022同单号支付成功、e026预约12月11日送达妹妹住处、e027商家确认邮件、e029本人向妈妈敲定，足以支撑 shopping/gift、confirmed/high；e030送礼日程是同一送礼目标的落地环节（备注直接引用礼盒与贺卡），按粒度规范应并入 i001 并标 supporting，盲标拆出的 i002 应合并，恢复 supporting=6/related_interest=9。但样本在事件层存在不可通过改标修复的缺陷：被程序注入为噪声的 e015（猫粮支付成功）、e016（保温杯建单）、e007（已创建牙科复诊日程）、e028（同事明确改期通知并索要清单，与 e018 文档协作呼应）、e004+e024（打印机征询+比价）各自构成独立且带决定性动作的证据簇。按证据优先原则它们不能被诚实地判为 unrelated；而按难负例/背景噪声不得升格为意图的口径，又不能据此新建 5 个意图——两条口径在本样本上直接对撞，任何单一 Gold 都会自相矛盾，评测不可判定。此外 e012 与 e014 无商品/店铺/订单实体关联，盲标靠推测合并并给 medium 置信度不成立；e006 的 received_time（15:20）晚于 timestamp（12:06）字段自相矛盾；e006/e016 用「不含任何包装」「不要礼盒，简装发货」「本人住址」等逐条否定目标特征的对抗式措辞，提供非语义捷径。故判定 regenerate：请把上述噪声中的建单、支付成功、建日程、明确改期通知降级为浏览/搜索/模糊通知等弱信号（难负例只保留同日期、同刻字/礼盒词面的表层相似），修正 e006 时间字段并改写对抗式文案；如需保留多意图事实，则须同步改写 scenario_spec 为多意图样本后重审。此处给出的 gold_label 仅为按单意图规格整理的临时参考版本，不作为最终采纳标签。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n007",
+        "generated:n011",
+        "generated:n012",
+        "generated:n002",
+        "generated:n003",
+        "generated:n006",
+        "generated:n008",
+        "generated:n010",
+        "generated:n009",
+        "generated:n015",
+        "generated:n014",
+        "generated:n004",
+        "generated:n013",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n011",
+        "generated:n012",
+        "generated:n010",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.92
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 与盲标、审查一致：建单 e017、同单号支付 e018、派送时段预约成功 e024、商家刻字与礼盒确认邮件 e025、本人向妈妈敲定 e029、12月11日送礼日程 e030 共6条决定性 supporting；生日提及、礼物搜索与灵感浏览、详情/比价/收藏、保温杯礼盒浏览、运费时效查看、联系人查看共9条弱证据为 related_interest。purpose=gift 有妈妈生日消息、刻字「悦」、收件人为妹妹上海住址、礼盒贺卡等直接证据；已支付未签收按口径E判 confirmed，contradicting=0。修正三处：(1) e009 厨房刀具礼盒为 hard_negative，无刻字规格、家用厨房用途、198元落在礼物检索区间200-600元之外，与礼物意图无实体或语境关联，按口径B维持 unrelated，并删除盲标「可刻字刀具礼盒候选」这一无证据事实；(2) 盲标 i002（猫粮浏览、宠物刻字身份牌收藏、猫爬架搜索）全部为背景弱信号且含 hard_negative e006，无任何承诺证据，按规则13不升格为独立意图，相关事件回落 unrelated；(3) 盲标 i003 把室友补货征询、阳台改造内容浏览、自助洗衣店地图搜索三个不同目标拼成一个意图，缺乏独立证据簇，且零 supporting 却给 planned，违反口径E，予以撤销，e008/e019/e022 判 unrelated。e020/e023 仅与12月11日日期表面重合、e026 为异线路运费查看，均与礼物意图无实体关联，保持 unrelated。最终 unrelated=15，与事件真实语义一致，样本无需重生成。",
+      "errors": [],
+      "warnings": [
+        "i001: weak action(s) in supporting (caliber A): ['e025']"
+      ],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n006",
+        "generated:n011",
+        "generated:n007",
+        "generated:n002",
+        "generated:n008",
+        "generated:n003",
+        "generated:n004",
+        "generated:n010",
+        "generated:n015",
+        "generated:n012",
+        "generated:n001",
+        "generated:n009",
+        "generated:n014",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n007",
+        "generated:n008",
+        "generated:n010",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.908
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "为妹妹林悦购买生日礼物并约定生日当天送达上海",
+        "category": "shopping",
+        "purpose": "gift",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e017",
+          "e018",
+          "e024",
+          "e025",
+          "e029",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e004",
+          "e007",
+          "e009",
+          "e010",
+          "e011",
+          "e012",
+          "e013",
+          "e014",
+          "e016"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建订单SY202612053871：925银定制刻字项链单字吊坠，刻字「悦」、手写体，含抽屉式礼盒＋手写贺卡，商品328元、礼盒工费25元，收件人林悦，地址上海市徐汇区田林路88弄6号502室，创建时状态为待支付",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "订单SY202612053871已用零钱余额支付成功，实付353元（含礼盒与贺卡工费25元），商户为素银手作工坊",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "已为该订单预约派送时段：12月11日18:00-20:00送至林悦上海住址，预约号YY202612050713，服务状态为时段预约成功，备注到楼下电话联系、不要放驿站",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "商家客服邮件确认已收到手写体单字「悦」刻字要求，礼盒与手写贺卡随货，包裹12月10日北京仓发出次日达上海，并已备注12月11日18:00-20:00派送",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "用户已向妈妈明确说明项链已下单付款、刻了名字、配礼盒与手写贺卡，并约了12月11日傍晚送到妹妹上海住处",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "日历已创建12月11日18:00-20:00「悦悦生日礼物送达」事件，地点为上海徐汇区田林路88弄6号502室，提前2小时提醒，备注签收后给妈妈发消息",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "礼物对象是妹妹林悦，其生日为12月11日（满24岁），当天人在上海且要加班",
+            "source_event_ids": [
+              "e002",
+              "e016",
+              "e017"
+            ]
+          },
+          {
+            "fact": "用户在多个可刻字礼物候选（328元单字吊坠、419元星芒锁骨链、259元刻字保温杯礼盒、198元刀具礼盒）之间浏览比较后，选定328元单字吊坠项链",
+            "source_event_ids": [
+              "e009",
+              "e010",
+              "e011",
+              "e012",
+              "e013",
+              "e017"
+            ]
+          },
+          {
+            "fact": "用户关注异地生日礼物当天送达问题，先查看北京到上海次日达运费与可指定时段规则，再落实12月11日傍晚派送",
+            "source_event_ids": [
+              "e007",
+              "e014",
+              "e024"
+            ]
+          },
+          {
+            "fact": "礼物采取寄送而非当面赠送方式，收件地址取自联系人林悦的上海住址",
+            "source_event_ids": [
+              "e002",
+              "e016",
+              "e017",
+              "e024"
+            ]
+          },
+          {
+            "fact": "家人之间存在生日关怀协同：妈妈提醒打电话，用户反过来请妈妈生日当晚与妹妹视频",
+            "source_event_ids": [
+              "e002",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "贺卡文字内容尚未补充（订单备注稍后邮件补充，窗口内无该邮件）",
+          "礼物是否最终签收、妹妹是否收到（窗口内无签收或收货确认事件）",
+          "生日当天是否真的通话或视频（无通话记录事件）",
+          "198元厨房刀具礼盒究竟是礼物候选还是自用家居采购，证据未明确"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "挑选宠物用品（猫粮、刻字身份牌、猫爬架）",
+        "category": "family",
+        "purpose": "pet_care",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e006",
+          "e015"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在同一时段持续关注宠物用品：浏览全阶段猫粮2kg（186秒）、收藏可刻联系电话的不锈钢宠物身份牌、搜索150-500元大型实木猫爬架",
+            "source_event_ids": [
+              "e001",
+              "e006",
+              "e015"
+            ]
+          },
+          {
+            "fact": "用户很可能自养猫，且身份牌与猫粮来自同一店铺「萌宠口粮铺」，收藏夹为「宠物用品」",
+            "source_event_ids": [
+              "e001",
+              "e006"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已下单或支付任何宠物用品（窗口内无订单事件）",
+          "宠物种类、数量与具体需求（仅能从猫粮/猫爬架推断）",
+          "身份牌刻字是否最终确定并购买"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "合租出租房日常家务与日用品补货、洗衣安排",
+        "category": "family",
+        "purpose": "household_purchase",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e008",
+          "e019",
+          "e022"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户向合租室友阿凯提出周六去超市补货洗衣液、厨房纸，并征询是否一起带，同时分工让对方整理厨房台面，属家务协同沟通而非已完成的采购承诺",
+            "source_event_ids": [
+              "e008"
+            ]
+          },
+          {
+            "fact": "用户关注出租房阳台改造与洗衣晾晒方案（洗衣机摆放、折叠晾衣架、免打孔置物架），浏览540秒并收藏1条",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "用户在北京搜索1公里内自助洗衣店，得到6个结果，显示对就近洗衣解决方案的兴趣",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "周六补货是否实际执行、具体是哪个周六（无超市订单或支付事件）",
+          "室友是否回复同意一起带（无对方回复事件）",
+          "最终是选择自助洗衣店还是自行购置洗衣机/晾衣架",
+          "阳台改造是否进入实际采购或施工阶段"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e005",
+      "e020",
+      "e021",
+      "e023",
+      "e026",
+      "e027",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 8
+    }
+  },
+  "review": {
+    "sample_id": "c03-s03-604d99ab",
+    "passed": true,
+    "issues": [
+      {
+        "issue_type": "hard_negative_over_inclusion",
+        "severity": "medium",
+        "event_ids": [
+          "e009"
+        ],
+        "description": "Gold 将 e009（厨房刀具礼盒 家用五件套，198元，铁作生活铺，hard_negative=true，仅与 e013 共享「礼盒/抽屉式」词面）标为 unrelated，盲标却升格为 i001 的 related_interest，使 i001 弱证据数由 9 变 10。该商品无刻字规格、价格落在礼物搜索区间 200-600 元之外、用途为家用厨房，与「送女生生日礼物 定制」的检索语境不匹配。更严重的是盲标 inferred_facts 将其写成「多个可刻字礼物候选（…198元刀具礼盒）」，把不存在的刻字属性当成事实，属证据不支持的事实陈述，并削弱了难负例的判别价值。",
+        "suggested_action": "裁决器维持 e009=unrelated、intent_ids 为空；若个别裁决认为可算模糊礼物候选，也必须删除「可刻字」这一无证据属性，并把刀具礼盒是否为礼物候选放入 unknown_information，不得凭表层词面并入 i001 的候选比较事实。"
+      },
+      {
+        "issue_type": "noise_reclustered_into_extra_intents",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e006",
+          "e015",
+          "e008",
+          "e019",
+          "e022"
+        ],
+        "description": "盲标把 6 条 origin=noise 背景事件重组为 Gold 中不存在的 i002（宠物用品）与 i003（合租家务/补货/洗衣），意图数 1 vs 3。i002 的三条信号（猫粮浏览 186s、宠物刻字身份牌收藏、猫爬架搜索）确属同域弱兴趣，按口径 4 合并尚可接受；但 i003 把「向室友征询超市补货」的协同消息、「出租房阳台改造」内容浏览、「北京 1 公里内自助洗衣店」地图搜索三个不同目标拼成一个意图，缺乏独立证据簇，属于弱信号拼凑成意图。注意 e006 虽为 hard_negative，盲标未将其误并入礼物意图，这一点是正确的。",
+        "suggested_action": "裁决器统一口径：i002 可承认为合并后的 emerging 弱兴趣意图（全部 related_interest，禁止任何 supporting，confidence 不超过 medium），或整体回落为 unrelated；i003 建议拆散——协同补货消息与洗衣/阳台浏览不构成同一承诺簇，最多保留一个 emerging 的家居内容关注，其余判 unrelated。不要因为这些分歧丢弃样本。"
+      },
+      {
+        "issue_type": "status_caliber_violation",
+        "severity": "medium",
+        "event_ids": [
+          "e008",
+          "e019",
+          "e022"
+        ],
+        "description": "盲标 i003 给出 status=planned，但 supporting_event_ids 为空，唯一带「安排」色彩的是 e008 中向室友的征询式协同消息（「要不要一起带？」属口径 A 的弱证据/模糊邀约），无订单、无支付、无日程、无对方确认；e019/e022 更是纯浏览与搜索。按口径 E，无承诺的权衡最多 considering，若按内容兴趣合并则应为 emerging。planned 与全弱证据自相矛盾。",
+        "suggested_action": "将 i003 状态改为 considering（若保留补货协同）或 emerging（若按浏览兴趣合并），或按上一条建议直接撤销该意图；不得在无 supporting 的情况下给 planned/confirmed。"
+      },
+      {
+        "issue_type": "speculative_inference",
+        "severity": "low",
+        "event_ids": [
+          "e001",
+          "e006"
+        ],
+        "description": "盲标 i002 的 inferred_fact「用户很可能自养猫」带推测措辞，同时该意图 unknown_information 又写「宠物种类、数量与具体需求未知」，事实与未知项口径混杂；可观察证据只支持「浏览/收藏集中于猫用商品且同店铺、收藏夹为宠物用品」。",
+        "suggested_action": "改写为可观察表述（猫用商品浏览与收藏集中于同一店铺/收藏夹），把是否自养、宠物数量留在 unknown_information。"
+      },
+      {
+        "issue_type": "business_logic_plausibility",
+        "severity": "low",
+        "event_ids": [
+          "e024",
+          "e025"
+        ],
+        "description": "12月5日 16:47 即在 delivery_app 完成 12月11日 18:00-20:00 的跨城派送时段预约并生成预约号，而商家邮件称 12月10日才从北京仓发货；快递侧提前 6 天锁定派送时段并与商家备注双向一致，业务上偏理想化。时间线本身无矛盾（建单 15:38→支付 15:43→预约 16:47→商家确认 16:58→告知妈妈 17:09→日程 17:19，订单号 SY202612053871 全程一致）。",
+        "suggested_action": "本样本可保留；后续同模板生成时，建议把「生日当天送达」的时段约束放在商家备注/发货后派送预约环节，避免快递侧超早期锁定时段的不自然逻辑。"
+      }
+    ],
+    "summary": "核心意图 i001 的判定完全对齐：6 条 supporting（建单 e017、同单号支付 e018、派送时段预约成功 e024、商家确认邮件 e025、本人向妈妈敲定 e029、12月11日送礼日程 e030）与 9 条 related_interest 与盲标逐条一致；purpose=gift 有妈妈生日消息、刻字「悦」、收件人妹妹上海住址、礼盒贺卡等直接证据；已支付未签收判 confirmed 符合口径 E/F，contradicting=0 合理，订单号贯穿一致，无 intent_name 泄露或非自然目的字段，预算与证据计数吻合。分歧全部集中在背景噪声：盲标把难负例刀具礼盒 e009 并入礼物意图并写入无证据的「可刻字」属性，另将 6 条噪声重组为 i002/i003 两个计划外意图，其中 i003 在零 supporting 情况下给 planned。这些均可由裁决器按上述动作修正，无需重生成样本。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s03-604d99ab",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "为妹妹林悦准备生日定制刻字项链礼物并约定生日当天送达上海",
+          "category": "shopping",
+          "purpose": "gift",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e017",
+            "e018",
+            "e024",
+            "e025",
+            "e029",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e004",
+            "e007",
+            "e010",
+            "e011",
+            "e012",
+            "e013",
+            "e014",
+            "e016"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建订单SY202612053871：925银定制刻字项链单字吊坠，刻字「悦」、手写体，含抽屉式礼盒＋手写贺卡，商品328元＋礼盒工费25元，收件人林悦，收件地址上海市徐汇区田林路88弄6号502室，建单时状态为待支付，贺卡文字备注稍后邮件补充",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "同一订单号SY202612053871已用零钱余额支付成功，实付353元（含礼盒与贺卡工费25元），商户为素银手作工坊",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "已为该订单预约派送时段并预约成功：预约号YY202612050713，12月11日18:00-20:00送至林悦上海住址，备注到楼下电话联系、不要放驿站",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "商家客服邮件确认收到手写体单字「悦」刻字要求，抽屉式礼盒与手写贺卡随货，包裹12月10日北京仓发出次日达上海，并已备注12月11日18:00-20:00派送",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "本人已向妈妈明确告知项链已下单付款、刻了妹妹名字、配礼盒与手写贺卡，并约了12月11日傍晚送到妹妹上海住处，请妈妈当晚与妹妹视频",
+              "source_event_ids": [
+                "e029"
+              ]
+            },
+            {
+              "fact": "日历已创建12月11日18:00-20:00「悦悦生日礼物送达」事件，地点为上海徐汇区田林路88弄6号502室，提前2小时提醒，备注礼盒贺卡随货、签收后给妈妈发消息",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "礼物对象为妹妹林悦，生日12月11日（满24岁），当天人在上海且需加班，联系人与收件地址一致",
+              "source_event_ids": [
+                "e002",
+                "e016",
+                "e017"
+              ]
+            },
+            {
+              "fact": "用户在可刻字饰品候选（328元单字吊坠、419元星芒锁骨链）之间比价并收藏备选后，选定工期更短、价格更低的328元单字吊坠项链",
+              "source_event_ids": [
+                "e010",
+                "e011",
+                "e012",
+                "e017"
+              ]
+            },
+            {
+              "fact": "刻字保温杯礼盒仅作为同类刻字礼物的表层备选被浏览比较，未进入下单环节",
+              "source_event_ids": [
+                "e013",
+                "e017"
+              ]
+            },
+            {
+              "fact": "用户关注异地生日礼物当天送达问题：先浏览礼物灵感内容、查看北京到上海次日达运费与可指定时段规则，再落实12月11日傍晚派送",
+              "source_event_ids": [
+                "e007",
+                "e014",
+                "e024"
+              ]
+            },
+            {
+              "fact": "礼物采取跨城寄送而非当面赠送，收件地址取自联系人林悦的上海住址",
+              "source_event_ids": [
+                "e002",
+                "e016",
+                "e017",
+                "e024"
+              ]
+            },
+            {
+              "fact": "家人之间存在生日关怀协同：妈妈提醒打电话，本人反过来请妈妈生日当晚与妹妹视频",
+              "source_event_ids": [
+                "e002",
+                "e029"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "贺卡上要写的具体文字（订单备注稍后邮件补充，窗口内无该补充邮件）",
+            "礼物是否最终发货签收、妹妹是否收到（窗口内无发货通知或签收事件）",
+            "本次礼物的预算上限",
+            "是否另外准备生日蛋糕或聚会安排",
+            "妹妹是否已拥有同款项链",
+            "生日当天是否真的通话或视频（无通话记录事件）"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e003",
+        "e005",
+        "e006",
+        "e008",
+        "e009",
+        "e015",
+        "e019",
+        "e020",
+        "e021",
+        "e022",
+        "e023",
+        "e026",
+        "e027",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s03-604d99ab"
+    },
+    "rationale": "核心意图 i001 与盲标、审查一致：建单 e017、同单号支付 e018、派送时段预约成功 e024、商家刻字与礼盒确认邮件 e025、本人向妈妈敲定 e029、12月11日送礼日程 e030 共6条决定性 supporting；生日提及、礼物搜索与灵感浏览、详情/比价/收藏、保温杯礼盒浏览、运费时效查看、联系人查看共9条弱证据为 related_interest。purpose=gift 有妈妈生日消息、刻字「悦」、收件人为妹妹上海住址、礼盒贺卡等直接证据；已支付未签收按口径E判 confirmed，contradicting=0。修正三处：(1) e009 厨房刀具礼盒为 hard_negative，无刻字规格、家用厨房用途、198元落在礼物检索区间200-600元之外，与礼物意图无实体或语境关联，按口径B维持 unrelated，并删除盲标「可刻字刀具礼盒候选」这一无证据事实；(2) 盲标 i002（猫粮浏览、宠物刻字身份牌收藏、猫爬架搜索）全部为背景弱信号且含 hard_negative e006，无任何承诺证据，按规则13不升格为独立意图，相关事件回落 unrelated；(3) 盲标 i003 把室友补货征询、阳台改造内容浏览、自助洗衣店地图搜索三个不同目标拼成一个意图，缺乏独立证据簇，且零 supporting 却给 planned，违反口径E，予以撤销，e008/e019/e022 判 unrelated。e020/e023 仅与12月11日日期表面重合、e026 为异线路运费查看，均与礼物意图无实体关联，保持 unrelated。最终 unrelated=15，与事件真实语义一致，样本无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "i001: weak action(s) in supporting (caliber A): ['e025']"
+    ],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "gift": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.908
+    }
+  },
+  "blind_relation_agreement": 0.767,
+  "preset_relation_agreement": 0.767,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5851,
+      "completion_tokens": 4071,
+      "total_tokens": 9922,
+      "latency_s": 45.97,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7013,
+      "completion_tokens": 21165,
+      "total_tokens": 28178,
+      "latency_s": 191.7,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12493,
+      "completion_tokens": 25314,
+      "total_tokens": 37807,
+      "latency_s": 249.98,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21252,
+      "completion_tokens": 15938,
+      "total_tokens": 37190,
+      "latency_s": 178.79,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34947,
+      "completion_tokens": 7177,
+      "total_tokens": 42124,
+      "latency_s": 63.58,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 730.02
+}

@@ -1,0 +1,1196 @@
+{
+  "sample_id": "c01-s06-b64b75df",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 的 D6『完全取消』口径执行正确并予保留：航司取消通知(e014)、退票申请(e019)、退款受理(e022)、酒店取消(e024)、日历置为已取消(e026)、本人明确告知不去(e027)共6条决定性证据标 supporting；原已支付机票/酒店订单(e002/e003，view_order 按弱证据)、日历占位查看(e004)、去机场路线(e005)、暴雪预警(e008)、历史碰头约定(e009)、退票进度查看(e015)共7条历史与辅助信号标 related_interest；e028（朋友称照常飞）与 e029（同航班同日期仍可售、余票6张）在内容层面与官方取消通知直接矛盾，按『真实冲突信息』标 contradicting——e029 虽为浏览动作，但其携带的航班可售事实构成实质反证，属明确豁免而非普通浏览。purpose 无会议/景点等直接证据，保持 unknown；退订已完成，status=cancelled，证据充分 confidence=high。修正部分：(1) 驳回盲标 i002、i003——e017（西安酒店取消）与 e013（家居商城退款）均为 hard_negative 背景噪声，且与本行程无城市/实体关联，按口径不得升格为独立意图，恢复 unrelated；(2) 驳回 i006/i007/i009/i010——e001、e021、e012、e025 均为单条孤立弱信号，无独立证据簇，恢复 unrelated；(3) 驳回 i004/i005/i008——e006、e018、e020 虽为真实承诺型噪声，但与哈尔滨行程无任何语义关联，属背景噪声，按单意图口径保持 unrelated，不为其另立意图（同时其类别/目的推断亦无证据）。e007（12/28 北京复诊）与 e021（周末回家邀约）虽与原住宿日期重叠，但缺地点/实体关联，按歧义噪声口径保持 unrelated，并将该歧义写入 unknown_information，不凭怀疑标 related_interest 或 contradicting。修正后 15 条相关 / 15 条无关，计数与 event_labels 完全镜像。事件本身足以支撑场景，无需重生成；审查报告中关于噪声日期与预警提前量的生成侧改进建议不影响本样本标签成立。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n010",
+        "generated:n012",
+        "generated:n003",
+        "generated:n004",
+        "generated:n002",
+        "generated:n013",
+        "generated:n007",
+        "generated:n011",
+        "generated:n008",
+        "generated:n015",
+        "generated:n009",
+        "generated:n006",
+        "generated:n005",
+        "generated:n014",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n007",
+        "generated:n011",
+        "generated:n008",
+        "generated:n005",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.962
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26日北京—哈尔滨行程（航班取消后已退订）",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014",
+          "e019",
+          "e022",
+          "e024",
+          "e026",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e004",
+          "e005",
+          "e008",
+          "e009",
+          "e015"
+        ],
+        "contradicting_event_ids": [
+          "e028",
+          "e029"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "航司客户服务邮箱于12月21日18:27通知：12月26日北京—哈尔滨CA1621航班因目的地强降雪、机场阶段性关闭而取消，可免收手续费在线退票",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "用户已在App在线提交订单BK2026121800734（CA1621，12月26日）的退票申请，申请金额1280元，状态为已提交",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "支付平台确认机票预订平台1280元退款已受理，退回原付款银行卡，银行处理中暂无具体到账时间",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "哈尔滨中央大街步行街旁商旅酒店订单HT56120933（12月26日至29日）取消成功，取消原因为航班停飞无法抵达，手续费0元，房费退回原支付渠道",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "日历中12月26日『出发去哈尔滨』日程已更新为已取消，备注『航班停飞，机票与住宿均已退』，并关闭全部提醒",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "用户已明确告知林悦：26号那班飞机被航司取消，这趟不去，机票和酒店都已退掉",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "林悦回复称其机场工作的同学说26号那班照常飞，建议再确认、别急着退，与航司取消通知不一致",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "21:34购票页面仍显示CA1621（12月26日08:15 北京首都→哈尔滨太平）可预订，经济舱余票6张、票价1350元",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "原计划为12月26日乘CA1621赴哈尔滨，并入住中央大街附近酒店至12月29日，机票1280元与房费1176元此前均已支付",
+            "source_event_ids": [
+              "e002",
+              "e003"
+            ]
+          },
+          {
+            "fact": "原计划12月26日05:30自驾从望京住所前往首都机场T3（约42分钟），并与林悦06:40在T3出发层C岛碰头、借用其厚羽绒服",
+            "source_event_ids": [
+              "e004",
+              "e005",
+              "e009"
+            ]
+          },
+          {
+            "fact": "哈尔滨12月25日夜间至27日暴雪橙色预警、太平机场进出港可能受阻，是本次航班取消与行程退订的直接背景",
+            "source_event_ids": [
+              "e008",
+              "e014"
+            ]
+          },
+          {
+            "fact": "用户18:41查看退票进度时尚未提交退票申请，随后于19:36完成提交并在19:58收到退款受理确认",
+            "source_event_ids": [
+              "e015",
+              "e019",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "此行属旅游、探亲还是商务，事件中没有直接证据",
+          "在朋友称航班照常飞、购票页面仍可预订之后，用户是否会重新核实并恢复行程",
+          "1280元机票退款与1176元房费的实际到账时间",
+          "12月28日北京口腔科复诊日程与原哈尔滨住宿日期重叠，但无证据说明两者关联"
+        ],
+        "conflicts": [
+          {
+            "description": "航司官方取消通知与林悦转述『26号那班照常飞』、以及购票页面仍显示CA1621可预订相互矛盾，航班真实状态存疑",
+            "event_ids": [
+              "e014",
+              "e028",
+              "e029"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月30—31日西安住宿计划取消",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e017"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "西安钟楼旁连锁酒店订单HT56109852（12月30日至31日）取消成功，取消原因为元旦值班安排调整，扣50元手续费后余额退回原卡",
+            "source_event_ids": [
+              "e017"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "元旦期间值班安排的变动导致该次西安跨年住宿被放弃",
+            "source_event_ids": [
+              "e017"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "西安之行的目的与同行安排",
+          "往返交通是否已预订或一并退掉",
+          "元旦值班的具体日期与时长"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "家居用品商城订单退款",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "cancelled",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e013"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "家居用品商城329元交易的退款已受理，退回原支付账户余额，预计1至3个工作日入账",
+            "source_event_ids": [
+              "e013"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该笔家居用品消费已被撤销，用户不再继续这次购买",
+            "source_event_ids": [
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "退款对应的具体商品",
+          "退货/退款原因",
+          "是否会重新下单或改购其他商品"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "购买感冒灵颗粒与电子体温计",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e006"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月21日17:18提交药品订单：感冒灵颗粒、电子体温计共68元，次日达配送至北京朝阳区望京住所，订单状态为待付款",
+            "source_event_ids": [
+              "e006"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "药品配送地址为本人住所，若完成付款预计12月22日送达，用于家中感冒用药与测温",
+            "source_event_ids": [
+              "e006"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已完成付款",
+          "用药对象是本人还是家人",
+          "是否与近期出行准备有关"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "望京烤串外卖晚餐",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e018"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月21日19:23下单望京小腰烤串店羊肉串10串、烤茄子1份共76元，已支付，商家备餐中，配送至北京朝阳区望京住所",
+            "source_event_ids": [
+              "e018"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "当晚在住所就餐，餐食尚未送达",
+            "source_event_ids": [
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否与他人共同用餐",
+          "该餐是否属于某种聚会场合"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "联系师傅上门维修厨房漏水水龙头",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "planned",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户已向维修师傅老陈提出12月22日上午十点上门修理厨房漏水水龙头，并说明届时家中有人",
+            "source_event_ids": [
+              "e001"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "师傅是否确认该时间上门",
+          "维修费用",
+          "维修是否最终完成"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i007",
+        "intent_name": "母亲邀约本周末回家吃饭",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "母亲询问本周末是否回家吃饭，父亲已买排骨准备炖汤；消息仍有2条未读，用户尚未回应",
+            "source_event_ids": [
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "用户是否接受邀约",
+          "具体回家日期与时间"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i008",
+        "intent_name": "12月24日羽毛球训练改期至周五",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e020"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "日历中12月24日『每周羽毛球训练』已更新为已改期，标题改为『（挪到周五）羽毛球训练』，备注周四场地临时维护，保留提前两小时提醒",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "因周四场地维护，本次羽毛球训练顺延至12月25日周五，训练本身仍在推进",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "周五场地与球友是否已确认",
+          "改期后训练是否实际完成"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i009",
+        "intent_name": "室内单车锻炼",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "completed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e012"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月21日18:19记录室内单车训练：45分钟、18.6公里、平均心率132次/分、消耗410千卡",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "当日已完成一次中等强度有氧锻炼",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "该次锻炼是否属于某个长期训练或备赛计划"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i010",
+        "intent_name": "阅读《宋代饮食小史》并做摘录",
+        "category": "learning",
+        "purpose": "hobby",
+        "status": "completed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e025"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月21日20:22读完《宋代饮食小史》第七章『汴京的夜市』，阅读36分钟，全书进度62%，并摘录两段关于夜市摊贩的描写",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户对该书保持连续阅读并做读书笔记，属兴趣性阅读",
+            "source_event_ids": [
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "阅读是否服务于某项研究、写作或课程任务"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i009"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i008"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i007"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i010"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e007",
+      "e010",
+      "e011",
+      "e016",
+      "e023",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 10,
+      "unrelated_event_count": 6
+    }
+  },
+  "review": {
+    "sample_id": "c01-s06-b64b75df",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_elevated_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e013",
+          "e017"
+        ],
+        "description": "e013（家居用品商城329元退款已受理）与 e017（西安钟楼酒店12/30–31取消成功、扣费退回）在预设中均为 origin=noise 且 hard_negative=true、relation=unrelated，盲标却将其升格为独立意图 i003（shopping/cancelled/medium）与 i002（travel/cancelled/high）。这直接违反口径 D『难负例不得升格为意图』。根因是生成器把『已完成的取消/退款』这类强承诺事件当作难负例使用：它们在语义上确实构成独立承诺簇，与 hard_negative 的定位自相矛盾，必然诱发盲标分歧。",
+        "suggested_action": "裁决器按口径 D 驳回 i002、i003，将 e013、e017 恢复为 unrelated/intent_ids=[]；同时要求生成器把此类难负例改为弱信号型（如浏览西安酒店详情、查看家居订单物流），不要用 cancel_booking 成功 / receive_refund_confirmation 这类决定性承诺事件做 hard_negative。"
+      },
+      {
+        "issue_type": "isolated_weak_signal_elevated_to_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e021",
+          "e012",
+          "e025"
+        ],
+        "description": "盲标把单条孤立背景弱信号各自升格为独立意图：e001（向维修师傅发起邀约，无对方确认）→ i006；e021（母亲未读邀约，本人无回应）→ i007；e012（一次单车打卡）→ i009；e025（读完一章书）→ i010。均为单事件、无独立证据簇，违反『单次孤立弱信号不得升格为独立意图』；i006/i007 的 supporting 列表为空也印证其证据不足。",
+        "suggested_action": "裁决器删除 i006、i007、i009、i010，将上述事件按 unrelated 处理（或按生成器噪声口径保留背景标签）；若确需保留，必须补充同簇证据后重新生成，不得凭单条事件立项。"
+      },
+      {
+        "issue_type": "noise_commitment_intent_set_divergence",
+        "severity": "medium",
+        "event_ids": [
+          "e006",
+          "e018",
+          "e020"
+        ],
+        "description": "非 hard_negative 噪声中存在真实承诺事件（e006 药品订单已创建待付款、e018 外卖已支付、e020 日历改期已确立），盲标据此新建 i004/i005/i008，导致 Gold 意图数 1 与盲标意图数 10 的结构性分歧。这些事件本身标注（supporting/planned、confirmed、planned）符合口径，但与场景『单意图 D6 取消』的设计预算不兼容，属于噪声注入强度失控而非单事件误标。",
+        "suggested_action": "裁决器明确统一口径：噪声中的真实承诺事件是否纳入意图集，并对本样本二选一执行（推荐按场景预算将其保持 unrelated 背景，或正式承认多意图并同步更新 scenario_spec 与 related_event_budget）；生成器后续应控制噪声中决定性承诺事件的数量，避免与单意图模板冲突。"
+      },
+      {
+        "issue_type": "noise_timeline_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e007",
+          "e021"
+        ],
+        "description": "注入噪声与原行程时间线冲突：e007 为 12月28日 10:30 北京朝阳区口腔医院复诊，而原计划 12/26–12/29 在哈尔滨入住（e003），两者物理上不可并存；e021 母亲邀约『这周末』（12/26–27）回家吃饭同样落在原出行日期内。盲标已把该重叠写入 unknown_information，说明噪声引入了非设计的隐性矛盾，可能被误读为 i001 的 contradicting 证据。",
+        "suggested_action": "将 e007 复诊日期改到 12月22日或 1月4日等不与行程重叠的时段，e021 邀约改为『下周』；不新增事件，仅修正噪声日期字段后重跑盲标。"
+      },
+      {
+        "issue_type": "business_logic_plausibility",
+        "severity": "low",
+        "event_ids": [
+          "e008",
+          "e014"
+        ],
+        "description": "12月21日 17:38 即出现哈尔滨 12月25日夜间至27日的『暴雪橙色预警』并给出 15–22 毫米定量降雪，18:27 航司据此提前 5 天取消 12月26日航班并称『机场阶段性关闭』。橙色预警与机场关闭通常为临近数小时至1–2天的短时决策，提前5天发布并取消航班在业务上偏不自然，也削弱了 e028/e029 冲突设计的可信度。",
+        "suggested_action": "将观测日压缩到 12月25日晚至26日凌晨（或把预警改为『未来一周强降雪趋势提示』并把航司通知改为临近取消/航班调整通知），保持 D6 冲突结构不变。"
+      },
+      {
+        "issue_type": "browse_event_labeled_contradicting",
+        "severity": "low",
+        "event_ids": [
+          "e029"
+        ],
+        "description": "e029 为 view_booking_page（浏览类弱动作）却标 contradicting，与口径 A『browse 默认 related_interest』存在表面张力。本例因其携带与航司取消通知直接冲突的事实信息（同航班 CA1621、同日期 12/26 仍可售、余票6张），按口径 F『真实冲突信息』处理可以成立，盲标亦一致；但需在裁决记录中显式说明豁免理由，避免后续样本把普通浏览页误标为反向证据。",
+        "suggested_action": "保留 contradicting，并在裁决说明中注明『内容层面与官方取消通知直接矛盾』这一豁免依据；生成器可在页面内容中补充与取消通知冲突的显式字段（如『航班状态：正常』）以强化正当性。"
+      },
+      {
+        "issue_type": "unsupported_category_and_purpose",
+        "severity": "low",
+        "event_ids": [
+          "e018",
+          "e001",
+          "e012",
+          "e025"
+        ],
+        "description": "盲标噪声派生意图的类别/目的缺乏直接证据：i005 单人外卖被归为 social_dining（无任何共餐证据）；i006 水龙头维修被归为 health_service（应为家居/维修服务）；i009 purpose=training、i010 purpose=hobby 均由单次打卡/阅读推断而来，不符合『purpose 必须由直接事件证据支持』。",
+        "suggested_action": "若相关意图被保留，须将 i005 类别改为 food_delivery 且 purpose=unknown、i006 类别改为 home_service，i009/i010 的 purpose 置为 unknown；若按上文建议删除这些意图则本项自动消解。"
+      }
+    ],
+    "summary": "核心意图 i001 的 D6『完全取消』口径执行正确：取消通知/退票申请/退款受理/酒店取消/日历置取消/本人明确告知共6条 supporting，原已支付机酒订单、日历占位、去机场路线、暴雪预警、历史集合约定、退票进度查看共7条 related_interest，朋友称照常飞与同航班仍可售两条真实矛盾信息标 contradicting，purpose 正确保持 unknown，盲标与预设在 i001 上逐事件完全一致，事实证据 ID 均真实且支持对应结论，无答案泄露。问题全部集中在噪声层：两条 hard_negative（e013 家居退款、e017 西安酒店取消）被盲标升格为独立意图，违反口径 D；四条孤立弱噪声被单条立项；另有三条噪声承诺事件造成 1 vs 10 的意图集结构性分歧；噪声日程（12/28 北京复诊、周末回家邀约）与原哈尔滨住宿日期物理冲突；提前5天的橙色预警+航司取消存在业务合理性瑕疵。建议裁决器驳回噪声派生意图、修正噪声日期与难负例设计后重跑，而非丢弃样本。存在 high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s06-b64b75df",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26日北京—哈尔滨行程因航班取消而整体退订",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e014",
+            "e019",
+            "e022",
+            "e024",
+            "e026",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e004",
+            "e005",
+            "e008",
+            "e009",
+            "e015"
+          ],
+          "contradicting_event_ids": [
+            "e028",
+            "e029"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "航司客服邮箱18:27通知：12月26日北京—哈尔滨CA1621航班因目的地强降雪、机场阶段性关闭而取消，可免手续费在线退票",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "用户已在机票App提交订单BK2026121800734（CA1621，12月26日）的退票申请，申请金额1280元，状态为已提交",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "支付平台确认机票预订平台1280元退款已受理，退回原付款银行卡，银行处理中暂无具体到账时间",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "哈尔滨中央大街步行街旁商旅酒店订单HT56120933（12月26日至29日）取消成功，原因为航班停飞无法抵达，手续费0元，房费退回原支付渠道",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "日历中12月26日『出发去哈尔滨』已更新为已取消，备注『航班停飞，机票与住宿均已退』，并关闭全部提醒",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "用户已明确告知林悦：26号那班飞机被航司取消，这趟不去，机票和酒店都已退掉",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "林悦回复称其机场工作的同学说26号那班照常飞，建议再确认、别急着退，与航司取消通知不一致",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "21:34购票页面仍显示CA1621（12月26日08:15 北京首都→哈尔滨太平）可预订，经济舱余票6张、票价1350元，与取消通知矛盾",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "原计划为12月26日乘CA1621赴哈尔滨并入住中央大街附近酒店至12月29日，机票1280元与房费1176元此前均已支付（历史证据）",
+              "source_event_ids": [
+                "e002",
+                "e003"
+              ]
+            },
+            {
+              "fact": "原计划12月26日05:30自驾从望京住所前往首都机场T3（约42分钟），并与林悦06:40在T3出发层C岛碰头、借用其厚羽绒服",
+              "source_event_ids": [
+                "e004",
+                "e005",
+                "e009"
+              ]
+            },
+            {
+              "fact": "哈尔滨12月25日夜间至27日暴雪橙色预警、太平机场进出港可能受阻，是本次航班取消与整体退订的直接背景",
+              "source_event_ids": [
+                "e008",
+                "e014"
+              ]
+            },
+            {
+              "fact": "18:41查看退票进度时尚未提交退票申请，随后19:36完成提交并在19:58收到退款受理确认，退订流程已完成",
+              "source_event_ids": [
+                "e015",
+                "e019",
+                "e022"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "此行属旅游、探亲还是商务，事件中没有直接证据",
+            "在朋友称航班照常飞、购票页面仍可售之后，用户是否会重新核实并恢复行程",
+            "1280元机票退款与1176元房费的实际到账时间与是否全额",
+            "是否会在其他日期重新安排同一趟行程，朋友本人是否仍按原日期前往",
+            "背景中12月28日北京口腔科复诊、母亲『这周末』回家邀约与原哈尔滨住宿日期存在时间重叠，但无任何实体或地点关联证据，无法判定与本行程的关系"
+          ],
+          "conflicts": [
+            {
+              "description": "航司官方取消通知与林悦转述『26号那班照常飞』、以及同航班同日期购票页仍显示可预订相互矛盾，航班真实状态存疑；但退订动作已完成，不改变已取消状态",
+              "event_ids": [
+                "e014",
+                "e028",
+                "e029"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e006",
+        "e007",
+        "e010",
+        "e011",
+        "e012",
+        "e013",
+        "e016",
+        "e017",
+        "e018",
+        "e020",
+        "e021",
+        "e023",
+        "e025",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s06-b64b75df"
+    },
+    "rationale": "核心意图 i001 的 D6『完全取消』口径执行正确并予保留：航司取消通知(e014)、退票申请(e019)、退款受理(e022)、酒店取消(e024)、日历置为已取消(e026)、本人明确告知不去(e027)共6条决定性证据标 supporting；原已支付机票/酒店订单(e002/e003，view_order 按弱证据)、日历占位查看(e004)、去机场路线(e005)、暴雪预警(e008)、历史碰头约定(e009)、退票进度查看(e015)共7条历史与辅助信号标 related_interest；e028（朋友称照常飞）与 e029（同航班同日期仍可售、余票6张）在内容层面与官方取消通知直接矛盾，按『真实冲突信息』标 contradicting——e029 虽为浏览动作，但其携带的航班可售事实构成实质反证，属明确豁免而非普通浏览。purpose 无会议/景点等直接证据，保持 unknown；退订已完成，status=cancelled，证据充分 confidence=high。修正部分：(1) 驳回盲标 i002、i003——e017（西安酒店取消）与 e013（家居商城退款）均为 hard_negative 背景噪声，且与本行程无城市/实体关联，按口径不得升格为独立意图，恢复 unrelated；(2) 驳回 i006/i007/i009/i010——e001、e021、e012、e025 均为单条孤立弱信号，无独立证据簇，恢复 unrelated；(3) 驳回 i004/i005/i008——e006、e018、e020 虽为真实承诺型噪声，但与哈尔滨行程无任何语义关联，属背景噪声，按单意图口径保持 unrelated，不为其另立意图（同时其类别/目的推断亦无证据）。e007（12/28 北京复诊）与 e021（周末回家邀约）虽与原住宿日期重叠，但缺地点/实体关联，按歧义噪声口径保持 unrelated，并将该歧义写入 unknown_information，不凭怀疑标 related_interest 或 contradicting。修正后 15 条相关 / 15 条无关，计数与 event_labels 完全镜像。事件本身足以支撑场景，无需重生成；审查报告中关于噪声日期与预警提前量的生成侧改进建议不影响本样本标签成立。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 7,
+      "contradicting": 2,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.962
+    }
+  },
+  "blind_relation_agreement": 0.7,
+  "preset_relation_agreement": 0.7,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2677,
+      "completion_tokens": 2685,
+      "total_tokens": 5362,
+      "latency_s": 32.21,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3181,
+      "completion_tokens": 9148,
+      "total_tokens": 12329,
+      "latency_s": 90.82,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6364,
+      "completion_tokens": 14087,
+      "total_tokens": 20451,
+      "latency_s": 128.05,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11466,
+      "completion_tokens": 7323,
+      "total_tokens": 18789,
+      "latency_s": 75.34,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 18734,
+      "completion_tokens": 3429,
+      "total_tokens": 22163,
+      "latency_s": 27.93,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 354.36
+}

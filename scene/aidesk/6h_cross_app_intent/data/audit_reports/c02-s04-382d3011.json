@@ -1,0 +1,984 @@
+{
+  "sample_id": "c02-s04-382d3011",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "i001 本身证据链完整且合规：e022 定稿、e023 发送成功、e028 客户明确认可、e029 客户敲定12/18电话澄清、e030 外部受理回执为 supporting；询价、需求清单、参数浏览、渠道比价、内部核价、模板与草稿编辑、联系人查看、12/22 跟进提醒（辅助后勤提醒，非核心承诺提醒）均为 related_interest，故 blind 将 e026 升为 supporting 错误，已回调。e009 天气查询无任何指向维修上门的字段，按口径B保持 unrelated，不采纳推测性挂载。但样本存在不可调和的噪声设计缺陷：e004（本人发起周六上门邀约并附现场照片）+ e025（王师傅明确确认周六9:30到场并给出上门费80元、换管120元）构成完整的“邀约→外部明确确认”承诺链，按口径E足以成立一个 confirmed 的家居维修独立意图；e006（本人编辑翻新预算草稿v3）+ e008（设计方询问全包/自购与工期）+ e021（参考装修预算表）构成连贯同域证据簇；e017 已创建具体日程 + e027 兽医联系人亦形成宠物就诊安排簇。这些事件被生成器标为 noise/hard_negative，若按规则13不得升格为意图，则必须把语义上确有独立承诺的事件强行判为 unrelated，违反规则7“不得把相关事件伪标为 unrelated”；若按真实语义纳入 gold，则与 hard_negative 定义及场景预算自相矛盾。此冲突无法通过改标解决，故判 regenerate：请重做噪声簇，删除外部确认（e025）、本人编辑承诺（e006）与已创建日程（e017）等承诺性事件，只保留单点弱浏览或明确异域信号；同时修正 e011 外卖 15:21 下单/19:40 送达的时间线（补预约配送标识或后移下单时间），并把 e019 的 source_note 改为自然备注以避免身份核验结论泄露。上方 gold_label 为按单意图口径给出的临时修正版本，供重生成后对照。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n005",
+        "generated:n008",
+        "generated:n001",
+        "generated:n011",
+        "generated:n014",
+        "generated:n004",
+        "generated:n012",
+        "generated:n010",
+        "generated:n003",
+        "generated:n015",
+        "generated:n007",
+        "generated:n013",
+        "generated:n006",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n005",
+        "generated:n008",
+        "generated:n001",
+        "generated:n004",
+        "generated:n010",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.86
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图证据链成立：e022 定稿锁定、e024 邮件发送成功、e026 客户明确认可单价总价、e028 客户敲定12月18日电话、e030 采购系统受理回执五条均为决定性证据，purpose=business_development、status=confirmed、confidence=high 有直接支撑；询价、需求清单查看、机型浏览、比价、模板查看、草稿编辑、联系人查看、内部核价沟通均为弱证据，判 related_interest。修正一：e015 为12月22日「跟进客户采购反馈」辅助后勤提醒，非核心承诺事件本身的提醒，按口径 A 回退为 related_interest，对应事实由 confirmed_facts 移入 inferred_facts，i001 supporting 恢复为5条。修正二：驳回盲标 i002 家庭聚会意图——e025 为他人发起的模糊征询（hard_negative 噪声、本人无回复无承诺），e029 为单点联系人浏览且与聚会无显式实体关联，按口径 B/13 维持 unrelated，并删除「为沟通聚会做准备」的推测性 inferred_fact。修正三：e003 虽 origin=noise，但内容是已下单支付38元、预约19:40送达的 place_order，属决定性承诺且构成独立证据簇，按证据优先与真实语义原则登记为独立生活意图 i002（social_dining，purpose 无证据故 unknown，status=confirmed），不再按噪声计 unrelated；此为规格噪声设计缺陷，但事件本身可支持场景，无需重生成。另将 e026 认可的交期条款在 e022/e024 中无来源一事记入 unknown_information，不据此改变 supporting 判定。最终 2 个意图、14 条 unrelated，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 14 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n002",
+        "generated:n006",
+        "generated:n014",
+        "generated:n004",
+        "generated:n003",
+        "generated:n015",
+        "generated:n012",
+        "generated:n007",
+        "generated:n010",
+        "generated:n011",
+        "generated:n001",
+        "generated:n009",
+        "generated:n008",
+        "generated:n005"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n006",
+        "generated:n003",
+        "generated:n010",
+        "generated:n009",
+        "generated:n008",
+        "generated:n005"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.86
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "为客户采购需求编制并递交商用净水设备报价单 Q-1215-07 并推进成交",
+        "category": "work",
+        "purpose": "business_development",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e015",
+          "e022",
+          "e024",
+          "e026",
+          "e028",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e005",
+          "e006",
+          "e009",
+          "e010",
+          "e013",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "报价单 Q-1215-07 已定稿锁定：NR-600 20台单价6450元、配套滤芯套装20套单价300元、安装辅材包20份单价80元，总价136600元，有效期至12月31日",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "定稿报价单已以邮件附件形式发送至客户方采购部陈主管邮箱，发送成功",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "客户陈主管明确认可6450元单价、20台总价及12月底前到货交期，表示按这一版执行",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "双方敲定12月18日上午10点通过电话沟通交付批次与安装细节，由用户拨打客户工作手机",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "客户采购系统回执显示报价单 Q-1215-07 已受理并进入采购评审流程（回执号 SL-20261215-0432）",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "已创建12月22日10:00「跟进客户采购反馈」日程提醒，备注查看报价回复进度",
+            "source_event_ids": [
+              "e015"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户是供货/销售对接方，客户按20台商用净水机 NR-600 加配套滤芯与辅材询价，并希望本周内拿到报价",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e013"
+            ]
+          },
+          {
+            "fact": "报价前进行了型号规格核对、多渠道比价与内部核价协作，草稿经 v1、v3 迭代后定稿",
+            "source_event_ids": [
+              "e004",
+              "e005",
+              "e006",
+              "e009",
+              "e013",
+              "e018",
+              "e022"
+            ]
+          },
+          {
+            "fact": "最终单价6450元落在比价区间6280-6980元内，属于按核价结果调整后的定价",
+            "source_event_ids": [
+              "e005",
+              "e018",
+              "e022"
+            ]
+          },
+          {
+            "fact": "查看客户联系人工作手机与邮箱是为发送报价及后续电话沟通做准备",
+            "source_event_ids": [
+              "e010",
+              "e024",
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "采购评审的最终结论、是否生成正式采购订单与付款",
+          "交付批次、安装细节的具体方案",
+          "内部核价同事的正式回复内容与底价数值",
+          "12月18日电话沟通是否实际发生"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "元旦家庭聚会日期商议（尚未确定）",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e025",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "家庭群中表姐沈丽发起元旦聚会征询，日期未定，需先统计大家空闲时间",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "用户随后查看表姐沈丽的私人联系方式，可能为继续沟通聚会时间做准备",
+            "source_event_ids": [
+              "e025",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "元旦聚会是否成行、具体日期与地点",
+          "参与人数与用户本人是否参加",
+          "用户是否已回复家庭群"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "预约当日晚间送到公司的前台外卖晚餐",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e003"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已在「家常小炒（写字楼店）」下单番茄牛腩饭1份、紫菜蛋花汤1份，共38元，预约12月15日19:40配送至公司前台",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "为单人份工作餐，用户预计当日19:40仍在公司",
+            "source_event_ids": [
+              "e003"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "用餐是否与加班或他人共餐有关",
+          "餐品是否按时送达并签收"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e007",
+      "e008",
+      "e011",
+      "e012",
+      "e014",
+      "e016",
+      "e017",
+      "e019",
+      "e020",
+      "e021",
+      "e023",
+      "e027"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c02-s04-382d3011",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e025",
+          "e029"
+        ],
+        "description": "盲标新建 i002「元旦家庭聚会日期商议」（considering/medium），其全部证据来自生成器标记为 hard_negative 的噪声：e025 是家庭群中他人发起的模糊征询（用户为被动接收方，无任何本人回复或承诺），e029 是查看表姐联系人（单点弱浏览，且与聚会无显式关联）。按口径 D，难负例不得升格为独立意图；按证据原则，孤立弱信号不得成意图。盲标还用 inferred_fact 把 e029 因果解释为「为继续沟通聚会时间做准备」，属推测补造。Gold 将两事件判为 unrelated 是正确的。",
+        "suggested_action": "裁决器驳回 i002，e025/e029 维持 unrelated、intent_ids 为空，删除相关 inferred_facts；若生成方认为该簇应成为真实弱意图，必须移除 hard_negative 标记并在 gold 中显式登记，不能由盲标私自升格。"
+      },
+      {
+        "issue_type": "noise_contains_decisive_commitment",
+        "severity": "high",
+        "event_ids": [
+          "e003"
+        ],
+        "description": "variant_note 明确要求噪声「只保留单点弱浏览…不构成任何独立承诺链」，但 e003 是 food_delivery_app 的 place_order（已下单、38元、预约19:40送达），按统一口径属于决定性承诺证据，天然构成独立证据簇。盲标据此新建 i003（confirmed/high）并给出 supporting 标签，这是口径内的合理判定，问题出在噪声设计：Gold 要求 unrelated 与事件本身的承诺强度自相矛盾，直接造成意图数 1 vs 3 的失配。",
+        "suggested_action": "二选一：(a) 将 e003 降级为弱信号（浏览店铺菜单/加购物车未下单/查看历史外卖订单 view_order），保持 unrelated；(b) 保留下单事件，但必须在 scenario_spec 与 gold 中显式登记该独立生活意图，不再按噪声计。禁止保留下单证据却要求判 unrelated。"
+      },
+      {
+        "issue_type": "supporting_misuse_weak_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e015"
+        ],
+        "description": "盲标把 e015（calendar_app 创建12月22日「跟进客户采购反馈」提醒，note 仅「看一下报价回复进度」）标为 supporting，并写入 confirmed_facts。该提醒是辅助后勤提醒，非核心承诺事件本身的提醒，按口径 A 应为 related_interest；scenario_spec 的 optional_evidence 与 time_profile 也明确要求按弱证据处理。Gold 的 related_interest 正确，盲标 supporting 数 6 与预算 5 不符。连带问题：confirmed_facts 只能引用 supporting/contradicting，若 e015 回到 related_interest，该条「已创建12月22日提醒」事实必须移入 inferred_facts。",
+        "suggested_action": "以 Gold 为准，e015 判 related_interest；把盲标该条 confirmed_fact 降级为 inferred_fact 或删除；i001 supporting 恢复为 e022/e024/e026/e028/e030 五条。"
+      },
+      {
+        "issue_type": "fact_evidence_gap",
+        "severity": "low",
+        "event_ids": [
+          "e022",
+          "e024",
+          "e026"
+        ],
+        "description": "e026 客户称「12月底前到货的交期条款也没问题」，但定稿文档 e022 的 quoted_items/valid_until 中不含任何交期条款，e024 邮件正文反而写「交付批次可另约时间说明」，e028 又约定电话再过交付批次。客户明确认可的交期条款在证据链中无来源，属轻微事实不自洽（不影响 supporting 判定本身）。",
+        "suggested_action": "在 e022 定稿内容中补一条交期字段（如「交付：12月31日前分批到货」）或在 e024 正文写明该条款；否则将 e026 措辞改为仅认可单价与总价，避免认可无源条款。"
+      },
+      {
+        "issue_type": "spec_event_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e003"
+        ],
+        "description": "variant_note 的 regeneration_hint 指定外卖为「15:21 下单、预约19:40送达」，实际 e003 时间为 13:35:57。时间线本身可行（预约配送），但与规格描述不一致，说明生成后未按 hint 校订。",
+        "suggested_action": "统一规格与事件时间（改事件时间或修订 variant_note），避免后续复用时按错误时间窗校验。"
+      }
+    ],
+    "summary": "主意图 i001 的 Gold 标签链基本站得住：定稿(e022)、发送成功(e024)、客户明确认可(e026)、客户敲定12月18日电话(e028)、采购系统受理回执(e030) 五条 supporting 均为决定性证据，其余询价/浏览/比价/草稿/联系人/内部核价/跟进提醒判 related_interest 符合口径 A，purpose=business_development 与 status=confirmed 有直接证据，时间线可行，无答案泄露。失配主要来自两处：盲标把辅助提醒 e015 误升为 supporting 并写入 confirmed_facts（应回退）；盲标把 hard_negative 噪声 e025/e029 升格为家庭聚会意图（应驳回）。同时噪声设计本身违规：e003 是已下单外卖承诺事件，与「噪声不得构成独立承诺链」的规格冲突，需降级为弱浏览或在 gold 中显式登记。存在 high 问题，样本不通过，建议按上述动作修订后重审。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s04-382d3011",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "商用净水设备报价单 Q-1215-07 定稿递交并获客户受理",
+          "category": "work",
+          "purpose": "business_development",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e022",
+            "e024",
+            "e026",
+            "e028",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e005",
+            "e006",
+            "e009",
+            "e010",
+            "e013",
+            "e015",
+            "e018"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "报价单 Q-1215-07 已定稿锁定（v4-定稿）：NR-600 20台单价6450元、配套滤芯套装20套单价300元、安装辅材包20份单价80元，总价136600元，有效期至12月31日",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "定稿报价单以邮件附件 Q-1215-07_定稿版.pdf 发送至客户采购陈主管邮箱，发送状态为发送成功",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "客户陈主管明确认可6450元单价与20台总价，并称12月底前到货交期条款无问题，表示按这一版走",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "客户敲定12月18日上午10点电话沟通交付批次与安装细节，由本人拨打其工作手机",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "客户采购系统回执（SL-20261215-0432）显示报价单 Q-1215-07 已受理并进入采购评审流程",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本人处于供货/销售对接方角色，客户按20台 NR-600 加配套滤芯与辅材询价，并希望本周内拿到报价",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e013"
+              ]
+            },
+            {
+              "fact": "报价前进行了型号参数核对、多渠道比价与内部核价协作，草稿经 v1、v3 迭代后定稿",
+              "source_event_ids": [
+                "e004",
+                "e005",
+                "e006",
+                "e009",
+                "e013",
+                "e018",
+                "e022"
+              ]
+            },
+            {
+              "fact": "最终单价6450元落在比价区间6280-6980元内，为按核价结果调整后的定价",
+              "source_event_ids": [
+                "e005",
+                "e018",
+                "e022"
+              ]
+            },
+            {
+              "fact": "查看客户工作手机与邮箱是为发送报价邮件及后续电话沟通做准备",
+              "source_event_ids": [
+                "e010",
+                "e024",
+                "e028"
+              ]
+            },
+            {
+              "fact": "已创建12月22日10:00「跟进客户采购反馈」提醒（备注查看报价回复进度），属辅助后勤安排而非核心承诺",
+              "source_event_ids": [
+                "e015"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "采购评审最终结论、是否生成正式采购订单与合同签署时间",
+            "付款账期与预付比例",
+            "交付批次与安装细节的具体方案，是否需要现场安装勘测",
+            "e026 中客户认可的「12月底前到货」交期条款在定稿文档 e022 与邮件 e024 中无对应字段，条款来源不明",
+            "内部核价同事小李的正式回复内容与底价数值",
+            "12月18日电话沟通是否实际发生"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "预约当日晚间送达公司前台的外卖工作餐",
+          "category": "social_dining",
+          "purpose": "unknown",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e003"
+          ],
+          "related_interest_event_ids": [],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已在「家常小炒（写字楼店）」下单番茄牛腩饭1份、紫菜蛋花汤1份，共38元，预约12月15日19:40配送至公司前台",
+              "source_event_ids": [
+                "e003"
+              ]
+            }
+          ],
+          "inferred_facts": [],
+          "unknown_information": [
+            "用餐动机（是否加班餐或与他人共餐）",
+            "餐品是否按时送达并签收"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "supporting",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e007",
+        "e008",
+        "e011",
+        "e012",
+        "e014",
+        "e016",
+        "e017",
+        "e019",
+        "e020",
+        "e021",
+        "e023",
+        "e025",
+        "e027",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 14
+      },
+      "sample_id": "c02-s04-382d3011"
+    },
+    "rationale": "主意图证据链成立：e022 定稿锁定、e024 邮件发送成功、e026 客户明确认可单价总价、e028 客户敲定12月18日电话、e030 采购系统受理回执五条均为决定性证据，purpose=business_development、status=confirmed、confidence=high 有直接支撑；询价、需求清单查看、机型浏览、比价、模板查看、草稿编辑、联系人查看、内部核价沟通均为弱证据，判 related_interest。修正一：e015 为12月22日「跟进客户采购反馈」辅助后勤提醒，非核心承诺事件本身的提醒，按口径 A 回退为 related_interest，对应事实由 confirmed_facts 移入 inferred_facts，i001 supporting 恢复为5条。修正二：驳回盲标 i002 家庭聚会意图——e025 为他人发起的模糊征询（hard_negative 噪声、本人无回复无承诺），e029 为单点联系人浏览且与聚会无显式实体关联，按口径 B/13 维持 unrelated，并删除「为沟通聚会做准备」的推测性 inferred_fact。修正三：e003 虽 origin=noise，但内容是已下单支付38元、预约19:40送达的 place_order，属决定性承诺且构成独立证据簇，按证据优先与真实语义原则登记为独立生活意图 i002（social_dining，purpose 无证据故 unknown，status=confirmed），不再按噪声计 unrelated；此为规格噪声设计缺陷，但事件本身可支持场景，无需重生成。另将 e026 认可的交期条款在 e022/e024 中无来源一事记入 unknown_information，不据此改变 supporting 判定。最终 2 个意图、14 条 unrelated，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 14 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 14,
+      "supporting": 6,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "business_development": 1,
+        "unknown": 1
+      },
+      "statuses": {
+        "confirmed": 2
+      },
+      "categories": {
+        "work": 1,
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.86
+    }
+  },
+  "blind_relation_agreement": 0.9,
+  "preset_relation_agreement": 0.867,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5866,
+      "completion_tokens": 5389,
+      "total_tokens": 11255,
+      "latency_s": 56.17,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7254,
+      "completion_tokens": 21027,
+      "total_tokens": 28281,
+      "latency_s": 194.01,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13354,
+      "completion_tokens": 18445,
+      "total_tokens": 31799,
+      "latency_s": 175.21,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21512,
+      "completion_tokens": 9416,
+      "total_tokens": 30928,
+      "latency_s": 104.27,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 35909,
+      "completion_tokens": 6838,
+      "total_tokens": 42747,
+      "latency_s": 63.5,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 593.16
+}

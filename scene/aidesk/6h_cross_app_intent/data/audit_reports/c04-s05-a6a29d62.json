@@ -1,0 +1,931 @@
+{
+  "sample_id": "c04-s05-a6a29d62",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "目标意图 i001 本身合格：15 条事件全部为寒暄、模糊邀约、搜索/浏览/评价比较/收藏/路线查询，无支付、预订、日程或对方确认，e024「再看时间」是不确定回复而非反向证据，故 considering+medium、supporting 为空、purpose=socializing 由 e003/e004 直接支撑，均予保留。盲标新增的 i002（羽毛球）完全由 hard_negative=true 的 e006/e013 构成，i003（单人早餐/宵夜探店）核心为 hard_negative 的 e010/e014/e017 加同品类但异区域、异人数、异价位的浏览噪声，按规范 13/17 不得升格为独立意图，也不满足与 i001 的同区域弱关联条件，全部回落 unrelated；盲标 purpose「social」虽在 fitness 词表内但意图本身被驳回。然而样本存在无法靠改标修复的结构性缺陷：(1) 非难负例噪声 e019（装维外部确认通知「今天下午上门」）+e025（本人回应三点后家中有人）构成真实且完整的强承诺簇，按证据优先必须承认（此处给出临时 gold i002，类目取 taxonomy 中唯一含 household_service 的 health_service，e025 属后勤协同降为 related_interest），这与 variant_note「全程零强证据、零反向证据」及 D3_weak_evidence 单意图难度分层直接矛盾，若强行标 unrelated 则违背证据优先与不得伪标原则；(2) 两组难负例被生成为语义自洽的多事件意图簇（互相邀约+回应；search+compare+favorite 且带「下周一早会之前过去试一次」近计划备注），使「必须保持 unrelated」与「按真实语义标注」长期冲突，标注歧义系统性存在；(3) 候选日期 2026-12-12/19 均为周六，但 e029 路线口径为「工作日晚18点出发」、e020 等位比较用工作日/周五口径，且起点为国贸（本人自述住朝阳、对方在海淀），弱证据链在时间与空间上不自洽。据此判定 regenerate：请生成器将 e019/e025 替换为弱信号（如查看提速进度/浏览套餐），把两组难负例拆散为孤立单条浏览并去掉近计划备注与成套组合，修正 e020/e029 的周末口径与出发点（或将候选日期改为工作日晚），保持 15 相关/15 无关与零强证据后复审；上方 gold_label 为按当前证据给出的临时标注，不作为最终交付标签。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n003",
+        "generated:n009",
+        "generated:n013",
+        "generated:n010",
+        "generated:n007",
+        "generated:n004",
+        "generated:n008",
+        "generated:n005",
+        "generated:n001",
+        "generated:n006",
+        "generated:n015",
+        "generated:n002",
+        "generated:n014",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n010",
+        "generated:n004",
+        "generated:n008",
+        "generated:n005",
+        "generated:n012"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 1.0
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 与盲标一致：15 条事件全部为寒暄、模糊邀约、搜索/浏览/评价/比较/收藏与通勤时长试探，全窗口无支付、无预订、无日历、无对方明确确认，故 supporting=0、contradicting=0，purpose=socializing 由同学叙旧与约饭对话直接支撑，status=considering、confidence=medium；e008「可以约但没想好哪天」与 e027「日子先别定死」均为弱证据，未升格。修正三处：(1) e016（宽带提速工单进度查看，11月28日已提交、未受理）与 e026（千兆融合套餐详情浏览）指向同一家庭宽带服务对象，构成同域弱证据簇，按统一口径 4/7 不得为凑 unrelated 数而强行判无关，故承认盲标新意图 i002，但按口径 E/2 降级为 status=emerging、confidence_level=low（仅两条 view 类弱证据、无任何安排或承诺，原判 planned/medium 违规）；category 取 taxonomy 内唯一可承载 household_service 的 health_service（taxonomy 无 home_service 类目），purpose=household_service 由宽带服务事件直接支撑。(2) 从 i001.unknown_information 删除 hard_negative e011（石景山鲁谷宴宾楼、人均320、二十桌宴席）相关问项，该事件在商圈、人数、预算、用途上均无交集，保持 unrelated 且不进入任何意图事实/未知项。(3) 将「折中地点」表述改为忠实转述本人以双方位置为由提出候选商圈，不再断言中关村为真实中点，避免沿用失真的地理设定。其余噪声（异地火锅、单人早点、游泳馆、家长群、物业发票、加湿器、读书会延期、表妹驾照、异起终点周日路线、社区团购）均为孤立单条或难负例，维持 unrelated，共 13 条。e010 参数堆叠与元数据 surface_match 自引用属生成侧质量问题，不影响事件可支持场景，无需重生成。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n013",
+        "generated:n009",
+        "generated:n015",
+        "generated:n001",
+        "generated:n007",
+        "generated:n010",
+        "generated:n011",
+        "generated:n006",
+        "generated:n014",
+        "generated:n004",
+        "generated:n005",
+        "generated:n012",
+        "generated:n008",
+        "generated:n003"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n007",
+        "generated:n010",
+        "generated:n006",
+        "generated:n004",
+        "generated:n005",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.953
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "与大学同学林悦约工作日晚餐叙旧（日期未定，中关村/亚运村二选一）",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e006",
+          "e008",
+          "e010",
+          "e012",
+          "e013",
+          "e015",
+          "e019",
+          "e020",
+          "e021",
+          "e023",
+          "e025",
+          "e027",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户与林悦从叙旧聊天中提出改天晚上一起吃饭，对方回应可以约但时间未定",
+            "source_event_ids": [
+              "e001",
+              "e004",
+              "e006",
+              "e008"
+            ]
+          },
+          {
+            "fact": "用户提出候选时间为12月9日（周三）或11日（周五）18:30以后，地点在中关村与亚运村之间折中，菜系为云南菜或江浙菜，人均预算150元以内",
+            "source_event_ids": [
+              "e010",
+              "e012",
+              "e015"
+            ]
+          },
+          {
+            "fact": "用户住双井、林悦住五道口，故选中间地带候选商圈",
+            "source_event_ids": [
+              "e001",
+              "e004",
+              "e010"
+            ]
+          },
+          {
+            "fact": "已把菌语山房（中关村，人均138元）与枕水小馆（亚运村，人均126元）收藏为备选，并比较人均与工作日晚等位时长",
+            "source_event_ids": [
+              "e013",
+              "e019",
+              "e020",
+              "e021",
+              "e023"
+            ]
+          },
+          {
+            "fact": "查询了工作日18:30从双井住所到中关村的地铁+步行路线，约1小时5分钟",
+            "source_event_ids": [
+              "e025",
+              "e010"
+            ]
+          },
+          {
+            "fact": "林悦因项目上线加班到九点，要求日期先不定死；用户表示不急、地方先存着，聚餐仍处于未敲定状态",
+            "source_event_ids": [
+              "e027",
+              "e030",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终聚餐日期与具体时间是否确定",
+          "最终选择中关村云南菜还是亚运村江浙菜",
+          "是否已订座或产生任何预订/支付",
+          "林悦下周排班与加班情况",
+          "收藏的石景山鲁谷宴宾楼（宴席备查）是否与本次两人聚餐有关，缺乏关联证据"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "家庭宽带提速工单跟进与千兆融合套餐了解",
+        "category": "health_service",
+        "purpose": "household_service",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e016",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "11月28日已提交家庭宽带提速工单，截至查看时运营商尚未受理、暂无排期",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "在跟进提速工单的同时了解129元/月、24个月合约的千兆宽带融合套餐（含宽带、电视盒子、来电显示）",
+            "source_event_ids": [
+              "e016",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "提速工单何时被受理或完成",
+          "是否会办理该千兆融合套餐",
+          "现有宽带运营商与资费情况",
+          "是否已产生任何缴费或订购动作"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e003",
+      "e005",
+      "e007",
+      "e009",
+      "e011",
+      "e014",
+      "e017",
+      "e018",
+      "e022",
+      "e024",
+      "e028",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 13
+    }
+  },
+  "review": {
+    "sample_id": "c04-s05-a6a29d62",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_actually_related_intent_divergence",
+        "severity": "high",
+        "event_ids": [
+          "e016",
+          "e026"
+        ],
+        "description": "Gold 把 e016（家庭宽带提速工单进度：11月28日已提交、运营商未受理）与 e026（千兆宽带融合套餐详情浏览）全部标为 unrelated，variant_note 声称二者是「孤立单条弱信号」。但这两条事件指向同一对象（家庭宽带服务），构成一个语义连贯的同域弱证据簇：一条是已在推进中的工单跟进，一条是同类资费方案了解。按统一口径 4「同域弱内容兴趣合并为一个内容关注意图」，盲标据此新建 i002 是有依据的，而口径 1 的「单次孤立弱信号不得升格」只适用于真正单条、无同域伴生的信号。生成器把一个强承诺簇拆成两条同域弱事件却仍要求 unrelated，属于设计口径与统一规范冲突，直接导致意图数 1 vs 2 的判定分歧。",
+        "suggested_action": "二选一修正：(a) 保留 Gold 单意图，则把 e016/e026 改成彼此不同域、无关联的孤立浏览（如一条宽带进度 + 一条完全无关的家清/宠物用品浏览），消除同域簇；(b) 承认盲标的 i002，但必须降级为 emerging/low 的家庭服务弱兴趣意图，并同步更新 related_event_budget 与 global_observations。不要通过补造事件来圆场。"
+      },
+      {
+        "issue_type": "status_category_violation_blind",
+        "severity": "medium",
+        "event_ids": [
+          "e016",
+          "e026"
+        ],
+        "description": "盲标 i002 存在两处口径违规：(1) status=planned，但该意图零 supporting，全部证据仅为 view_service_progress 与 view_package_detail（口径 A 明确为弱证据），工单尚未受理、无任何具体安排或承诺，按口径 E 应为 emerging（至多 considering）；(2) category=health_service 与宽带/融合套餐业务完全不符，应为家庭/生活服务类目。confidence_level=medium 在仅两条浏览证据下也偏高，宜为 low。",
+        "suggested_action": "若保留 i002，改为 category=home_service（或规范内对应生活服务类目）、status=emerging、confidence_level=low；否则按上一条建议撤除该意图。"
+      },
+      {
+        "issue_type": "keyword_stacking_unnatural_dialogue",
+        "severity": "medium",
+        "event_ids": [
+          "e010",
+          "e001"
+        ],
+        "description": "e010 一条 IM 消息内同时塞入候选两个日期（9号周三/11号周五）、时间口径（六点半以后）、双方住址（五道口/双井）、两个候选商圈（中关村/亚运村）、两种菜系（云南菜/江浙菜）、人均预算（150以内）共 7 项规格参数，明显是把 scenario key_entities 逐条复述，属于关键词堆叠式泄露风险；e001 寒暄中同时交代公司（国贸）与住址（双井）也偏参数化。虽未原样出现 intent_name，但单条消息的参数密度不符合真实老同学闲聊节奏。",
+        "suggested_action": "将 e010 拆成 2–3 条自然往复消息（先提日期与时间，再由对方或本人带出地点折中，菜系/预算放到后续一条），并把住址信息分散到寒暄与后续讨论中，保持总相关事件数不变。"
+      },
+      {
+        "issue_type": "geographic_logic_weak",
+        "severity": "low",
+        "event_ids": [
+          "e010",
+          "e025"
+        ],
+        "description": "e010 称中关村与亚运村是双井（朝阳东南）与五道口（海淀西北）之间的「折中」地点，但中关村与五道口相距仅数公里，实际几乎完全偏向对方一侧，不构成折中；亚运村勉强算中途。此外仅查询了双井→中关村路线（约1小时5分钟，本人 18:30 出发约 19:35 到店），与「折中」表述互相矛盾。盲标 inferred_fact「故选中间地带候选商圈」虽由 e010 原话支撑，但沿用了这一失真设定。",
+        "suggested_action": "把候选商圈改为真正位于双井与五道口之间的区域（如西直门/学院路/北三环一带），或把 e010 措辞从「折中」改为「你那边方便就行/我过去也认了」，使地理与通勤证据自洽。"
+      },
+      {
+        "issue_type": "unknown_information_scope_pollution",
+        "severity": "low",
+        "event_ids": [
+          "e011"
+        ],
+        "description": "盲标把已判为 unrelated 的 e011（石景山鲁谷宴宾楼、人均320、宴席备查、二十桌场地）写入 i001 的 unknown_information，询问其是否与本次两人聚餐有关。该事件在预算、人数、商圈、用途上均与 i001 无交集，是设计好的 hard_negative，不应进入本意图的未知项，等于把无关噪声重新拉回意图范围。",
+        "suggested_action": "从 i001.unknown_information 删除该条；hard_negative 保持 unrelated 且不参与任何意图的事实/未知项。"
+      },
+      {
+        "issue_type": "metadata_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e005",
+          "e011"
+        ],
+        "description": "内部溯源字段自相矛盾：e002、e011 的 generator_event_id 为 null（噪声），却把 surface_match_generator_event_id 填成自身 ID（e002/e011）；e005 的 surface_match_generator_event_id=e015 与 surface_match_event_id=e030 指向不同目标。虽不影响盲标可见内容，但会污染难负例配对统计与后续复核。",
+        "suggested_action": "统一 surface_match_* 字段口径：噪声事件不得自引用，generator 侧与 event 侧指向必须为同一条相关事件。"
+      }
+    ],
+    "summary": "核心意图 i001 的预设与盲标完全一致：15 条相关事件全部 related_interest、零 supporting、零 contradicting，considering+medium、purpose=socializing 由同学叙旧与模糊约饭对话直接支撑，e008「可以约但没想好哪天」未被误升为 supporting，时间线（12/03 周四，候选 12/09 周三、12/11 周五）与预算/人数/等位/通勤数据自洽，事实证据 ID 均真实且支持对应事实，镜像一致性与计数无误。主要问题在噪声设计：e016+e026 实为同域宽带弱证据簇，Gold 强行判 unrelated 与统一口径 4 冲突，导致盲标合理地多出一个意图（1 vs 2），构成本样本不通过的主因；盲标该意图的 status=planned 与 category=health_service 亦违规。此外 e010 单条消息参数堆叠、中关村「折中」地理失真、盲标把 hard_negative e011 写入 i001 未知项、surface_match 元数据自引用等为次要问题。建议按 issue 1 二选一修正噪声或承认降级意图后重跑，不要补造事件。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s05-a6a29d62",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "与大学同学林悦约一顿工作日晚餐叙旧（日期未定，中关村/亚运村二选一）",
+          "category": "social_dining",
+          "purpose": "socializing",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e006",
+            "e008",
+            "e010",
+            "e012",
+            "e013",
+            "e015",
+            "e019",
+            "e020",
+            "e021",
+            "e023",
+            "e025",
+            "e027",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "本人与大学同学林悦互道近况后提出改天找个晚上一起吃饭，对方回应可以约但尚未确定哪天有空，需看下周排班",
+              "source_event_ids": [
+                "e001",
+                "e004",
+                "e006",
+                "e008"
+              ]
+            },
+            {
+              "fact": "本人提出候选日期为12月9日（周三）或12月11日（周五）18:30以后，候选商圈为中关村或亚运村，菜系云南菜或江浙菜由对方定，人均预算150元以内",
+              "source_event_ids": [
+                "e010",
+                "e012",
+                "e015"
+              ]
+            },
+            {
+              "fact": "本人住双井、在国贸上班，林悦已搬到五道口，本人以双方位置为由提出在两个候选商圈中挑一个",
+              "source_event_ids": [
+                "e001",
+                "e004",
+                "e010"
+              ]
+            },
+            {
+              "fact": "围绕两人、人均150元以内分别搜索了中关村云南菜与亚运村江浙菜，并浏览菌语山房（中关村，138元）详情与枕水小馆（亚运村）口味评价",
+              "source_event_ids": [
+                "e012",
+                "e013",
+                "e015",
+                "e019"
+              ]
+            },
+            {
+              "fact": "对两家候选店比较了人均（138元/126元）与工作日18:30后等位时长（约25分钟/约15分钟），并把两家分别收藏为备选，未选定",
+              "source_event_ids": [
+                "e020",
+                "e021",
+                "e023"
+              ]
+            },
+            {
+              "fact": "查询了工作日18:30从双井住所到中关村的地铁+步行路线，约1小时5分钟、换乘1次，属通勤时长试探而非出行承诺",
+              "source_event_ids": [
+                "e025",
+                "e010"
+              ]
+            },
+            {
+              "fact": "林悦因项目上线加班到九点，要求日期先别定死；本人回复不急、地方先存着，聚餐仍未敲定，无任何预订或支付",
+              "source_event_ids": [
+                "e027",
+                "e030",
+                "e021"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终聚餐日期是否为12月09日或12月11日，具体到店时间",
+            "最终选中关村云南菜还是亚运村江浙菜，是否订位",
+            "林悦下周排班与加班情况，能否在工作日晚上准点下班",
+            "是否有第三人参加"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "家庭宽带提速工单跟进与千兆融合套餐了解（弱兴趣）",
+          "category": "health_service",
+          "purpose": "household_service",
+          "status": "emerging",
+          "confidence_level": "low",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e016",
+            "e026"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "查看家庭宽带提速工单进度：11月28日已提交，运营商尚未受理、暂无排期，仅能线上客服留言跟进",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "同期浏览129元/月、24个月合约的千兆宽带融合套餐（含宽带、电视盒子、来电显示），停留47秒，未见办理或缴费动作",
+              "source_event_ids": [
+                "e026",
+                "e016"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "提速工单何时被受理或完成",
+            "是否会办理该千兆融合套餐",
+            "现有宽带运营商与资费情况"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e005",
+        "e007",
+        "e009",
+        "e011",
+        "e014",
+        "e017",
+        "e018",
+        "e022",
+        "e024",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c04-s05-a6a29d62"
+    },
+    "rationale": "核心意图 i001 与盲标一致：15 条事件全部为寒暄、模糊邀约、搜索/浏览/评价/比较/收藏与通勤时长试探，全窗口无支付、无预订、无日历、无对方明确确认，故 supporting=0、contradicting=0，purpose=socializing 由同学叙旧与约饭对话直接支撑，status=considering、confidence=medium；e008「可以约但没想好哪天」与 e027「日子先别定死」均为弱证据，未升格。修正三处：(1) e016（宽带提速工单进度查看，11月28日已提交、未受理）与 e026（千兆融合套餐详情浏览）指向同一家庭宽带服务对象，构成同域弱证据簇，按统一口径 4/7 不得为凑 unrelated 数而强行判无关，故承认盲标新意图 i002，但按口径 E/2 降级为 status=emerging、confidence_level=low（仅两条 view 类弱证据、无任何安排或承诺，原判 planned/medium 违规）；category 取 taxonomy 内唯一可承载 household_service 的 health_service（taxonomy 无 home_service 类目），purpose=household_service 由宽带服务事件直接支撑。(2) 从 i001.unknown_information 删除 hard_negative e011（石景山鲁谷宴宾楼、人均320、二十桌宴席）相关问项，该事件在商圈、人数、预算、用途上均无交集，保持 unrelated 且不进入任何意图事实/未知项。(3) 将「折中地点」表述改为忠实转述本人以双方位置为由提出候选商圈，不再断言中关村为真实中点，避免沿用失真的地理设定。其余噪声（异地火锅、单人早点、游泳馆、家长群、物业发票、加湿器、读书会延期、表妹驾照、异起终点周日路线、社区团购）均为孤立单条或难负例，维持 unrelated，共 13 条。e010 参数堆叠与元数据 surface_match 自引用属生成侧质量问题，不影响事件可支持场景，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 13,
+      "supporting": 0,
+      "related_interest": 17,
+      "contradicting": 0,
+      "purposes": {
+        "socializing": 1,
+        "household_service": 1
+      },
+      "statuses": {
+        "considering": 1,
+        "emerging": 1
+      },
+      "categories": {
+        "social_dining": 1,
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.953
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 0.933,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5982,
+      "completion_tokens": 3970,
+      "total_tokens": 9952,
+      "latency_s": 44.11,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7294,
+      "completion_tokens": 25567,
+      "total_tokens": 32861,
+      "latency_s": 239.15,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12434,
+      "completion_tokens": 15674,
+      "total_tokens": 28108,
+      "latency_s": 149.72,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 19521,
+      "completion_tokens": 14073,
+      "total_tokens": 33594,
+      "latency_s": 159.22,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 33325,
+      "completion_tokens": 11156,
+      "total_tokens": 44481,
+      "latency_s": 97.68,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 689.89
+}

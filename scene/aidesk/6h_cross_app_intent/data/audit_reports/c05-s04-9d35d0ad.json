@@ -1,0 +1,855 @@
+{
+  "sample_id": "c05-s04-9d35d0ad",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "accept",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "目标意图侧证据完全成立：e013 预约成功、e014 定金支付成功、e015 前台确认、e017 本人明确敲定、e018 门诊确认与术前须知邮件、e021 已创建复诊日程构成 6 条 supporting；e001/e002/e004/e007/e008/e010/e011/e025 为搜索、比价、评价、病历回看、同事问询、空档查看与路线规划等弱证据，e027 口腔护理用品浏览按同域弱关联记 related_interest，purpose=treatment 有直接诊疗证据，status=confirmed（已支付定金但尚未到院，非 completed），confidence=high。盲标新增的 i002–i006 全部建立在注入噪声之上（e019 羽毛球日程、e022 空调清洗敲定、e023 宠物预约确认、e024 健身季卡支付、e029 疫苗预约、e006 鼻炎排班），按口径 D/规则13 难负例与背景噪声不得升格为独立意图，且 e006 与 e029 仅机构相同、诊疗目标不同不能合并；e016 天气与 e026 骑行路线归因不唯一，按口径 B 保持 unrelated；i002 关于『改到周日上午、改到望京体育公园』的推断无沟通证据，属补造，一并驳回。故 gold 恢复为单意图、15 相关 / 15 无关。但仅靠改标不能修复样本：注入噪声本身是与 supporting 同构的完整强承诺簇（含交易号的支付成功、含预约号的预约成功、外部确认通知、本人引用敲定、已建日程），要求标 unrelated 与证据优先原则形成不可辩护的矛盾口径；同时 e005（timestamp 09:24 vs receive_time 12:15）、e023（13:21 vs 11:47）、e024（13:26 vs payment_time 10:52 及交易号 20261208105233…）出现系统性时间字段错位，既造成时间线不可行又把 origin=noise 泄露给模型形成 shortcut；另有 e002 价格字段塞入比价叙述、e007 医嘱两周复诊与 12月15日预约存在一周无解释偏差。这些均为事件层缺陷，需重生成：把 hard_negative 降级为无承诺弱信号（search/browse/view_doctor_schedule/view_order），或若确需多意图则重写 scenario_spec 并配齐各自 required_evidence；同步对齐所有 content 内时间字段与 timestamp，清理 e002 字段堆叠并修正首次就诊日期或医嘱间隔。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n006",
+        "generated:n012",
+        "generated:n002",
+        "generated:n005",
+        "generated:n004",
+        "generated:n014",
+        "generated:n013",
+        "generated:n001",
+        "generated:n011",
+        "generated:n010",
+        "generated:n009",
+        "generated:n007",
+        "generated:n003",
+        "generated:n008",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n004",
+        "generated:n001",
+        "generated:n011",
+        "generated:n010",
+        "generated:n009",
+        "generated:n007",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.964
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "accept",
+      "requires_regeneration": false,
+      "rationale": "单意图成立且证据链完整：e016 预约成功（含预约号、12月15日14:30时段、右下后牙根管治疗）、e019 向同一门诊部支付300元定金成功并关联预约号、e024 前台明确确认锁号收定金、e026 本人明确敲定该时段到院、e027 机构确认邮件与术前须知（医嘱两周后12月29日复诊）、e029 已创建12月29日复诊日程，均为决定性证据，故 status=confirmed、purpose=treatment、confidence=high 有直接事件支撑。搜索/比价/评价/排班/号源/病历回看/向同事问询/到院路线（e001,e002,e003,e005,e008,e009,e013,e030）按动作类型判 related_interest；e014 口腔护理用品浏览属同域同区域时间邻近的弱关联，保留 related_interest 而非升格为独立购物意图。难负例 e004（耳鼻喉科排班）、e023（中医推拿号源）、e025（体检报告）虽同为医疗域但机构与病情实体无关联，按歧义噪声口径保持 unrelated 并写入 unknown_information；天气、通勤、图书馆路线、打印机比价、厨房收纳、年会沟通等均为无关背景。无取消/改期或冲突证据，contradicting 为空。三类事件列表与 event_labels 完全镜像，30 个事件各一条标签，supporting 6 / related_interest 9 / unrelated 15，计数如实。盲标与证据一致，直接采用。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n010",
+        "generated:n002",
+        "generated:n014",
+        "generated:n001",
+        "generated:n009",
+        "generated:n012",
+        "generated:n008",
+        "generated:n011",
+        "generated:n006",
+        "generated:n013",
+        "generated:n003",
+        "generated:n007",
+        "generated:n005",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n009",
+        "generated:n007",
+        "generated:n005"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.926
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "望京口腔门诊部右下后牙根管治疗就诊（含两周后复诊安排）",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e016",
+          "e019",
+          "e024",
+          "e026",
+          "e027",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e005",
+          "e008",
+          "e009",
+          "e013",
+          "e014",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建预约 WJ202612150037：朝阳区望京口腔门诊部陈医生（牙体牙髓科），项目为右下后牙根管治疗（首次），时段 2026年12月15日 14:30—15:10，状态预约成功，需定金300元",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "2026年12月08日 11:07 通过储蓄卡快捷支付向朝阳区望京口腔门诊部支付就诊定金300元，支付成功并关联预约号 WJ202612150037",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "诊所前台明确确认12月15日下午14:30陈医生号已锁定、定金300元已收到，并要求提前10分钟到前台登记",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "本人向前台明确敲定按12月15日下午14:30到院做右下后牙根管治疗，并索取所需携带材料清单",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "机构邮件确认12月15日14:30首诊预约，给出术前须知（正常进食、携带既往牙片与检查记录、当日勿饮酒），并建议首次治疗后两周即12月29日同一时段复诊",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "已在日历创建2026年12月29日14:30—15:00「口腔复诊（陈医生）」日程，地点为朝阳区望京口腔门诊部，提前120分钟提醒",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次根管治疗与2026年9月20日口腔检查记录（右下第一磨牙深龋近髓、冷热刺激痛、建议牙髓活力测试）及本人自述右下后牙咬合痛一致，属于对既有牙病的治疗",
+            "source_event_ids": [
+              "e008",
+              "e009",
+              "e016"
+            ]
+          },
+          {
+            "fact": "用户以望京西园三区为中心就近筛选口腔机构，并经过价格比较、评价阅读、医生排班与号源查看后选定望京口腔门诊部陈医生",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e003",
+              "e005",
+              "e013",
+              "e016"
+            ]
+          },
+          {
+            "fact": "用户偏好工作日下午的就诊时段，最终号源14:30与筛选条件一致",
+            "source_event_ids": [
+              "e002",
+              "e005",
+              "e013",
+              "e016"
+            ]
+          },
+          {
+            "fact": "用户曾向在望京看过牙的同事打听陈医生手法与下午号挂号难度，作为选择医生的参考",
+            "source_event_ids": [
+              "e009",
+              "e016"
+            ]
+          },
+          {
+            "fact": "已规划12月15日13:40从望京西园三区乘地铁+步行约34分钟前往诊所，与14:30就诊及提前10分钟登记要求衔接",
+            "source_event_ids": [
+              "e030",
+              "e016",
+              "e024"
+            ]
+          },
+          {
+            "fact": "同期浏览并收藏口腔护理类商品（便携冲牙器、抗敏感牙膏），与牙齿治疗期护理需求方向一致，但未加购或下单",
+            "source_event_ids": [
+              "e014",
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "根管治疗总费用、是否医保结算以及定金之外的支付情况未知",
+          "12月15日首诊是否实际到院完成治疗尚无证据（当前仅预约与定金支付）",
+          "12月29日复诊仅有本人日历日程与邮件建议，未见机构侧预约确认或缴费",
+          "e004（安贞社区卫生服务中心耳鼻喉科排班）、e023（望京中医推拿门诊号源）、e025（年度体检报告复查建议）与本次口腔治疗是否存在关联缺乏实体或病情证据，未纳入本意图",
+          "就诊是否需要请假、陪同或其他出行安排未知"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e006",
+      "e007",
+      "e010",
+      "e011",
+      "e012",
+      "e015",
+      "e017",
+      "e018",
+      "e020",
+      "e021",
+      "e022",
+      "e023",
+      "e025",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c05-s04-9d35d0ad",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c05-s04-9d35d0ad",
+    "decision": "accept",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "望京口腔门诊部右下后牙根管治疗就诊（含两周后复诊安排）",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e016",
+            "e019",
+            "e024",
+            "e026",
+            "e027",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e005",
+            "e008",
+            "e009",
+            "e013",
+            "e014",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建预约 WJ202612150037：朝阳区望京口腔门诊部陈医生（牙体牙髓科），项目为右下后牙根管治疗（首次），时段 2026年12月15日 14:30—15:10，状态预约成功，需定金300元",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "2026年12月08日 11:07 通过储蓄卡快捷支付向朝阳区望京口腔门诊部支付就诊定金300元，支付成功并关联预约号 WJ202612150037",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "诊所前台明确确认12月15日下午14:30陈医生号已锁定、定金300元已收到，并要求提前10分钟到前台登记",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "本人向前台明确敲定按12月15日下午14:30到院做右下后牙根管治疗，并索取所需携带材料清单",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "机构邮件确认12月15日14:30首诊预约，给出术前须知（正常进食、携带既往牙片与检查记录、当日勿饮酒），并建议首次治疗后两周即12月29日同一时段复诊",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "已在日历创建2026年12月29日14:30—15:00「口腔复诊（陈医生）」日程，地点为朝阳区望京口腔门诊部，提前120分钟提醒",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次根管治疗与2026年9月20日口腔检查记录（右下第一磨牙深龋近髓、冷热刺激痛、建议牙髓活力测试）及本人自述右下后牙咬合痛一致，属于对既有牙病的治疗",
+              "source_event_ids": [
+                "e008",
+                "e009",
+                "e016"
+              ]
+            },
+            {
+              "fact": "用户以望京西园三区为中心就近筛选口腔机构，并经过价格比较、评价阅读、医生排班与号源查看后选定望京口腔门诊部陈医生",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e003",
+                "e005",
+                "e013",
+                "e016"
+              ]
+            },
+            {
+              "fact": "用户偏好工作日下午的就诊时段，最终号源14:30与筛选条件一致",
+              "source_event_ids": [
+                "e002",
+                "e005",
+                "e013",
+                "e016"
+              ]
+            },
+            {
+              "fact": "用户曾向在望京看过牙的同事打听陈医生手法与下午号挂号难度，作为选择医生的参考",
+              "source_event_ids": [
+                "e009",
+                "e016"
+              ]
+            },
+            {
+              "fact": "已规划12月15日13:40从望京西园三区乘地铁+步行约34分钟前往诊所，与14:30就诊及提前10分钟登记要求衔接",
+              "source_event_ids": [
+                "e030",
+                "e016",
+                "e024"
+              ]
+            },
+            {
+              "fact": "同期浏览并收藏口腔护理类商品（便携冲牙器、抗敏感牙膏），与牙齿治疗期护理需求方向一致，但未加购或下单",
+              "source_event_ids": [
+                "e014",
+                "e016"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "根管治疗总费用、是否可用医保或商业齿科保险结算、定金之外的支付情况未知",
+            "12月15日首诊是否实际到院完成治疗尚无证据（当前仅预约与定金支付）",
+            "12月29日复诊仅有本人日历日程与邮件建议，未见机构侧预约确认或缴费",
+            "整个疗程需要几次复诊、是否需要先拔除患牙未知",
+            "e004（安贞社区卫生服务中心耳鼻喉科排班）、e023（望京中医推拿门诊号源）、e025（年度体检报告复查建议）与本次口腔治疗缺乏实体或病情关联证据，未纳入本意图",
+            "就诊是否需要请假、陪同或其他出行安排未知"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e004",
+        "e006",
+        "e007",
+        "e010",
+        "e011",
+        "e012",
+        "e015",
+        "e017",
+        "e018",
+        "e020",
+        "e021",
+        "e022",
+        "e023",
+        "e025",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s04-9d35d0ad"
+    },
+    "rationale": "单意图成立且证据链完整：e016 预约成功（含预约号、12月15日14:30时段、右下后牙根管治疗）、e019 向同一门诊部支付300元定金成功并关联预约号、e024 前台明确确认锁号收定金、e026 本人明确敲定该时段到院、e027 机构确认邮件与术前须知（医嘱两周后12月29日复诊）、e029 已创建12月29日复诊日程，均为决定性证据，故 status=confirmed、purpose=treatment、confidence=high 有直接事件支撑。搜索/比价/评价/排班/号源/病历回看/向同事问询/到院路线（e001,e002,e003,e005,e008,e009,e013,e030）按动作类型判 related_interest；e014 口腔护理用品浏览属同域同区域时间邻近的弱关联，保留 related_interest 而非升格为独立购物意图。难负例 e004（耳鼻喉科排班）、e023（中医推拿号源）、e025（体检报告）虽同为医疗域但机构与病情实体无关联，按歧义噪声口径保持 unrelated 并写入 unknown_information；天气、通勤、图书馆路线、打印机比价、厨房收纳、年会沟通等均为无关背景。无取消/改期或冲突证据，contradicting 为空。三类事件列表与 event_labels 完全镜像，30 个事件各一条标签，supporting 6 / related_interest 9 / unrelated 15，计数如实。盲标与证据一致，直接采用。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.926
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5995,
+      "completion_tokens": 3840,
+      "total_tokens": 9835,
+      "latency_s": 54.0,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7298,
+      "completion_tokens": 24386,
+      "total_tokens": 31684,
+      "latency_s": 242.96,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13234,
+      "completion_tokens": 22387,
+      "total_tokens": 35621,
+      "latency_s": 225.76,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11392,
+      "completion_tokens": 4967,
+      "total_tokens": 16359,
+      "latency_s": 65.59,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34697,
+      "completion_tokens": 6653,
+      "total_tokens": 41350,
+      "latency_s": 58.25,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 646.56
+}

@@ -1,0 +1,983 @@
+{
+  "sample_id": "c03-s05-3f08a9d3",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "1) i001 保留：15 条事件全部为搜索/浏览/看详情/收藏/比价/横评/征询同事等弱证据，无订单、支付或本人敲定，supporting=0、status=considering、confidence=medium（盲标 high 属置信度膨胀，多条一致但非决定性证据只能 medium）。2) purpose 由 unknown 改为 personal_use：e022 本人明示「我在看静音 Q7，主要地铁上用一个多小时」，e027 通勤降噪讨论佐证，事件证据优先于规格中「缺少自用线索」的预设，故不维持 unknown，也不需重生成。3) 删除盲标 i002（e002 借梯子模糊邀约，无对方回复）与 i003（e009 仅查看训练计划，view_schedule 类弱证据）：均为单次孤立噪声弱信号，不得升格为独立意图，两事件回到 unrelated，planned 状态一并撤销。4) 删除 i005：e030 为 hard_negative=true 的磨豆机横评，不得作为新意图构成证据；剩余 e023 单条收藏不足以独立成意图，两者保持 unrelated。5) 保留盲标 i004：e018 虽为注入背景事件（hard_negative=false），但内容是对方明确确认「周日场地我订好了，下午三点到五点」，属决定性承诺证据，按真实语义标 supporting，意图 status=confirmed、confidence=high，拥有独立证据簇，不与 i001 重叠。6) 同关键词难负例（头盔夹头 e014、跑鞋价格曲线 e010、家清促销 e005、通勤保温杯 e025、垂直鼠标 e015、牙刷对比 e003）及无关内容（e007/e012/e026/e028）均维持 unrelated。7) 三类事件列表与 event_labels 完全镜像，unrelated 14 条、意图 2 个已如实写入 global_observations。审查报告提到的 e001 机型形态、reply_interval 字段、搜索价格区间等属轻微生成瑕疵，不影响意图与关系判定，无需重生成。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 14 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n010",
+        "generated:n008",
+        "generated:n013",
+        "generated:n002",
+        "generated:n015",
+        "generated:n009",
+        "generated:n004",
+        "generated:n003",
+        "generated:n006",
+        "generated:n011",
+        "generated:n007",
+        "generated:n005",
+        "generated:n012",
+        "generated:n014",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n013",
+        "generated:n009",
+        "generated:n003",
+        "generated:n006",
+        "generated:n005",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.962
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "挑选通勤用降噪耳机（静音Q7头戴式 vs 声野Air3真无线）",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e004",
+          "e006",
+          "e008",
+          "e011",
+          "e013",
+          "e016",
+          "e017",
+          "e019",
+          "e020",
+          "e021",
+          "e022",
+          "e024",
+          "e027",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户正在为地铁通勤场景挑选主动降噪耳机，候选集中在静音Q7头戴式（1899元）与声野Air3真无线（899元），并对两者做形态/降噪/重量/续航对比",
+            "source_event_ids": [
+              "e011",
+              "e013",
+              "e016",
+              "e019",
+              "e001"
+            ]
+          },
+          {
+            "fact": "佩戴舒适度（夹头、久戴胀痛、闷耳）是核心决策顾虑，用户为此筛选评论、读长测并向同事征询实际体验",
+            "source_event_ids": [
+              "e004",
+              "e006",
+              "e008",
+              "e022",
+              "e024",
+              "e027"
+            ]
+          },
+          {
+            "fact": "用户存在等待降价/12月12日促销再决定的倾向：收藏Q7并开启降价提醒、跨平台比价（最低1799元）、查看180天历史低价1649元、浏览数码会场预告",
+            "source_event_ids": [
+              "e017",
+              "e020",
+              "e021",
+              "e029",
+              "e013"
+            ]
+          },
+          {
+            "fact": "同事建议先到线下门店试戴，用户尚未据此作出购买或试戴的确定行动",
+            "source_event_ids": [
+              "e024",
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终下单、下单时间与成交平台",
+          "最终选择头戴式还是真无线形态",
+          "是否真的去线下门店试戴",
+          "是否等待12月12日促销、心理价位上限",
+          "搜索价格区间1000-2500元与899元真无线候选之间的预算取舍"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "周六下午向邻居老周借梯子更换阳台吸顶灯",
+        "category": "family",
+        "purpose": "renovation",
+        "status": "planned",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e002"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户向邻居老周提出周六下午两点上门借梯子，用于更换阳台吸顶灯，承诺半小时内归还，并附带吸顶灯商品页链接",
+            "source_event_ids": [
+              "e002"
+            ]
+          },
+          {
+            "fact": "该安排属于自家阳台照明更换的家居维护事项，需依赖邻居配合",
+            "source_event_ids": [
+              "e002"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "邻居是否在家、是否同意出借梯子",
+          "吸顶灯是否已购买（仅见商品页链接）",
+          "具体是哪一个周六及是否最终成行"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "执行冬季室内耐力训练周计划（12月5日动感单车间歇）",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "planned",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e009"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户查看已排定的冬季室内耐力周计划：12月5日动感单车间歇45分钟，目标心率130-145次/分，教练备注周六再加20分钟核心训练",
+            "source_event_ids": [
+              "e009"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否实际完成该次训练",
+          "是否接受教练加练核心的建议",
+          "训练地点（家中或健身房）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "周日下午与球友小许的球局（场地已订）",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e018"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "球友小许明确告知周日场地已订好，时间下午三点到五点，要求本人自带球拍，人不够会再叫人",
+            "source_event_ids": [
+              "e018"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "用户收到确认消息后未提出异议或追问，倾向按约参加该球局",
+            "source_event_ids": [
+              "e018"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体球类项目与场馆位置",
+          "本人是否明确回复应约",
+          "最终参与人数"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "关注手冲咖啡器具与耗材（滤纸、磨豆机）",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e023",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户将豆匠原木手冲滤纸（39元）收藏进已有17件的厨房耗材清单，且未开启降价提醒，偏向日常补货型关注",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "用户观看手冲磨豆机出粉均匀度横评并聚焦细粉率与刀盘对比片段，显示对手冲器具升级的兴趣",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否有实际购买滤纸或磨豆机的计划与预算",
+          "购买是自用还是他人使用",
+          "是否已有磨豆机、是否处于换新阶段"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e005",
+      "e007",
+      "e010",
+      "e012",
+      "e014",
+      "e015",
+      "e025",
+      "e026",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 10
+    }
+  },
+  "review": {
+    "sample_id": "c03-s05-3f08a9d3",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e002",
+          "e009"
+        ],
+        "description": "盲标把两条孤立的噪声弱信号升格为独立意图：i002 仅由 e002（向邻居发出的模糊借梯子邀约，无对方回复）支撑，i003 仅由 e009（fitness_app 查看训练计划，按口径 A 属 view_schedule 类弱证据）支撑。二者均无独立承诺证据簇，违反「单次孤立弱信号不得升格为独立意图」，并把 intent_count 由规格设定的 1 抬到 5，直接破坏 D3 单意图弱证据样本的设计与全局计数基线。",
+        "suggested_action": "裁决器删除 i002、i003，e002/e009 维持 relation=unrelated、intent_ids=[]；不得为保住这两个意图而补造事件。若确需保留家居/训练意图，必须重新生成含独立证据簇的样本。"
+      },
+      {
+        "issue_type": "purpose_label_conflict",
+        "severity": "medium",
+        "event_ids": [
+          "e022",
+          "e027"
+        ],
+        "description": "Gold 规定 i001 purpose=unknown，variant_note 明确声称「缺少自用或送礼的直接线索」，但 e022 本人消息写明「我在看静音 Q7，主要地铁上用一个多小时」，这是自用的直接证据，e027 通勤降噪讨论帖进一步佐证。盲标 personal_use 有事件支撑，Gold 的 unknown 与自身事件内容矛盾（规格说明与事件不自洽）。",
+        "suggested_action": "二选一并保持一致：①裁决器将 i001 purpose 改为 personal_use，source 指向 e022（必要时 e027）；②重写 e022 去掉自用/通勤时长的直述以维持 unknown 设计。不要保留「声称无自用线索却写入自用消息」的矛盾规格。"
+      },
+      {
+        "issue_type": "hard_negative_used_as_intent_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e030",
+          "e023"
+        ],
+        "description": "e030 为 hard_negative=true（手冲磨豆机横评，镜像 e001 的横评形态），e023 为噪声收藏事件。盲标将两者合并成 i005「手冲咖啡器具与耗材」意图，使难负例成为新意图的构成证据，违反口径 D「难负例不得升格为意图」，削弱了 e030 作为 e001 难负例的判别价值。",
+        "suggested_action": "建议维持 e023/e030 为 unrelated 并删除 i005；若裁决器坚持承认咖啡内容兴趣，至少必须剔除 hard_negative 的 e030，且不得以单条 e023 弱信号独立成意图。"
+      },
+      {
+        "issue_type": "status_inflation",
+        "severity": "medium",
+        "event_ids": [
+          "e002",
+          "e009"
+        ],
+        "description": "即便暂不讨论意图是否成立，盲标状态也超出证据：i002 标 planned，但 e002 只是「周六想借你家梯子…你在家吗」的模糊邀约，无任何对方确认或具体敲定，按口径 E 至多 considering；i003 标 planned，但唯一证据是查看已排定计划（view_schedule 按弱证据处理），无本人承诺事件，同样不足以判 planned。",
+        "suggested_action": "随 i002/i003 删除一并撤销这些状态；若保留则降级为 considering，并把「邻居是否同意」「是否执行训练」留在 unknown_information。"
+      },
+      {
+        "issue_type": "content_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e008",
+          "e016",
+          "e019"
+        ],
+        "description": "e001 视频标题为「六款头戴降噪耳机地铁车厢实录横评」，但 mentioned_models 却包含「声野 Air3」——该型号在 e008/e016/e019 中被一致定义为真无线形态。头戴专题横评纳入真无线机型属不自然的内容逻辑，且与样本「形态摇摆」的关键线索来源冲突。",
+        "suggested_action": "将 e001 的 mentioned_models 改为纯头戴型号，或把标题改为「头戴与真无线混合横评」；保持形态对比线索由 e008/e019 自然承担。"
+      },
+      {
+        "issue_type": "confidence_inflation",
+        "severity": "low",
+        "event_ids": [
+          "e011",
+          "e013",
+          "e017",
+          "e019",
+          "e021"
+        ],
+        "description": "盲标 i001 confidence_level=high，但该意图 supporting=0，全部 15 条均为搜索/浏览/收藏/比较/沟通类弱证据，无任何支付、下单或敲定。按口径「多条一致但非决定性证据用 medium」，Gold 的 medium 更合适，high 会掩盖 D3 弱证据特征。",
+        "suggested_action": "采纳 Gold 的 confidence_level=medium，盲标 high 不予采信。"
+      },
+      {
+        "issue_type": "metadata_timeline_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e024",
+          "e018",
+          "e022"
+        ],
+        "description": "e024 标注 reply_interval「28分钟后」，但 e022(21:49) 到 e024(22:21) 实际间隔 32 分钟，字段与时间戳不自洽；e018 是 receive_message，却携带 reply_interval「15分钟后」，而窗口内不存在对应的本人发送事件，字段悬空无参照。",
+        "suggested_action": "修正 e024 的 reply_interval 为 32 分钟或调整时间戳；移除接收类事件（e018）中无参照的 reply_interval 字段。"
+      },
+      {
+        "issue_type": "unrealistic_business_logic",
+        "severity": "low",
+        "event_ids": [
+          "e011",
+          "e016"
+        ],
+        "description": "e011 搜索筛选条件为「价格1000-2500元」并点击第2、第5位，但候选之一声野 Air3 标价 899 元（e016/e019），不可能出现在该筛选结果中；事件未说明 e016 的入口来源，形成轻微的检索逻辑不自洽（盲标已把它记为预算取舍疑问，但未指出入口问题）。",
+        "suggested_action": "在 e016 中补充自然入口（如从 e008 测评页跳转/收藏夹推荐），或把 e011 价格区间放宽至 800-2500 元，避免筛选与候选价格矛盾。"
+      }
+    ],
+    "summary": "核心 i001 的弱证据口径基本正确：15 条相关事件全为 related_interest、supporting=0、status=considering，收藏+降价提醒、比价、模糊问同事均未误升为 supporting，噪声中的同关键词难负例（头盔夹头、跑鞋价格曲线、家清促销、通勤保温杯）也未被误挂到耳机意图。但存在一处 high 问题：盲标把 e002、e009 两条孤立噪声弱信号升格为 i002/i003，违反单弱信号不得成意图的规则并将意图数从 1 抬到 5；另有若干 medium 问题：Gold 的 purpose=unknown 与 e022 明示自用相矛盾、hard_negative e030 被用于构成 i005、i002/i003 状态越级至 planned、e001 头戴横评却纳入真无线机型。建议交由裁决器按上述动作修正后再入库，不要补造事件。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s05-3f08a9d3",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "通勤用降噪耳机选购关注（静音 Q7 头戴式 vs 声野 Air3 真无线）",
+          "category": "shopping",
+          "purpose": "personal_use",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e004",
+            "e006",
+            "e008",
+            "e011",
+            "e013",
+            "e016",
+            "e017",
+            "e019",
+            "e020",
+            "e021",
+            "e022",
+            "e024",
+            "e027",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "本人在 IM 中自述「我在看静音 Q7，主要地铁上用一个多小时」，说明选购是为自己地铁通勤使用，而非送礼或工作用途",
+              "source_event_ids": [
+                "e022",
+                "e027"
+              ]
+            },
+            {
+              "fact": "候选集中在静音 Q7 头戴式（1899元）与声野 Air3 真无线（899元），并就降噪深度、重量、续航、佩戴形态做对比",
+              "source_event_ids": [
+                "e011",
+                "e013",
+                "e016",
+                "e019",
+                "e001"
+              ]
+            },
+            {
+              "fact": "佩戴舒适度（夹头、久戴胀痛、闷耳）是核心顾虑，为此筛选评论、读长测并向同事征询体验，同事建议线下试戴",
+              "source_event_ids": [
+                "e004",
+                "e006",
+                "e008",
+                "e022",
+                "e024",
+                "e027"
+              ]
+            },
+            {
+              "fact": "存在等降价/等 12月12日 促销再决定的倾向：收藏 Q7 并开启降价提醒、跨平台比价最低 1799 元、180天历史低价 1649 元、浏览数码会场预告但未预约提醒",
+              "source_event_ids": [
+                "e017",
+                "e020",
+                "e021",
+                "e029",
+                "e013"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否最终下单、下单时间与成交平台",
+            "最终倾向头戴式还是真无线形态",
+            "预算上限（搜索筛选 1000-2500 元与 899 元候选之间的取舍）",
+            "是否会真的去线下门店试戴",
+            "是否等到 12月12日 促销才购买",
+            "现有耳机是否已损坏需要更换"
+          ],
+          "conflicts": []
+        },
+        {
+          "intent_id": "i004",
+          "intent_name": "周日下午与球友小许的球局（对方已订场地）",
+          "category": "fitness",
+          "purpose": "social",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e018"
+          ],
+          "related_interest_event_ids": [],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "球友小许明确告知周日场地已订好，时间下午三点到五点，要求本人自带球拍，人不够会再叫人",
+              "source_event_ids": [
+                "e018"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本人收到该确认消息后未提出异议或改期，倾向按约参加",
+              "source_event_ids": [
+                "e018"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "具体球类项目与场馆位置",
+            "本人是否明确回复应约",
+            "最终参与人数"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i004"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e003",
+        "e005",
+        "e007",
+        "e009",
+        "e010",
+        "e012",
+        "e014",
+        "e015",
+        "e023",
+        "e025",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 14
+      },
+      "sample_id": "c03-s05-3f08a9d3"
+    },
+    "rationale": "1) i001 保留：15 条事件全部为搜索/浏览/看详情/收藏/比价/横评/征询同事等弱证据，无订单、支付或本人敲定，supporting=0、status=considering、confidence=medium（盲标 high 属置信度膨胀，多条一致但非决定性证据只能 medium）。2) purpose 由 unknown 改为 personal_use：e022 本人明示「我在看静音 Q7，主要地铁上用一个多小时」，e027 通勤降噪讨论佐证，事件证据优先于规格中「缺少自用线索」的预设，故不维持 unknown，也不需重生成。3) 删除盲标 i002（e002 借梯子模糊邀约，无对方回复）与 i003（e009 仅查看训练计划，view_schedule 类弱证据）：均为单次孤立噪声弱信号，不得升格为独立意图，两事件回到 unrelated，planned 状态一并撤销。4) 删除 i005：e030 为 hard_negative=true 的磨豆机横评，不得作为新意图构成证据；剩余 e023 单条收藏不足以独立成意图，两者保持 unrelated。5) 保留盲标 i004：e018 虽为注入背景事件（hard_negative=false），但内容是对方明确确认「周日场地我订好了，下午三点到五点」，属决定性承诺证据，按真实语义标 supporting，意图 status=confirmed、confidence=high，拥有独立证据簇，不与 i001 重叠。6) 同关键词难负例（头盔夹头 e014、跑鞋价格曲线 e010、家清促销 e005、通勤保温杯 e025、垂直鼠标 e015、牙刷对比 e003）及无关内容（e007/e012/e026/e028）均维持 unrelated。7) 三类事件列表与 event_labels 完全镜像，unrelated 14 条、意图 2 个已如实写入 global_observations。审查报告提到的 e001 机型形态、reply_interval 字段、搜索价格区间等属轻微生成瑕疵，不影响意图与关系判定，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 14 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 14,
+      "supporting": 1,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "personal_use": 1,
+        "social": 1
+      },
+      "statuses": {
+        "considering": 1,
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1,
+        "fitness": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 13,
+      "paired_fraction": 0.867,
+      "median_length_ratio": 0.962
+    }
+  },
+  "blind_relation_agreement": 0.867,
+  "preset_relation_agreement": 0.833,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2670,
+      "completion_tokens": 1819,
+      "total_tokens": 4489,
+      "latency_s": 20.54,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3176,
+      "completion_tokens": 11024,
+      "total_tokens": 14200,
+      "latency_s": 112.4,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6643,
+      "completion_tokens": 7428,
+      "total_tokens": 14071,
+      "latency_s": 74.05,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10354,
+      "completion_tokens": 7858,
+      "total_tokens": 18212,
+      "latency_s": 95.16,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17763,
+      "completion_tokens": 3345,
+      "total_tokens": 21108,
+      "latency_s": 33.42,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 335.57
+}

@@ -1,0 +1,69 @@
+{
+  "title": "年度体检套餐下单与到检安排（弱噪声干扰）",
+  "scenario_category": "health_service",
+  "subscenario": "体检预约",
+  "template_id": "C05-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "健康体检套餐B（含空腹抽血、腹部超声）",
+      "望京分院团检名额"
+    ],
+    "people": [
+      "同事李姐",
+      "母亲"
+    ],
+    "dates": [
+      "12月18日"
+    ],
+    "other": [
+      "北京望京体检分院",
+      "上午空腹到检时段",
+      "去年体检报告",
+      "12月18日10:30待确认周会占位"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "12月18日上午健康检查到检安排",
+      "category": "health_service",
+      "purpose": "checkup",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "体检套餐订单创建（含分院、12月18日上午时段、金额）",
+        "同一订单的支付成功记录",
+        "体检机构发来的预约确认与空腹到检须知",
+        "同事李姐明确回复团检名额已登记",
+        "日历中创建12月18日上午到检日程"
+      ],
+      "optional_evidence": [
+        "体检机构与套餐的搜索、详情浏览与比价",
+        "去年体检报告查看",
+        "到院路线查询与当日上午日程查看",
+        "向同事发起名额询问、与母亲的模糊邀约",
+        "体检前注意事项科普浏览"
+      ],
+      "unknown_information": [
+        "母亲是否最终一同前往（仅模糊邀约，无回复）",
+        "12月18日10:30待确认周会是否会与上午到检时段重叠（占位未确认，不构成真实冲突）",
+        "体检报告的领取方式与出报告时间",
+        "是否需要额外加项"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 10,
+    "contradicting": 0
+  },
+  "time_profile": "13:15-15:00 以搜索、套餐详情、比价、去年报告查看和向同事/母亲的沟通为主，只有弱兴趣信号；15:00-15:40 出现订单创建与同订单支付成功，构成首个强承诺；16:00 前后机构发来预约确认与空腹须知；17:20 同事明确回复名额已登记；18:30 之后查看当日上午日程、查到院路线并创建到检日程，决定性证据集中在窗口后半段。噪声全程为浏览级：疫苗接种类目详情浏览、家政服务项目浏览、家具单品浏览彼此目标不同且互不印证，均无订单号、流水号、外部确认或支付事件。",
+  "variant_note": "与同模板其他样本相比：机构固定为北京望京体检分院、日期为12月18日上午、人物为同事李姐与母亲；App 组合以 hospital_app + payment_app + im_app + calendar_app + map_app 融合，health_app 仅承担历史报告与科普浏览的弱角色而非承诺来源。按 regeneration_hint 将疫苗、家政、家具三类噪声全部降级为 search / view_detail / browse_content / view_service 级弱信号，删除订单号、支付流水号、机构外部确认与 pay_success，避免噪声形成独立承诺簇；家具类只保留单条孤立浏览，不再出现第二条可与之互相印证的收货或物流信号。证据顺序严格为 检索→比价→沟通→下单→支付→机构确认→名额确认→日程创建，状态与时间自洽，无取消/改期反向证据，contradicting=0；10:30 周会仅为待确认占位，记入 unknown_information 而非冲突。",
+  "scenario_id": "c05-s01-742c7a02"
+}

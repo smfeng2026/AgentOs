@@ -1,0 +1,70 @@
+{
+  "title": "年度体检套餐下单与到院时段确认",
+  "scenario_category": "health_service",
+  "subscenario": "体检预约",
+  "template_id": "C05-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "1600元加强版体检套餐（含甲状腺彩超＋肿瘤标志物加项）",
+      "甲状腺彩超加项",
+      "肿瘤标志物加项"
+    ],
+    "people": [
+      "同事李姐"
+    ],
+    "dates": [
+      "12月19日",
+      "12月18日"
+    ],
+    "other": [
+      "海淀区体检中心",
+      "07:30到院时段",
+      "空腹8小时须知",
+      "去年体检报告甲状腺结节随访"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "年度体检到院安排",
+      "category": "health_service",
+      "purpose": "checkup",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "体检套餐订单创建，明细含甲状腺彩超与肿瘤标志物加项，金额1600元",
+        "与该订单金额一致的支付成功记录",
+        "12月19日07:30到院时段锁定成功",
+        "院方预约成功通知，含空腹8小时与到院携带证件须知",
+        "已保存的12月19日到院日程"
+      ],
+      "optional_evidence": [
+        "两档体检套餐的比较浏览",
+        "甲状腺彩超与肿瘤标志物加项说明浏览",
+        "去年体检报告中甲状腺结节随访建议的查看",
+        "向同事询问体检中心报告出具速度",
+        "家到体检中心早高峰路线查询",
+        "12月18日晚清淡饮食的辅助提醒"
+      ],
+      "unknown_information": [
+        "是否有人陪同到院",
+        "体检报告的出具时间与领取方式",
+        "加项费用能否医保报销或单位报销"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 10,
+    "contradicting": 0
+  },
+  "time_profile": "10:10–13:55 为弱证据区：体检机构与套餐检索、两档套餐比较、加项说明与到院评价浏览、查看去年报告随访建议、与同事的机构选择沟通，以及洁牙项目、体测团课、检查前保健品服用等纯浏览型干扰（均无下单、无提交预约、无支付、无官方确认）。14:02 创建1600元套餐订单 → 14:06 支付成功（金额、订单号一致）→ 14:12 锁定12月19日07:30时段 → 14:23 院方预约成功通知与空腹须知，四条强证据严格时间递增且落在同一20分钟内。15:38 保存12月19日到院日程（第五条强证据）；15:52 设置12月18日晚清淡饮食提醒，属辅助后勤弱证据。全窗口无取消、退款、改期或反向通知。",
+  "variant_note": "与同模板其他样本的差异：(1) 按 regeneration_hint 将全部干扰簇降级为纯弱信号——洁牙仅 browse_content 项目介绍与价格、健身仅 browse_content 体测团课、药房仅 browse_content 检查前能否服用保健品，彻底删除 create_order / 提交预约 / 官方确认 / 支付流水，保证核心意图数唯一可判定；(2) 强承诺链时间线严格可行：下单→支付→时段锁定→院方确认→日程，支付金额与订单号一一对应，交易号不再内嵌与时间戳冲突的时刻，也不存在限15分钟付款却无支付记录的悬空订单；(3) 单意图规格，家庭群模糊邀约不再另立意图，此类模糊邀约若出现按 unrelated 处理；(4) 前一晚饮食提醒明确归为 related_interest 的辅助后勤提醒，不进入决定性证据；(5) App 组合为 hospital_app + clinic_app + payment_app + calendar_app + map_app + review_app + health_app + im_app，其中 clinic_app 与 pharmacy_app 在本样本只承担干扰性浏览角色，与其他样本中承担预约/购药承诺角色的用法相反；(6) 证据表述偏含蓄（套餐名用院内档位名、加项写在订单明细里、空腹要求写在院方通知正文），干扰项由程序在 unrelated 预算内注入。",
+  "scenario_id": "c05-s01-fa181fdb"
+}

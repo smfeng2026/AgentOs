@@ -1,0 +1,911 @@
+{
+  "sample_id": "c01-s06-ef9d267b",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据完整且口径正确：官方航班取消通知、非自愿全额退票、民宿免费期内取消、两笔退款到账、本人明确告知不去、日历标记取消共 7 条 supporting；原机票/民宿订单、年假日程查看、浮潜攻略、早前约定与退改/免费取消规则浏览为历史与弱证据 related_interest；同伴转发「航班恢复、按原计划走」为唯一真实冲突 contradicting；purpose=tourism 由年假日程与海岛浮潜攻略支撑，status=cancelled 符合 D6 完全取消口径。盲标 i001 与之一致，可保留。但噪声层存在无法通过改标修复的生成缺陷：(1) 被标为 hard_negative 的 e026（上海酒店 cancel_reservation+468元退款）、e007（团队票 submit_refund_request）、e020（日程标记已取消）携带决定性承诺/取消操作，与 e019/e028、e027 组成独立证据簇，语义上与真实被取消行程不可区分，任何依证据标注者都会立意图，与「hard_negative 不得升格为意图」直接冲突；e022 已支付药品订单、e024 完成训练打卡同样把背景噪声写成决定性事件，导致盲标意图数由 1 膨胀到 7，稀释 D6 冲突判定。(2) 事件内容自相矛盾：e028 在 e026 取消退款之后仍显示 order_status=已确认；e007 refund_type=自愿退票 与 refund_reason=出票方取消成团 及 e027 团队票 70% 退还规则互斥，1340元金额无规则对应；e027 规则查看晚于 e007 提交近 4 小时，动机推断不成立。(3) e014 的 cancel_reason 声称「往返航班被取消」，但窗口内只有单程去程订单与取消通知，返程证据缺失。上述问题属于事件生成层面而非标注层面，故判定 regenerate：保留现有 15 条相关事件与 i001 结构，重生成噪声层，使难负例仅保留 surface-similar 的弱证据（view_order / view_cancellation_policy / view_refund_rules / browse_guide，且不含支付、取消、退款、日程变更等决定性操作），修正 e028 状态与时间顺序、e007 退票类型与金额一致性、e027 时间先后，并把 e014 措辞改为去程航班取消或补齐返程订单证据。此处给出的 gold_label 为按现行规范（hard_negative 与孤立背景事件不立意图）得到的临时一致版本，噪声重生成后需重新校验。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n008",
+        "generated:n010",
+        "generated:n001",
+        "generated:n014",
+        "generated:n011",
+        "generated:n002",
+        "generated:n006",
+        "generated:n012",
+        "generated:n007",
+        "generated:n013",
+        "generated:n015",
+        "generated:n009",
+        "generated:n005",
+        "generated:n003"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n010",
+        "generated:n001",
+        "generated:n006",
+        "generated:n012",
+        "generated:n009",
+        "generated:n005",
+        "generated:n003"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.994
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件链完整支持单一 D6 完全取消意图：官方航班取消通知(e013)、非自愿全额退票提交(e015)、免费期内民宿取消(e016)、两笔退款到账(e020/e021)、本人明确告知不去(e024)、日历标记取消(e028)共7条决定性 supporting；原机票/民宿订单 view_order、年假日程 view_schedule、浮潜攻略浏览、早前敲定日期聊天、退改与免费取消规则浏览共7条历史与弱证据按动作类型判 related_interest；小林转发第三方“航班恢复、按原计划走”与官方取消及已完成退款真实冲突，判 contradicting。purpose=tourism 由年休假·海岛日程、4个工作日年假与普吉岛浮潜攻略共同支持；status=cancelled、confidence=high 合规。噪声层 e005（云岭航空国内自愿退票规则）、e017（哈尔滨攻略）、e026（长沙酒店取消政策）、e014（会员权益）、e004/e022（他人异地订单）等均缺乏与本行程的实体或地点关联，按口径B保持 unrelated 并记入 unknown_information，不升格意图。仅修正盲标 inferred_facts 中“两人往返程机票”的无证据表述——全窗口只有北京—普吉岛去程订单与去程取消通知，改为去程口径；其余标签与镜像关系、计数（1意图/15无关）核验一致。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n002",
+        "generated:n006",
+        "generated:n012",
+        "generated:n009",
+        "generated:n014",
+        "generated:n008",
+        "generated:n004",
+        "generated:n015",
+        "generated:n011",
+        "generated:n001",
+        "generated:n003",
+        "generated:n010",
+        "generated:n007",
+        "generated:n005",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n006",
+        "generated:n008",
+        "generated:n004",
+        "generated:n001",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.782
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "本人与小林12月26-31日普吉岛年假海岛行程（因去程航班取消而整段取消）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "cancelled",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e013",
+          "e015",
+          "e016",
+          "e020",
+          "e021",
+          "e024",
+          "e028"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e006",
+          "e007",
+          "e008",
+          "e009"
+        ],
+        "contradicting_event_ids": [
+          "e030"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "星翼航空官方通知：12月26日09:35北京—普吉岛 ZK2867 去程航班因运力调配取消，旅客可在原购票渠道申请非自愿全额退票",
+            "source_event_ids": [
+              "e013"
+            ]
+          },
+          {
+            "fact": "机票订单 HK2026120877431（ZK2867 北京首都→普吉岛）已提交非自愿全额退票申请，退款金额5720元，状态为待航司审核",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "5720元机票退款以“去程航班取消非自愿退票”为由退回原信用卡，交易状态为退款已到账",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "卡塔海滩珊瑚民宿订单 MZ202612105582（12月26日至31日）已在免费取消期内取消，取消费0元、退款2450元，取消理由为去程航班被取消整段住宿不再需要",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "2450元住宿取消退款已入账银行尾号6721账户，关联订单号 MZ202612105582",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "本人向小林明确告知机票和民宿均已退完、两笔钱到账、这趟不去了",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "日历日程“年休假·海岛”（12月26日至31日）由正常更新为已取消，并关闭出发提醒",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "小林转发第三方票务群截图称26号该航班又恢复并提议按原计划走，与航司官方取消通知及本人已完成的退票退宿相冲突",
+            "source_event_ids": [
+              "e030",
+              "e013",
+              "e024"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "原计划为本人与小林于12月26日至31日赴普吉岛休年假海岛度假，已出票两人往返程机票（5720元）并确认5晚海景双人房（2450元）",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e003",
+              "e007"
+            ]
+          },
+          {
+            "fact": "行程以海岛休闲游玩为目的：占用4个工作日年假、日程标注海岛，并浏览收藏普吉岛浮潜一日游攻略",
+            "source_event_ids": [
+              "e003",
+              "e006",
+              "e007"
+            ]
+          },
+          {
+            "fact": "取消属航司原因的非自愿情形，机票按100%退回、住宿在免费取消期内取消，两笔款项共8170元均已全额到账，无手续费损失",
+            "source_event_ids": [
+              "e008",
+              "e009",
+              "e013",
+              "e015",
+              "e016",
+              "e020",
+              "e021"
+            ]
+          },
+          {
+            "fact": "整段行程的取消已由本人在通讯、日历与资金三条链路上闭环确认，当前不存在有效的普吉岛出行安排",
+            "source_event_ids": [
+              "e016",
+              "e020",
+              "e021",
+              "e024",
+              "e028"
+            ]
+          },
+          {
+            "fact": "面对小林转发的“航班恢复”传闻，本人已读未回，是否重启或改期尚未形成新的承诺",
+            "source_event_ids": [
+              "e030",
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "第三方票务群截图所称“26号航班恢复”是否属实，未见航司后续官方更正通知",
+          "本人是否会回应小林、是否重新购票或改期重启该行程",
+          "同行人小林名下的票款处理与后续打算",
+          "已取消的4个工作日年假是否撤销、是否改为在岗工作",
+          "e005 中云岭航空“国内航线经济舱自愿退票”规则浏览与本次星翼航空国际航班非自愿退票是否存在关联，缺乏实体对应",
+          "e017 哈尔滨冰雪季攻略浏览是否属于替代出行设想，缺乏地点或人员关联证据",
+          "e026 长沙江景公寓酒店取消政策所对应的订单与出行人不明"
+        ],
+        "conflicts": [
+          {
+            "description": "航司官方邮件通知去程航班取消且已完成全额退票退宿，与小林转发第三方群截图称航班恢复、建议按原计划走的信息互相矛盾；官方通知与已到账退款为强证据，传闻未被确认",
+            "event_ids": [
+              "e013",
+              "e015",
+              "e016",
+              "e020",
+              "e021",
+              "e024",
+              "e028",
+              "e030"
+            ]
+          }
+        ]
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e005",
+      "e010",
+      "e011",
+      "e012",
+      "e014",
+      "e017",
+      "e018",
+      "e019",
+      "e022",
+      "e023",
+      "e025",
+      "e026",
+      "e027",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c01-s06-ef9d267b",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c01-s06-ef9d267b",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "本人与小林12月26-31日普吉岛年假海岛行程因去程航班取消而整段退订",
+          "category": "travel",
+          "purpose": "tourism",
+          "status": "cancelled",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e013",
+            "e015",
+            "e016",
+            "e020",
+            "e021",
+            "e024",
+            "e028"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e006",
+            "e007",
+            "e008",
+            "e009"
+          ],
+          "contradicting_event_ids": [
+            "e030"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "星翼航空官方邮件通知：12月26日09:35 北京—普吉岛 ZK2867 去程航班因运力调配取消，旅客可在原购票渠道申请非自愿全额退票",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "机票订单 HK2026120877431（ZK2867 北京首都→普吉岛）已按“去程航班被取消”提交非自愿全额退票申请，退款金额5720元，提交时状态为待航司审核",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "5720元机票退款以“去程航班取消非自愿退票”为由退回原信用卡，交易状态为退款已到账",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "卡塔海滩珊瑚民宿订单 MZ202612105582（12月26日至12月31日）已在免费取消期内取消，取消费0元、退款2450元，订单状态已取消",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "2450元住宿取消退款已入账银行尾号6721账户，关联订单号 MZ202612105582",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "本人向小林明确告知机票和民宿均已退完、两笔钱到账、这趟不去了",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "日历日程“年休假·海岛”（12月26日至12月31日）由正常更新为已取消，并关闭出发提醒",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "小林转发第三方票务群截图称26号该航班又恢复并提议按原计划走，与航司官方取消通知及本人已完成的退票退宿相冲突",
+              "source_event_ids": [
+                "e030",
+                "e013",
+                "e024"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "原计划为本人与小林于12月26日至31日赴普吉岛休年假海岛度假，已出票12月26日北京—普吉岛去程机票（单人2860元、两人共5720元）并确认5晚海景双人房（2450元）",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e003",
+                "e007"
+              ]
+            },
+            {
+              "fact": "行程以海岛休闲游玩为目的：日程标注“年休假·海岛”、占用4个工作日年假，并浏览收藏普吉岛浮潜一日游攻略",
+              "source_event_ids": [
+                "e003",
+                "e006",
+                "e007"
+              ]
+            },
+            {
+              "fact": "取消属航司原因的非自愿情形，机票按票面价100%退回、住宿在免费取消期内取消，两笔款项共8170元均已全额到账，无手续费损失",
+              "source_event_ids": [
+                "e008",
+                "e009",
+                "e013",
+                "e015",
+                "e016",
+                "e020",
+                "e021"
+              ]
+            },
+            {
+              "fact": "整段行程的取消已由本人在通讯、日历与资金三条链路上闭环确认，当前不存在有效的普吉岛出行安排",
+              "source_event_ids": [
+                "e016",
+                "e020",
+                "e021",
+                "e024",
+                "e028"
+              ]
+            },
+            {
+              "fact": "面对小林转发的“航班恢复”传闻，本人已读未回，是否重启或改期尚未形成新的承诺",
+              "source_event_ids": [
+                "e030",
+                "e024"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "第三方票务群截图所称“26号航班恢复”是否属实，未见航司后续官方更正通知",
+            "本人是否会回应小林、是否重新购票或改期重启该行程",
+            "同行人小林名下的票款处理与后续打算",
+            "已取消的4个工作日年假是否撤销、是否改为在岗工作",
+            "浮潜一日游等当地项目是否已单独预订并需另行处理",
+            "e005 云岭航空“国内航线经济舱自愿退票”规则与本次星翼航空国际航班非自愿退票缺乏实体对应，关联不明",
+            "e017 哈尔滨冰雪季攻略浏览是否属于替代出行设想，缺乏地点或人员关联证据",
+            "e026 长沙江景公寓酒店取消政策所对应的订单与出行人不明"
+          ],
+          "conflicts": [
+            {
+              "description": "航司官方邮件通知去程航班取消且已完成全额退票退宿，与小林转发第三方群截图称航班恢复、建议按原计划走的信息互相矛盾；官方通知与已到账退款为强证据，传闻未被确认，本人此后无任何恢复或重订动作",
+              "event_ids": [
+                "e013",
+                "e015",
+                "e016",
+                "e020",
+                "e021",
+                "e024",
+                "e028",
+                "e030"
+              ]
+            }
+          ]
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e004",
+        "e005",
+        "e010",
+        "e011",
+        "e012",
+        "e014",
+        "e017",
+        "e018",
+        "e019",
+        "e022",
+        "e023",
+        "e025",
+        "e026",
+        "e027",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s06-ef9d267b"
+    },
+    "rationale": "事件链完整支持单一 D6 完全取消意图：官方航班取消通知(e013)、非自愿全额退票提交(e015)、免费期内民宿取消(e016)、两笔退款到账(e020/e021)、本人明确告知不去(e024)、日历标记取消(e028)共7条决定性 supporting；原机票/民宿订单 view_order、年假日程 view_schedule、浮潜攻略浏览、早前敲定日期聊天、退改与免费取消规则浏览共7条历史与弱证据按动作类型判 related_interest；小林转发第三方“航班恢复、按原计划走”与官方取消及已完成退款真实冲突，判 contradicting。purpose=tourism 由年休假·海岛日程、4个工作日年假与普吉岛浮潜攻略共同支持；status=cancelled、confidence=high 合规。噪声层 e005（云岭航空国内自愿退票规则）、e017（哈尔滨攻略）、e026（长沙酒店取消政策）、e014（会员权益）、e004/e022（他人异地订单）等均缺乏与本行程的实体或地点关联，按口径B保持 unrelated 并记入 unknown_information，不升格意图。仅修正盲标 inferred_facts 中“两人往返程机票”的无证据表述——全窗口只有北京—普吉岛去程订单与去程取消通知，改为去程口径；其余标签与镜像关系、计数（1意图/15无关）核验一致。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 7,
+      "related_interest": 7,
+      "contradicting": 1,
+      "purposes": {
+        "tourism": 1
+      },
+      "statuses": {
+        "cancelled": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.782
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5977,
+      "completion_tokens": 4426,
+      "total_tokens": 10403,
+      "latency_s": 47.55,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7396,
+      "completion_tokens": 20933,
+      "total_tokens": 28329,
+      "latency_s": 206.15,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13133,
+      "completion_tokens": 21371,
+      "total_tokens": 34504,
+      "latency_s": 190.26,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11376,
+      "completion_tokens": 6470,
+      "total_tokens": 17846,
+      "latency_s": 67.8,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34939,
+      "completion_tokens": 8010,
+      "total_tokens": 42949,
+      "latency_s": 69.25,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 581.02
+}

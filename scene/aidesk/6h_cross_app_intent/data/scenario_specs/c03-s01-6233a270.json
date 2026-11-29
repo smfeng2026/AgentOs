@@ -1,0 +1,79 @@
+{
+  "title": "换掉用了三年的主力机：以旧换新下单并预约送新取旧",
+  "scenario_category": "shopping",
+  "subscenario": "手机购买",
+  "template_id": "C03-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "X7 Pro 5G 手机 12GB+256GB 石墨黑",
+      "X7 Pro 官方以旧换新服务（旧机抵扣）",
+      "本人使用三年的 X5 旧机（回收标的）"
+    ],
+    "people": [
+      "朋友小陈（IM 征询对象）",
+      "上门送新取旧配送员"
+    ],
+    "dates": [
+      "12月18日"
+    ],
+    "other": [
+      "订单号 SB20261216006622",
+      "回收单号 HS2026121600318",
+      "支付流水号时间戳需与支付事件时间一致",
+      "12期免息分期",
+      "本人常用收货地址（北京·朝阳区自有住址，收件人为本人）",
+      "12月18日 14:00—16:00 送新取旧同时段上门",
+      "小区停水检修通知（歧义噪声）",
+      "明日天气查询（歧义噪声）"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "自用主力机换新",
+      "category": "shopping",
+      "purpose": "personal_use",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 中 X7 Pro 12GB+256GB 石墨黑的订单创建记录，订单号 SB20261216006622，收件人为本人、地址为本人常用住址",
+        "payment_app 中金额与该订单一致、发生时间晚于下单、流水号内嵌时间与事件时间自洽的支付成功记录（12期免息）",
+        "shopping_app 中同一订单关联的以旧换新回收单 HS2026121600318，登记机主与收货人为同一本人、取件地址与收货地址一致",
+        "delivery_app 中 12月18日 14:00—16:00『送新同时取旧』预约成功确认",
+        "mail_app 收到商家出库/发货通知，正文含同一订单号 SB20261216006622 与预计送达日期",
+        "im_app 中本人向朋友发出的消息，自述现在这台是日常主力机、电池衰减想换一台自己接着用"
+      ],
+      "optional_evidence": [
+        "shopping_app 关键词搜索与机型参数详情页浏览",
+        "shopping_app 以旧换新估价页查看（旧机型号、成色与预估抵扣）",
+        "price_compare_app 同款不同渠道价格与到手价比较",
+        "video_app 该机型续航长测内容浏览",
+        "review_app 半年后追评浏览",
+        "shopping_app 收藏该商品与加入购物车各一次",
+        "im_app 朋友回复的机型建议",
+        "shopping_app 支付后再次查看订单详情页（view_order，按弱证据处理）"
+      ],
+      "unknown_information": [
+        "新机是否已实际签收、具体到货时刻（窗口内只有出库通知）",
+        "旧机上门验机后的最终估价与抵扣金额是否会被调整",
+        "小区停水检修通知是否与 12月18日上门时段相关（无任何事件建立关联）",
+        "明日天气查询是否用于安排上门取件（无任何事件建立关联）",
+        "是否还会另购手机壳、贴膜等配件"
+      ],
+      "supporting_event_count": 5,
+      "related_interest_event_count": 10,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 5,
+    "related_interest": 10,
+    "contradicting": 0
+  },
+  "time_profile": "16:25—20:30 为纯弱信号区：关键词搜索、参数详情页、以旧换新估价页、跨渠道比价、长测视频、半年追评、收藏、加入购物车、IM 本人自述主力机与朋友回复，全部为 search/view_detail/browse_content/compare/collect/send_message/receive_message；同一时段内穿插的折叠屏与平板浏览、比价、收藏也仅为弱信号，不含任何下单或支付。20:35 起进入决定性区且严格单调递增：20:38 shopping_app 创建订单 SB20261216006622（待支付）→ 20:46 payment_app 支付成功（流水号内嵌时间同为 20:46，12期免息）→ 20:54 shopping_app 生成以旧换新回收单 HS2026121600318 → 21:08 delivery_app 12月18日送新取旧预约成功 → 22:06 mail_app 出库通知。21:25 的 shopping_app view_order 落在支付之后，仅记为 related_interest。窗口内不存在第二笔订单号、第二笔支付或第二个收货地址构成的强承诺链。",
+  "variant_note": "与同模板其他样本的差异：(1) 修复时序——同订单只有一条支付事件，且严格晚于下单，下单事件不再残留『待支付』状态与支付事件并存，支付流水号内嵌时间与自身 timestamp 一致；(2) 噪声降级——原先构成第二笔强承诺购买链的难负例（同订单号/同金额/父母家地址）全部重生成为另一款折叠屏与平板的 search/compare/collect/view_detail 级弱信号，无订单、无支付、无预约，按口径不得升格为独立意图，一律 unrelated；(3) 去除字段泄露——商品标题与收货地址中不再出现『（表弟生日）』『（父母家）』等关系标注，自用属性改由收件人为本人、取件地址与收货地址一致、结算时未勾选礼品包装与刻字服务等自然业务字段体现，礼品包装/刻字仅作为噪声商品详情页里的未选中筛选项出现；(4) unknown_information 移除已被支付事件回答的『是否选择 12 期免息』，改保留签收时间、旧机终估价等真正不可观测项，并显式记录停水通知与天气查询两条歧义噪声的未关联性；(5) App 组合为 shopping_app + price_compare_app + payment_app + delivery_app + mail_app + im_app + video_app + review_app，其中 delivery_app 承担预约确认（supporting）、mail_app 承担外部出库通知（supporting）、im_app 只承担征询与自述（related_interest），与同模板中 im_app 作为确认来源的样本角色不同；(6) 表面匹配生成事件统一使用 g00x 编号口径，surface_match_generator_event_id 与 surface_match_event_id 一一对应；(7) 单意图、5 supporting / 10 related_interest / 0 contradicting、15 unrelated 的预算与 D4『先弱后强 + 含蓄难负例』结构保持不变。",
+  "scenario_id": "c03-s01-6233a270"
+}

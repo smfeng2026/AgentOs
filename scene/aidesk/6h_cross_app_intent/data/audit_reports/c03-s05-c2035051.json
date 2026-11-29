@@ -1,0 +1,792 @@
+{
+  "sample_id": "c03-s05-c2035051",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "i001 本体成立且证据充分：15 条事件全部为搜索/浏览/收藏/比价/模糊问询/辅助降价提醒，按口径 A 一律 related_interest，supporting=0；存在明确的两款型号对比与向他人问询，status=considering；无任何自用/送礼直接表述，purpose 回退 unknown（驳回盲标 personal_use）；证据虽多但全为弱档、无强承诺，confidence 取 medium（驳回盲标 high）。盲标 i002（跨厨房餐具/空气小电/洗碗机安装/洗衣机配件三个互不相干簇）与 i003（养猫）主要由 hard_negative 噪声升格而来，按口径 D/规则 13 不得成立，予以删除，相关事件维持 unrelated。但样本本身存在不可通过改标解决的污染：噪声 e011 是已支付外卖订单（submit_order + 已支付），属决定性承诺证据，任何遵循证据优先原则的标注者都会为其建立 confirmed 意图并给出 supporting，直接破坏本样本 D3_weak_evidence / 单意图 / supporting=0 的可判定性；同时家居家电（7 条）与养猫（2 条）噪声形成了语义自洽的多事件簇，而非孤立背景，使多意图读法具有合理性，评测口径无法唯一收敛。此外 e010/e020 的观看时长与 e011/e012/e021 时间戳存在可疑并发。故判定 regenerate：保留现有 15 条耳机相关事件与 i001 结构，重生成噪声——将 e011 替换为弱背景事件（如浏览外卖菜单/查看配送进度），把家居/宠物噪声打散为跨域孤立单事件避免成簇，并微调 e010/e020 时间戳或标注后台播放。此处给出的 gold_label 为按噪声排除口径的暂定版本，重生成后需复核。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n009",
+        "generated:n005",
+        "generated:n002",
+        "generated:n003",
+        "generated:n015",
+        "generated:n013",
+        "generated:n010",
+        "generated:n012",
+        "generated:n006",
+        "generated:n014",
+        "generated:n008",
+        "generated:n004",
+        "generated:n007",
+        "generated:n011",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n002",
+        "generated:n003",
+        "generated:n006",
+        "generated:n008",
+        "generated:n007",
+        "generated:n011",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.922
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "事件层面盲标与预设一致：窗口内全部为搜索/浏览/比价/测评/收藏/降价提醒/模糊问询等弱证据，无订单、支付或本人敲定，e022 明确“再看看，过几天再琢磨”，故 15 条相关事件均为 related_interest，supporting=0、contradicting=0，status=considering 正确。修正两处：(1) purpose 由 personal_use 回调为 unknown——e019 只说明“主要看降噪和续航”，通勤测评偏好属间接推测，全程无自用/送礼的直接表述，按证据优先不得推断用途；(2) confidence_level 由 high 回调为 medium——证据条数多但全为弱档、无任何强承诺，符合“多条一致但非决定性证据=medium”。删除盲标中“指向本人自用需求”的推断表述。噪声保持 unrelated：跑步鞋价格历史、露营帐篷、儿童滑板车评论、微单相机比价、文具促销、咖啡滤纸搜索均为异品类孤立单事件（口径 C），不构成独立意图；e010 通勤路线查询与耳机无实体关联，按口径 B 保持 unrelated 并写入 unknown_information；e027 耳机收纳包为同品类配件弱关联，保留 related_interest。三类事件列表与 event_labels 完全镜像，计数 1 意图 / 15 无关如实填写。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n008",
+        "generated:n002",
+        "generated:n013",
+        "generated:n006",
+        "generated:n012",
+        "generated:n015",
+        "generated:n011",
+        "generated:n014",
+        "generated:n003",
+        "generated:n009",
+        "generated:n007",
+        "generated:n005",
+        "generated:n004",
+        "generated:n010",
+        "generated:n001"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n002",
+        "generated:n007",
+        "generated:n001"
+      ],
+      "surface_alignment": {
+        "paired": 9,
+        "paired_fraction": 0.6,
+        "median_length_ratio": 0.882
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "挑选真无线/头戴式主动降噪耳机（静噪 X3 与声域 N7 二选一）",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e004",
+          "e006",
+          "e007",
+          "e009",
+          "e013",
+          "e016",
+          "e018",
+          "e019",
+          "e022",
+          "e026",
+          "e027",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在 800–1500 元价位区间搜索主动降噪耳机，并反复查看静噪 X3（1099 元）与声域 N7（1399 元）两款商品详情",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e003"
+            ]
+          },
+          {
+            "fact": "用户围绕降噪深度、续航、佩戴重量与售价对两款耳机做多维度比价，并阅读长测文章、通勤实测视频与用户佩戴反馈",
+            "source_event_ids": [
+              "e006",
+              "e007",
+              "e009",
+              "e013"
+            ]
+          },
+          {
+            "fact": "关注重点集中在地铁/通勤场景的降噪表现与长时间佩戴负担（评论筛选“地铁 风噪”，高亮地铁与机舱低频噪声段落）",
+            "source_event_ids": [
+              "e004",
+              "e006",
+              "e007"
+            ]
+          },
+          {
+            "fact": "用户向好友小周征询两款耳机的推荐意见，并自述“我主要看降噪和续航”，指向本人自用需求",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "收到好友关于 N7 夹头、通勤久了不如豆子的反馈后，用户回复“再看看，过几天再琢磨”，未作出购买决定",
+            "source_event_ids": [
+              "e019",
+              "e022"
+            ]
+          },
+          {
+            "fact": "用户查看静噪 X3 近 180 天价格历史（历史低价 949 元、当前 1099 元）并预览 12 月 26 日年末数码专场降价 100–200 元",
+            "source_event_ids": [
+              "e016",
+              "e018"
+            ]
+          },
+          {
+            "fact": "两款耳机被收藏进“数码待选”文件夹且未加入购物车，同时设置 950 元 / 1200 元降价提醒（有效期至 12 月 31 日），表现为持币观望而非立即下单",
+            "source_event_ids": [
+              "e026",
+              "e028"
+            ]
+          },
+          {
+            "fact": "在耳机决策链条尾部顺带浏览了 69 元耳机硬壳收纳包，属同品类配件的弱关联兴趣",
+            "source_event_ids": [
+              "e027",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终是否购买、购买哪一款以及下单时间",
+          "是否会等待 12 月 26 日年末数码专场或降价提醒触发后再买",
+          "耳机收纳包是否作为配套一并购买，缺乏实体绑定证据",
+          "e010 的地铁通勤路线查询（回龙观东大街→望京西）与本次耳机需求无明确实体关联，无法确认是否为同一使用场景，故未纳入本意图",
+          "好友小周的意见是否最终改变了机型选择"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e005",
+      "e008",
+      "e010",
+      "e011",
+      "e012",
+      "e014",
+      "e015",
+      "e017",
+      "e020",
+      "e021",
+      "e023",
+      "e024",
+      "e025",
+      "e029",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 15
+    }
+  },
+  "review": {
+    "sample_id": "c03-s05-c2035051",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 1.0 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c03-s05-c2035051",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "降噪耳机选购比较（静噪 X3 与声域 N7 二选一，未下单）",
+          "category": "shopping",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e004",
+            "e006",
+            "e007",
+            "e009",
+            "e013",
+            "e016",
+            "e018",
+            "e019",
+            "e022",
+            "e026",
+            "e027",
+            "e028"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "在 800–1500 元价位区间搜索主动降噪耳机，并分别长时间查看静噪 X3（1099 元）与声域 N7（1399 元）商品详情",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e003"
+              ]
+            },
+            {
+              "fact": "围绕降噪深度、续航、佩戴重量与售价对两款型号做多维比价，并阅读长测文章、后台播放通勤对比测评、浏览他人佩戴反馈",
+              "source_event_ids": [
+                "e006",
+                "e007",
+                "e009",
+                "e013"
+              ]
+            },
+            {
+              "fact": "关注点偏向地铁/通勤场景的降噪表现与长时间佩戴负担（评论筛选“地铁 风噪”，高亮地铁与机舱低频噪声段落）",
+              "source_event_ids": [
+                "e004",
+                "e006",
+                "e007"
+              ]
+            },
+            {
+              "fact": "向朋友小周征询两款型号推荐意见，自述主要看降噪和续航；收到 N7 夹头的主观建议后仅回复“再看看，过几天再琢磨”，未敲定任何一款",
+              "source_event_ids": [
+                "e019",
+                "e022"
+              ]
+            },
+            {
+              "fact": "查看静噪 X3 近 180 天价格历史（历史低价 949 元、当前 1099 元），并预览 12 月 26 日年末数码专场预计下调 100–200 元",
+              "source_event_ids": [
+                "e016",
+                "e018"
+              ]
+            },
+            {
+              "fact": "两款型号被收藏进“数码待选”文件夹且明确未加入购物车，并设置 950 元 / 1200 元降价提醒（有效期至 12 月 31 日），表现为持币观望",
+              "source_event_ids": [
+                "e026",
+                "e028"
+              ]
+            },
+            {
+              "fact": "在决策链尾部顺带浏览 69 元耳机硬壳收纳包，属同品类配件的弱关联兴趣",
+              "source_event_ids": [
+                "e026",
+                "e027"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "购买用途是自用还是送礼：全程无任何明确表述，通勤/降噪偏好不足以直接证明 personal_use",
+            "最终是否购买、购买哪一款、何时下单",
+            "是否等待 12 月 26 日促销或降价提醒触发后再买，预算上限是否可上调",
+            "耳机收纳包是否作为配套一并购买（无实体绑定证据）",
+            "e010 的地铁通勤路线查询（回龙观东大街→望京西）与本次耳机需求缺乏明确实体关联，无法确认是否同一使用场景",
+            "是否已在其他渠道下单",
+            "朋友小周的意见是否最终改变机型倾向"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e005",
+        "e008",
+        "e010",
+        "e011",
+        "e012",
+        "e014",
+        "e015",
+        "e017",
+        "e020",
+        "e021",
+        "e023",
+        "e024",
+        "e025",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s05-c2035051"
+    },
+    "rationale": "事件层面盲标与预设一致：窗口内全部为搜索/浏览/比价/测评/收藏/降价提醒/模糊问询等弱证据，无订单、支付或本人敲定，e022 明确“再看看，过几天再琢磨”，故 15 条相关事件均为 related_interest，supporting=0、contradicting=0，status=considering 正确。修正两处：(1) purpose 由 personal_use 回调为 unknown——e019 只说明“主要看降噪和续航”，通勤测评偏好属间接推测，全程无自用/送礼的直接表述，按证据优先不得推断用途；(2) confidence_level 由 high 回调为 medium——证据条数多但全为弱档、无任何强承诺，符合“多条一致但非决定性证据=medium”。删除盲标中“指向本人自用需求”的推断表述。噪声保持 unrelated：跑步鞋价格历史、露营帐篷、儿童滑板车评论、微单相机比价、文具促销、咖啡滤纸搜索均为异品类孤立单事件（口径 C），不构成独立意图；e010 通勤路线查询与耳机无实体关联，按口径 B 保持 unrelated 并写入 unknown_information；e027 耳机收纳包为同品类配件弱关联，保留 related_interest。三类事件列表与 event_labels 完全镜像，计数 1 意图 / 15 无关如实填写。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 9,
+      "paired_fraction": 0.6,
+      "median_length_ratio": 0.882
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 1.0,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5768,
+      "completion_tokens": 4195,
+      "total_tokens": 9963,
+      "latency_s": 47.93,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7122,
+      "completion_tokens": 24345,
+      "total_tokens": 31467,
+      "latency_s": 224.42,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12712,
+      "completion_tokens": 11417,
+      "total_tokens": 24129,
+      "latency_s": 117.75,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10141,
+      "completion_tokens": 6435,
+      "total_tokens": 16576,
+      "latency_s": 73.93,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 32756,
+      "completion_tokens": 6737,
+      "total_tokens": 39493,
+      "latency_s": 66.14,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 530.17
+}

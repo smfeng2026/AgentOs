@@ -1,0 +1,78 @@
+{
+  "title": "北京自用换机：X5 Pro 下单支付并约好送新收旧",
+  "scenario_category": "shopping",
+  "subscenario": "手机购买",
+  "template_id": "C03-S01",
+  "difficulty": "D4_noise_interference",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "X5 Pro 512G 手机（官方旗舰店）",
+      "旧机 X3（以旧换新上门回收）",
+      "干扰项：父母家洗衣机、扫地机（仅浏览比价估价，无订单）"
+    ],
+    "people": [
+      "母亲",
+      "旗舰店客服",
+      "配送员（配送预约联系人）"
+    ],
+    "dates": [
+      "12月18日"
+    ],
+    "other": [
+      "订单号8842",
+      "支付卡尾号3721",
+      "本人收货地址：北京朝阳区自有住址",
+      "父母住址：石家庄（仅出现在家电浏览与客服咨询的收货地咨询中）",
+      "干扰项：尾号5108信用卡额度与账单分期查询（与订单8842、支付卡3721无关联字段）"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "更换主力手机（X5 Pro 512G）",
+      "category": "shopping",
+      "purpose": "personal_use",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "shopping_app 创建订单8842：X5 Pro 512G，收货人为本人、地址为北京自有住址",
+        "payment_app 支付成功记录，金额与订单8842一致、支付卡尾号3721",
+        "delivery_app 配送预约成功：12月18日上午送至本人北京住址",
+        "shopping_app 旧机 X3 上门回收预约成功：12月18日同日同址取件",
+        "mail_app 收到官方订单确认与电子发票邮件，正文含订单号8842与机型",
+        "im_app 本人在配送与回收预约完成之后向母亲发消息，明确说明已下单付款、12月18日上午送新机并同天收旧机"
+      ],
+      "optional_evidence": [
+        "shopping_app 搜索机型与容量",
+        "price_compare_app 多渠道到手价比较",
+        "review_app 浏览长测评价（续航、信号）",
+        "shopping_app 收藏旗舰店商品页",
+        "shopping_app 查看以旧换新估价页（旧机 X3 抵扣金额）",
+        "im_app 向旗舰店客服咨询发票抬头与旧机寄回流程",
+        "im_app 母亲回复的模糊意见（不构成承诺）",
+        "shopping_app 回看订单详情页",
+        "delivery_app 查看配送进度页"
+      ],
+      "unknown_information": [
+        "旧机 X3 实际质检后抵扣金额是否与线上估价一致",
+        "尾号5108信用卡额度与账单分期查询是否与本次购机有关（无订单号、无支付卡号等关联字段，不能归因）",
+        "是否会另行加购保护壳、贴膜等配件",
+        "父母家洗衣机/扫地机是否另有购买计划（窗口内只有浏览、比价、估价与客服咨询，无任何订单或预约）",
+        "是否使用分期或优惠券组合以外的其他支付方式"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "08:45–11:10 全部为弱信号：搜索机型、跨渠道比价、看长测评价、收藏商品页、旧机 X3 估价、向客服问发票与寄回流程；11:20 创建订单8842，11:24 支付成功（卡尾号3721）；11:40 配送预约成功（12月18日上午），11:55 旧机上门回收预约成功（12月18日同日同址）；12:10 收到官方订单确认与电子发票邮件；12:20 本人才向母亲发出明确敲定消息（严格晚于两条预约事件，措辞与已完成的预约一致）；13:05 与 13:40 回看订单详情与配送进度（弱证据）。所有事件内的 message_time / transaction_time / received_time 与事件时间戳一致，内容中提及的送达与取件日期均为12月18日，晚于窗口结束。",
+  "variant_note": "按 regeneration_hint 采用方案一：只保留 i001 自用换机一个意图，原父母家电噪声簇整体降级为浏览、比价、估价、客服咨询等弱信号（无任何订单创建、支付、发票、配送或回收预约），因此不构成独立购物意图，作为程序注入的表层相似难负例留在 unrelated 中；尾号5108卡额度与账单分期查询同样保持 unrelated 并写入 unknown_information，避免过度归因。时序缺陷已修复：本人敲定消息移到配送预约与回收预约之后，所有事件内容时间与时间戳对齐。与其他同模板样本的差异：机型为 X5 Pro 512G、订单号8842、支付卡3721、送新收旧同日同址（12月18日），App 组合为 shopping_app + price_compare_app + review_app + payment_app + delivery_app + mail_app + im_app，其中 delivery_app 承担配送预约（强证据）而非仅物流查询，im_app 同时承担客服咨询（弱）与本人敲定（强）两种角色；已支付未签收，故 status 判 confirmed，personal_use 由本人收货地址与本人旧机 X3 回收直接旁证。",
+  "scenario_id": "c03-s01-4367742b"
+}

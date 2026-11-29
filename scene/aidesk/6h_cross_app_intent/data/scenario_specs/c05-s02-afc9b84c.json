@@ -1,0 +1,75 @@
+{
+  "title": "口腔内科复诊号预约与到院安排",
+  "scenario_category": "health_service",
+  "subscenario": "诊疗预约",
+  "template_id": "C05-S02",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [],
+    "people": [
+      "李医生（口腔内科）",
+      "口腔内科分诊台护士"
+    ],
+    "dates": [
+      "12月09日"
+    ],
+    "other": [
+      "市立第一医院本部院区",
+      "市立第一医院东院区",
+      "口腔内科",
+      "根管治疗后续复诊",
+      "周三上午09:30号源",
+      "李医生出诊时间：周一上午/周三上午/周五全天",
+      "挂号费",
+      "院区停车场",
+      "地铁换乘至医院本部"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "口腔内科复诊到院安排",
+      "category": "health_service",
+      "purpose": "treatment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "hospital_app 预约成功通知：12月09日（周三）上午09:30 口腔内科李医生复诊号，与李医生周三上午出诊安排一致",
+        "payment_app 挂号费支付成功凭证，金额与预约号种对应",
+        "im_app 分诊台护士明确回复：本次为根管治疗后续处置，需12月09日09:15前到本部院区口腔内科分诊台报到",
+        "im_app 本人明确回复敲定按该时间到院，不再改约",
+        "calendar_app 创建12月09日09:30 口腔内科就诊日程（含提前到院备注）",
+        "mail_app 院方发送的就诊凭证邮件，含就诊日期、时段、院区与科室"
+      ],
+      "optional_evidence": [
+        "hospital_app 搜索口腔内科可约号源",
+        "hospital_app 比较本部院区与东院区的口腔内科号源与出诊医生",
+        "im_app 向分诊台护士发起询问（本次是否需要重新拍片、报到时间）",
+        "calendar_app 查看12月09日上午既有安排是否冲突（仅查看，未改动）",
+        "map_app 查询住处到本部院区的驾车路线与耗时",
+        "commute_app 查询地铁换乘方案与首班时间",
+        "parking_app 查询本部院区停车场位置与车位情况",
+        "health_app 浏览根管治疗后护理注意事项内容",
+        "hospital_app 查看既往就诊记录与上次影像报告"
+      ],
+      "unknown_information": [
+        "是否需要家属陪同到院",
+        "本次治疗费用能否医保结算、自付比例多少",
+        "本次处置后是否还需再次复诊"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "12:25–14:20 仅有弱信号：号源搜索、两院区比较、查看上次影像报告、向分诊台护士发起询问；14:30–16:00 出现首批强证据（预约成功通知、挂号费支付成功），随后穿插驾车路线、地铁换乘、停车查询与护理内容浏览；17:00–18:20 决定性证据集中出现：护士明确确认治疗内容与到院时间、本人回复敲定、就诊日程创建、院方凭证邮件；查看既有日程是否冲突的弱事件置于强证据之前，不构成时间冲突结论。",
+  "variant_note": "针对 regeneration_hint 做两处生成侧修复：(1) 就诊日期整体改为12月09日（2026-12-09 为周三），与李医生周一上午/周三上午/周五全天的出诊安排完全一致，全链条（号源浏览、预约成功、支付、护士确认、本人敲定、日程、凭证邮件）统一为周三上午09:30，不再产生出诊日矛盾，contradicting 保持 0；(2) 窗口内 15 条无关事件全部降级为搜索/浏览/查看/内容阅读类弱信号，移除他人预约成功、报名费支付、保洁上门敲定、汽车保养日程、到货取货通知等独立承诺簇，hard_negative 仅保留表面对齐但无承诺的干扰（如体检套餐页面浏览、口腔科普短视频、他人就诊经历帖），确保单意图口径可复现。与同模板其他样本的差异：证据横跨 hospital_app / payment_app / im_app / calendar_app / mail_app / map_app / commute_app / parking_app / health_app 九类应用，purpose=treatment 由护士说明处置内容与口腔内科复诊号种直接证明（而非仅凭挂号+缴费推断），弱证据补齐至 9 条使相关事件总数严格等于 15；诊室沟通与交通后勤均归入同一意图，不另立 local_transport 或 work 意图。",
+  "scenario_id": "c05-s02-afc9b84c"
+}

@@ -1,0 +1,1022 @@
+{
+  "sample_id": "c03-s01-73413361",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "generation",
+      "errors": [
+        "n015: non-natural purpose/intent field(s) leak the label: ['weekly_goal_progress']"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 1.006
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图判定无争议：e015 创建订单、e016 支付成功、e018 商家订单确认邮件、e019 本人「给自己换一台」明确敲定、e020 旧机上门回收预约提交构成 5 条决定性证据；e001/e003/e005/e006/e008/e011/e012 的搜索、详情浏览、比价、收藏与征询，以及 e023/e024 的 view_order/view_delivery_estimate 一律弱证据；e030 缺货推迟通知与 e018 已确认 12月20日 送达构成真实冲突，标 contradicting；已支付未签收按口径 E 保持 confirmed，personal_use 有 e019 直接证据。盲标问题已修正：i002/i003/i004/i005 由 noise（含 3 条 hard_negative）升格而来，违反口径 D，全部删除；e026 是同事讲自己旧平板寄回收被压价的难负例，主体、标的、渠道均与本人上门回收 X3 不同，改判 unrelated 并删除两条「估价可能被下调」的推测性 inferred_fact；i001 的 unknown_information 中「是否另行购买耳机」等联想式设问删除。修正后回到 15 相关 / 15 无关。但仅修标签不足以修复本样本：生成侧把 create_order（e028，含订单号/金额/收货地址）、pay_order 支付成功（e010）、submit_recycling_appointment 预约已提交（e002）、商家订单确认邮件（e009）这类口径 A 的决定性承诺动作直接注入为 D4 干扰项，与 variant_note 声称的「同类目弱信号、措辞含蓄」严重不符。这造成「完整强承诺簇 + unrelated」的不可学习组合：按证据优先原则任何标注者都会读出独立承诺意图，按口径 D 又必须判 unrelated，两条规则在本样本上无法同时满足，且这不是靠裁决取舍能消解的标注分歧，而是事件本身的设计缺陷。此外 e028 的订单号 JJ20261218093312 内嵌 09:33:12 与 timestamp 13:39:53 相差约 4 小时，业务逻辑不自洽（同窗口 e015 编码一致），进一步说明该噪声为模板拼接产物。故判 regenerate：保留 i001 的全部相关证据链与时间剖面（长时段弱信号 → 中段集中承诺 → 尾段缺货反向通知）不变，将 e002/e009/e010/e028 重生成为浏览/搜索/收藏/他人闲聊等弱信号干扰（如他人回收经验、加湿器详情页浏览、物业缴费通知浏览、生鲜促销浏览），去除可解析的时间编码或使其与 timestamp 对齐；若确需保留强承诺噪声，则必须同步改 scenario_spec 为多意图 gold 并按真实语义给出各意图证据。上方 gold_label 为按现行口径修正后的单意图参考版本，供重生成后比对。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n005",
+        "generated:n014",
+        "generated:n010",
+        "generated:n009",
+        "generated:n015",
+        "generated:n012",
+        "generated:n007",
+        "generated:n003",
+        "generated:n004",
+        "generated:n002",
+        "generated:n006",
+        "generated:n001",
+        "generated:n008",
+        "generated:n013"
+      ],
+      "hard_negative_ids": [
+        "generated:n011",
+        "generated:n010",
+        "generated:n004",
+        "generated:n006",
+        "generated:n008"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.89
+      }
+    },
+    {
+      "attempt": 2,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主意图证据充分：订单创建(e018)、支付成功(e019)、商家确认邮件(e021)、本人明确「给自己换」(e023)、旧机上门回收预约提交(e025)为决定性 supporting；搜索/详情/比价/评价/收藏/征询/view_order/物流预估按动作类型判 related_interest；已支付未签收，status=confirmed，purpose=personal_use 有 e023 直接证据；物流与回收属同一换机目标，不拆意图。修正四处：①删除盲标对 hard_negative e020 的因果补造 inferred_fact（e018 12:14 已含上门回收选项，早于 12:29 的他人群消息，时间上不可能），并将 e020 判回 unrelated——主体（同事老周）、标的（其旧平板）、渠道（寄件回收）三项均与本人上门验机回收 X1 不同，属他人经历的场景干扰，非本人兴趣行为；②不再把 e023「明天上门」与 e025「12月21日上午」并列为已确认事实，仅以 e025 记录预约日期，将口语与预约日期不一致写入 unknown_information；③e021 的 confirmed_fact 去掉与 e027/e029 互斥的「出库」断言，仅保留订单确认与 12/20 送达预期，状态措辞矛盾记入 unknown_information；④加湿器 e010+e026 为同规格、前后呼应的两条弱信号（非单次孤立信号，且非 hard_negative），按真实语义保留为一个 emerging/low/purpose=unknown 的弱兴趣意图 i002，不为凑配比强判 unrelated。e030 为商家单方缺货延期通知、与已确认的 12/20 送达构成真实信息冲突且本人未接受新方案，按 contradicting 标注，意图框架为「当前已支付购买计划，交付预期由 12/20 变 12/24 未处理」，不另建原计划意图。e007 天气、e028 杭州→合肥异单物流等歧义/异地噪声保持 unrelated。事件层整体可支持场景，文本瑕疵已在事实与 unknown 层面消解，无需重生成。镜像一致：i001 supporting5/related9/contradicting1，i002 related2，unrelated13，合计30。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n006",
+        "generated:n014",
+        "generated:n002",
+        "generated:n004",
+        "generated:n010",
+        "generated:n007",
+        "generated:n013",
+        "generated:n008",
+        "generated:n003",
+        "generated:n009",
+        "generated:n015",
+        "generated:n012",
+        "generated:n001",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n010",
+        "generated:n008",
+        "generated:n009",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.918
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "购买 X3 星灰手机（12GB+256GB）并安排旧机 X1 上门验机回收",
+        "category": "shopping",
+        "purpose": "personal_use",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e018",
+          "e019",
+          "e021",
+          "e023",
+          "e025"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e004",
+          "e006",
+          "e008",
+          "e009",
+          "e013",
+          "e020",
+          "e027",
+          "e029"
+        ],
+        "contradicting_event_ids": [
+          "e030"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "创建订单 SH77420913：X3 手机 12GB+256GB 星灰 1 台，订单金额 3399 元，含旧机 X1 上门回收验机后结算抵扣选项",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "通过储蓄卡快捷支付完成付款 3399 元，支付单 PY60318842，支付成功",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "商家客服邮件确认订单 SH77420913 已出库，原预计 12月20日 送达杭州收货地址，并附电子发票",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "本人在聊天中明确表示已下单，手机是给自己换的，旧机 X1 已用满三年、电池一天两充，次日让人上门收走",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "提交旧机 X1 128GB 上门验机回收预约 HS61043927，时间为 12月21日上午，估价 620 元以验机结果为准，预约已提交",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "收货地址与回收服务地址一致，均为杭州市西湖区文三路某小区 3 幢，收件人为本人",
+            "source_event_ids": [
+              "e018",
+              "e025"
+            ]
+          },
+          {
+            "fact": "商家后续通知星灰 12GB+256GB 现货缺货，发货推迟至 12月24日，可继续等待或联系客服处理",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "购机前经过搜索、参数与实拍查看、三平台比价（券后 3399 元）以及长期续航/电池衰减评价阅读，最终成交价与比价券后价一致",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e004",
+              "e006",
+              "e008",
+              "e009",
+              "e019"
+            ]
+          },
+          {
+            "fact": "下单前曾就是否当天购买向朋友征询意见，处于纠结状态，随后才完成下单",
+            "source_event_ids": [
+              "e013",
+              "e018",
+              "e023"
+            ]
+          },
+          {
+            "fact": "回收方式选择上门验机而非寄件回收，可能与同事寄件回收被压价的经历提示有关",
+            "source_event_ids": [
+              "e020",
+              "e025"
+            ]
+          },
+          {
+            "fact": "截至窗口结束手机仍未发货签收，物流处于商家备货阶段，且发货时间被推迟",
+            "source_event_ids": [
+              "e027",
+              "e029",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "本人是否接受 12月24日 延期发货，或联系客服取消/改配色",
+          "旧机 X1 上门验机后的实际抵扣金额",
+          "3399 元券后价的优惠来源与是否与以旧换新抵扣叠加",
+          "12月21日上门回收与延期发货之间是否需要重新协调时间"
+        ],
+        "conflicts": [
+          {
+            "description": "商家先确认出库并给出 12月20日 送达预期（物流查询亦显示 12月20日 到达），随后又通知缺货、发货推迟至 12月24日，交付时间存在真实冲突",
+            "event_ids": [
+              "e021",
+              "e029",
+              "e030"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "关注卧室静音加湿器（4L 上加水款）选购",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e010",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "对 4L 上加水、低噪音的卧室加湿器存在持续兴趣：先看具体商品详情（关注水箱容量、噪音分贝、滤芯周期），后又以同规格关键词搜索",
+            "source_event_ids": [
+              "e010",
+              "e026"
+            ]
+          },
+          {
+            "fact": "窗口内未出现该品类的下单、支付或收藏行为，仍停留在了解阶段",
+            "source_event_ids": [
+              "e010",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否打算购买及预算区间",
+          "购买目的（自用/家庭共用/送人）无直接证据",
+          "是否与冬季室内干燥或家中其他家电需求相关"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e005",
+      "e007",
+      "e011",
+      "e012",
+      "e014",
+      "e015",
+      "e016",
+      "e017",
+      "e022",
+      "e024",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 12,
+      "notes": [
+        "e007 天气查询（杭州 12月19-21日，洗车指数与风力）与 12月21日上门回收时间邻近，但无地点/实体明确关联，按歧义噪声保持 unrelated。",
+        "e014 水箱清洗停水询问、e016 物业费缴费通知、e024 宽带续约提醒均为单次被动/询问信号，无后续承诺或缴费动作，未成立独立意图。",
+        "e028 杭州→合肥快递（PKG30927561）与本人订单 SH77420913 无关，属异地物流难负例。",
+        "e002 车厘子礼盒、e005 围巾收藏、e011 洗地机评价、e017 牙刷比价均为异品类单次弱信号，未升格为意图。"
+      ]
+    }
+  },
+  "review": {
+    "sample_id": "c03-s01-73413361",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "unsupported_inference",
+        "severity": "high",
+        "event_ids": [
+          "e020",
+          "e018",
+          "e025"
+        ],
+        "description": "盲标 i001 的 inferred_fact「回收方式选择上门验机而非寄件回收，可能与同事寄件回收被压价的经历提示有关」属无证据的因果补造，且时间线不可能：e018（12:14:26 创建订单）内容已含 trade_in_option=「旧机 X1 上门回收，验机后结算抵扣」，早于 e020（12:29:21 同事老周群消息）；e025 仅记录预约提交，无任何本人受该消息影响的痕迹。口径要求不得用推测填补证据空白。",
+        "suggested_action": "删除该条 inferred_fact（或改写为不含因果归因的中性描述，如「本人选择上门验机回收，群内他人寄件回收被压价为他人经历」），不得新增事件来圆场。"
+      },
+      {
+        "issue_type": "timeline_inconsistency",
+        "severity": "high",
+        "event_ids": [
+          "e023",
+          "e025"
+        ],
+        "description": "两条 supporting 证据内部日期自相矛盾：e023（2026-12-18T12:52）本人称「明天让人上门收走」，指向 12月19日；而 26 分钟后的 e025 提交的上门回收预约为「12月21日 上午」，scenario key_entities/time_profile 亦固定 12月21日。盲标 confirmed_facts 原样并列写入「次日让人上门收走」与「12月21日上午」，产生互相冲突的已确认事实。",
+        "suggested_action": "修正 e023 文本为「21号让人上门收走」或「等新机到了再让人上门收走」，并同步修订对应 confirmed_fact；保持 supporting 标签与 5 条 supporting 预算不变，不新增事件。"
+      },
+      {
+        "issue_type": "hard_negative_label_divergence",
+        "severity": "medium",
+        "event_ids": [
+          "e020"
+        ],
+        "description": "预设 origin=noise、hard_negative=true、relation=unrelated；盲标改为 related_interest→i001，使 i001 弱证据数由 9 变 10，突破 related_event_budget。该事件主体为同事老周、标的为其旧平板、渠道为寄件回收，与本人「上门验机回收 X1」在主体/标的/渠道三项均不同，且是群内他人被动信息而非本人兴趣行为，按口径 D 与噪声设计不应挂靠意图。",
+        "suggested_action": "裁决维持 e020 = unrelated、intent_ids=[]，从 i001.related_interest_event_ids 中移除，恢复 supporting5/related9/contradicting1 的镜像一致性。"
+      },
+      {
+        "issue_type": "noise_cluster_forms_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e010",
+          "e026"
+        ],
+        "description": "噪声层在同一品类投放了两条互相印证的弱信号（10:45 加湿器详情页停留 142s，关注水箱容量/噪音/滤芯；13:32 搜索「卧室静音加湿器 4L 上加水」，规格完全对应），盲标据此新建 i002（shopping/emerging/low/purpose unknown）。口径只禁止「单次孤立弱信号」升格，两条同规格信号已构成弱证据簇，导致意图数在 Gold(1) 与盲标(2) 之间不稳定，属噪声设计缺陷而非单纯盲标错误。",
+        "suggested_action": "二选一并在样本中固化：①裁决器按真实语义接受 i002 为 emerging/low/purpose=unknown 的次级弱兴趣意图，同步更新 intent_count 与 unrelated 计数；②重做噪声层，使加湿器只保留单条事件（另一条替换为异品类单次弱信号），避免形成可成立的独立簇。不要通过强行判 unrelated 来掩盖成簇事实。"
+      },
+      {
+        "issue_type": "business_logic_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e021",
+          "e027",
+          "e029"
+        ],
+        "description": "e021（12:33 商家确认邮件）称「已确认出库」，但 e027（13:47 订单详情）为「已支付，待发货」、e029（14:09 物流）为「商家备货中」，出库与备货/待发货状态互斥；这也削弱了尾段「现货缺货」通知的业务合理性。",
+        "suggested_action": "将 e021 body_summary 改为「订单已确认，预计 12月20日 送达杭州收货地址」，去掉「出库」措辞；relation 保持 supporting，e030 的冲突框架不变。"
+      },
+      {
+        "issue_type": "status_change_framework_ambiguity",
+        "severity": "low",
+        "event_ids": [
+          "e030",
+          "e021"
+        ],
+        "description": "e030 为商家自身的发货延期通知（可继续等待或联系客服），在 D6 下既可读作「与已确认 12/20 送达的真实冲突」（当前标法），也可读作「日期调整且仍推进」的确立事件。当前意图名未表达交付时间维度，容易在复审中于 contradicting/supporting 之间摇摆。",
+        "suggested_action": "在意图描述或 unknown_information 中固化「当前计划：已支付购买 X3，交付预期由 12/20 变为 12/24，窗口内未处理」，明确 e030 按真实冲突标 contradicting、状态维持 confirmed（已支付未签收），避免后续改标漂移。"
+      }
+    ],
+    "summary": "主意图的标签口径总体正确：搜索/浏览/比价/收藏/征询/view_order/物流预估均为 related_interest，订单创建、支付、商家确认、本人敲定、回收预约为 supporting，已支付未签收保持 confirmed，purpose=personal_use 有 e023 直接证据，物流+回收未错误拆分意图。但存在两处 high 问题：e023「明天上门」与 e025「12月21日」预约自相矛盾并被盲标写入 confirmed_facts；盲标对 hard_negative e020 编造了时间上不可能的因果 inferred_fact。另有硬负例被升格为 related_interest（突破弱证据预算）、加湿器噪声成簇导致意图数不稳定、商家「已确认出库」与待发货/备货状态互斥等问题。需按建议修订事件文本与盲标事实、裁决 e020 与 i002 后方可放行。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s01-73413361",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "自用换机：购买 X3 星灰 12GB+256GB 并安排旧机 X1 上门验机回收（已支付，交付预期由 12/20 变为 12/24，窗口内未处理）",
+          "category": "shopping",
+          "purpose": "personal_use",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e018",
+            "e019",
+            "e021",
+            "e023",
+            "e025"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e004",
+            "e006",
+            "e008",
+            "e009",
+            "e013",
+            "e027",
+            "e029"
+          ],
+          "contradicting_event_ids": [
+            "e030"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "创建订单 SH77420913：X3 手机 12GB+256GB 星灰 1 台，金额 3399 元，收货地址杭州市西湖区文三路某小区 3 幢，收件人本人，含「旧机 X1 上门回收、验机后结算抵扣」选项",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "支付单 PY60318842 对应订单 SH77420913，储蓄卡快捷支付 3399 元，支付成功",
+              "source_event_ids": [
+                "e019"
+              ]
+            },
+            {
+              "fact": "商家客服邮件确认订单 SH77420913，写明预计 12月20日 送达杭州收货地址，并附电子发票",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "本人在与朋友小林的聊天中明确表示已下单，这台是给自己换的，旧机 X1 已用满三年、电池一天两充",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "提交旧机 X1 128GB 上门验机回收预约 HS61043927，预约上门 12月21日 上午，服务地址与收货地址相同，估价 620 元以验机结果为准，状态为预约已提交",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "收货地址与回收服务地址一致（杭州市西湖区文三路某小区 3 幢），购机与旧机回收指向同一换机安排",
+              "source_event_ids": [
+                "e018",
+                "e025"
+              ]
+            },
+            {
+              "fact": "商家后续通知星灰 12GB+256GB 现货缺货，发货推迟至 12月24日，可继续等待或联系客服处理",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "购机前经历搜索、参数与实拍详情浏览、三平台比价（券后 3399 元）与长期使用/电池衰减评价阅读，最终成交价与比价券后价一致",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e004",
+                "e006",
+                "e008",
+                "e009",
+                "e019"
+              ]
+            },
+            {
+              "fact": "下单前曾就是否当天购买向朋友征询意见并处于纠结状态，随后才完成下单与支付",
+              "source_event_ids": [
+                "e013",
+                "e018",
+                "e019",
+                "e023"
+              ]
+            },
+            {
+              "fact": "以旧换新是本次换机计划的组成部分：详情页专门查看估价规则与上门回收流程，订单含回收选项，并单独提交上门验机预约",
+              "source_event_ids": [
+                "e008",
+                "e018",
+                "e025"
+              ]
+            },
+            {
+              "fact": "截至窗口结束手机仍未发货签收，订单显示已支付待发货、物流处于商家备货中，且发货时间被商家推迟",
+              "source_event_ids": [
+                "e027",
+                "e029",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "本人是否接受 12月24日 延期发货，或联系客服取消/改配其他版本，窗口内无处理动作",
+            "旧机 X1 上门验机后的实际回收抵扣金额",
+            "e023 口语「明天让人上门收走」（指向 12月19日）与 e025 预约「12月21日 上午」不一致，实际上门日期无法确定",
+            "e021 邮件「已确认出库」措辞与 e027「已支付，待发货」、e029「商家备货中」不一致，实际发货节点不明",
+            "3399 元券后价的优惠来源，以及是否与以旧换新抵扣叠加",
+            "发货延期后是否需要重新协调 12月21日 的上门回收时间"
+          ],
+          "conflicts": [
+            {
+              "description": "交付时间存在真实冲突：商家先确认订单并给出 12月20日 送达预期（物流查询亦显示 12月20日 到达），窗口末又通知缺货、发货推迟至 12月24日；本人未表态，已支付未签收，状态维持 confirmed",
+              "event_ids": [
+                "e021",
+                "e029",
+                "e030"
+              ]
+            }
+          ]
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "关注卧室静音加湿器（4L 上加水款）选购",
+          "category": "shopping",
+          "purpose": "unknown",
+          "status": "emerging",
+          "confidence_level": "low",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e010",
+            "e026"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "对 4L 上加水、低噪音的卧室加湿器存在前后呼应的兴趣：先浏览具体商品详情（水箱容量、噪音分贝、滤芯更换周期，停留 142 秒），后又以同规格关键词搜索",
+              "source_event_ids": [
+                "e010",
+                "e026"
+              ]
+            },
+            {
+              "fact": "窗口内该品类未出现收藏、下单或支付动作，仍停留在了解阶段",
+              "source_event_ids": [
+                "e010",
+                "e026"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否打算购买及预算区间",
+            "购买目的（自用/家庭共用/送人）无直接证据",
+            "是否与冬季室内干燥等具体需求相关"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e005",
+        "e007",
+        "e011",
+        "e012",
+        "e014",
+        "e015",
+        "e016",
+        "e017",
+        "e020",
+        "e022",
+        "e024",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c03-s01-73413361"
+    },
+    "rationale": "主意图证据充分：订单创建(e018)、支付成功(e019)、商家确认邮件(e021)、本人明确「给自己换」(e023)、旧机上门回收预约提交(e025)为决定性 supporting；搜索/详情/比价/评价/收藏/征询/view_order/物流预估按动作类型判 related_interest；已支付未签收，status=confirmed，purpose=personal_use 有 e023 直接证据；物流与回收属同一换机目标，不拆意图。修正四处：①删除盲标对 hard_negative e020 的因果补造 inferred_fact（e018 12:14 已含上门回收选项，早于 12:29 的他人群消息，时间上不可能），并将 e020 判回 unrelated——主体（同事老周）、标的（其旧平板）、渠道（寄件回收）三项均与本人上门验机回收 X1 不同，属他人经历的场景干扰，非本人兴趣行为；②不再把 e023「明天上门」与 e025「12月21日上午」并列为已确认事实，仅以 e025 记录预约日期，将口语与预约日期不一致写入 unknown_information；③e021 的 confirmed_fact 去掉与 e027/e029 互斥的「出库」断言，仅保留订单确认与 12/20 送达预期，状态措辞矛盾记入 unknown_information；④加湿器 e010+e026 为同规格、前后呼应的两条弱信号（非单次孤立信号，且非 hard_negative），按真实语义保留为一个 emerging/low/purpose=unknown 的弱兴趣意图 i002，不为凑配比强判 unrelated。e030 为商家单方缺货延期通知、与已确认的 12/20 送达构成真实信息冲突且本人未接受新方案，按 contradicting 标注，意图框架为「当前已支付购买计划，交付预期由 12/20 变 12/24 未处理」，不另建原计划意图。e007 天气、e028 杭州→合肥异单物流等歧义/异地噪声保持 unrelated。事件层整体可支持场景，文本瑕疵已在事实与 unknown 层面消解，无需重生成。镜像一致：i001 supporting5/related9/contradicting1，i002 related2，unrelated13，合计30。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 13,
+      "supporting": 5,
+      "related_interest": 11,
+      "contradicting": 1,
+      "purposes": {
+        "personal_use": 1,
+        "unknown": 1
+      },
+      "statuses": {
+        "confirmed": 1,
+        "emerging": 1
+      },
+      "categories": {
+        "shopping": 2
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.918
+    }
+  },
+  "blind_relation_agreement": 0.967,
+  "preset_relation_agreement": 0.9,
+  "usage": {
+    "planner": {
+      "calls": 3,
+      "prompt_tokens": 8787,
+      "completion_tokens": 7564,
+      "total_tokens": 16351,
+      "latency_s": 88.98,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 3,
+      "prompt_tokens": 10847,
+      "completion_tokens": 30700,
+      "total_tokens": 41547,
+      "latency_s": 279.09,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12433,
+      "completion_tokens": 22206,
+      "total_tokens": 34639,
+      "latency_s": 207.26,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 20846,
+      "completion_tokens": 12098,
+      "total_tokens": 32944,
+      "latency_s": 121.81,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34514,
+      "completion_tokens": 9815,
+      "total_tokens": 44329,
+      "latency_s": 86.09,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 783.23
+}

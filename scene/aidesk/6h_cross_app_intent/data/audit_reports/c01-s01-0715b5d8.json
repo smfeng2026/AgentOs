@@ -1,0 +1,900 @@
+{
+  "sample_id": "c01-s01-0715b5d8",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心 15 条西安事件的 relation 判定（全部 related_interest、零 supporting）正确，但 gold 与盲标均需修正：purpose 只有攻略/景点/天气/车次时刻与『要不要一起去逛逛』的模糊邀约，不足以判 tourism，应为 unknown；e030 模糊邀约 + e025/e027 双向按 1/1 与 1/3 查车次 + e016 同日期段天气构成明确权衡，按口径 E 应为 considering 而非 emerging；15 条全弱证据、本人自述『还没定』，confidence 应为 medium 而非 high。盲标 i003（亲子/书店/汽车博物馆/涮肉/商场通勤异质拼盘）、i004（宠物医院+猫砂两条孤立弱搜索）、i005（单条 hard_negative 羽毛球邀约）均违反口径 D 与孤立弱信号规则，已删除并恢复 unrelated；e010 为北京十二月历史气温，与具体周末无绑定，不并入任何意图。e021 为真实 place_order，属独立承诺证据，保留为独立意图，confidence 改 high、status=confirmed（未签收不判 completed），taxonomy 无普通餐饮类目故归 social_dining/unknown。之所以判 regenerate 而非仅 revise_label：注入噪声 e013（北京 12/19–20 周末预报）、e029（12/20 北京南—天津城际）、e023（天津目的地页）、e009（京郊温泉半日）在日期与目的地上相互印证，客观形成一个可辨识的『周末近程出游权衡』证据簇，且全部为 hard_negative。这使标签陷入不可两全的冲突：按第 7/8 条真实语义应承认第二个出行意图，按第 13 条 hard_negative 不得升格为意图；无论怎么标都会给出误导性 gold，并破坏本样本 D3『单一弱兴趣意图』的设计。上方 gold_label 为按现行口径的临时一致版本（噪声簇暂保持 unrelated），但事件层需重生成：打散 12/19–20 与 12/20 的日期耦合、去掉天津目的地页与京津车次的组合、让本地信号彼此孤立；同时修正 e016 提前 18 天的逐日温度预报（改为气候趋势型或缩短提前量），并把 e025/e027 明确标注为未到预售期的时刻表查询，避免被误读为可购票强证据。核心西安事件簇可保留，样本不必丢弃。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 14 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n003",
+        "generated:n008",
+        "generated:n002",
+        "generated:n009",
+        "generated:n010",
+        "generated:n007",
+        "generated:n005",
+        "generated:n006",
+        "generated:n001",
+        "generated:n015",
+        "generated:n004",
+        "generated:n013",
+        "generated:n014",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n008",
+        "generated:n002",
+        "generated:n010",
+        "generated:n007",
+        "generated:n005",
+        "generated:n006",
+        "generated:n004",
+        "generated:n013",
+        "generated:n012"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.993
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "1) 删除盲标新增的 i002（羽毛球邀约 e010）与 i003（续租待决 e022）：二者均为 hard_negative 噪声，各自仅 1 条孤立事件、无支付/预订/日程等独立承诺证据簇，按规范第13条不得升格为独立意图，恢复 unrelated 并置空 intent_ids。2) purpose 由 tourism 回调为 unknown：全部证据为攻略/小吃视频/景点开放时间与时长/市内路线/酒店列表/气候/模糊邀约，e026『想去西安逛逛』只是模糊措辞，无法排除探亲或办事，符合规范第2条。3) i001 的 15 条证据全部为浏览/搜索/收藏/查看/模糊邀约与自述未定，无一条决定性证据，故 supporting 为空、status=considering、confidence=medium；e024 关中冬季干冷科普与 e023 西安同期气候查询语义连贯，保留 related_interest。4) e004 宋代夜市书评、e005 本市植物园、e008 本地商场路线、e011 郑州—武汉车次、e019 北京机场酒店、e028 北京气候等虽表面同域，但与西安行程无地点/实体/日期关联，按口径B保持 unrelated，不在意图 unknown_information 中引用噪声 event_id。5) 预售期措辞（12月26日相隔12天却标注未开售）与 e030 台词自然度属生成侧文本瑕疵，不改变任何事件的动作类型与关系判定，事件链仍完整支持 D3 弱证据单意图场景，故不需重生成，仅修正标签。计数核对：related_interest 15、unrelated 15、intent_count 1，与各意图列表互为镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n010",
+        "generated:n003",
+        "generated:n011",
+        "generated:n004",
+        "generated:n001",
+        "generated:n008",
+        "generated:n006",
+        "generated:n015",
+        "generated:n002",
+        "generated:n005",
+        "generated:n009",
+        "generated:n014",
+        "generated:n013",
+        "generated:n007",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n004",
+        "generated:n001",
+        "generated:n008",
+        "generated:n006",
+        "generated:n005",
+        "generated:n009",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.925
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "月底西安短途出行（仍在考虑，未定日期与是否成行）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e007",
+          "e013",
+          "e015",
+          "e016",
+          "e017",
+          "e018",
+          "e020",
+          "e021",
+          "e023",
+          "e024",
+          "e026",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户集中浏览西安玩法合集、城墙周边老街区路线、回坊小吃内容，并收藏了「两天时间怎么安排城墙与回坊」的行程攻略，表现出对西安休闲游览的兴趣",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e003",
+              "e007"
+            ]
+          },
+          {
+            "fact": "用户查看兵马俑、陕西历史博物馆、西安城墙的开放时间与游览时长，并查询钟楼到兵马俑的公共交通路线，属于行程可行性了解，未产生任何预订",
+            "source_event_ids": [
+              "e013",
+              "e015",
+              "e016",
+              "e017"
+            ]
+          },
+          {
+            "fact": "用户查询12月26日北京西→西安北、12月27日西安北→北京西的往返车次，但两日期均未进入预售期且 order_created 为 false，说明尚无车票承诺",
+            "source_event_ids": [
+              "e020",
+              "e021"
+            ]
+          },
+          {
+            "fact": "用户浏览西安钟楼与回坊步行范围内的酒店列表，未选择房型、未填写入住日期，住宿仅停留在比较阶段",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "用户查看西安12月下旬常年气候并阅读关中冬季干冷的科普文章，与冬季赴西安的穿衣与体感准备相一致",
+            "source_event_ids": [
+              "e023",
+              "e024"
+            ]
+          },
+          {
+            "fact": "用户向好友小周发出「月底想去西安逛逛，要不要一起」的邀约，对方以看排班回应；随后用户又表示日期和去不去都没定，只是随手翻了翻，因此该出行仍是未承诺的考虑阶段",
+            "source_event_ids": [
+              "e026",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终成行以及确切出行日期（用户自述未定）",
+          "是否已购买车票或预订酒店（窗口内无订单、支付或预订确认事件）",
+          "同行人小周是否参与（对方需看排班）",
+          "e019 北京首都机场周边酒店浏览是否与本次西安行程存在关联，缺乏航班或接送证据",
+          "出行是否还包含探亲、办事等其他目的，现有证据仅显示游览与小吃兴趣"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "与同事老陈约下班后打羽毛球（时间未定）",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e010"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户提议本周找一天下班后与同事打羽毛球并表示由自己订场地，对方回复要看加班情况再定，日期与场地均未落实",
+            "source_event_ids": [
+              "e010"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "具体是哪一天、是否最终成行",
+          "场地是否已预订（无预订或支付事件）",
+          "是否为固定周期性活动"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "住房续租决策待答复房东",
+        "category": "finance_admin",
+        "purpose": "personal_admin",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e022"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户明确告知房东续租尚未决定，要等年终奖到账后答复；房东要求月底前给出结论，存在一个未完成的个人事务决策",
+            "source_event_ids": [
+              "e022"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终是否续租或退租搬离",
+          "年终奖到账时间与金额、租金与合同条款",
+          "是否与西安出行或其他计划存在资金/时间关联（无证据）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e005",
+      "e006",
+      "e008",
+      "e009",
+      "e011",
+      "e012",
+      "e014",
+      "e019",
+      "e025",
+      "e027",
+      "e028",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 3,
+      "unrelated_event_count": 13
+    }
+  },
+  "review": {
+    "sample_id": "c01-s01-0715b5d8",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e010",
+          "e022"
+        ],
+        "description": "盲标把两条明确标记 hard_negative=true 的噪声事件升格为独立意图：e010（与同事老陈约羽毛球）→ i002，e022（与房东谈续租未定）→ i003。二者各自只有 1 条事件、无独立承诺、无支付/预订/日程，属于口径 D 与统一规范第 1 条『单次孤立弱信号不得升格为独立意图』直接禁止的情形。gold 的 unrelated 判定正确，盲标 intent_count=3 与场景 D3 单意图设计冲突，并连带把 unrelated 计数从 15 压到 13。",
+        "suggested_action": "裁决器删除 i002、i003，将 e010、e022 恢复为 unrelated（intent_ids 置空），unrelated_event_count 回到 15、intent_count 回到 1；不要为迎合盲标而在 spec 中新增意图。"
+      },
+      {
+        "issue_type": "noise_design_deviation",
+        "severity": "medium",
+        "event_ids": [
+          "e010",
+          "e022"
+        ],
+        "description": "样本侧诱因：variant_note 声明噪声『全部为彼此孤立的单点弱信号（如单条球类场地页浏览）』，但实际生成的 e010 是『发起邀约 + 本人承诺订场地 + 对方回应』的完整双向对话，e022 是『本人待决表态 + 房东给出月底期限』的完整事务对话。两者都具备独立目标、独立参与人与独立时间框架，语义上比『单条场地页浏览』强得多，是盲标误升格的直接原因，也与噪声设计声明不符。",
+        "suggested_action": "生成侧按 variant_note 弱化：e010 改为单条羽毛球馆场地页浏览（无 IM、无承诺），e022 改为无对方期限回复的单向弱信号或改为租房政策类文章浏览；若保留现形态，则必须承认其为独立证据簇并同步重写 spec 的 intents 与 budget，不能两头挂着。"
+      },
+      {
+        "issue_type": "purpose_without_direct_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e003",
+          "e007",
+          "e013",
+          "e015",
+          "e016",
+          "e026"
+        ],
+        "description": "purpose 分歧：gold=unknown，盲标=tourism。现有证据全部为攻略/小吃视频/景点开放时间与时长/市内路线/酒店列表/气候/模糊邀约，e026 的『想去西安逛逛』只是模糊休闲措辞，无法排除探亲或办事。按统一规范第 2 条与场景 unknown_information（『此行目的无任何直接证据』），仅攻略与景点浏览不足以确认 tourism，盲标属于目的过度推断。",
+        "suggested_action": "裁决器将 i001 的 purpose 改回 unknown，并在 unknown_information 保留目的未知项；不得为坐实 tourism 补造『旅游/度假』类自述事件。"
+      },
+      {
+        "issue_type": "implausible_business_logic",
+        "severity": "medium",
+        "event_ids": [
+          "e020",
+          "e021",
+          "e011"
+        ],
+        "description": "预售期设定与真实规则及样本自身日期不自洽：事件发生在 2026-12-14，候选出行日 12月26日仅相隔 12 天，按现行 15 天预售期应已开售，但 e020/e021 均标注『尚未进入预售期/尚未开售』；同样逻辑下噪声 e011（1月9日，相隔 26 天）才是真正未预售。variant_note 中『提前18天』的说法也与实际 12 天间隔不符。该虚构约束是 required_evidence 的核心措辞，属于可被质检直接证伪的业务逻辑错误。",
+        "suggested_action": "二选一修正：①把候选日期推至预售期外（如 1月9日之后）并同步 spec/variant_note；②保留 12月26—27日，把 presale_notice 改为『已开售，仅查看时刻与历时，未选席别未下单』，order_created 仍为 false。两种改法均不影响 related_interest 判定，无需新增承诺事件。"
+      },
+      {
+        "issue_type": "unnatural_event_wording",
+        "severity": "low",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "e030『先别当真，日期和去不去我都还没定，就是随手翻了翻』带有向标注者解释证据强度的元叙述味道：在对方已给出『我看看排班再说』的非承诺回复后主动补一句『先别当真』，并自述『随手翻了翻』以呼应浏览类事件，属于为坐实 considering/弱证据而写的台词，自然度偏低。",
+        "suggested_action": "改写为更自然的口语（如『先别订票啊，我日期还没谱，定了喊你』），去掉对自身浏览行为的元描述；relation 保持 related_interest 不变。"
+      },
+      {
+        "issue_type": "unsupported_cross_intent_speculation",
+        "severity": "low",
+        "event_ids": [
+          "e019",
+          "e022"
+        ],
+        "description": "盲标在 i001 的 unknown_information 中写入『e019 北京首都机场周边酒店浏览是否与本次西安行程存在关联』，在 i003 中写入『是否与西安出行存在资金/时间关联（无证据）』。这两条均为对 unrelated 噪声的无证据关联猜测，超出 unknown_information 应记录『本意图证据无法回答的重要问题』的范围，容易把噪声重新拉回意图语境。",
+        "suggested_action": "删除这两条推测性 unknown 项；e019、e022 维持 unrelated，不在任何意图的 unknown_information 中引用噪声 event_id。"
+      }
+    ],
+    "summary": "i001 的 15 条弱证据链（攻略/景点/市内路线/酒店列表/双向时刻表/气候/模糊邀约/自述未定）与 considering、medium、0 supporting 的口径判定一致，gold 侧标签基本正确。主要问题有二：一是盲标把两条 hard_negative 噪声（e010 羽毛球邀约、e022 续租待决）升格为 i002/i003，违反口径 D，且这两条噪声本身是含对方回应的完整对话，与 variant_note 声明的孤立单点弱信号设计不符，属样本侧诱因；二是盲标 purpose=tourism 缺乏直接证据，应回到 unknown。此外 e020/e021 的『12月26日未进入预售期』与 12 天间隔及现行 15 天预售期矛盾（并与噪声 e011 的逻辑不一致），e030 台词元叙述化。存在 high 问题，判定不通过：先按口径 D 裁决删除多余意图并改回 purpose=unknown，同时修正预售期措辞与弱化两条噪声后重生成。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s01-0715b5d8",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "月底西安短途出行意向（日期与是否成行未定）",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e007",
+            "e013",
+            "e015",
+            "e016",
+            "e017",
+            "e018",
+            "e020",
+            "e021",
+            "e023",
+            "e024",
+            "e026",
+            "e030"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "用户连续浏览西安城市玩法合集、城墙周边老街区漫步路线与回坊小吃短视频，并收藏「两天时间怎么安排城墙与回坊」的行程攻略，显示对西安城市游览内容的持续兴趣",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e003",
+                "e007"
+              ]
+            },
+            {
+              "fact": "用户查看兵马俑、陕西历史博物馆、西安城墙的开放时间与建议游玩时长，并查询钟楼到兵马俑的公共交通路线（未导航），属于行程可行性了解，无任何预约或下单",
+              "source_event_ids": [
+                "e013",
+                "e015",
+                "e016",
+                "e017"
+              ]
+            },
+            {
+              "fact": "用户双向查询12月26日北京西→西安北与12月27日西安北→北京西的车次时刻与历时，两次 order_created 均为 false，尚无交通承诺",
+              "source_event_ids": [
+                "e020",
+                "e021"
+              ]
+            },
+            {
+              "fact": "用户浏览西安钟楼与回坊步行范围内的住宿列表与价格区间，未选房型、未填入住日期，住宿停留在比较阶段",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "用户查看西安12月下旬常年气候与穿衣参考，并阅读关中平原冬季干冷的地理科普，与冬季赴西安的体感与穿衣准备相一致",
+              "source_event_ids": [
+                "e023",
+                "e024"
+              ]
+            },
+            {
+              "fact": "用户向好友小周发出「月底想去西安逛逛，要不要一起」的模糊邀约，对方以看排班回应；随后本人明确表示日期和去不去都还没定，说明该出行仍处于未承诺的权衡阶段",
+              "source_event_ids": [
+                "e026",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终是否会成行",
+            "具体出发与返程日期是否就是12月26日至27日",
+            "小周是否答应同行、是否有人同行",
+            "此行目的（休闲游玩、探亲还是公务）无任何直接证据",
+            "最终交通方式选高铁还是飞机，窗口内无航班或机票相关证据",
+            "住宿与预算是否已确定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e004",
+        "e005",
+        "e006",
+        "e008",
+        "e009",
+        "e010",
+        "e011",
+        "e012",
+        "e014",
+        "e019",
+        "e022",
+        "e025",
+        "e027",
+        "e028",
+        "e029"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s01-0715b5d8"
+    },
+    "rationale": "1) 删除盲标新增的 i002（羽毛球邀约 e010）与 i003（续租待决 e022）：二者均为 hard_negative 噪声，各自仅 1 条孤立事件、无支付/预订/日程等独立承诺证据簇，按规范第13条不得升格为独立意图，恢复 unrelated 并置空 intent_ids。2) purpose 由 tourism 回调为 unknown：全部证据为攻略/小吃视频/景点开放时间与时长/市内路线/酒店列表/气候/模糊邀约，e026『想去西安逛逛』只是模糊措辞，无法排除探亲或办事，符合规范第2条。3) i001 的 15 条证据全部为浏览/搜索/收藏/查看/模糊邀约与自述未定，无一条决定性证据，故 supporting 为空、status=considering、confidence=medium；e024 关中冬季干冷科普与 e023 西安同期气候查询语义连贯，保留 related_interest。4) e004 宋代夜市书评、e005 本市植物园、e008 本地商场路线、e011 郑州—武汉车次、e019 北京机场酒店、e028 北京气候等虽表面同域，但与西安行程无地点/实体/日期关联，按口径B保持 unrelated，不在意图 unknown_information 中引用噪声 event_id。5) 预售期措辞（12月26日相隔12天却标注未开售）与 e030 台词自然度属生成侧文本瑕疵，不改变任何事件的动作类型与关系判定，事件链仍完整支持 D3 弱证据单意图场景，故不需重生成，仅修正标签。计数核对：related_interest 15、unrelated 15、intent_count 1，与各意图列表互为镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.925
+    }
+  },
+  "blind_relation_agreement": 0.933,
+  "preset_relation_agreement": 0.933,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5929,
+      "completion_tokens": 3874,
+      "total_tokens": 9803,
+      "latency_s": 42.29,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7193,
+      "completion_tokens": 21294,
+      "total_tokens": 28487,
+      "latency_s": 208.29,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12127,
+      "completion_tokens": 16257,
+      "total_tokens": 28384,
+      "latency_s": 154.53,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 19918,
+      "completion_tokens": 14668,
+      "total_tokens": 34586,
+      "latency_s": 169.53,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34149,
+      "completion_tokens": 8720,
+      "total_tokens": 42869,
+      "latency_s": 78.16,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 652.8
+}

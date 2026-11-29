@@ -1,0 +1,71 @@
+{
+  "title": "年末住所深度保洁上门预约",
+  "scenario_category": "health_service",
+  "subscenario": "生活服务",
+  "template_id": "C05-S03",
+  "difficulty": "D1_single_strong_evidence",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [],
+    "products": [
+      "4小时深度保洁套餐（328元）",
+      "厨房重油污清洁剂"
+    ],
+    "people": [
+      "保洁师李阿姨",
+      "室友小周",
+      "平台客服"
+    ],
+    "dates": [
+      "12月24日"
+    ],
+    "other": [
+      "海淀区中关村南大街租住两居室（唯一服务地址）",
+      "保洁订单尾号7412",
+      "12月24日09:00-13:00上门时段",
+      "328元支付金额"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "住所深度保洁上门安排",
+      "category": "health_service",
+      "purpose": "household_service",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "home_service_app 中创建的4小时深度保洁订单，含唯一上门地址、12月24日09:00-13:00时段与联系人",
+        "payment_app 中与该订单对应的328元支付成功记录（交易时间与外层时间一致，晚于下单）",
+        "im_app 收到平台派单成功通知，指派保洁师李阿姨",
+        "im_app 中保洁师明确回复确认12月24日上午按时上门",
+        "im_app 中本人明确敲定上门时段与门禁/钥匙交接方式",
+        "calendar_app 中已创建的12月24日上门保洁日程"
+      ],
+      "optional_evidence": [
+        "home_service_app 的保洁服务搜索、套餐详情浏览、按小时计价比较与收藏",
+        "im_app 中向平台客服询问是否自带清洁耗材的沟通",
+        "im_app 中与室友小周关于当天上午在家时间的协同消息",
+        "calendar_app 查看12月24日已有日程空档",
+        "home_service_app 中查看刚生成订单的费用明细",
+        "shopping_app 中浏览厨房重油污清洁剂商品"
+      ],
+      "unknown_information": [
+        "是否会续约为周期性保洁",
+        "是否额外加购家电清洗或玻璃清洗项目",
+        "室友小周当天上午是否在家配合开门（尚未回复）"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "18:40-20:30 仅有 home_service_app 的搜索、套餐详情、按小时计价比较与收藏，以及 review_app 的服务口碑浏览等弱信号；20:50 向平台客服询问耗材是否自带，21:10 与室友小周协同当天在家时间，21:25 查看日历12月24日空档；22:05 创建保洁订单（尾号7412，地址/时段/联系人齐全），22:08 支付328元成功（交易时间即22:08），22:20 收到平台派单成功通知，22:45 保洁师李阿姨明确确认12月24日上午上门，22:52 本人回复敲定时段与钥匙交接；23:20 在日历创建12月24日09:00-13:00上门日程，23:45 回到 home_service_app 查看该订单费用明细（严格晚于下单与支付），00:10 在 shopping_app 浏览厨房重油污清洁剂。全部服务日期均晚于窗口结束时间，事件外层时间与内容时间一致且单调递增。",
+  "variant_note": "与同模板其他样本的差异：(1) 按 regeneration_hint 重构噪声——同类目难负例只保留 home_service_app / review_app / shopping_app 中的 search、view_detail、browse_content、compare、collect 等弱动作（如家电清洗报价浏览、开荒保洁按平米计价比较、除螨服务收藏），彻底移除任何 create_order、成功支付、派单确认通知、create_event 与机构确认消息，确保难负例不携带决定性承诺证据、不会被合规标注者拆成独立意图；(2) 修正时间线——订单创建(22:05)先于支付(22:08)与 view_order(23:45)，不再出现先查看后创建；所有事件外层时间戳与内容内交易/消息时间严格一致，pay 动作对应真实支付时刻而非查看支付记录；(3) 全场景只出现一个服务地址（海淀区中关村南大街两居室），删除洗衣机不排水搜索与洗碗机E4故障工单等会诱发无证据住址合并的干扰内容；(4) 实体差异：金额328元、订单尾号7412、保洁师李阿姨、室友小周、上门日期12月24日上午；(5) App 组合为 home_service_app + payment_app + im_app + calendar_app + shopping_app + review_app，其中 im_app 同时承担客服询问（弱）、室友协同（弱）、派单通知与双方敲定（强）三种角色，payment_app 只承担一次真实支付；(6) 无改期、取消、退款等反向证据，contradicting 为0，purpose=household_service、status=confirmed、confidence=high 均由直接事件证据支撑。",
+  "scenario_id": "c05-s03-90001da0"
+}

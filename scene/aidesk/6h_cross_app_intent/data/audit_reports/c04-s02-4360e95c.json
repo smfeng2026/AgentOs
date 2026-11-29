@@ -1,0 +1,844 @@
+{
+  "sample_id": "c04-s02-4360e95c",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "accept",
+  "flags": [
+    "composition_deviation",
+    "reviewer_skipped"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主意图 i001 证据链完整且与盲标逐条一致：e020 客户明确确认日期人数、e023 六人包间预订成功、e025 500元定金支付成功、e028 已创建晚宴日程、e030 本人明确敲定并发送地址，均为决定性 supporting；e001 模糊邀约、e002/e003/e006/e007/e016 搜索浏览收藏比价、e008 view_schedule、e012 路线、e013/e014 餐标与制度沟通按口径均为 related_interest；purpose=business_entertainment 有 e001/e013/e014 直接证据，status=confirmed 成立。问题在噪声侧且无法通过改标解决：被标记 hard_negative=true 的注入事件携带了承诺级证据形态——e021 向建材店支付800元订金成功（含订单号）、e010 已创建12月26日送货日程（含地址/参与人/提醒）、e022 物业管家明确确认「登记好了」、e019 外卖已支付订单，再配合 e011/e004/e026 与 e009/e017/e018/e024 形成多条可独立成立的证据簇。按统一规范第13条，背景噪声尤其难负例不得升格为意图，故不能像盲标那样新建 i002/i003/i004；但按第1条证据优先原则，也不能要求标注者把「支付成功+已创建日程+对方明确确认」视为无物，二者在现有事件上不可调和，属于生成侧缺陷而非标注分歧。此外 e010 于16:54 创建的12月26日14:00-15:30 瓷砖送货日程，在19:49 的 e026 家庭日历同时段 existing_entries 中凭空消失，事件间数据不自洽，且同日同时段两项上门安排的冲突无法判定。因此裁定 regenerate：保留 i001 的 related 事件与时间线不变，重生成噪声簇——难负例只保留表面相似（同 App/同动作）而去除承诺要素（改为支付失败/仅浏览订单/未确认邀约/未创建日程），装修与宽带、外卖等背景事件降为孤立弱信号且彼此不成簇；同时修正 e026 的 existing_entries 或明确日历归属，消除日历不一致与同时段冲突歧义。当前 gold_label 给出按现行规范可成立的最佳版本（单意图、5 supporting/10 related_interest/15 unrelated，已剔除盲标中被无关噪声 e015 污染的 unknown_information），仅供重生成前的参照，不作为最终采纳标签。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n008",
+        "generated:n003",
+        "generated:n001",
+        "generated:n012",
+        "generated:n006",
+        "generated:n010",
+        "generated:n002",
+        "generated:n009",
+        "generated:n013",
+        "generated:n011",
+        "generated:n007",
+        "generated:n004",
+        "generated:n005",
+        "generated:n014",
+        "generated:n015"
+      ],
+      "hard_negative_ids": [
+        "generated:n008",
+        "generated:n003",
+        "generated:n001",
+        "generated:n006",
+        "generated:n010",
+        "generated:n002",
+        "generated:n011",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.983
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "accept",
+      "requires_regeneration": false,
+      "rationale": "单一意图成立且证据链完整：e024 客户明确确认12月26日18:30六位出席、e025 六人包间预订成功、e027 500元定金支付成功、e029 工作日历已创建18:30-20:30晚宴日程、e030 本人向客户发送敲定信息，均为决定性证据，status=confirmed（活动仍在未来，未发生故非 completed），confidence=high。purpose=business_entertainment 由 e002 答谢客户、e016 招待餐标沟通、e018 公司客户招待制度、e024 客户方采购负责人身份共同支持，非仅凭场景预设。模糊邀约、搜索/详情/收藏/评论/比价、日程查看、路线查询、同事协同与制度文档一律 related_interest，符合动作类型口径。e011 虽为噪声侧家庭共享日历，但查看日期正是意图核心实体12月26日，且夹在餐厅比价(e010)与本人工作日历空闲查看(e014)之间，属同日的档期可行性核对，具有真实实体关联而非仅 App/动作表面相似，按真实语义判 related_interest（弱证据），故 unrelated_event_count=14 而非预设的15。e007（望京工作日午餐散座收藏）、e026（望京12月27日早点2人搜索）区域与场景均不同，e028 外卖订单页待支付、e004 建材定金支付失败无订单号、e022 12月27日花卉市场路线、e019 12月27日天气、e023 宽带未获确认咨询等均为孤立弱信号且无实体关联，保持 unrelated，不升格为意图。各意图三类事件列表与 event_labels 完全互为镜像，事实来源均落在本意图相关事件内，计数一致，盲标可直接采用。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 14 differs from target 15",
+        "hard-negative noise labeled non-unrelated (caliber D): ['e011']"
+      ],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n009",
+        "generated:n011",
+        "generated:n003",
+        "generated:n005",
+        "generated:n001",
+        "generated:n010",
+        "generated:n015",
+        "generated:n014",
+        "generated:n007",
+        "generated:n013",
+        "generated:n006",
+        "generated:n008",
+        "generated:n002",
+        "generated:n012"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n003",
+        "generated:n005",
+        "generated:n006",
+        "generated:n008",
+        "generated:n002",
+        "generated:n012"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.911
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26日晚国贸淮扬菜包间客户招待晚餐",
+        "category": "social_dining",
+        "purpose": "business_entertainment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e024",
+          "e025",
+          "e027",
+          "e029",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e005",
+          "e008",
+          "e009",
+          "e010",
+          "e011",
+          "e014",
+          "e015",
+          "e016",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "客户方陈总确认12月26日晚18:30到店，客户方4位加本人与刘经理共6位，餐厅由本人定",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "淮上小馆（国贸店）12月26日18:30 6人包间「听雨」预订成功，预订号淮上小馆2612260618号，需500元定金保留席位",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "已向淮上小馆（国贸店）支付500元包间定金并支付成功，交易号20261222202815773401，备注为12月26日六人包间定金",
+            "source_event_ids": [
+              "e027"
+            ]
+          },
+          {
+            "fact": "本人工作日历已创建12月26日18:30-20:30「客户晚餐（国贸淮扬菜包间）」日程，地点为建国门外大街甲6号3层「听雨」包间，6位参与人，提前90分钟提醒",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "本人已向陈总发送敲定消息，告知餐厅名称、地址、包间与12月26日18:30到店时间，并说明地下车库可停车",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该晚餐为年底答谢客户方采购团队的招待性聚餐，由本人做东、同事刘经理陪同",
+            "source_event_ids": [
+              "e002",
+              "e016",
+              "e024",
+              "e029"
+            ]
+          },
+          {
+            "fact": "选址集中在国贸桥至建国门一带、可容纳6人的淮扬菜包间，经搜索、详情查看、收藏、评论与三家比价后落到淮上小馆（国贸店）",
+            "source_event_ids": [
+              "e003",
+              "e005",
+              "e008",
+              "e009",
+              "e010",
+              "e025"
+            ]
+          },
+          {
+            "fact": "餐标按人均600元以内控制，同时需覆盖包间晚市3600元最低消费，并受公司招待制度（人均≤600元、单次超5000元需分管副总审批）约束",
+            "source_event_ids": [
+              "e005",
+              "e010",
+              "e016",
+              "e018",
+              "e029"
+            ]
+          },
+          {
+            "fact": "12月26日17:30以后本人无工作安排，家庭共享日历当晚亦无冲突条目，时间可行",
+            "source_event_ids": [
+              "e011",
+              "e014"
+            ]
+          },
+          {
+            "fact": "计划12月26日17:40从中关村南大街办公区驾车前往餐厅，预计约42分钟并考虑目的地地下停车",
+            "source_event_ids": [
+              "e015",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终实际消费金额与是否触发超5000元的副总审批",
+          "500元定金是否可退、是否抵扣餐费",
+          "客户方忌口与具体菜单是否已确定",
+          "晚高峰拥堵是否会影响18:30准时到店",
+          "刘经理对餐标与包间最低消费的回复内容"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e001",
+      "e004",
+      "e006",
+      "e007",
+      "e012",
+      "e013",
+      "e017",
+      "e019",
+      "e020",
+      "e021",
+      "e022",
+      "e023",
+      "e026",
+      "e028"
+    ],
+    "global_observations": {
+      "intent_count": 1,
+      "unrelated_event_count": 14
+    }
+  },
+  "review": {
+    "sample_id": "c04-s02-4360e95c",
+    "passed": true,
+    "issues": [],
+    "skipped": true,
+    "summary": "reviewer skipped: preset-blind agreement 0.967 >= 0.9"
+  },
+  "adjudication": {
+    "sample_id": "c04-s02-4360e95c",
+    "decision": "accept",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26日晚国贸淮扬菜包间客户招待晚餐",
+          "category": "social_dining",
+          "purpose": "business_entertainment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e024",
+            "e025",
+            "e027",
+            "e029",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e005",
+            "e008",
+            "e009",
+            "e010",
+            "e011",
+            "e014",
+            "e015",
+            "e016",
+            "e018"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "客户方陈总确认12月26日晚18:30到店，客户方4位加本人与刘经理共6位，餐厅由本人定",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "淮上小馆（国贸店）12月26日18:30 6人包间「听雨」预订成功，预订号淮上小馆2612260618号，需500元定金保留席位",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "已向淮上小馆（国贸店）支付500元包间定金并支付成功，交易号20261222202815773401，备注为12月26日六人包间定金",
+              "source_event_ids": [
+                "e027"
+              ]
+            },
+            {
+              "fact": "本人工作日历已创建12月26日18:30-20:30「客户晚餐（国贸淮扬菜包间）」日程，地点为建国门外大街甲6号3层「听雨」包间，6位参与人，提前90分钟提醒",
+              "source_event_ids": [
+                "e029"
+              ]
+            },
+            {
+              "fact": "本人已向陈总发送敲定消息，告知餐厅名称、地址、包间与12月26日18:30到店时间，并说明地下车库可停车",
+              "source_event_ids": [
+                "e030"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该晚餐为年底答谢客户方采购团队的招待性聚餐，由本人做东、同事刘经理陪同",
+              "source_event_ids": [
+                "e002",
+                "e016",
+                "e024",
+                "e029"
+              ]
+            },
+            {
+              "fact": "选址集中在国贸桥至建国门一带、可容纳6人的淮扬菜包间，经搜索、详情查看、收藏、评论与三家比价后落到淮上小馆（国贸店）",
+              "source_event_ids": [
+                "e003",
+                "e005",
+                "e008",
+                "e009",
+                "e010",
+                "e025"
+              ]
+            },
+            {
+              "fact": "餐标按人均600元以内控制，同时需覆盖包间晚市3600元最低消费，并受公司招待制度（人均≤600元、单次超5000元需分管副总审批）约束",
+              "source_event_ids": [
+                "e005",
+                "e010",
+                "e016",
+                "e018",
+                "e029"
+              ]
+            },
+            {
+              "fact": "12月26日17:30以后本人工作日历无安排，同日家庭共享日历仅上午两条条目，晚间无冲突，时间可行",
+              "source_event_ids": [
+                "e011",
+                "e014"
+              ]
+            },
+            {
+              "fact": "计划12月26日17:40从中关村南大街办公区驾车前往餐厅，预计约42分钟并考虑目的地地下停车",
+              "source_event_ids": [
+                "e015",
+                "e030"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终实际消费金额与是否触发超5000元的副总审批",
+            "500元定金是否可退、是否抵扣餐费",
+            "客户方忌口与具体菜单、酒水是否已确定",
+            "晚高峰拥堵是否会影响18:30准时到店",
+            "刘经理对餐标与包间最低消费的回复内容"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e004",
+        "e006",
+        "e007",
+        "e012",
+        "e013",
+        "e017",
+        "e019",
+        "e020",
+        "e021",
+        "e022",
+        "e023",
+        "e026",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 14
+      },
+      "sample_id": "c04-s02-4360e95c"
+    },
+    "rationale": "单一意图成立且证据链完整：e024 客户明确确认12月26日18:30六位出席、e025 六人包间预订成功、e027 500元定金支付成功、e029 工作日历已创建18:30-20:30晚宴日程、e030 本人向客户发送敲定信息，均为决定性证据，status=confirmed（活动仍在未来，未发生故非 completed），confidence=high。purpose=business_entertainment 由 e002 答谢客户、e016 招待餐标沟通、e018 公司客户招待制度、e024 客户方采购负责人身份共同支持，非仅凭场景预设。模糊邀约、搜索/详情/收藏/评论/比价、日程查看、路线查询、同事协同与制度文档一律 related_interest，符合动作类型口径。e011 虽为噪声侧家庭共享日历，但查看日期正是意图核心实体12月26日，且夹在餐厅比价(e010)与本人工作日历空闲查看(e014)之间，属同日的档期可行性核对，具有真实实体关联而非仅 App/动作表面相似，按真实语义判 related_interest（弱证据），故 unrelated_event_count=14 而非预设的15。e007（望京工作日午餐散座收藏）、e026（望京12月27日早点2人搜索）区域与场景均不同，e028 外卖订单页待支付、e004 建材定金支付失败无订单号、e022 12月27日花卉市场路线、e019 12月27日天气、e023 宽带未获确认咨询等均为孤立弱信号且无实体关联，保持 unrelated，不升格为意图。各意图三类事件列表与 event_labels 完全互为镜像，事实来源均落在本意图相关事件内，计数一致，盲标可直接采用。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 14 differs from target 15",
+      "hard-negative noise labeled non-unrelated (caliber D): ['e011']"
+    ],
+    "stats": {
+      "intents": 1,
+      "unrelated": 14,
+      "supporting": 5,
+      "related_interest": 11,
+      "contradicting": 0,
+      "purposes": {
+        "business_entertainment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.911
+    }
+  },
+  "blind_relation_agreement": 1.0,
+  "preset_relation_agreement": 0.967,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5990,
+      "completion_tokens": 3907,
+      "total_tokens": 9897,
+      "latency_s": 47.07,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7198,
+      "completion_tokens": 24259,
+      "total_tokens": 31457,
+      "latency_s": 257.08,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13349,
+      "completion_tokens": 16627,
+      "total_tokens": 29976,
+      "latency_s": 164.68,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11003,
+      "completion_tokens": 7338,
+      "total_tokens": 18341,
+      "latency_s": 84.01,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34152,
+      "completion_tokens": 7841,
+      "total_tokens": 41993,
+      "latency_s": 81.67,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 634.51
+}

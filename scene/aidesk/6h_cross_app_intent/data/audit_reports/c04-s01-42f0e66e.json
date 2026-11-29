@@ -1,0 +1,1069 @@
+{
+  "sample_id": "c04-s01-42f0e66e",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主线 i001 证据完全成立：e023（对方明确确认）、e024（四人小包间预订成功）、e027（200元订金支付成功）、e028（本人敲定）、e030（已创建日程）五条决定性证据互证，10 条搜索/浏览/收藏/筛选/路线/模糊邀约/待定回复按口径 A 全部为 related_interest，purpose=socializing、status=confirmed、confidence=high 均有直接证据，无取消或反向信息，contradicting=0。问题全部在噪声层且无法通过改标修复：①D4 噪声携带决定性承诺——e002 已创建 12/20 取板材日程（配 e004 驾车路线）、e018 天津粤菜 12/22 六人圆桌厅「预订成功」（配 e029 条款回看）、e022 宠物寄养 300 元「支付成功」、e025 外卖 42 元「已支付」，按口径 A/E 这些必然构成独立 confirmed 意图，与 D4「干扰应为背景弱信号」的设计前提直接冲突；②其中 e002、e018、e029 又被标 hard_negative=true，口径 D 禁止难负例升格为意图，形成口径 A/E 与口径 D 的不可调和矛盾——无论补标意图还是维持 unrelated 都会违规，属事件本身缺陷而非标注缺陷；③时序不可行：e012（12:27:35 老赵回复）引用了 13:27:22 才发出的 e014，回复早于原消息 1 小时，因果倒置；④盲标 i007 用推测把望京早餐粥铺（e007/e009）与西二旗工作日面馆收藏（e020）拼成一个意图，且与同型 e010 判 unrelated 自相矛盾，属弱信号臆造，应撤销；i003 亦为难负例升格，应撤销；i002/i005/i006 的 category（family/health_service/social_dining）缺证据支撑。另有 e018 与 e024 手机号后四位不一致（3318 vs 6027）、e002 的 surface_match_generator_event_id 错配为 e015 等生成侧缺陷。因此判定 regenerate：保留主线 15 条相关事件与五点互证结构，重做噪声层——只允许 search/view/browse/favorite/促销/通知类弱信号，禁止 create_reservation=预订成功、pay_deposit=支付成功、place_order=已支付、create_schedule 等承诺型动作；难负例降级为单点弱信号，不配对回复；修复 e012/e014 时序、统一预订手机号、修正 surface_match 元数据。上方 gold_label 为按现行规范可核验的主线部分（噪声承诺簇在重生成前不予升格），重生成后需按新事件重新裁决。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n011",
+        "generated:n014",
+        "generated:n008",
+        "generated:n004",
+        "generated:n003",
+        "generated:n005",
+        "generated:n002",
+        "generated:n001",
+        "generated:n013",
+        "generated:n009",
+        "generated:n006",
+        "generated:n010",
+        "generated:n012",
+        "generated:n015",
+        "generated:n007"
+      ],
+      "hard_negative_ids": [
+        "generated:n011",
+        "generated:n003",
+        "generated:n002",
+        "generated:n001",
+        "generated:n013",
+        "generated:n009",
+        "generated:n006",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 1.036
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主线证据链完整且时序单向：提议(e018,13:24)→阿May引用确认(e020,14:06)→四人小包间预订成功(e025,15:07,尾号6027)→200元订金支付成功(e026,15:26,同尾号同收款方)→本人最终敲定(e028,15:41)→日程创建(e029,15:58)，故 i001 维持 social_dining/socializing/confirmed/high，无取消或冲突证据，contradicting=0。修正盲标两处：(1) e018 文本为『那就12月19日…我先去问四人小包间还有没有』且三人未读、包间未落实，按口径 A 属发起邀约/协同沟通，判 related_interest，对应事实降为 inferred_fact；真正的本人敲定是 e028，supporting 保持 5 条（规格 required_evidence 把提议列入决定性清单与其 supporting_event_count=5 自相矛盾，以事件证据与统一规范为准）。(2) 撤销盲标 i002/i003/i004：e024、e030 为 hard_negative=true，按口径 D 不得升格为意图，剔除后 e011（单次收藏西单午市面馆）、e022（单次板材报价浏览）均为孤立弱信号，不足以独立立意；e016（无回复的二手晾衣架求购）与 e019（除湿机比价）品类与目标商品不同，仅靠『家居』上位概念拼接，不构成同一目标的独立证据簇；三组噪声彼此跨域（餐饮/建材/家电），也不满足『同域弱内容兴趣合并为一个内容关注意图』的条件，且无任何承诺型动作。盲标对同构的 e003+e017（国贸云南菜搜索+详情，同为 hard_negative）仍判 unrelated，前后口径不一致，进一步说明其新增意图由表面语义牵引。i004 在无 supporting 的情况下判 planned/medium 亦违反口径 E（search_route 的 departure_plan 只是查询参数）。故 e011/e016/e019/e022/e024/e030 全部恢复 unrelated，与其余 9 条噪声共 15 条，与主线 5 supporting + 10 related_interest 恰好构成 30 条，计数如实写入 global_observations。歧义与零散信号已记入 unknown_information，未用推测填补。事件本身足以支撑场景，无需重生成；噪声配对与 surface_match 元数据问题属生成侧质量改进建议，不影响本样本标签成立。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n005",
+        "generated:n008",
+        "generated:n006",
+        "generated:n011",
+        "generated:n012",
+        "generated:n015",
+        "generated:n007",
+        "generated:n001",
+        "generated:n014",
+        "generated:n013",
+        "generated:n004",
+        "generated:n002",
+        "generated:n010",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n005",
+        "generated:n011",
+        "generated:n012",
+        "generated:n015",
+        "generated:n001",
+        "generated:n002",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.865
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月19日周六18:30与老赵、小林、阿May在望京SOHO旁江湖菜馆四人小包间聚餐",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e018",
+          "e020",
+          "e025",
+          "e026",
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e004",
+          "e006",
+          "e007",
+          "e009",
+          "e010",
+          "e012",
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人在四人小群明确敲定12月19日周六晚上18:30、望京SOHO旁边那家江湖菜馆，并表示去问四人小包间",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "阿May引用该条消息确认19日周六18:30可以且肯定到，并称老赵、小林也定了会来，四人齐",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "望京SOHO旁江湖菜馆12月19日18:30四人小包间、4位预订成功，预订号WJ20261219-0417，联系电话尾号6027",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "已向望京SOHO旁江湖菜馆支付200元四人小包间订金，支付成功，到店抵扣餐费，交易号20261214152640006027",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "本人已在群内告知包间订好、12月19日周六18:30、四人、人均150左右套餐、200订金已付，三人已读",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "已创建12月19日18:30-20:30日程「和老赵、小林、阿May吃饭」，地点为望京SOHO旁江湖菜馆四人小包间，备注共4位、包间订金已付，提前1小时提醒",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "聚餐为朋友周末社交聚会，参与者为老赵、小林、阿May与本人共4人",
+            "source_event_ids": [
+              "e010",
+              "e020",
+              "e028"
+            ]
+          },
+          {
+            "fact": "选址过程集中在望京江湖菜、四人小包间、人均120-180元区间，经搜索、筛选、测评对比与收藏后选定望京SOHO旁江湖菜馆",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e004",
+              "e006",
+              "e007",
+              "e009",
+              "e025"
+            ]
+          },
+          {
+            "fact": "备选之一为阜通东大街川味江湖馆（四人包间、订金150元），最终未被预订",
+            "source_event_ids": [
+              "e007",
+              "e009",
+              "e025"
+            ]
+          },
+          {
+            "fact": "出发地为北京朝阳区望京西园四区住所，计划12月19日17:40出发，公交约22分钟、驾车约12分钟，距离3.4公里",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "邀约初期老赵与小林时间待定，随后时间才被敲定并获得确认",
+            "source_event_ids": [
+              "e010",
+              "e012",
+              "e018",
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "老赵、小林是否本人直接确认（当前仅由阿May转述）",
+          "最终出行方式选择公交还是驾车",
+          "具体套餐菜单与最终餐费金额",
+          "订金之外是否还有其他费用或后续变更"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "关注西单附近工作日午市、出餐快的平价午餐备选",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e011",
+          "e024"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "收藏了西单北大街工作日午市面馆到「上班午饭备选」文件夹，备注午休时间短、出餐快",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "随后按西单、人均60-100元、无需包间、工作日午市套餐与出餐快筛选餐厅，匹配14家并按距离最近排序",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "两次行为指向同一需求：工作日午休时段在西单附近快速解决午餐",
+            "source_event_ids": [
+              "e011",
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已选定具体餐厅或形成就餐安排",
+          "是独自用餐还是与同事同行",
+          "工作地点是否确实在西单附近",
+          "具体就餐日期"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "家居用品添置关注（二手折叠晾衣架、家用除湿机）",
+        "category": "shopping",
+        "purpose": "household",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e016",
+          "e019"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在小区业主二手闲置群发帖求收二手折叠晾衣架，理由是阳台放不下大的，暂无人回复",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "在三家电商自营页面比较12升/天家用除湿机，价格899-1180元，关注水箱容量与运行噪音，价差281元",
+            "source_event_ids": [
+              "e019"
+            ]
+          },
+          {
+            "fact": "两项均为家居使用场景的用品添置，尚处于征询与比价阶段",
+            "source_event_ids": [
+              "e016",
+              "e019"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终成交或下单",
+          "两件商品是否服务于同一需求（如阳台衣物晾晒/除湿）",
+          "预算上限与期望规格",
+          "二手晾衣架是否有人应答"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "计划12月20日周日前往十里河建材市场板材区了解板材",
+        "category": "shopping",
+        "purpose": "unknown",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e022",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "阅读多层实木板材报价文章（18mm多层板、免漆生态板，每张180-260元），文中市场为十里河建材市场东区",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "查询12月20日周日上午9:00从望京西园四区住所驾车前往十里河建材市场板材区的路线，约38分钟、21.6公里、走四环辅路",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "内容浏览与出行路线指向同一目标地点，形成周日看板材的具体安排",
+            "source_event_ids": [
+              "e022",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "板材的具体用途（装修、家具制作或其他）",
+          "采购数量、预算与目标商家",
+          "是否与商家预约或有同行人",
+          "是否最终成行"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e005",
+      "e008",
+      "e013",
+      "e014",
+      "e015",
+      "e017",
+      "e023",
+      "e027"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 9
+    }
+  },
+  "review": {
+    "sample_id": "c04-s01-42f0e66e",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_layer_forms_coherent_clusters",
+        "severity": "high",
+        "event_ids": [
+          "e011",
+          "e024",
+          "e022",
+          "e030",
+          "e016",
+          "e019"
+        ],
+        "description": "variant_note/time_profile 声称噪声层 15 条『均为单点信号、不成对、无回复、无支付、无预订、无日程』，但实际至少形成三组语义自洽的证据簇：(1) e011 收藏『西单北大街工作日午市面馆/上班午饭备选』+ e024 筛选『西单、人均60-100、无需包间、工作日午市套餐、出餐快』；(2) e022 浏览十里河建材市场板材报价 + e030 查询 12月20日周日9:00 驾车去十里河建材市场板材区；(3) e016 群内求购二手折叠晾衣架 + e019 家用除湿机比价。盲标据此新建 i002/i003/i004，而 Gold 全部判 unrelated，形成 1 意图 vs 4 意图的重大分歧。这不是盲标凭空臆造，而是噪声层设计违反了自身『不成对』约束。",
+        "suggested_action": "不要丢弃样本。二选一：①重生成噪声层，打散配对（改商圈/品类/日期，使 e024 与 e011、e030 与 e022 不再指向同一目标），恢复真正孤立弱信号；②在 Gold 中按真实语义显式补标『同域弱内容兴趣』意图，并同步修正 related_event_budget 与 global_observations。禁止保持现状（Gold unrelated / 盲标 related_interest）不作裁决。"
+      },
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e024",
+          "e030"
+        ],
+        "description": "e024、e030 的 hard_negative=true，却被盲标当作 i002、i004 的核心证据并升格为独立意图（i004 甚至给到 status=planned、confidence=medium），直接违反口径 D『难负例不得升格为意图』。剔除这两条后，i002 仅剩 e011、i004 仅剩 e022，均为单次孤立弱信号，按规范也不得独立立意。",
+        "suggested_action": "撤销盲标 i002、i004，将 e011/e024/e022/e030 恢复 unrelated（或按上一条重生成噪声后再评）；裁决器需明确记录 hard_negative 不升格的判定依据，避免其他样本沿用此错误。"
+      },
+      {
+        "issue_type": "status_over_escalation",
+        "severity": "medium",
+        "event_ids": [
+          "e030",
+          "e022"
+        ],
+        "description": "盲标 i004 无任何 supporting 事件，仅凭 map_app 的 search_route（departure_plan 只是查询参数）与一次报价文章浏览就判 status=planned、confidence=medium。按口径 E，planned 需『已有具体安排』，路线查询属弱证据，应为 emerging（至多 considering），confidence 应为 low。同时 e030 携带『12月20日周日上午9:00出发』这种准计划字段，本身也不符合噪声层『无日程/无安排』的设计约束。",
+        "suggested_action": "若保留该弱兴趣意图，status 改 emerging、confidence 改 low；生成侧应删除噪声路线事件中的具体未来出发日期/时间，改为无时间的一般路线查询。"
+      },
+      {
+        "issue_type": "supporting_misuse_boundary",
+        "severity": "medium",
+        "event_ids": [
+          "e018",
+          "e028"
+        ],
+        "description": "分歧事件：Gold 判 e018 为 related_interest，盲标判 supporting 并写入 confirmed_facts。e018 文本为『那就12月19日周六晚上18:30…我先去问四人小包间还有没有』，reply_status=三人未读，包间未订、朋友未确认，属口径 A 的『发起邀约/协同沟通』，真正的本人敲定消息是 e028（15:41，含已订包间与已付订金）。盲标把提议当敲定，导致 supporting 由 5 变 6。另注意 scenario_spec.required_evidence 把这条『提议消息』列入决定性证据清单，却同时声明 supporting_event_count=5，规格自身口径不自洽，是诱发该分歧的根源。",
+        "suggested_action": "维持 e018=related_interest，盲标对应 confirmed_fact 降为 inferred_fact；修订 scenario_spec.required_evidence 措辞，把提议消息移入 optional_evidence 或明确标注其为弱证据前置条件。"
+      },
+      {
+        "issue_type": "blind_inconsistent_noise_handling",
+        "severity": "medium",
+        "event_ids": [
+          "e003",
+          "e017"
+        ],
+        "description": "e017（13:15 search『国贸 云南菜』人均90、大厅靠窗卡座）与 e003（10:37 view_detail 国贸三期云南菜小馆）构成与被盲标升格的 e011+e024 完全同构的『搜索+详情』同域配对，盲标却仍判两者 unrelated。同一份盲标对同类结构采取两套口径，说明其新建意图并非基于一致规则，而是被表面语义牵引。此外这两条同样 hard_negative=true，按口径 D 本就不该升格。",
+        "suggested_action": "统一口径：hard_negative 一律不升格；同域配对噪声一律按同一规则处理。生成侧同样需打散 e003/e017 的商圈-品类配对，避免与主线 e001/e004 形成镜像簇。"
+      },
+      {
+        "issue_type": "isolated_weak_signals_merged_into_intent",
+        "severity": "medium",
+        "event_ids": [
+          "e016",
+          "e019"
+        ],
+        "description": "盲标 i003 把『求购二手折叠晾衣架』（无回复的群内征询）与『家用除湿机比价』合并为一个 shopping 意图。两者品类、需求、目标商品均不同，不构成同一目标的独立证据簇，只是被『家居』这一上位概念强行归并；实质是两个孤立弱信号被拼成一个意图，违反『单次孤立弱信号不得升格为独立意图』。purpose=household 虽有『家用/阳台』字面支撑，但意图本身不成立时该 purpose 亦无意义。",
+        "suggested_action": "撤销 i003，e016/e019 恢复 unrelated；若确需保留家居类弱兴趣，应由生成器提供同一商品目标的多条一致证据，而非跨品类拼接。"
+      },
+      {
+        "issue_type": "category_evidence_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e011",
+          "e024"
+        ],
+        "description": "盲标 i002 的 category=social_dining，但证据仅指向『工作日午休时间短、出餐快、无需包间』的个人午餐需求，purpose 自认 unknown，无任何社交/同行人证据，category 与证据不匹配。",
+        "suggested_action": "若该意图最终保留，category 应改为非社交的餐饮/内容关注类目或标 unknown；否则随意图一并撤销。"
+      },
+      {
+        "issue_type": "surface_match_metadata_error",
+        "severity": "low",
+        "event_ids": [
+          "e003",
+          "e005",
+          "e008",
+          "e027",
+          "e030",
+          "e011"
+        ],
+        "description": "surface_match_generator_event_id 字段语义混乱：e003/e005/e008 自指（值等于自身 event_id），e027/e030 指向另一条噪声事件 e014（宠物寄养），e011 指向 e006 这类 event_id 而非 g0xx 生成器 ID。variant_note 声称『surface_match 元数据指向真实的同域弱信号事件』，实际不成立。虽不影响标签判定，但会污染难负例溯源与后续自动校验。",
+        "suggested_action": "统一 surface_match_generator_event_id 取值为主线的 generator_event_id（g001–g015），消除自指与噪声互指；重跑元数据一致性校验。"
+      }
+    ],
+    "summary": "主线 i001 的证据链本身扎实：提议(13:24)→阿May引用确认(14:06)→预订成功(15:07)→200元订金支付(15:26，尾号6027一致)→本人敲定(15:41)→日程创建(15:58)，时序单向可行，12月19日确为周六，status=confirmed、purpose=socializing 均有直接证据，无答案泄露。但样本不可直接通过：噪声层违反自身『单点、不成对、无安排』约束，形成西单午餐、十里河板材、家居用品三组自洽簇（另有国贸云南菜配对），诱使盲标新建 3 个额外意图，并把 hard_negative 的 e024/e030 升格为意图（违反口径 D），i004 还在无 supporting 的情况下判 planned。此外 e018 存在 supporting/related_interest 边界分歧（Gold 正确，规格 required_evidence 自相矛盾），盲标对同构噪声处理前后不一致，surface_match 元数据自指/互指。建议：先按口径 D 撤销 i002/i003/i004 并恢复相应 unrelated，再重生成噪声层打散配对与准计划字段，同时修订 required_evidence 与元数据后复评。"
+  },
+  "adjudication": {
+    "sample_id": "c04-s01-42f0e66e",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月19日周六18:30与老赵、小林、阿May在望京SOHO旁江湖菜馆四人小包间朋友聚餐",
+          "category": "social_dining",
+          "purpose": "socializing",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e020",
+            "e025",
+            "e026",
+            "e028",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e004",
+            "e006",
+            "e007",
+            "e009",
+            "e010",
+            "e012",
+            "e018",
+            "e021"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "阿May引用本人13:24的提议消息明确回复19号周六18:30可以且肯定到，并称老赵、小林也已确定参加，四人齐",
+              "source_event_ids": [
+                "e020"
+              ]
+            },
+            {
+              "fact": "望京SOHO旁江湖菜馆12月19日18:30四人小包间、4位预订成功，预订号WJ20261219-0417，联系电话尾号6027",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "向望京SOHO旁江湖菜馆支付200元四人小包间订金成功，付款手机号尾号6027，订金到店抵扣餐费，交易号20261214152640006027",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "本人15:41在四人小群发出最终敲定消息：包间已订、12月19日周六18:30、望京SOHO旁江湖菜馆、四人、人均150左右套餐、200订金已付，三人已读",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "已创建12月19日18:30–20:30日程「和老赵、小林、阿May吃饭」，地点为望京SOHO旁江湖菜馆四人小包间，备注共4位、包间订金已付，提前1小时提醒",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "该活动为朋友周末社交聚餐，参与者为老赵、小林、阿May与本人共4人",
+              "source_event_ids": [
+                "e010",
+                "e020",
+                "e028"
+              ]
+            },
+            {
+              "fact": "本人13:24先提出12月19日18:30与该餐厅的具体提议并表示去问包间，此时三人未读、包间未落实，属邀约推进而非最终敲定；朋友确认严格晚于该提议",
+              "source_event_ids": [
+                "e018",
+                "e020"
+              ]
+            },
+            {
+              "fact": "选址集中在望京江湖菜、四人小包间、人均120–180元区间，经搜索、条件筛选、测评浏览与收藏后选定望京SOHO旁江湖菜馆",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e004",
+                "e006",
+                "e007",
+                "e009",
+                "e025"
+              ]
+            },
+            {
+              "fact": "阜通东大街川味江湖馆（四人包间、订金150元）为备选之一，最终未被预订",
+              "source_event_ids": [
+                "e007",
+                "e009",
+                "e025"
+              ]
+            },
+            {
+              "fact": "出发地为北京朝阳区望京西园四区住所，计划12月19日17:40出发，公交约22分钟、驾车约12分钟，距离3.4公里",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "邀约初期老赵与小林时间待定，随后时间被提出并获得明确确认",
+              "source_event_ids": [
+                "e010",
+                "e012",
+                "e018",
+                "e020"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "老赵、小林是否本人直接确认（当前仅由阿May转述）",
+            "最终是否有人临时缺席或临时加人",
+            "具体套餐菜单、是否点酒水与最终餐费",
+            "费用由谁承担、是否AA",
+            "最终出行方式选择公交还是驾车",
+            "窗口内零散出现的西单午市面馆收藏与筛选、十里河板材报价浏览与路线查询、二手晾衣架求购与除湿机比价，是否各自另有真实计划：证据零散、跨品类且多为孤立弱信号或难负例，无法判定，暂不成立独立意图"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e005",
+        "e008",
+        "e011",
+        "e013",
+        "e014",
+        "e015",
+        "e016",
+        "e017",
+        "e019",
+        "e022",
+        "e023",
+        "e024",
+        "e027",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c04-s01-42f0e66e"
+    },
+    "rationale": "主线证据链完整且时序单向：提议(e018,13:24)→阿May引用确认(e020,14:06)→四人小包间预订成功(e025,15:07,尾号6027)→200元订金支付成功(e026,15:26,同尾号同收款方)→本人最终敲定(e028,15:41)→日程创建(e029,15:58)，故 i001 维持 social_dining/socializing/confirmed/high，无取消或冲突证据，contradicting=0。修正盲标两处：(1) e018 文本为『那就12月19日…我先去问四人小包间还有没有』且三人未读、包间未落实，按口径 A 属发起邀约/协同沟通，判 related_interest，对应事实降为 inferred_fact；真正的本人敲定是 e028，supporting 保持 5 条（规格 required_evidence 把提议列入决定性清单与其 supporting_event_count=5 自相矛盾，以事件证据与统一规范为准）。(2) 撤销盲标 i002/i003/i004：e024、e030 为 hard_negative=true，按口径 D 不得升格为意图，剔除后 e011（单次收藏西单午市面馆）、e022（单次板材报价浏览）均为孤立弱信号，不足以独立立意；e016（无回复的二手晾衣架求购）与 e019（除湿机比价）品类与目标商品不同，仅靠『家居』上位概念拼接，不构成同一目标的独立证据簇；三组噪声彼此跨域（餐饮/建材/家电），也不满足『同域弱内容兴趣合并为一个内容关注意图』的条件，且无任何承诺型动作。盲标对同构的 e003+e017（国贸云南菜搜索+详情，同为 hard_negative）仍判 unrelated，前后口径不一致，进一步说明其新增意图由表面语义牵引。i004 在无 supporting 的情况下判 planned/medium 亦违反口径 E（search_route 的 departure_plan 只是查询参数）。故 e011/e016/e019/e022/e024/e030 全部恢复 unrelated，与其余 9 条噪声共 15 条，与主线 5 supporting + 10 related_interest 恰好构成 30 条，计数如实写入 global_observations。歧义与零散信号已记入 unknown_information，未用推测填补。事件本身足以支撑场景，无需重生成；噪声配对与 surface_match 元数据问题属生成侧质量改进建议，不影响本样本标签成立。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "socializing": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "social_dining": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.865
+    }
+  },
+  "blind_relation_agreement": 0.767,
+  "preset_relation_agreement": 0.767,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 6056,
+      "completion_tokens": 3927,
+      "total_tokens": 9983,
+      "latency_s": 46.27,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7510,
+      "completion_tokens": 20419,
+      "total_tokens": 27929,
+      "latency_s": 190.76,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12789,
+      "completion_tokens": 21670,
+      "total_tokens": 34459,
+      "latency_s": 221.99,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21880,
+      "completion_tokens": 16054,
+      "total_tokens": 37934,
+      "latency_s": 250.34,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 37143,
+      "completion_tokens": 8375,
+      "total_tokens": 45518,
+      "latency_s": 86.27,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 795.65
+}

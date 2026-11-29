@@ -1,0 +1,79 @@
+{
+  "title": "国贸客户接待晚宴敲定",
+  "scenario_category": "social_dining",
+  "subscenario": "商务宴请",
+  "template_id": "C04-S02",
+  "difficulty": "D2_multi_app_fusion",
+  "key_entities": {
+    "home_city": "北京",
+    "destinations": [
+      "北京"
+    ],
+    "products": [
+      "8人包间商务接待套餐",
+      "公司接待用酒（干红两瓶）",
+      "企业信用卡定金"
+    ],
+    "people": [
+      "客户陈总（华瑞科技）",
+      "同事李珊",
+      "餐厅客户经理周女士"
+    ],
+    "dates": [
+      "12月11日"
+    ],
+    "other": [
+      "国贸/CBD",
+      "宴江楠·国贸店",
+      "公司接待用餐标准（人均600元以内）",
+      "客户忌辣",
+      "包间兰亭厅",
+      "18:30 到店"
+    ]
+  },
+  "intents": [
+    {
+      "intent_id": "i001",
+      "intent_name": "国贸客户接待晚宴",
+      "category": "social_dining",
+      "purpose": "business_entertainment",
+      "status": "confirmed",
+      "confidence_level": "high",
+      "required_evidence": [
+        "im_app 中客户陈总回复的原文消息，明确 12月11日晚可到、随行共 8 位、不吃辣（仅 contact_name / message_text / 中性 send_status，不含判定性字段）",
+        "restaurant_app 中宴江楠·国贸店 12月11日 18:30 兰亭厅 8 人包间预订成功记录",
+        "payment_app 中企业信用卡支付包间定金的交易记录（流水号日期段与交易时间一致）",
+        "im_app 中餐厅客户经理周女士发来的套餐与菜单确认消息（含不辣菜单、接待用酒可自带）作为外部确认",
+        "calendar_app 中 12月11日 18:30 客户接待晚餐日程（地点国贸、参与人客户陈总与同事李珊）",
+        "im_app 中本人发给客户与李珊的最终安排消息原文（日期、时间、包间名与地址）"
+      ],
+      "optional_evidence": [
+        "restaurant_app 国贸商圈商务包间餐厅搜索与筛选",
+        "restaurant_app 宴江楠·国贸店包间与套餐详情浏览",
+        "price_compare_app 两家国贸包间餐厅人均与最低消费对比",
+        "review_app 该餐厅商务接待相关评价浏览",
+        "im_app 与同事李珊关于陪同人数与接待口径的协同沟通",
+        "docs_app 公司接待用餐标准与用酒规定文档查看",
+        "restaurant_app 收藏该餐厅包间",
+        "map_app 公司到国贸餐厅路线查询",
+        "calendar_app 查看当晚日程空档"
+      ],
+      "unknown_information": [
+        "是否需要为客户安排接送车辆",
+        "晚餐后是否还有续场安排",
+        "定金之外的尾款开票与报销走哪条流程"
+      ],
+      "supporting_event_count": 6,
+      "related_interest_event_count": 9,
+      "contradicting_event_count": 0
+    }
+  ],
+  "related_event_budget": {
+    "supporting": 6,
+    "related_interest": 9,
+    "contradicting": 0
+  },
+  "time_profile": "12:15-14:30 只有弱信号：查看当晚日程空档、国贸包间餐厅搜索与详情、两家餐厅人均/最低消费对比、评价浏览、与同事李珊协同沟通；14:30-16:00 进入决定性阶段：客户陈总原文回复确认 12月11日、8 人、忌辣（e009）→ 包间预订成功（e010）→ 企业信用卡定金支付成功（e011，流水号日期段与时间戳自洽）；16:00-17:30 餐厅客户经理发来套餐与不辣菜单确认（e013，计入 required_evidence/supporting）、查看公司接待用餐标准与用酒规定文档、收藏餐厅；17:30-18:15 创建 12月11日 18:30 客户接待晚餐日程（e016）、查询公司到国贸路线、本人向客户与同事发出含包间名与地址的最终安排消息（e018）。全程无反向证据。",
+  "variant_note": "与同模板其他样本的差异：(1) 实体固定为国贸宴江楠·兰亭厅、客户陈总（华瑞科技）、同事李珊、12月11日 18:30、8 人忌辣，区别于其他样本的金融街/望京与火锅或粤菜方案；(2) App 组合覆盖 im_app + restaurant_app + payment_app + calendar_app + docs_app + price_compare_app + review_app + map_app 八类，需融合客户确认、外部餐厅确认与企业信用卡支付才能判定 business_entertainment，restaurant_app 在本样本承担预订承诺角色而非仅浏览；(3) 按 regeneration_hint 整改事件层：IM 事件仅保留 contact_name / message_text / 中性 send_status，删除 message_type=「对方明确确认」「本人敲定最终安排」及 confirmed_details 等评判性摘要，确认语义只体现在自然消息原文中；(4) e013 餐厅套餐确认在 spec 中明确列为 required_evidence，supporting 预算固定为 6 条（e009/e010/e011/e013/e016/e018），其余 9 条一律 related_interest，contradicting 为 0；(5) e008 措辞改为公司接待用酒口径（接待标准内可自带干红两瓶、需登记），不出现私人囤酒表述；(6) 背景噪声全部削弱为弱信号：石家庄火锅仅 search + view_detail、宠物寄养仅收藏与详情浏览、洁牙仅项目浏览、另一条无关 IM 仅模糊闲聊，均不含下单/支付/预订/确认簇，且与国贸客户宴请无地点或实体关联，保持 unrelated=15、related=15、单意图；(7) 支付类事件流水号日期段与 timestamp 严格一致（如 12月07日 15:11 对应 PY202612071511xx）。",
+  "scenario_id": "c04-s02-fa922b28"
+}

@@ -1,0 +1,975 @@
+{
+  "sample_id": "c01-s02-94649fa7",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "目标意图 i001 证据成立且全部为弱证据：机票/动车搜索与时刻查看、航班比较、酒店搜索与两家详情、收藏加跨平台比价、住宿区域攻略、目的地天气、去机场接驳、含糊同行邀约与返程搜索，窗口内无任何订单、支付、预订或日程创建，故 supporting 为空、全部 related_interest，purpose=unknown、status=considering、confidence=medium 与 D3 设定一致；名称回调为体现厦门/泉州与交通方式未定，避免盲标过度收敛为“往返厦门”。撤销盲标 i002：e006/e011/e012 均为 origin=noise 且 hard_negative=true 的武汉异地住宿干扰，按规范第13条背景噪声尤其难负例不得升格为意图，虽自洽成簇亦不得立意图，恢复 unrelated。撤销 i003：e017 为单条 hard_negative 的协同征询消息（对方回复内容不可见），既属孤立弱信号又属难负例，不得立意图，更不得据此断定 family_gathering，恢复 unrelated。撤销 i004：e009 为 origin=noise 的即时外卖消费（38元、约35分钟送达），与药房加购、账单查看、健身计划同属日常背景消费，无跨应用规划证据簇，按同一套噪声口径保持 unrelated，不为其单立意图（这也避免了 social_dining 类别缺乏共餐证据的问题）。e007/e015/e021/e022 异地异日期交通、e014 哈尔滨天气、e018 宁波就医路线、e027 净化器比价与目标行程无地点/实体关联，按口径 B 保持 unrelated。e002 与 e004 的动车历时存在小幅数据矛盾，不影响“同日比选泉州动车”这一弱证据结论，已把不确定性写入 unknown_information 并从 inferred_facts 中删去精确历时表述；surface_match 元数据错指不进入 model_input，不影响可观察证据判定，故无需重生成。最终 1 个意图、15 条相关、15 条无关，各列表与 event_labels 完全镜像。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n001",
+        "generated:n012",
+        "generated:n013",
+        "generated:n006",
+        "generated:n004",
+        "generated:n008",
+        "generated:n002",
+        "generated:n010",
+        "generated:n009",
+        "generated:n003",
+        "generated:n011",
+        "generated:n015",
+        "generated:n007",
+        "generated:n014"
+      ],
+      "hard_negative_ids": [
+        "generated:n005",
+        "generated:n001",
+        "generated:n006",
+        "generated:n004",
+        "generated:n008",
+        "generated:n002",
+        "generated:n010",
+        "generated:n009",
+        "generated:n003",
+        "generated:n011",
+        "generated:n007"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.951
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26—28日杭州往返厦门两晚出行（同伴与方案待定）",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e004",
+          "e005",
+          "e008",
+          "e013",
+          "e016",
+          "e019",
+          "e020",
+          "e023",
+          "e025",
+          "e026",
+          "e028",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在比较12月26日杭州飞厦门的直飞航班，关注含托运行李、价格560—735元，重点看过HY2861（08:15萧山T3起飞、10:05到高崎T4，612元）",
+            "source_event_ids": [
+              "e001",
+              "e003",
+              "e005"
+            ]
+          },
+          {
+            "fact": "同一出发日还在查看杭州东至泉州的动车车次与票价（398—426元，约5.5小时），存在替代交通/替代目的地的比较",
+            "source_event_ids": [
+              "e002",
+              "e004"
+            ]
+          },
+          {
+            "fact": "住宿范围锁定厦门中山路步行街一带，12月26日入住、28日离店共2晚、双人间2人、每晚300—600元",
+            "source_event_ids": [
+              "e008",
+              "e013",
+              "e016"
+            ]
+          },
+          {
+            "fact": "已收藏厦门中山路屿岸客栈标准双床房并开启降价提醒，并跨平台比价，两晚最低839元（含30元新客券）",
+            "source_event_ids": [
+              "e019",
+              "e020"
+            ]
+          },
+          {
+            "fact": "围绕该行程做了住宿区域攻略阅读与厦门12月24—30日天气查询",
+            "source_event_ids": [
+              "e023",
+              "e025"
+            ]
+          },
+          {
+            "fact": "查询12月26日06:00从杭州拱墅区朝晖新村到萧山机场T3的接驳方案，与08:15航班时间衔接",
+            "source_event_ids": [
+              "e026",
+              "e003"
+            ]
+          },
+          {
+            "fact": "查询12月28日厦门返杭州单程航班，与去程日期构成往返闭环",
+            "source_event_ids": [
+              "e029",
+              "e001"
+            ]
+          },
+          {
+            "fact": "向阿岚发出26—28日同行邀约，自述“还没定下来”，对方尚未回复，行程仍处权衡阶段",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "出行目的（旅游/探亲/商务）无任何直接证据",
+          "阿岚是否同行、最终是否成行",
+          "最终选择飞机还是动车，泉州车次是替代方案还是另一段独立行程",
+          "窗口内未见任何机票下单、酒店预订或支付事件，无法确认是否已预订",
+          "酒店搜索为2人而机票搜索为1名成人，实际出行人数未确定"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "1月16—18日武汉江汉路住宿备选关注",
+        "category": "travel",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e006",
+          "e011",
+          "e012"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "查看武汉江汉路听江酒店商务大床房，1月16日入住、18日离店两晚共672元，距武汉关轮渡码头步行6分钟",
+            "source_event_ids": [
+              "e006"
+            ]
+          },
+          {
+            "fact": "把该酒店以“常住备选”收藏（每晚336元，1月16—18日），但未开启降价提醒",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "搜索武汉江汉路步行街周边1公里、1月16—18日、1人大床房、每晚250—450元的房源，共19家",
+            "source_event_ids": [
+              "e012"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "武汉之行的目的与是否确定成行",
+          "前往武汉的交通安排未出现",
+          "1月中旬的武汉住宿是否与表姐提到的腊月家庭聚餐有关（无地点或实体关联证据）",
+          "是否已预订任何武汉酒店"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "腊月家庭聚餐日期商定与请假安排",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e017"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "向表姐征询腊月家里聚餐的具体日期，请其先与长辈确认，本人表示1月中旬可腾出时间、日期确定后再向单位请假",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "消息显示对方已回复，但回复内容不可见，日期尚未敲定",
+            "source_event_ids": [
+              "e017"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "聚餐的具体日期与地点",
+          "长辈及表姐的确认结果",
+          "是否已请假、是否与1月中旬武汉住宿为同一安排"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "午餐外卖下单（街角麻辣烫文一路店）",
+        "category": "social_dining",
+        "purpose": "unknown",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e009"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月19日13:19在街角麻辣烫（文一路店）下单招牌麻辣烫中份与酸梅汤一杯，合计38元，支付状态为已支付，配送至杭州市拱墅区朝晖新村，预计约35分钟送达",
+            "source_event_ids": [
+              "e009"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "为即时用餐需求，窗口内未见签收或完成配送的记录，故只到已支付状态",
+            "source_event_ids": [
+              "e009"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "餐品是否实际送达/签收",
+          "是否为本人独自用餐或与他人共餐"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e007",
+      "e010",
+      "e014",
+      "e015",
+      "e018",
+      "e021",
+      "e022",
+      "e024",
+      "e027",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 10
+    }
+  },
+  "review": {
+    "sample_id": "c01-s02-94649fa7",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e006",
+          "e011",
+          "e012"
+        ],
+        "description": "三条武汉住宿事件在 labeled_events 中均为 origin=noise 且 hard_negative=true（surface_match 分别指向 e013/e019/e008），盲标却将其升格为独立意图 i002「1月16—18日武汉江汉路住宿备选关注」。按口径 D，难负例不得升格为意图；Gold 与 scenario_spec 也只登记 i001。该分歧直接改变 intent_count（1→4）与三条事件的 relation/intent_ids，属于意图粒度层面的实质分歧，而非命名差异。",
+        "suggested_action": "裁决器按口径 D 撤销 i002，将 e006/e011/e012 恢复为 unrelated（intent_ids 置空），并同步 event_labels、unrelated_event_ids（应为 13）与 global_observations.intent_count；不得保留一个仅由 hard_negative 构成的意图。"
+      },
+      {
+        "issue_type": "noise_cluster_design_conflict",
+        "severity": "medium",
+        "event_ids": [
+          "e006",
+          "e011",
+          "e012"
+        ],
+        "description": "生成器把武汉噪声做成了自洽证据簇：同城、同日期（1月16—18日）、同一酒店（江汉路听江酒店）、同一房型与价格（336元/晚、672元两晚），且动作链完整（search→view_hotel_detail→add_favorite）。这与统一规范第4条「独立证据簇可拆为独立意图」直接冲突，却被打上 hard_negative + unrelated，使 Gold 在规范内部无法自洽，也是盲标产生 i002 的根因。hard_negative 应是表层相似但语义孤立的干扰，不应构成可独立成立的计划簇。",
+        "suggested_action": "要求生成器重做该噪声簇：拆为单条孤立事件，或让三条事件在城市/日期/酒店实体上互不一致（例如不同酒店、不同日期、无收藏动作），使其不构成独立承诺/证据簇；或在 spec 中显式登记为次级意图并取消 hard_negative 标记。二者择一，不可两头保留。"
+      },
+      {
+        "issue_type": "single_weak_signal_upgraded_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e017"
+        ],
+        "description": "盲标 i003「腊月家庭聚餐日期商定与请假安排」仅由一条 im_app 消息 e017 支撑（hard_negative=true，surface_match 指向 e028）。统一规范第1条明确「单次孤立弱信号不得升格为独立意图」，口径 D 亦禁止难负例升格；且该消息为发起协同沟通、对方回复内容不可见，本身只属 related_interest 级弱证据，无任何独立承诺簇。盲标还为其 assigns purpose=family_gathering、category=family，进一步把噪声固化成意图。",
+        "suggested_action": "撤销 i003，e017 改判 unrelated（intent_ids 置空）；同步修正 event_labels、unrelated_event_ids 与 intent_count。若确需保留家庭聚餐线索，必须由生成器补充独立承诺证据，而不是由标注侧升格。"
+      },
+      {
+        "issue_type": "noise_intent_divergence_needs_adjudication",
+        "severity": "medium",
+        "event_ids": [
+          "e009"
+        ],
+        "description": "盲标为外卖下单 e009（origin=noise，hard_negative=false）新建 i004 并标 supporting/confirmed。与 i002/i003 不同，e009 是已支付的真实承诺事件，按规范第4条「独立承诺可拆意图」并非无据；但 Gold 将其判为 unrelated，两侧口径不一致。样本内同时存在「已支付外卖立意图」与「三条自洽武汉住宿簇不立意图」的处理，标注策略前后矛盾。",
+        "suggested_action": "由裁决器统一裁定背景消费事件的口径：若认可独立承诺可立意图，则保留 i004 并在 spec 中登记；若本模板只考察目标行程意图，则 e009 回归 unrelated。无论何种裁定，必须与 i002/i003 的处理保持同一套规则，并在 global_observations 中反映真实计数。"
+      },
+      {
+        "issue_type": "category_unsupported_by_evidence",
+        "severity": "medium",
+        "event_ids": [
+          "e009"
+        ],
+        "description": "i004 的 category 被标为 social_dining，但 e009 内容仅显示单人份餐品（招牌麻辣烫中份、酸梅汤一杯）配送到住宅地址，无任何共餐、聚餐或社交对象证据；盲标自身也在 unknown_information 中承认「是否为本人独自用餐或与他人共餐」未知。类别判定超出可观察证据。",
+        "suggested_action": "若保留该意图，category 改为中性的餐饮/外卖类目（如 dining / food_delivery），不得用 social_dining；共餐信息保留在 unknown_information。"
+      },
+      {
+        "issue_type": "internal_factual_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e002",
+          "e004"
+        ],
+        "description": "同日期（12月26日）、同区间（杭州东→泉州）的动车数据自相矛盾：e002 声称 11 个车次中 shortest_duration=5小时42分（筛选 06:00—12:00 发车），但 e004 展示的 D3211 09:05开／14:38到实际历时 5小时33分，短于所谓「最短历时」，且该车次落在 e002 的发车时段筛选内。此外 e004 的 duration_range 上界写作 5小时53分，而 D3205 07:12→13:04 实为 5小时52分。盲标 inferred_fact 直接沿用了「约5.5小时」，未察觉冲突。",
+        "suggested_action": "修正 e002 的 shortest_duration 为 5小时33分（或调整 e004 车次时刻使二者一致），并把 e004 的 duration_range 改为 5小时33分—5小时52分；重新校验涉及该车次的 inferred_facts。"
+      },
+      {
+        "issue_type": "metadata_integrity_surface_match",
+        "severity": "medium",
+        "event_ids": [
+          "e006",
+          "e011",
+          "e012",
+          "e014",
+          "e017",
+          "e018",
+          "e027",
+          "e007",
+          "e015",
+          "e021",
+          "e022"
+        ],
+        "description": "surface_match_generator_event_id 字段存在两类错误：(1) 命名空间混用——相关事件的 generator_event_id 为 g001…g015，但该字段一律填 e0xx；(2) 指向错误对象——e006 填 e007（南宁机票噪声）却 surface_match_event_id=e013；e011 填 e009（外卖噪声）却匹配 e019；e012 填 e006（武汉噪声）却匹配 e008；e014 填 e012 却匹配 e025；e017 填 e014 却匹配 e028；e018 填 e013 却匹配 e026；e027 填 e010 却匹配 e020。难负例的表层对齐关系不可追溯，影响 hard_negative 的设计校验与后续复核。",
+        "suggested_action": "修复元数据：surface_match_generator_event_id 统一填对应 related 事件的 g0xx（如 e006→g007、e011→g009、e012→g006、e014→g012、e017→g014、e018→g013、e027→g010），并保证与 surface_match_event_id 指向同一目标；重跑一致性校验。"
+      },
+      {
+        "issue_type": "intent_name_overstates_plan",
+        "severity": "low",
+        "event_ids": [
+          "e002",
+          "e004"
+        ],
+        "description": "盲标 i001 命名为「12月26—28日杭州往返厦门两晚出行」，把目的地锁定为厦门，却同时把杭州东→泉州的动车证据 e002/e004 纳入该意图。Gold 名称「年末闽东南短途出行意向」保留了双目的地未定的语义。命名与「最终选择厦门还是泉州」仍在 unknown_information 的事实不一致（合并同域弱兴趣本身正确，问题只在命名过度收敛）。",
+        "suggested_action": "将 i001 名称改为体现目的地/交通未定的表述（如「12月26—28日杭州出发闽东南（厦门/泉州）短途出行意向」），保持与 unknown_information 一致。"
+      },
+      {
+        "issue_type": "inferred_fact_is_meta_statement",
+        "severity": "low",
+        "event_ids": [
+          "e009"
+        ],
+        "description": "i004 的 inferred_facts 中「窗口内未见签收或完成配送的记录，故只到已支付状态」是对证据缺失的元陈述，不是从事件推出的事实，应归入 unknown_information（该条目已部分重复存在于 unknown_information）。",
+        "suggested_action": "删除该 inferred_fact，仅保留「即时用餐需求」这一可推断内容，缺失信息统一放在 unknown_information。"
+      }
+    ],
+    "summary": "目标意图 i001 本身质量合格：15 条相关事件全为 search/view/compare/favorite/攻略/天气/接驳/模糊邀约，无一被误升为 supporting，purpose=unknown、status=considering、confidence=medium 与 D3 弱证据设定吻合，无答案泄露、无订单或日程承诺，时间线与价格基本自洽。主要问题集中在盲标对噪声的意图升格：i002 由三条 hard_negative 武汉事件构成（违反口径 D），i003 由单条 hard_negative 消息构成（违反单次弱信号不得立意图），二者均为 high；i004（已支付外卖）与 Gold 的 unrelated 判定存在口径分歧且 category=social_dining 无证据。生成器侧亦有问题：武汉噪声被做成自洽的搜索—详情—收藏簇，与规范第4条冲突；e002/e004 动车最短历时自相矛盾；surface_match_generator_event_id 大面积错指与命名空间混用。存在 high 问题，判定不通过，需裁决器统一噪声立意图口径并修复上述事实与元数据缺陷后复审。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s02-94649fa7",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26—28日杭州出发闽东南（厦门/泉州）短途出行意向",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e004",
+            "e005",
+            "e008",
+            "e013",
+            "e016",
+            "e019",
+            "e020",
+            "e023",
+            "e025",
+            "e026",
+            "e028",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "在机票App搜索并比较12月26日杭州飞厦门的直飞航班（价格560—735元、含托运行李），并查看HY2861（08:15萧山T3起飞、10:05到高崎T4，612元）详情",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e005"
+              ]
+            },
+            {
+              "fact": "同一出发日还在查询杭州东站至泉州站的动车车次与二等座票价（398—426元），说明目的地与交通方式仍在比选",
+              "source_event_ids": [
+                "e002",
+                "e004"
+              ]
+            },
+            {
+              "fact": "住宿范围锁定厦门中山路步行街一带，12月26日入住、12月28日离店共2晚、双人间2人、每晚300—600元，并查看屿岸客栈与栖居酒店两家详情",
+              "source_event_ids": [
+                "e008",
+                "e013",
+                "e016"
+              ]
+            },
+            {
+              "fact": "收藏厦门中山路屿岸客栈标准双床房并开启降价提醒，随后跨平台比价，两晚最低839元（含30元新客券），最强信号止于收藏与比价",
+              "source_event_ids": [
+                "e019",
+                "e020"
+              ]
+            },
+            {
+              "fact": "围绕该行程阅读厦门中山路住宿区域攻略并查询厦门12月24—30日天气，属行前信息准备",
+              "source_event_ids": [
+                "e023",
+                "e025"
+              ]
+            },
+            {
+              "fact": "查询12月26日06:00从杭州拱墅区朝晖新村到萧山机场T3的接驳方案，与08:15航班时间可衔接",
+              "source_event_ids": [
+                "e026",
+                "e003"
+              ]
+            },
+            {
+              "fact": "查询12月28日厦门返杭州单程航班，与去程日期构成潜在往返闭环",
+              "source_event_ids": [
+                "e029",
+                "e001"
+              ]
+            },
+            {
+              "fact": "向阿岚发出26—28日同行邀约，自述“还没定下来”，对方尚未回复，行程仍处权衡阶段",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "出行真实目的（休闲、探亲或办事）无任何直接证据",
+            "最终选择厦门还是泉州，或两地都去",
+            "12月26日出发、12月28日返回是否已确定",
+            "阿岚是否同行、最终是否成行",
+            "交通方式最终选飞机还是动车",
+            "住宿与整体预算上限",
+            "酒店搜索为2人而机票搜索为1名成人，实际出行人数未确定",
+            "窗口内无任何下单、支付、预订或日程创建事件，无法确认是否已预订",
+            "e002标称最短历时5小时42分与e004所示D3211（09:05—14:38，5小时33分）存在小幅数据不一致，实际最短历时无法确定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e020",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e006",
+        "e007",
+        "e009",
+        "e010",
+        "e011",
+        "e012",
+        "e014",
+        "e015",
+        "e017",
+        "e018",
+        "e021",
+        "e022",
+        "e024",
+        "e027",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s02-94649fa7"
+    },
+    "rationale": "目标意图 i001 证据成立且全部为弱证据：机票/动车搜索与时刻查看、航班比较、酒店搜索与两家详情、收藏加跨平台比价、住宿区域攻略、目的地天气、去机场接驳、含糊同行邀约与返程搜索，窗口内无任何订单、支付、预订或日程创建，故 supporting 为空、全部 related_interest，purpose=unknown、status=considering、confidence=medium 与 D3 设定一致；名称回调为体现厦门/泉州与交通方式未定，避免盲标过度收敛为“往返厦门”。撤销盲标 i002：e006/e011/e012 均为 origin=noise 且 hard_negative=true 的武汉异地住宿干扰，按规范第13条背景噪声尤其难负例不得升格为意图，虽自洽成簇亦不得立意图，恢复 unrelated。撤销 i003：e017 为单条 hard_negative 的协同征询消息（对方回复内容不可见），既属孤立弱信号又属难负例，不得立意图，更不得据此断定 family_gathering，恢复 unrelated。撤销 i004：e009 为 origin=noise 的即时外卖消费（38元、约35分钟送达），与药房加购、账单查看、健身计划同属日常背景消费，无跨应用规划证据簇，按同一套噪声口径保持 unrelated，不为其单立意图（这也避免了 social_dining 类别缺乏共餐证据的问题）。e007/e015/e021/e022 异地异日期交通、e014 哈尔滨天气、e018 宁波就医路线、e027 净化器比价与目标行程无地点/实体关联，按口径 B 保持 unrelated。e002 与 e004 的动车历时存在小幅数据矛盾，不影响“同日比选泉州动车”这一弱证据结论，已把不确定性写入 unknown_information 并从 inferred_facts 中删去精确历时表述；surface_match 元数据错指不进入 model_input，不影响可观察证据判定，故无需重生成。最终 1 个意图、15 条相关、15 条无关，各列表与 event_labels 完全镜像。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.951
+    }
+  },
+  "blind_relation_agreement": 0.833,
+  "preset_relation_agreement": 0.833,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2669,
+      "completion_tokens": 1755,
+      "total_tokens": 4424,
+      "latency_s": 20.49,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3111,
+      "completion_tokens": 13808,
+      "total_tokens": 16919,
+      "latency_s": 125.33,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6930,
+      "completion_tokens": 7275,
+      "total_tokens": 14205,
+      "latency_s": 69.21,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10644,
+      "completion_tokens": 8573,
+      "total_tokens": 19217,
+      "latency_s": 96.73,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 18982,
+      "completion_tokens": 4317,
+      "total_tokens": 23299,
+      "latency_s": 42.31,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 354.07
+}

@@ -1,0 +1,987 @@
+{
+  "sample_id": "c05-s04-d98a3a57",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "目标意图证据链完整且自洽：牙痛科普与海淀牙体牙髓检索（e002/e003）→ 皓齿口碑与两家机构比价（e005/e006/e007）→ 止痛药与含漱液查询（e008/e010）→ IM 咨询号源（e014）→ 预约申请创建（e015）→ 挂号预约成功含陈大夫与院区（e017）→ 定金100元支付成功（e018）→ 前台明确确认时段与医生（e022）→ 就诊日程创建（e024）→ 核心就诊提醒（e027），purpose=treatment 有直接症状与牙体牙髓初诊证据，status=confirmed、confidence=high 成立，故不采用盲标的四意图版本。盲标新增的 i002（羽毛球场地定金+前台确认）、i003（眼科预约成功）、i004（母亲针灸预约申请）全部来自 origin=noise 且 hard_negative=true 的注入簇，按统一规范第13条难负例不得升格为意图；这些簇与本人12月12日口腔治疗在机构、就诊人、日期、服务品类上均无实体关联，不能并入 i001，故按 unrelated 处理，并保留在 unrelated_event_ids 中（实计15条）。e015 为带具体时段与申请单号的预约创建记录，与 e017/e018/e022 形成同一承诺链，保留 supporting；e027 为核心承诺事件本身的就诊提醒，按第10条 supporting；e028 路线规划属辅助后勤，related_interest。e025（朝阳区中医推拿搜索）与本人海淀口腔需求无地点或实体关联，按第16/17条 unrelated；e020（同药店鼻腔喷雾）、e021（晕车贴）为异品类，e019 为异症状科普，e029 天气对应12月13日而非就诊日，均 unrelated，歧义已写入 unknown_information。事件本身足以支撑场景，无需重生成；已修正盲标的意图拆分与相关事件归属。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n012",
+        "generated:n005",
+        "generated:n008",
+        "generated:n004",
+        "generated:n015",
+        "generated:n010",
+        "generated:n011",
+        "generated:n001",
+        "generated:n007",
+        "generated:n006",
+        "generated:n014",
+        "generated:n002",
+        "generated:n003",
+        "generated:n013",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n012",
+        "generated:n008",
+        "generated:n004",
+        "generated:n010",
+        "generated:n011",
+        "generated:n007",
+        "generated:n006",
+        "generated:n002",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.932
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "本人牙痛就诊：12月12日上午皓齿口腔（海淀院区）牙体牙髓科初诊",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e015",
+          "e017",
+          "e018",
+          "e022",
+          "e024",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e005",
+          "e006",
+          "e007",
+          "e008",
+          "e010",
+          "e014",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人提交12月12日09:00-09:30皓齿口腔门诊部（海淀院区）牙体牙髓科初诊预约申请，症状为右下后牙自发性疼痛三天、夜间加重",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "挂号成功：12月12日09:00皓齿口腔门诊部（海淀院区）牙体牙髓科，接诊医生陈大夫，项目为根管治疗初诊与口腔拍片检查，挂号单号GH202612120092",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "已向皓齿口腔门诊部（海淀院区）支付门诊预约定金100元，支付成功",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "门诊前台确认已锁定12月12日上午9点、陈大夫接诊、定金已收到，并要求提前15分钟到海淀院区前台报到",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "已创建12月12日09:00-10:30「口腔门诊初诊（陈大夫）」个人日程，地点为皓齿口腔门诊部（海淀院区），备注先拍片再定根管治疗方案",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "已创建12月11日20:00的就诊提醒，关联12月12日09:00皓齿口腔日程，提示带身份证和既往牙片",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "就诊动机来自持续牙痛，先阅读夜间牙痛科普并按海淀区牙体牙髓初诊检索可预约机构",
+            "source_event_ids": [
+              "e002",
+              "e003"
+            ]
+          },
+          {
+            "fact": "在皓齿与康贝之间做过口碑与初诊套餐价格比较（皓齿320元含数字化牙片，康贝268元拍片另付80元），最终选择皓齿",
+            "source_event_ids": [
+              "e005",
+              "e006",
+              "e007",
+              "e017"
+            ]
+          },
+          {
+            "fact": "围绕牙痛症状查看止痛药（布洛芬缓释胶囊）与口腔含漱液（复方氯己定含漱液），属于就诊前的症状缓解准备",
+            "source_event_ids": [
+              "e008",
+              "e010"
+            ]
+          },
+          {
+            "fact": "先向前台询问12月12日上午初诊号源并说明右下后牙咬合痛三天，随后线上提交预约",
+            "source_event_ids": [
+              "e014",
+              "e015"
+            ]
+          },
+          {
+            "fact": "计划12月12日08:10从海淀中关村南大街住处乘公交地铁前往医院，预计38分钟",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "根管治疗的具体方案、次数与总费用尚未确定",
+          "定金之外的尾款金额与支付方式未知",
+          "止痛药与含漱液是否最终购买未知",
+          "康贝口腔是否作为后续备选保留未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月13日晚清河羽毛球馆两片场地四人双打",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e001",
+          "e016"
+        ],
+        "related_interest_event_ids": [
+          "e009"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "球馆前台确认12月13日19:00-21:00的3号、4号场地已留好、定金已收到，到场报手机号即可",
+            "source_event_ids": [
+              "e001"
+            ]
+          },
+          {
+            "fact": "已向清河羽毛球馆支付场地预订定金60元，支付成功，备注12月13日晚场两片场地",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "由本人向前台征询12月13日晚七点到九点两片场地，活动形式为四人双打",
+            "source_event_ids": [
+              "e009",
+              "e001"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "其余三名参与者身份及是否已各自确认未知",
+          "场地尾款金额与支付方式未知",
+          "是否为周期性固定球局未知",
+          "12月13日北京天气查询（e029）与当日哪项安排相关无法确定，未据此归因"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月13日下午明视眼科（望京院区）青少年验光复查预约",
+        "category": "health_service",
+        "purpose": "checkup",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e013"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月13日14:30明视眼科门诊部（望京院区）视光门诊预约成功，接诊医生周大夫，项目为青少年验光复查与角膜地形图检查，挂号单号GH202612130417，标注需50元定金",
+            "source_event_ids": [
+              "e013"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "项目为「青少年验光复查」，就诊人很可能不是本人而是家中青少年",
+            "source_event_ids": [
+              "e013"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "就诊人具体身份未知",
+          "50元定金是否已支付无对应事件",
+          "是否存在既往验光记录或后续复查计划未知",
+          "该预约与同日14:30母亲针灸复诊申请时间重叠，是否由不同家属分别陪同无法确定"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "为母亲预约12月13日下午安和中医门诊部针灸科复诊",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e011"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已提交12月13日14:30-15:00安和中医门诊部针灸科复诊预约申请，就诊人为母亲，症状为左肩抬举受限两周、受凉后加重，申请单号YY20261207-4402，状态为已提交",
+            "source_event_ids": [
+              "e030"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "提交申请前查看过安和中医门诊部针灸科详情（肩颈针灸调理、推拿理疗，初诊150元，12月13日下午余5位，距离2.1公里），该机构为最终申请对象",
+            "source_event_ids": [
+              "e011",
+              "e030"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "预约申请是否被机构受理或确认、是否需付定金均无证据",
+          "母亲是否与本人同行、由谁陪同未知",
+          "该申请与同日14:30望京眼科预约时间重叠，是否存在实际陪同冲突无法确定",
+          "20:25朝阳区中医推拿肩颈搜索（e025）与本次海淀机构预约无地点或实体关联，是否属于同一需求无法确定"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e012",
+      "e019",
+      "e020",
+      "e021",
+      "e023",
+      "e025",
+      "e026",
+      "e029"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 9
+    }
+  },
+  "review": {
+    "sample_id": "c05-s04-d98a3a57",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "noise_hard_negative_forms_independent_commitment_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e001",
+          "e009",
+          "e016"
+        ],
+        "description": "程序注入的羽毛球噪声簇不是弱干扰，而是完整承诺链：e009 本人发起场地咨询 → e016 定金 60 元支付成功 → e001 球馆前台明确确认 12月13日 19:00-21:00 两片场地已留好。按口径 A/E，支付成功与对方明确确认属决定性证据，必须归属某个 confirmed 意图；Gold 将三条全部标 unrelated（且 e001/e009/e016 均 hard_negative=true）与口径 D「难负例不得升格为意图」直接冲突。盲标据此新建 i002（confirmed/high）是对事件语义的正确读法，说明本样本的单意图 Gold 不成立。",
+        "suggested_action": "二选一：①重生成该噪声簇，仅保留 search/view_detail/compare 等弱信号，删除 pay_deposit 与前台确认消息，使其可作为 unrelated 硬负例；②若保留承诺证据，则把样本改造为多意图样本，将 e001/e016 标 supporting、e009 标 related_interest 并写入 i002。不得在保留决定性证据的同时维持 unrelated 单意图 Gold。"
+      },
+      {
+        "issue_type": "noise_hard_negative_contains_decisive_booking",
+        "severity": "high",
+        "event_ids": [
+          "e013"
+        ],
+        "description": "e013 为 hard_negative 噪声，却是 clinic_app register_appointment 且 registration_status=预约成功（明视眼科望京院区、周大夫、12月13日14:30、挂号单号 GH202612130417），与目标意图同为 health_service 域、同为 register_appointment 动作，仅机构/科室不同。这是「决定性承诺证据被当作无关硬负例」，盲标因此新建 i003。口径 D 禁止把难负例升格为意图，而口径 A 又要求预订成功记为 supporting，Gold 无法两全。",
+        "suggested_action": "重生成 e013：降级为 view_detail / search / view_reviews 等弱信号（可保留眼科机构作为同类硬负例），删除 registration_status=预约成功 与挂号单号；或显式将其纳入多意图 Gold 并标 supporting。"
+      },
+      {
+        "issue_type": "noise_hard_negative_forms_second_health_service_intent",
+        "severity": "high",
+        "event_ids": [
+          "e011",
+          "e030"
+        ],
+        "description": "e011（安和中医门诊部针灸科详情、12月13日下午余5位）与 e030（同一机构、母亲、12月13日14:30-15:00 复诊预约申请已提交、单号 YY20261207-4402）构成独立证据簇，且 e030 与目标意图的 e015 是同一 app、同一 action（submit_appointment_request）。Gold 标 unrelated 但盲标合理解出 i004（planned）。同域、同动作、带申请单号的成簇噪声既非弱干扰，也不能按口径 D 升格为意图，样本的「单意图 + 纯生活类干扰」设定被破坏。",
+        "suggested_action": "重生成：删除 e030 的 submit_appointment_request（改为 browse/view_detail 或完全移除），只保留 e011 作为同类机构弱硬负例；若保留申请提交，则须改为多意图样本并把 e030 标 supporting、e011 标 related_interest。"
+      },
+      {
+        "issue_type": "inconsistent_noise_adjudication_same_need_domain",
+        "severity": "medium",
+        "event_ids": [
+          "e025",
+          "e011",
+          "e030"
+        ],
+        "description": "盲标把 e011（肩颈针灸详情）纳入 i004 的 related_interest，却把 e025（20:25「朝阳 中医推拿 肩颈」搜索、中医理疗科）判为 unrelated，仅在 unknown_information 中以「无地点或实体关联」存疑。二者是同一症状/同一服务域的兴趣信号，按口径「同域弱内容兴趣合并」应一致处理；当前处理自相矛盾，且 e025 的排除理由（行政区不同）不是口径认可的判据。",
+        "suggested_action": "若 i004 成立，将 e025 一并归为 i004 的 related_interest（或给出明确证据说明属另一独立需求）；若按建议删除 i004，则 e011/e025/e030 统一按重生成后的弱噪声口径处理，避免同域事件一半相关一半无关。"
+      },
+      {
+        "issue_type": "supporting_used_for_unaccepted_request",
+        "severity": "low",
+        "event_ids": [
+          "e015",
+          "e030"
+        ],
+        "description": "e015 的 submit_status 仅为「已提交」，无机构受理/确认字段，性质接近发起申请而非已完成预订；口径 A 将「发起邀约/申请」归 related_interest。当前把它标 supporting 属边界判定（i001 的 confirmed 由 e017/e018/e022 独立支撑，故不影响状态）；但同一口径下 e030 也被标 supporting 却只给 planned，两处对「已提交申请」的强度理解不统一。",
+        "suggested_action": "统一裁定：若将「带具体时段+申请单号的预约申请提交」视为预订创建则两处均 supporting 并在规范中写明；否则 e015 改 related_interest（i001 仍 confirmed），e030 相应改 related_interest 且 i004 状态降为 considering。"
+      },
+      {
+        "issue_type": "noise_event_semantically_related_left_unrelated",
+        "severity": "low",
+        "event_ids": [
+          "e029"
+        ],
+        "description": "e029 查询北京 12月13日天气并含「大风蓝色预警」，而 12月13日恰有 e001/e016 的晚间外出球局与 e013/e030 的下午就诊安排。按「查看目的地/当日天气可能实际相关」的口径，该事件不宜简单丢弃为 unrelated；盲标亦仅在 unknown_information 中存疑而未归因。",
+        "suggested_action": "在噪声重生成后重新裁定：若 12月13日仍存在外出类意图，将 e029 标为该意图 related_interest；若 12月13日相关噪声被移除，则把 forecast_date 改为与任何意图无关的日期以保持 unrelated 干净。"
+      },
+      {
+        "issue_type": "unnatural_timeline_in_injected_noise",
+        "severity": "low",
+        "event_ids": [
+          "e013",
+          "e030"
+        ],
+        "description": "注入噪声让同一账号在 12月13日 14:30 同时持有望京眼科预约成功与（就近海淀方向）安和中医针灸复诊申请，时间完全重叠且就诊人分别为「青少年」「母亲」，迫使标注者用「不同家属分别陪同」等推测填补，属不自然业务逻辑并制造无证据的冲突判断。",
+        "suggested_action": "重生成时错开噪声就诊时段（如改为 12月13日 10:00 或 16:00），或明确就诊人关系，避免产生需要推测才能解释的同槽位冲突；不得据此臆造 contradicting。"
+      }
+    ],
+    "summary": "目标意图 i001 本身质量尚可：症状科普→机构搜索/评价/比价→IM 咨询→申请提交→挂号成功→定金支付→前台确认→日程创建→核心就诊提醒的证据链完整，purpose=treatment 有直接症状与牙体牙髓初诊证据，confirmed/high 成立，无答案泄露，事实证据 ID 基本可核。核心缺陷在噪声设计：程序注入的三簇 hard_negative 携带决定性承诺证据（羽毛球定金支付+前台确认、眼科预约成功、母亲针灸预约申请提交），既违反口径 D「难负例不得升格为意图」，又使 Gold 的 unrelated 标注与口径 A/E 冲突，盲标因此解出 4 个意图而 Gold 只有 1 个。另有 e025 与 e011 同域判定不一致、e029 天气归因悬置、e015/e030 对「已提交申请」强度不统一、噪声造成 12月13日 14:30 双预约重叠等问题。存在 high 问题，判定不通过，建议按上述方式重生成噪声（承诺型噪声降级为弱信号）或显式改造为多意图样本后重标。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s04-d98a3a57",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月12日上午皓齿口腔门诊部（海淀院区）牙体牙髓科初诊治疗安排",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e015",
+            "e017",
+            "e018",
+            "e022",
+            "e024",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e005",
+            "e006",
+            "e007",
+            "e008",
+            "e010",
+            "e014",
+            "e028"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "本人提交皓齿口腔门诊部（海淀院区）牙体牙髓科初诊预约申请，时段12月12日09:00-09:30，症状为右下后牙自发性疼痛三天、夜间加重，申请单号YY20261207-3187",
+              "source_event_ids": [
+                "e015"
+              ]
+            },
+            {
+              "fact": "挂号预约成功：12月12日09:00皓齿口腔门诊部（海淀院区）牙体牙髓科，接诊医生陈大夫，项目为根管治疗初诊与口腔拍片检查，挂号单号GH202612120092，需定金100元",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "向皓齿口腔门诊部（海淀院区）支付门诊预约定金100元，交易状态支付成功，备注12月12日上午初诊占位",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "门诊前台李护士明确确认已锁定12月12日上午9点、陈大夫接诊、定金已收到，并要求提前15分钟到海淀院区前台报到",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "已创建12月12日09:00-10:30「口腔门诊初诊（陈大夫）」个人日程，地点皓齿口腔门诊部（海淀院区），备注先拍片再定根管治疗方案",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "已创建12月11日20:00就诊提醒，关联12月12日09:00皓齿口腔门诊日程，提示带身份证和既往牙片",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "就诊动机为持续牙痛：先阅读夜间牙痛科普并按「海淀 牙体牙髓 初诊」检索可预约机构",
+              "source_event_ids": [
+                "e002",
+                "e003"
+              ]
+            },
+            {
+              "fact": "在皓齿与康贝之间做过口碑与初诊套餐比价（皓齿320元含数字化牙片，康贝268元拍片另付80元），最终选择皓齿",
+              "source_event_ids": [
+                "e005",
+                "e006",
+                "e007",
+                "e017"
+              ]
+            },
+            {
+              "fact": "查询布洛芬缓释胶囊与复方氯己定含漱液属就诊前症状缓解准备，均未见下单或支付",
+              "source_event_ids": [
+                "e008",
+                "e010"
+              ]
+            },
+            {
+              "fact": "先向前台询问12月12日上午初诊号源并说明右下后牙咬合痛三天，随后线上提交预约申请",
+              "source_event_ids": [
+                "e014",
+                "e015"
+              ]
+            },
+            {
+              "fact": "计划12月12日08:10从海淀中关村南大街住处乘公交地铁前往门诊部，预计38分钟",
+              "source_event_ids": [
+                "e028"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "根管治疗的具体方案、复诊次数与整体疗程时长未确定",
+            "治疗总费用、定金之外尾款金额与是否可医保结算未知",
+            "止痛药与含漱液是否最终购买未知",
+            "是否有人陪同就诊未知",
+            "康贝口腔是否作为后续备选保留未知",
+            "12月13日的天气查询（e029）与本人12月12日就诊无日期关联，其他机构12月13日预约类事件与本意图无实体关联，均未据此归因"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e004",
+        "e009",
+        "e011",
+        "e012",
+        "e013",
+        "e016",
+        "e019",
+        "e020",
+        "e021",
+        "e023",
+        "e025",
+        "e026",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s04-d98a3a57"
+    },
+    "rationale": "目标意图证据链完整且自洽：牙痛科普与海淀牙体牙髓检索（e002/e003）→ 皓齿口碑与两家机构比价（e005/e006/e007）→ 止痛药与含漱液查询（e008/e010）→ IM 咨询号源（e014）→ 预约申请创建（e015）→ 挂号预约成功含陈大夫与院区（e017）→ 定金100元支付成功（e018）→ 前台明确确认时段与医生（e022）→ 就诊日程创建（e024）→ 核心就诊提醒（e027），purpose=treatment 有直接症状与牙体牙髓初诊证据，status=confirmed、confidence=high 成立，故不采用盲标的四意图版本。盲标新增的 i002（羽毛球场地定金+前台确认）、i003（眼科预约成功）、i004（母亲针灸预约申请）全部来自 origin=noise 且 hard_negative=true 的注入簇，按统一规范第13条难负例不得升格为意图；这些簇与本人12月12日口腔治疗在机构、就诊人、日期、服务品类上均无实体关联，不能并入 i001，故按 unrelated 处理，并保留在 unrelated_event_ids 中（实计15条）。e015 为带具体时段与申请单号的预约创建记录，与 e017/e018/e022 形成同一承诺链，保留 supporting；e027 为核心承诺事件本身的就诊提醒，按第10条 supporting；e028 路线规划属辅助后勤，related_interest。e025（朝阳区中医推拿搜索）与本人海淀口腔需求无地点或实体关联，按第16/17条 unrelated；e020（同药店鼻腔喷雾）、e021（晕车贴）为异品类，e019 为异症状科普，e029 天气对应12月13日而非就诊日，均 unrelated，歧义已写入 unknown_information。事件本身足以支撑场景，无需重生成；已修正盲标的意图拆分与相关事件归属。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.932
+    }
+  },
+  "blind_relation_agreement": 0.8,
+  "preset_relation_agreement": 0.8,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2669,
+      "completion_tokens": 1791,
+      "total_tokens": 4460,
+      "latency_s": 19.85,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3112,
+      "completion_tokens": 7983,
+      "total_tokens": 11095,
+      "latency_s": 66.34,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6401,
+      "completion_tokens": 9915,
+      "total_tokens": 16316,
+      "latency_s": 89.89,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 10451,
+      "completion_tokens": 5466,
+      "total_tokens": 15917,
+      "latency_s": 65.53,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 17835,
+      "completion_tokens": 4626,
+      "total_tokens": 22461,
+      "latency_s": 39.77,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 281.38
+}

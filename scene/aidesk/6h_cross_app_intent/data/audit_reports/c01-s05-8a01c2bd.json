@@ -1,0 +1,1054 @@
+{
+  "sample_id": "c01-s05-8a01c2bd",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心探亲意图证据链完整：e019 去程下单支付出票、e020 支付流水、e022 返程出票、e024 已创建日程、e026 母亲明确确认到家日期与住宿、e027 本人敲定车次与27日外婆家聚餐，purpose=visiting、status=confirmed、confidence=high 均由直接证据支撑。盲标偏差已修正：e026 属对方明确确认，应为 supporting 而非 related_interest；礼品线索 e012/e014/e016 无下单承诺且完全服务于同一探亲目标，按意图粒度规范并入 i001 的 related_interest，删除 i004（其 purpose=gift 亦无直接证据）；e010/e021 为无承诺的办公弱噪声，不足以成立 work 意图，删除 i005 并保持 unrelated。但样本存在无法在标注层消解的设计冲突：e018（12月19日北京西→石家庄，order_status=已支付、ticket_status=已出票、乘车人本人，且与 e006 搜索构成完整独立证据簇）、e011（calendar create_schedule 牙科复诊，含地点与提醒）、e023（fitness book_class，booking_status=已预约）均携带决定性承诺证据。按证据优先原则它们不能被丢弃为 unrelated，而按难负例/噪声不得升格意图的口径又不允许据此建立 i002/i003/i006，二者互相矛盾，任何 Gold 都会教出错误判据。故判定 regenerate：需将这三条噪声降级为弱信号层（如 e018 改为 search_trains/view_order 之外的非承诺动作或仅保留 e006 搜索、e011 改为 view_schedule/搜索门诊、e023 改为浏览课表未预约），保持单意图结构与 15/15 配比；其余相关事件与噪声可原样保留。上方 gold_label 为重生成后应达成的目标标签（当前事件下 i001 部分已可直接采用）。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n012",
+        "generated:n001",
+        "generated:n002",
+        "generated:n007",
+        "generated:n014",
+        "generated:n011",
+        "generated:n003",
+        "generated:n008",
+        "generated:n010",
+        "generated:n005",
+        "generated:n013",
+        "generated:n004",
+        "generated:n009",
+        "generated:n015",
+        "generated:n006"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n007",
+        "generated:n011",
+        "generated:n003",
+        "generated:n008",
+        "generated:n010",
+        "generated:n004",
+        "generated:n009",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.905
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心承诺链证据充分：去程订单已支付已出票(e013)+同额支付流水(e014)+返程出票(e016)+已创建26—28日日程(e024)+母亲明确确认到家住宿(e025)+本人敲定车次与27日外婆家聚餐且表姐确认(e027)，visiting 由对话直接支撑，故 travel/visiting/confirmed/high 成立，单意图结构维持。修正三处：(1) 盲标 i002（坚果礼盒 shopping/gift）无下单支付等独立承诺，e005/e007 的「长辈款」「长辈礼物」与本次探亲送长辈属同一目标簇，按意图粒度规范合并回 i001 的 related_interest，不另立 gift 意图；(2) 盲标 i003（牙科 e015/e026）与 i004（台账 e018/e021）均只有搜索/查看排班/仅查看文档/群内告知等孤立弱信号，无预约、无日程、无交付承诺，不构成独立证据簇，撤销这两个意图并保持四条事件 unrelated，同时删除「12月14日（周末）」这一与事实不符的推断；太原方向车次(e004/e028)、异地天气(e002)、图书馆路线(e022)、羽毛球模糊邀约(e029)、物业停水(e030)等难负例不升格。(3) e006 羊毛保暖护膝比价内容仅有商品名、平台、价格与尺码，缺长辈/母亲/外婆/石家庄等任何实体或地点锚点，与 e019 电动牙刷刷头比价在证据形态上无实质差别，按歧义噪声口径保持 unrelated，并把该歧义写入 unknown_information；不为凑 15/15 配比而伪标，实际 unrelated_event_count=16、相关事件 14（6 supporting + 8 related_interest）。另修正盲标两处措辞越界：e017 改为「购票当日核对订单」（距出发18天，非出发前），删除「返程日期由家庭群讨论收敛」的无据表述（返程唯一证据为 e016）。所有 confirmed_facts 仅引用 supporting 事件，inferred_facts 仅引用本意图相关事件，三类列表与 event_labels 完全镜像。审查报告指出的元字段答案泄露（未下单/未预约/未点击等）与 e013 早于 e014 的时序瑕疵属生成端可改进项，不影响事件对当前意图的可判定性，故不触发重新生成。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 16 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n007",
+        "generated:n002",
+        "generated:n005",
+        "generated:n015",
+        "generated:n011",
+        "generated:n010",
+        "generated:n004",
+        "generated:n013",
+        "generated:n014",
+        "generated:n006",
+        "generated:n003",
+        "generated:n012",
+        "generated:n001",
+        "generated:n008",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n006",
+        "generated:n001",
+        "generated:n008",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.887
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月26日至28日回石家庄母亲家探亲",
+        "category": "travel",
+        "purpose": "visiting",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e013",
+          "e014",
+          "e016",
+          "e024",
+          "e025",
+          "e027"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e008",
+          "e009",
+          "e010",
+          "e017"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已下单并支付12月26日G6707次北京西09:12开、10:36到石家庄的二等座车票，票价134.5元，乘车人为本人，状态已支付已出票",
+            "source_event_ids": [
+              "e013",
+              "e014"
+            ]
+          },
+          {
+            "fact": "12月28日G6712次石家庄17:48开、19:12到北京西的返程二等座车票已出票，座位07车12F，票价134.5元",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "已创建12月26日至28日「回石家庄三天」个人日程，地点为石家庄桥西区南长街，备注含去返程车次、住母亲家、27日中午在外婆家吃饭，并设出发前一晚八点提醒",
+            "source_event_ids": [
+              "e024"
+            ]
+          },
+          {
+            "fact": "母亲明确确认26日到家直接住家里、房间已收拾好、不用订酒店，本人已回复收到",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "本人在家庭群明确敲定去程26日G6707（10:36到石家庄站），并确定27日中午在外婆家吃饭、不在外订桌，表姐确认27日中午到外婆家",
+            "source_event_ids": [
+              "e027"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次出行为回石家庄母亲家探亲，往返车次与住宿均已落实，停留三天",
+            "source_event_ids": [
+              "e013",
+              "e016",
+              "e024",
+              "e025"
+            ]
+          },
+          {
+            "fact": "去程曾在G6707与G6711之间比较，最终选择09:12开、10:36到的G6707",
+            "source_event_ids": [
+              "e003",
+              "e013"
+            ]
+          },
+          {
+            "fact": "已规划石家庄站到母亲家（桥西区南长街某小区）的公交加步行接驳，约42分钟、换乘一次，出发时间对应26日上午到站后",
+            "source_event_ids": [
+              "e008",
+              "e013"
+            ]
+          },
+          {
+            "fact": "查询了石家庄12月26日至28日天气（零下六度到三度、多云转晴），为探亲期间穿着做准备",
+            "source_event_ids": [
+              "e009",
+              "e024"
+            ]
+          },
+          {
+            "fact": "返程日期在家庭群讨论后由「月底哪天还没定」收敛为12月26日出发、28日返回",
+            "source_event_ids": [
+              "e010",
+              "e016",
+              "e024",
+              "e027"
+            ]
+          },
+          {
+            "fact": "出发前再次核对去程订单的检票口与乘车人信息，未进入退票入口",
+            "source_event_ids": [
+              "e017"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "探亲期间除27日中午外婆家聚餐外是否还有其他安排未体现",
+          "同行人员情况（车票乘车人仅显示本人）未明确",
+          "长辈款坚果礼盒、保暖护膝等商品采购是否服务于本次探亲送礼无法确认"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "挑选送长辈的坚果礼盒",
+        "category": "shopping",
+        "purpose": "gift",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005",
+          "e007"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "搜索「坚果礼盒 长辈款」，限定三家旗舰店、120至260元、独立小包装三十袋装，按销量排序并查看两款低糖混合坚果",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "收藏了168元的低糖坚果礼盒三十袋装，放入「长辈礼物」收藏夹，现货、店铺满减二十元，明确未下单",
+            "source_event_ids": [
+              "e007"
+            ]
+          },
+          {
+            "fact": "选购目标为送长辈的礼品，目前停留在筛选与收藏阶段，尚无购买承诺",
+            "source_event_ids": [
+              "e005",
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终是否下单、购买数量与送达时间未知",
+          "送礼对象与送礼场合（是否与12月底石家庄探亲相关）缺乏直接证据",
+          "羊毛保暖护膝比价是否属于同一长辈礼物采购无法确认"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "在朝阳区口腔门诊做常规洁牙",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e015",
+          "e026"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "搜索朝阳区「口腔门诊 洁牙」，筛选周末出诊、支持医保，三公里内得到四家结果，未预约",
+            "source_event_ids": [
+              "e015"
+            ]
+          },
+          {
+            "fact": "查看朝阳区某口腔门诊主治医师12月14日上午常规洁牙的三个号源，仍未预约",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "洁牙意向时间倾向12月14日（周末）上午，处于选择门诊与号源阶段",
+            "source_event_ids": [
+              "e015",
+              "e026"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终预约、选择哪家门诊与哪位医生未确定",
+          "是否会改约其他日期未知",
+          "是否使用医保结算未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "部门季度费用台账整理与核对",
+        "category": "work",
+        "purpose": "unknown",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e018",
+          "e021"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人在部门协作群告知季度费用台账已上传共享文件夹、文件名按月份重排，并@同事小林",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "小林回复下午再看，双方尚未确定具体过一遍台账的时间",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "本人查看了在线表格「部门季度费用台账」中十一月办公耗材明细，最近编辑者为小林，仅查看未修改",
+            "source_event_ids": [
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "台账核对的具体时间、形式（是否需要会议）未确定",
+          "该台账工作的截止时间与交付要求未知",
+          "本人在该任务中的具体职责分工未体现"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e029",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e004",
+      "e006",
+      "e011",
+      "e012",
+      "e019",
+      "e020",
+      "e022",
+      "e023",
+      "e028",
+      "e029",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 12
+    }
+  },
+  "review": {
+    "sample_id": "c01-s05-8a01c2bd",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "intent_over_split",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e007"
+        ],
+        "description": "盲标把坚果礼盒搜索与收藏拆为独立 shopping/gift 意图 i002，违反 spec 的 regeneration_hint（礼品浏览/比价/收藏三条线索全部并入 i001 的 related_interest，不另立 gift 意图）与口径 D「同一目标的后勤、交通和目的不拆成独立意图」。e005/e007 无任何下单、支付或独立承诺，收藏夹「长辈礼物」与本次探亲送长辈属同一目标簇，不构成独立证据簇。",
+        "suggested_action": "裁决器将 i002 合并回 i001，e005/e007 改标 related_interest→i001；删除 i002 及其 unknown_information 中「送礼场合是否与探亲相关」的推测式缺口描述。"
+      },
+      {
+        "issue_type": "noise_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e015",
+          "e026",
+          "e018",
+          "e021"
+        ],
+        "description": "盲标把设计为非承诺背景噪声的牙科线索（e015 搜索门诊、e026 查看排班，均明确未预约）与办公线索（e018 群内告知台账、e021 仅查看文档）升格为独立意图 i003（health_service/treatment/considering）与 i004（work/considering），使意图数由 1 变 4、unrelated 由 15 降为 12，破坏 spec 明确的 6 supporting + 9 related_interest + 0 contradicting / 15 无关配比。这些事件只有孤立弱信号，无预约、无日程、无交付时间承诺，按口径 A/D 不应升格为独立意图；i003 的 status=considering 也缺乏真实权衡（比价/择院）证据。",
+        "suggested_action": "裁决器维持 e015/e026/e018/e021 为 unrelated（intent_ids 为空），删除 i003、i004；若裁决认定其确为真实弱兴趣意图，则必须回退生成端修订 spec 配比与 variant_note，不得两套口径并存。"
+      },
+      {
+        "issue_type": "related_interest_coverage_loss",
+        "severity": "medium",
+        "event_ids": [
+          "e006"
+        ],
+        "description": "预设 i001 的 related_interest 含 e006（羊毛保暖护膝比价，spec key_entities 中的礼品之一），盲标将其判为 unrelated，导致规划中的 9 条弱证据只落地 8 条。分歧根源在事件本身：e006 内容仅有商品名、平台、价格区间与尺码，无任何长辈/外婆/母亲或探亲时间关联线索，与 e005/e007 的「长辈款」「长辈礼物」显式锚点不同，属预设标签证据不足。",
+        "suggested_action": "不要补造事件。建议生成端在 e006 现有内容内补一个自然锚点（如收藏夹/备注指向长辈或 12 月下旬使用），否则裁决器应按真实语义接受 unrelated 并同步下调 i001 的 related_interest_event_count 至 8。"
+      },
+      {
+        "issue_type": "unnatural_label_hint_fields",
+        "severity": "medium",
+        "event_ids": [
+          "e006",
+          "e007",
+          "e011",
+          "e015",
+          "e017",
+          "e019",
+          "e020",
+          "e021",
+          "e026"
+        ],
+        "description": "多条事件携带直接编码标注结论的非自然业务字段：order_placed=未下单、appointment_made=未预约、booking_status=未预约、refund_entry=未点击、edit_action=仅查看未修改、price_alert=未设置降价提醒。真实 App 事件流不会以「未做某承诺动作」作为字段，这些字段等价于把 related_interest/unrelated 的判定提示写进观测内容，构成轻度答案泄露并降低难度。",
+        "suggested_action": "生成端删除或改写这些元字段为自然内容（如仅保留浏览到的页面区块、商品状态、号源数量），让承诺与否由是否存在订单/预约/日程事件本身推断。"
+      },
+      {
+        "issue_type": "timeline_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e013",
+          "e014"
+        ],
+        "description": "e013（16:32 create_order）快照已写 order_status=已支付、ticket_status=已出票，而对应支付流水 e014 发生在 16:35，承诺状态早于支付动作 3 分钟，时间线自相矛盾（虽不影响 confirmed 判定）。",
+        "suggested_action": "将 e013 快照改为「待支付/已下单」并把已出票状态放到支付后的独立事件，或把 e014 时间戳前置到 16:32 之前。"
+      },
+      {
+        "issue_type": "blind_fact_error",
+        "severity": "medium",
+        "event_ids": [
+          "e015",
+          "e026"
+        ],
+        "description": "盲标 i003 的 inferred_fact 称「洁牙意向时间倾向12月14日（周末）上午」，但 2026-12-14 为周一（2026-12-08 为周二），周末为 12/12—12/13；该事实无证据支持且与 e015 的「周末出诊」筛选条件冲突，属推测填补。噪声本身也存在筛选条件与号源日期不一致的小瑕疵。",
+        "suggested_action": "删除「（周末）」这一未经证据支持的推断；若保留该噪声簇，生成端应把 e026 的 schedule_date 改为 12月12日或12月13日以与筛选条件一致。"
+      },
+      {
+        "issue_type": "blind_fact_overreach",
+        "severity": "low",
+        "event_ids": [
+          "e017",
+          "e010"
+        ],
+        "description": "i001 两条 inferred_fact 表述超出证据：(1)「出发前再次核对去程订单」——e017 发生在 12月08日，距 12月26日出发 18 天，非「出发前」核对；(2)「返程日期在家庭群讨论后由『月底哪天还没定』收敛为26日出发、28日返回」——e010 只讨论回去日期与 27 日聚餐，从未涉及返程日期，返程确定的唯一证据是 e016。",
+        "suggested_action": "将措辞改为「购票当日核对去程订单检票口与乘车人信息」；第二条事实删除返程相关表述或仅引用 e010 支持「回去日期与聚餐安排由模糊讨论收敛」。"
+      }
+    ],
+    "summary": "核心承诺链（e013/e014/e016/e024/e025/e027）与 visiting 目的、confirmed/high 判定证据充分，弱证据 e010/e017 的 related_interest 口径正确，太原车次等 hard_negative 未被升格，这些均无问题。但存在两处 high：盲标把礼品弱兴趣拆为独立 i002（违反 spec 明确的合并指令与口径 D），并把牙科、办公非承诺噪声升格为 i003/i004，使单意图结构与 15/15 配比失效；另有 e006 关联证据不足导致的覆盖分歧、批量非自然「未下单/未预约/未点击」提示字段、下单早于支付的时间线矛盾，以及盲标事实中的周末误判与措辞越界。建议裁决器合并 i002、撤销 i003/i004，并要求生成端修正 e006 锚点、元字段与 e013/e014 时序后复评。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s05-8a01c2bd",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "12月26日至28日回石家庄探望母亲与外婆（住母亲家，27日外婆家聚餐）",
+          "category": "travel",
+          "purpose": "visiting",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e013",
+            "e014",
+            "e016",
+            "e024",
+            "e025",
+            "e027"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e005",
+            "e007",
+            "e008",
+            "e009",
+            "e010",
+            "e017"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "12月26日G6707次北京西09:12开、10:36到石家庄的二等座车票已下单，票价134.5元，乘车人为本人，订单显示已支付、已出票",
+              "source_event_ids": [
+                "e013"
+              ]
+            },
+            {
+              "fact": "铁路购票平台134.5元支付成功（12月08日16:35，绑定储蓄卡），对应北京西至石家庄去程车票，金额与去程订单一致",
+              "source_event_ids": [
+                "e014",
+                "e013"
+              ]
+            },
+            {
+              "fact": "12月28日G6712次石家庄17:48开、19:12到北京西的返程二等座车票已出票，座位07车12F，票价134.5元，乘车人为本人",
+              "source_event_ids": [
+                "e016"
+              ]
+            },
+            {
+              "fact": "已创建12月26日至28日「回石家庄三天」个人日程，地点石家庄桥西区南长街，备注含去程G6707、返程G6712、住母亲家、27日中午在外婆家吃饭，并设出发前一晚八点提醒",
+              "source_event_ids": [
+                "e024"
+              ]
+            },
+            {
+              "fact": "母亲明确确认26日到家直接住家里、房间已收拾好、不用订酒店，本人已回复收到",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "本人在家庭群明确敲定去程26日G6707（10:36到石家庄站），并定下27日中午在外婆家吃饭、不在外订桌；表姐确认27日中午到外婆家",
+              "source_event_ids": [
+                "e027"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次出行为回石家庄母亲家探亲，往返高铁与住宿均已落实，停留12月26日至28日共三天",
+              "source_event_ids": [
+                "e013",
+                "e016",
+                "e024",
+                "e025"
+              ]
+            },
+            {
+              "fact": "去程曾在G6707与G6711之间搜索比较，最终选择09:12开、10:36到的G6707",
+              "source_event_ids": [
+                "e001",
+                "e003",
+                "e013"
+              ]
+            },
+            {
+              "fact": "已规划石家庄站到母亲家（桥西区南长街某小区）的公交加步行接驳，约42分钟、换乘一次，出发时间对应26日上午到站后",
+              "source_event_ids": [
+                "e008",
+                "e013"
+              ]
+            },
+            {
+              "fact": "查询石家庄12月26日至28日天气（零下六度到三度、多云转晴），与探亲停留日期完全对应，用于准备穿着",
+              "source_event_ids": [
+                "e009",
+                "e024"
+              ]
+            },
+            {
+              "fact": "回去日期与27日外婆家聚餐由家庭群中「月底哪天还没定」的模糊讨论收敛为26日出发、27日中午外婆家聚餐",
+              "source_event_ids": [
+                "e010",
+                "e027",
+                "e024"
+              ]
+            },
+            {
+              "fact": "购票当日核对去程订单的检票口与乘车人信息，未进入退票入口，行程无变更迹象",
+              "source_event_ids": [
+                "e017",
+                "e013"
+              ]
+            },
+            {
+              "fact": "围绕长辈礼品做了坚果礼盒搜索与收藏（168元低糖三十袋装，放入「长辈礼物」收藏夹），停留在筛选阶段，未下单",
+              "source_event_ids": [
+                "e005",
+                "e007"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终是否购买长辈礼品以及买哪一件（仅搜索与收藏，无下单支付）",
+            "27日外婆家聚餐的具体人数（表姐可能带两个孩子，尚未确定）",
+            "返程是否有同行人（两张车票乘车人均仅为本人）",
+            "羊毛保暖护膝比价（e006）是否服务于本次探亲送礼：事件内容无长辈、母亲/外婆或石家庄等实体锚点，无法确认关联",
+            "除27日中午外婆家聚餐外，探亲期间是否还有其他安排未体现"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e004",
+        "e006",
+        "e011",
+        "e012",
+        "e015",
+        "e018",
+        "e019",
+        "e020",
+        "e021",
+        "e022",
+        "e023",
+        "e026",
+        "e028",
+        "e029",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 16
+      },
+      "sample_id": "c01-s05-8a01c2bd"
+    },
+    "rationale": "核心承诺链证据充分：去程订单已支付已出票(e013)+同额支付流水(e014)+返程出票(e016)+已创建26—28日日程(e024)+母亲明确确认到家住宿(e025)+本人敲定车次与27日外婆家聚餐且表姐确认(e027)，visiting 由对话直接支撑，故 travel/visiting/confirmed/high 成立，单意图结构维持。修正三处：(1) 盲标 i002（坚果礼盒 shopping/gift）无下单支付等独立承诺，e005/e007 的「长辈款」「长辈礼物」与本次探亲送长辈属同一目标簇，按意图粒度规范合并回 i001 的 related_interest，不另立 gift 意图；(2) 盲标 i003（牙科 e015/e026）与 i004（台账 e018/e021）均只有搜索/查看排班/仅查看文档/群内告知等孤立弱信号，无预约、无日程、无交付承诺，不构成独立证据簇，撤销这两个意图并保持四条事件 unrelated，同时删除「12月14日（周末）」这一与事实不符的推断；太原方向车次(e004/e028)、异地天气(e002)、图书馆路线(e022)、羽毛球模糊邀约(e029)、物业停水(e030)等难负例不升格。(3) e006 羊毛保暖护膝比价内容仅有商品名、平台、价格与尺码，缺长辈/母亲/外婆/石家庄等任何实体或地点锚点，与 e019 电动牙刷刷头比价在证据形态上无实质差别，按歧义噪声口径保持 unrelated，并把该歧义写入 unknown_information；不为凑 15/15 配比而伪标，实际 unrelated_event_count=16、相关事件 14（6 supporting + 8 related_interest）。另修正盲标两处措辞越界：e017 改为「购票当日核对订单」（距出发18天，非出发前），删除「返程日期由家庭群讨论收敛」的无据表述（返程唯一证据为 e016）。所有 confirmed_facts 仅引用 supporting 事件，inferred_facts 仅引用本意图相关事件，三类列表与 event_labels 完全镜像。审查报告指出的元字段答案泄露（未下单/未预约/未点击等）与 e013 早于 e014 的时序瑕疵属生成端可改进项，不影响事件对当前意图的可判定性，故不触发重新生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 16 differs from target 15"
+    ],
+    "stats": {
+      "intents": 1,
+      "unrelated": 16,
+      "supporting": 6,
+      "related_interest": 8,
+      "contradicting": 0,
+      "purposes": {
+        "visiting": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.887
+    }
+  },
+  "blind_relation_agreement": 0.867,
+  "preset_relation_agreement": 0.833,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5823,
+      "completion_tokens": 4686,
+      "total_tokens": 10509,
+      "latency_s": 53.92,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7089,
+      "completion_tokens": 21366,
+      "total_tokens": 28455,
+      "latency_s": 198.85,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12493,
+      "completion_tokens": 20346,
+      "total_tokens": 32839,
+      "latency_s": 199.24,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 20928,
+      "completion_tokens": 11727,
+      "total_tokens": 32655,
+      "latency_s": 129.67,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 34715,
+      "completion_tokens": 8029,
+      "total_tokens": 42744,
+      "latency_s": 74.81,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 656.5
+}

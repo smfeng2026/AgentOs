@@ -1,0 +1,1119 @@
+{
+  "sample_id": "c02-s01-8a673985",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "composition_deviation",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "核心意图 i001 证据充分且划分正确：对方邮件确认 e015、已创建日程 e016、接入会议室预订成功 e018、本人确认函 e019、本人明确敲定 e021、核心会前提醒 e022 为 supporting；模糊邀约、材料查阅比对、联系人/路线/后勤协同 8 条为 related_interest；e030 客户方口头顺延传闻与已确认安排真实冲突且无改期确认，标 contradicting，status 维持 confirmed/high、purpose=meeting 均有直接证据。盲标新增的 i002–i006 全部由 hard_negative 注入噪声升格而来，按口径13不得成立独立意图；i007 由孤立外卖噪声 e011 升格，同样不成立；e029 已完成训练记录按领域词面攀附挂靠体测意图，应改判 unrelated。上述 15 条噪声在语义上与续约评审意图无实体或业务关联，已全部恢复 unrelated，gold_label 即为按规范修正后的参考标签。但仅修正标签不足以修复样本：注入的难负例并非表面相似弱信号，而是自带决定性承诺的完整替代场景（e025 对方确认+e014 本人敲定、e020 本人确认函+e007 路线+e010 联系人、e017 预订成功+e009 讲稿、e008 已创建日程），与证据优先原则直接冲突，任何依证据标注者都会合理判为多意图，D4 干扰设计失效；同时 e004 在邮件 received_time(13:35) 之前 37 分钟就打开附件，时间线不可行，e020 sent_time 晚于事件时间戳、e024 receive 时间戳与 message_time_label 相差 3.5 小时，均为事件层缺陷，无法通过重标修复。故判定 regenerate：保留 i001 证据簇，重做噪声层——hard_negative 仅保留 browse/view/search/compare/模糊邀约等弱证据，去除 book_room 预订成功、receive_email 明确确认、send_email 确认函、create_event 已创建日程等决定性动作，并对齐所有噪声事件的 timestamp 与内容内时间字段。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n015",
+        "generated:n004",
+        "generated:n002",
+        "generated:n012",
+        "generated:n007",
+        "generated:n005",
+        "generated:n011",
+        "generated:n013",
+        "generated:n010",
+        "generated:n008",
+        "generated:n009",
+        "generated:n003",
+        "generated:n001",
+        "generated:n006",
+        "generated:n014"
+      ],
+      "hard_negative_ids": [
+        "generated:n002",
+        "generated:n012",
+        "generated:n007",
+        "generated:n005",
+        "generated:n010",
+        "generated:n008",
+        "generated:n009",
+        "generated:n003",
+        "generated:n001",
+        "generated:n006"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 1.006
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "核心意图 i001 证据充分且自洽：客户方确认邮件 e007、已创建日程 e012、会议室预订成功 e017、本人确认函 e018、本人明确敲定 IM e022、指向核心会面的会前提醒 e030 共 6 条 supporting；邀约征询、方案/报价查阅比对、联系人查看、路线与访客登记查询、同事分工、议题清单共 8 条 related_interest；e029 为非客户方来源的未证实顺延传闻，与已确认安排构成真实冲突，判 contradicting，不另建「原计划」意图。purpose=meeting、status=confirmed、confidence=high 均由直接证据支持。驳回盲标 i002/i003/i004：e005（球局群模糊邀约，明确先不订）、e023（同学聚餐模糊邀约，明确先不订位子）、e028（家庭群他人提出的爬山改期讨论，本人未回复）均为 hard_negative 的单次孤立弱信号，无独立承诺证据簇，按规范第1条与口径 D 不得升格为意图，恢复 unrelated；同时删除与 unrelated 事件 e013 耦合的信息缺口描述，e013 维持 unrelated（同城但日期指向 12月13日，与会面无实体关联，按口径 B 保持 unrelated）。盲标 i005 予以保留但重编为 i002 并严格降级：e010（园艺内容阅读）与 e016（园艺图册借阅到期通知）是两条相互印证的同域弱信号，非单次孤立信号，按规范第4条合并为一个内容关注意图，purpose=unknown、status=emerging、confidence=low，删除暗示「续借图书事务」的推断，仅以 unknown_information 记录；按规则7 如实计入 unrelated_event_count=13，不为凑 15 条把相关事件伪标 unrelated。e030 触发时间、关联日期与地点直指核心会面，属核心承诺事件本身的会前提醒，保留 supporting。生成侧存在 e001→e007「该时段」指代缺口、e028/e016/e005 内容时间字段与时间戳不自洽、周六工作日语境及到访方预订客户会议室等轻微不自然，但均不影响事件对场景的可支持性与标签判定，无需重生成。",
+      "errors": [],
+      "warnings": [
+        "unrelated count 13 differs from target 15"
+      ],
+      "noise_pool_ids": [
+        "generated:n004",
+        "generated:n001",
+        "generated:n003",
+        "generated:n012",
+        "generated:n011",
+        "generated:n002",
+        "generated:n007",
+        "generated:n015",
+        "generated:n010",
+        "generated:n014",
+        "generated:n008",
+        "generated:n006",
+        "generated:n005",
+        "generated:n013",
+        "generated:n009"
+      ],
+      "hard_negative_ids": [
+        "generated:n004",
+        "generated:n001",
+        "generated:n003",
+        "generated:n002",
+        "generated:n008",
+        "generated:n006",
+        "generated:n005",
+        "generated:n009"
+      ],
+      "surface_alignment": {
+        "paired": 10,
+        "paired_fraction": 0.667,
+        "median_length_ratio": 0.904
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "12月16日下午到国贸三期B301与客户方进行年度条款评审",
+        "category": "work",
+        "purpose": "meeting",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e007",
+          "e012",
+          "e017",
+          "e018",
+          "e022",
+          "e030"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e003",
+          "e004",
+          "e006",
+          "e009",
+          "e011",
+          "e014",
+          "e026"
+        ],
+        "contradicting_event_ids": [
+          "e029"
+        ],
+        "confirmed_facts": [
+          {
+            "fact": "客户方李总监邮件回复确认12月16日下午两点半在国贸三期B301，采购周主管一同参加",
+            "source_event_ids": [
+              "e007"
+            ]
+          },
+          {
+            "fact": "已创建12月16日14:30–16:30「条款评审到访（客户方）」日程，地点国贸三期会议室B301，参与人含李总监、周主管、张工",
+            "source_event_ids": [
+              "e012"
+            ]
+          },
+          {
+            "fact": "国贸三期写字楼B301会议室12月16日14:30–16:30预订成功",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "本人向李总监发出确认邮件（抄送周主管、张工），明确12月16日14:30到国贸三期B301、议题为年度条款逐条评审与报价档位对照、两人到场并提前办理访客登记",
+            "source_event_ids": [
+              "e018"
+            ]
+          },
+          {
+            "fact": "本人在条款评审对接群明确敲定12月16日14:30、国贸三期B301，并告知会议室已订好、张工同行、15号内部先过材料",
+            "source_event_ids": [
+              "e022"
+            ]
+          },
+          {
+            "fact": "已设置12月16日13:30「到访前材料核对」提醒，清单含年度续约方案V3、报价对照表、历史工单汇总、名片，地点B301并需办理访客登记",
+            "source_event_ids": [
+              "e030"
+            ]
+          },
+          {
+            "fact": "收到同行转述消息称16号下午评审可能延后一周、具体未定，该消息未获客户方证实且本人未回复",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次到访的实质议题是年度续约条款逐条评审，并与客户方报价档位做对照",
+            "source_event_ids": [
+              "e003",
+              "e009",
+              "e011",
+              "e026",
+              "e012"
+            ]
+          },
+          {
+            "fact": "方案与报价存在差异（第二档现场支持次数少两次），折扣生效日与发票周期需客户方拍板",
+            "source_event_ids": [
+              "e011",
+              "e026"
+            ]
+          },
+          {
+            "fact": "会前分工为张工汇总服务级别历史工单、本人整理报价对照，计划15号下班前内部先碰一次",
+            "source_event_ids": [
+              "e014",
+              "e022",
+              "e030"
+            ]
+          },
+          {
+            "fact": "客户方办公地在国贸三期写字楼，到访需预留访客登记时间，驾车约二十分钟",
+            "source_event_ids": [
+              "e004",
+              "e006",
+              "e018"
+            ]
+          },
+          {
+            "fact": "该到访安排由本人12月12日中午先行发起邀约征询时间，随后由客户方确认",
+            "source_event_ids": [
+              "e001",
+              "e007"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "同行传闻的「延后一周」是否会被客户方正式确认，当前无任何改期或取消的决定性证据",
+          "张工是否接受15号内部预碰的时间安排",
+          "折扣生效日、发票周期等待确认条款的最终结论",
+          "第二档报价现场支持次数差异如何处理"
+        ],
+        "conflicts": [
+          {
+            "description": "客户方邮件确认、会议室预订成功与本人敲定消息均指向12月16日14:30照常评审，而同行转述称评审可能延后一周；传闻来源非客户方且明确「具体没定」，尚不足以推翻已确认安排",
+            "event_ids": [
+              "e007",
+              "e017",
+              "e022",
+              "e029"
+            ]
+          }
+        ]
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "下周与球友约一场羽毛球",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人在周末球局群发起下周羽毛球邀约，先征询大家晚上有空的日期，明确表示时间定了再看场地、先不订",
+            "source_event_ids": [
+              "e005"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "球友是否回复及具体日期",
+          "是否最终选定并预订场地",
+          "参与人数"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "年前与大学同学吃饭小聚",
+        "category": "social_dining",
+        "purpose": "socializing",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人向大学同学陈同学发出年前聚餐的模糊邀约，时间地点交由对方定，明确表示先不订位子",
+            "source_event_ids": [
+              "e023"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "对方是否回应",
+          "具体日期与餐厅",
+          "是否会真正订位成行"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "家庭周末爬山安排（是否由周六改到周日讨论中）",
+        "category": "family",
+        "purpose": "family_gathering",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "家庭群中表姐提出周末爬山可能因周六有雨改到周日，并明确表示暂不订车，本人尚未回复",
+            "source_event_ids": [
+              "e028"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "爬山原定日期、地点与同行成员",
+          "是否最终改到周日、是否订车",
+          "12月13日北京天气查询是否与本次爬山讨论相关（该查询发生在消息之前且日期指向不明，缺乏实体关联）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "家庭园艺内容关注（阳台种植阅读与园艺图册借阅）",
+        "category": "learning",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e010",
+          "e016"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在同一时间窗内阅读家庭园艺类内容并持有图书馆借阅的园艺图册，表现为同域内容兴趣",
+            "source_event_ids": [
+              "e010",
+              "e016"
+            ]
+          },
+          {
+            "fact": "所借两本园艺图册12月14日到期，可自助续借一次，逾期按天计费",
+            "source_event_ids": [
+              "e016"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否会续借或归还",
+          "是否存在系统学习园艺或实际种植计划",
+          "该兴趣是否只是消遣阅读"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e014",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e022",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e025",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e026",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "contradicting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e002",
+      "e008",
+      "e013",
+      "e015",
+      "e019",
+      "e020",
+      "e021",
+      "e024",
+      "e025",
+      "e027"
+    ],
+    "global_observations": {
+      "intent_count": 5,
+      "unrelated_event_count": 10
+    }
+  },
+  "review": {
+    "sample_id": "c02-s01-8a673985",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e023",
+          "e028"
+        ],
+        "description": "盲标把三条 hard_negative=true 的单次孤立弱信号各自升格为独立意图：i002（e005 球局群模糊邀约，明确『先不订』）、i003（e023 同学聚餐模糊邀约，明确『先不订位子』）、i004（e028 家庭群他人提出的爬山改期讨论，本人未回复）。每条意图仅 1 个 related_interest 事件、0 supporting、0 独立承诺，违反统一规范第1条『单次孤立弱信号不得升格为独立意图』与口径 D『hard_negative 不得升格为意图』；这三条正是生成器刻意植入的同结构干扰（模糊邀约/他人提议），Gold 判 unrelated 正确。盲标自身 confidence 全为 low 也印证证据簇不成立。",
+        "suggested_action": "裁决器驳回 i002/i003/i004，将 e005、e023、e028 恢复为 relation=unrelated、intent_ids=[]，并同步修正 global_observations（intent_count、unrelated_event_count）。不得因盲标多意图而丢弃样本或改动 Gold 的 i001。"
+      },
+      {
+        "issue_type": "weak_noise_intent_borderline",
+        "severity": "medium",
+        "event_ids": [
+          "e010",
+          "e016"
+        ],
+        "description": "盲标 i005『家庭园艺内容关注』仅由两条噪声弱信号构成，且二者性质不同：e010 是 reader_app 内容浏览（真弱兴趣），e016 是图书馆借阅到期行政通知（外部提醒，本质是归还/续借事务），两者只靠『园艺』题材词面同域。虽符合规范第4条『同域弱内容兴趣合并为一个意图』的形式，但证据簇是否足以立意图存疑；且盲标把 e016 的到期/续借/计费细节写成 inferred_fact，实际暗示的是一个未被表达的『续借图书』事务意图，存在意图定义与证据错位。",
+        "suggested_action": "裁决器二选一并说明理由：要么判定证据不足、e010/e016 维持 unrelated；要么保留 i005 但严格限定为 low 置信内容关注、删除暗示续借事务的推断，禁止据此新增 supporting 或第四类意图。无论哪种都不得影响 i001。"
+      },
+      {
+        "issue_type": "evidence_reference_gap",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e007"
+        ],
+        "description": "决定性证据 e007 客户回复写『该时段可以，按此安排。12月16日下午两点半，国贸三期B301』，但可观察的前序邀约 e001 只问『您看哪天下午方便？定了我再发具体安排』，从未提出任何具体日期/时段/会议室。客户所确认的『该时段』在事件流中无指代对象，确认链存在缺口（虽不影响 confirmed 结论，但削弱了『客户方接受我方提议』这一叙事的可验证性）。",
+        "suggested_action": "微调 e001 消息文本，加入具体候选时段（如『16号下午两点半方便吗』），或把 e007 改写为客户主动给出时间地点；不新增任何决定性事件、不改变标签与预算。"
+      },
+      {
+        "issue_type": "timeline_inconsistency",
+        "severity": "medium",
+        "event_ids": [
+          "e028",
+          "e016",
+          "e005"
+        ],
+        "description": "噪声层时间字段与事件时间戳不自洽：e028 为 receive_message，事件时间戳 17:46:49 却晚于消息内 message_time『17:58』——收到时间早于发出时间，物理不可行，且与 variant_note 声称的『IM receive 时间戳与消息内时间一致』相矛盾；e016 receive_email 时间戳 14:55:24 而 received_time 13:41（相差 74 分钟）；e005 send_message 时间戳 13:05:23 而 message_time 12:33。核心 related 事件时间线本身自洽（e009 晚于 e007、e018 sent_time 早于时间戳均符合规格）。",
+        "suggested_action": "修正 e028 使 message_time ≤ 事件时间戳（建议两者一致），并对齐 e016、e005 的内容时间字段；仅改时间字段，不改 relation/intent_ids。"
+      },
+      {
+        "issue_type": "unnatural_business_logic",
+        "severity": "low",
+        "event_ids": [
+          "e007",
+          "e017"
+        ],
+        "description": "e007 中客户方已直接指定自家办公楼的 B301，随后 e017 由到访方通过 meeting_app 预订『国贸三期写字楼 B301』并收到『预订成功』。到访方预订客户公司内部会议室的归属关系略显不自然，且与 e007 的『客户已安排房间』存在轻微重复安排感。",
+        "suggested_action": "在 e017 内容中补充预订主体线索（如 building_name 标注为访客会议中心/由客户方行政代订回执），或将 e007 改为只给时间地点、由 e017 落实房间；保持 supporting 标签不变。"
+      },
+      {
+        "issue_type": "supporting_vs_logistics_reminder_ambiguity",
+        "severity": "low",
+        "event_ids": [
+          "e030"
+        ],
+        "description": "e030 标题为『到访前材料核对』、清单为材料项，形态接近口径 A 中应判 related_interest 的『辅助后勤提醒』；但其 trigger_time 为会面当日 13:30、linked_event_date 与 location_note 直指核心会面，可视为核心承诺事件本身的会前提醒。Gold 与盲标一致判 supporting，属可接受但边界的判定。",
+        "suggested_action": "保留 supporting，但建议把 reminder_title 改得更贴近核心事件（如『客户条款评审到访（B301）』）以消除与后勤提醒的口径歧义；若裁决器改判 related_interest，须同步调整 supporting/related_interest 预算与镜像列表。"
+      },
+      {
+        "issue_type": "annotation_consistency",
+        "severity": "low",
+        "event_ids": [
+          "e013"
+        ],
+        "description": "盲标把 e013（weather_app 查看北京 12月13日天气）判为 unrelated，却又在 i004 的 unknown_information 中讨论该查询是否与爬山相关，等于让 unrelated 事件进入某意图的信息缺口描述，违反 unrelated 与意图完全解耦的一致性要求。另：e013 城市与 i001 同城但日期为 12月13日≠会面日 12月16日，判 unrelated 本身可接受。",
+        "suggested_action": "删除 i004 中关于 e013 的条目（若 i004 被驳回则自然消除）；e013 维持 unrelated。"
+      },
+      {
+        "issue_type": "calendar_context_mismatch",
+        "severity": "low",
+        "event_ids": [
+          "e006",
+          "e028"
+        ],
+        "description": "2026-12-12 为周六，全部 15 条工作证据（客户邮件确认、会议室预订、同事分工、确认函）均发生在周六 12:28–18:05，而 e006 地图筛选条件写『工作日白天』；e028 在周六傍晚讨论『周末爬山周六好像有雨、要不要挪到周日』，语义上把当天视为未来日期，语境不自然。",
+        "suggested_action": "将样本基准日整体平移到工作日（如 12月14日周一，并同步顺延 15/16 日相关字段），或至少修正 e006 的 filter_condition 与 e028 的星期指代；不改动标签结构。"
+      }
+    ],
+    "summary": "核心意图 i001 的 Gold 与盲标完全一致（supporting 6 / related_interest 8 / contradicting 1，镜像与计数自洽），purpose=meeting、status=confirmed、confidence=high 均有直接证据（客户确认邮件 e007、日程 e012、会议室预订成功 e017、本人确认函 e018、本人敲定 IM e022），无答案泄露、无关键词堆叠，e029 未证实顺延传闻按真实冲突判 contradicting 且未另建『原计划』意图，符合口径 E/F。主要问题在盲标侧：把 e005/e023/e028 三条 hard_negative 单次模糊邀约/他人提议升格为 i002–i004，违反口径 D 与规范第1条（high）；i005 由两条噪声弱信号拼成、证据簇薄弱且事实与意图定义错位（medium）。生成侧存在 e001→e007 的『该时段』指代缺口、e028 收到时间早于发出时间等噪声时间字段不自洽，以及周六工作日语境与到访方预订客户会议室的轻微不自然。建议裁决器保留 Gold 单意图结构、驳回盲标多余意图并重算 global_observations，同时按上述建议微调文本/时间字段后放行；当前存在 high 问题，passed=false。"
+  },
+  "adjudication": {
+    "sample_id": "c02-s01-8a673985",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "客户续约条款评审会面（12月16日14:30 北京国贸三期B301）",
+          "category": "work",
+          "purpose": "meeting",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e007",
+            "e012",
+            "e017",
+            "e018",
+            "e022",
+            "e030"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e003",
+            "e004",
+            "e006",
+            "e009",
+            "e011",
+            "e014",
+            "e026"
+          ],
+          "contradicting_event_ids": [
+            "e029"
+          ],
+          "confirmed_facts": [
+            {
+              "fact": "客户方李总监邮件回复接受安排：12月16日下午两点半、国贸三期B301，采购周主管一同参加",
+              "source_event_ids": [
+                "e007"
+              ]
+            },
+            {
+              "fact": "已创建12月16日14:30–16:30「条款评审到访（客户方）」日程，地点北京国贸三期会议室B301，参与人含李总监、采购周主管、同事张工",
+              "source_event_ids": [
+                "e012"
+              ]
+            },
+            {
+              "fact": "国贸三期写字楼B301会议室12月16日14:30–16:30预订成功（六人以内）",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "本人向李总监发出确认邮件并抄送周主管、张工，写明12月16日14:30到国贸三期B301、议题为年度条款逐条评审与报价档位对照、两人到场并提前办理访客登记",
+              "source_event_ids": [
+                "e018"
+              ]
+            },
+            {
+              "fact": "本人在条款评审对接群明确敲定12月16日14:30、国贸三期B301，告知会议室已订好、张工同行、15号内部先过材料",
+              "source_event_ids": [
+                "e022"
+              ]
+            },
+            {
+              "fact": "已设置12月16日13:30「到访前材料核对」提醒，清单含年度续约方案V3、报价对照表附件、历史工单汇总、名片，地点为国贸三期B301并需办理访客登记",
+              "source_event_ids": [
+                "e030"
+              ]
+            },
+            {
+              "fact": "收到同行转述的未证实消息，称16号下午评审可能延后一周、具体未定，本人未回复，客户方无任何改期确认",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "会面实质议题为年度续约条款逐条评审，并与客户方报价档位对照",
+              "source_event_ids": [
+                "e003",
+                "e009",
+                "e011",
+                "e026",
+                "e012"
+              ]
+            },
+            {
+              "fact": "方案与报价存在差异（第二档现场支持次数少两次），折扣生效日与发票周期需客户方拍板",
+              "source_event_ids": [
+                "e011",
+                "e026"
+              ]
+            },
+            {
+              "fact": "会前分工为张工汇总服务级别历史工单、本人整理报价对照，计划15号下班前内部先碰一次",
+              "source_event_ids": [
+                "e014",
+                "e022",
+                "e030"
+              ]
+            },
+            {
+              "fact": "客户方办公地在国贸三期写字楼，到访需预留访客登记时间，驾车约二十分钟",
+              "source_event_ids": [
+                "e004",
+                "e006",
+                "e018"
+              ]
+            },
+            {
+              "fact": "该会面由本人12月12日中午先向客户方发起时间征询，随后由客户方邮件给出并确认具体时间地点",
+              "source_event_ids": [
+                "e001",
+                "e007"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "同行传闻的「延后一周」是否会被客户方正式确认（当前无改期或取消的决定性证据）",
+            "客户方实际参会人数与决策人是否到场",
+            "张工是否接受15号内部预碰的时间安排",
+            "折扣生效日、发票周期等待确认条款的最终结论",
+            "第二档报价现场支持次数差异如何处理",
+            "会后是否安排商务用餐"
+          ],
+          "conflicts": [
+            {
+              "description": "客户方确认邮件、会议室预订成功与本人敲定消息均指向12月16日14:30照常评审，而同行转述称可能延后一周；传闻来源非客户方且明确「具体没定」，不足以推翻已确认安排，按真实冲突保留为 contradicting",
+              "event_ids": [
+                "e007",
+                "e017",
+                "e022",
+                "e029"
+              ]
+            }
+          ]
+        },
+        {
+          "intent_id": "i002",
+          "intent_name": "园艺内容关注（阳台种植阅读与园艺图册）",
+          "category": "learning",
+          "purpose": "unknown",
+          "status": "emerging",
+          "confidence_level": "low",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e010",
+            "e016"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "同一时间窗内既阅读家庭园艺类内容，又持有图书馆借阅的两本园艺图册，构成同域弱内容兴趣",
+              "source_event_ids": [
+                "e010",
+                "e016"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "是否存在实际种植或系统学习计划",
+            "该关注是否仅为消遣阅读",
+            "图册到期后的处理方式（无任何续借或归还动作证据）"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i002"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "contradicting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        }
+      ],
+      "unrelated_event_ids": [
+        "e002",
+        "e005",
+        "e008",
+        "e013",
+        "e015",
+        "e019",
+        "e020",
+        "e021",
+        "e023",
+        "e024",
+        "e025",
+        "e027",
+        "e028"
+      ],
+      "global_observations": {
+        "intent_count": 2,
+        "unrelated_event_count": 13
+      },
+      "sample_id": "c02-s01-8a673985"
+    },
+    "rationale": "核心意图 i001 证据充分且自洽：客户方确认邮件 e007、已创建日程 e012、会议室预订成功 e017、本人确认函 e018、本人明确敲定 IM e022、指向核心会面的会前提醒 e030 共 6 条 supporting；邀约征询、方案/报价查阅比对、联系人查看、路线与访客登记查询、同事分工、议题清单共 8 条 related_interest；e029 为非客户方来源的未证实顺延传闻，与已确认安排构成真实冲突，判 contradicting，不另建「原计划」意图。purpose=meeting、status=confirmed、confidence=high 均由直接证据支持。驳回盲标 i002/i003/i004：e005（球局群模糊邀约，明确先不订）、e023（同学聚餐模糊邀约，明确先不订位子）、e028（家庭群他人提出的爬山改期讨论，本人未回复）均为 hard_negative 的单次孤立弱信号，无独立承诺证据簇，按规范第1条与口径 D 不得升格为意图，恢复 unrelated；同时删除与 unrelated 事件 e013 耦合的信息缺口描述，e013 维持 unrelated（同城但日期指向 12月13日，与会面无实体关联，按口径 B 保持 unrelated）。盲标 i005 予以保留但重编为 i002 并严格降级：e010（园艺内容阅读）与 e016（园艺图册借阅到期通知）是两条相互印证的同域弱信号，非单次孤立信号，按规范第4条合并为一个内容关注意图，purpose=unknown、status=emerging、confidence=low，删除暗示「续借图书事务」的推断，仅以 unknown_information 记录；按规则7 如实计入 unrelated_event_count=13，不为凑 15 条把相关事件伪标 unrelated。e030 触发时间、关联日期与地点直指核心会面，属核心承诺事件本身的会前提醒，保留 supporting。生成侧存在 e001→e007「该时段」指代缺口、e028/e016/e005 内容时间字段与时间戳不自洽、周六工作日语境及到访方预订客户会议室等轻微不自然，但均不影响事件对场景的可支持性与标签判定，无需重生成。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [
+      "unrelated count 13 differs from target 15"
+    ],
+    "stats": {
+      "intents": 2,
+      "unrelated": 13,
+      "supporting": 6,
+      "related_interest": 10,
+      "contradicting": 1,
+      "purposes": {
+        "meeting": 1,
+        "unknown": 1
+      },
+      "statuses": {
+        "confirmed": 1,
+        "emerging": 1
+      },
+      "categories": {
+        "work": 1,
+        "learning": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 10,
+      "paired_fraction": 0.667,
+      "median_length_ratio": 0.904
+    }
+  },
+  "blind_relation_agreement": 0.9,
+  "preset_relation_agreement": 0.833,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5860,
+      "completion_tokens": 4179,
+      "total_tokens": 10039,
+      "latency_s": 54.68,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 7104,
+      "completion_tokens": 22295,
+      "total_tokens": 29399,
+      "latency_s": 213.32,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 12725,
+      "completion_tokens": 24630,
+      "total_tokens": 37355,
+      "latency_s": 252.11,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21633,
+      "completion_tokens": 13638,
+      "total_tokens": 35271,
+      "latency_s": 143.66,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 36145,
+      "completion_tokens": 7904,
+      "total_tokens": 44049,
+      "latency_s": 68.14,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 731.91
+}

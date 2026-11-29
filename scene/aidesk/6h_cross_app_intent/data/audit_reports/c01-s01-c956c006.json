@@ -1,0 +1,873 @@
+{
+  "sample_id": "c01-s01-c956c006",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "i001 的 15 条证据集合在 Gold 与盲标之间完全一致，全部为浏览/搜索/收藏/比较/咨询类弱信号，无任何下单、支付、预订、日程或对方承诺，故 supporting 为空、status=considering 正确。修正三处：(1) 删除盲标 i002「双井一带家庭健康准备」——e005（药房加购）与 e025（hard_negative=true 的社区卫生服务中心 POI 搜索）均为孤立弱信号、无独立承诺证据簇，按口径 13 噪声尤其难负例不得升格为独立意图，二者与哈尔滨行程亦无语义关联，维持 unrelated 并把其是否同指一次家庭健康需求写入 unknown_information；(2) purpose 维持 unknown——攻略+门票+车次+天气咨询不能证明 tourism，也无排除探亲/其他目的的证据，观光取向仅保留在 inferred_facts；(3) confidence_level 维持 medium——多条一致但非决定性证据不得因数量多而升为 high。e021 缺城市字段，但“关东/锅包肉/经纬街”构成东北地域与菜系的实体语义关联，保留 related_interest 并在 unknown_information 记录不确定性；e028 日期区间与五日方案的矛盾同样记入 unknown_information，不影响关系判定。e004 北京天气、e008 本地科技馆票、e012 露营攻略、e016 绍兴攻略、e017 室内滑冰教学、e023 北京餐厅、e026 北京骑行路线、e030 泰安车次等难负例按内容语义均判 unrelated。事件本身足以支撑 D3 单意图弱证据场景，字段级瑕疵（e001/e017 时长与完成度、e028 日期、e021 城市字段、噪声同商圈同品类巧合）不构成重生成理由，故 revise_label。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n005",
+        "generated:n012",
+        "generated:n002",
+        "generated:n010",
+        "generated:n015",
+        "generated:n007",
+        "generated:n014",
+        "generated:n004",
+        "generated:n001",
+        "generated:n003",
+        "generated:n013",
+        "generated:n009",
+        "generated:n006",
+        "generated:n008",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n005",
+        "generated:n010",
+        "generated:n007",
+        "generated:n004",
+        "generated:n001",
+        "generated:n006",
+        "generated:n008",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 1.0
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "规划2027年1月中旬哈尔滨冰雪季观光行程（交通、景点、方案比较，尚未下单）",
+        "category": "travel",
+        "purpose": "tourism",
+        "status": "considering",
+        "confidence_level": "high",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e003",
+          "e006",
+          "e009",
+          "e011",
+          "e013",
+          "e015",
+          "e018",
+          "e021",
+          "e022",
+          "e024",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在考虑2027年1月15日至18日前往哈尔滨的冬季行程，窗口内所有票务与车次事件均未下单/未提交",
+            "source_event_ids": [
+              "e011",
+              "e027",
+              "e028",
+              "e029"
+            ]
+          },
+          {
+            "fact": "候选行程集中在哈尔滨市区冰雪与老街教堂片区，包含索菲亚教堂、中央大街、冰雪大世界，并设想过1月16日15:30从中央大街前往冰雪大世界",
+            "source_event_ids": [
+              "e009",
+              "e013",
+              "e018",
+              "e027"
+            ]
+          },
+          {
+            "fact": "出发地很可能为北京，考虑1月15日北京朝阳至哈尔滨西的高铁二等座",
+            "source_event_ids": [
+              "e029"
+            ]
+          },
+          {
+            "fact": "用户在“市区三日方案”与“含周边雪场五日方案”之间按步行量、景点密度、预算比较，尚未选定偏好方案",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "用户重点关注夜间低温、江边风力与保暖装备，并向大学同学李姐咨询一月中旬气温及羽绒服是否需要换加厚长款，对方给出白天零下十几度、夜里二十多度、需帽子手套雪地靴的建议",
+            "source_event_ids": [
+              "e011",
+              "e015",
+              "e022",
+              "e024"
+            ]
+          },
+          {
+            "fact": "出行取向偏观光拍照休闲：浏览冰雪季玩法与拍照点位攻略、景点门票、冰雕夜游与雾凇拍摄内容，并在游记中划出老街建筑最佳拍摄时间段",
+            "source_event_ids": [
+              "e001",
+              "e002",
+              "e003",
+              "e006",
+              "e009",
+              "e015",
+              "e027"
+            ]
+          },
+          {
+            "fact": "用户还查看了东北菜馆（关东老灶经纬街店，锅包肉）的评价与人均价格，可能为行程中的餐饮备选",
+            "source_event_ids": [
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "最终是否成行、选择三日还是五日方案、具体出发与返程日期是否敲定",
+          "是否已在窗口外购买车票、门票或预订住宿（窗口内均为浏览/未下单）",
+          "是否有同行人，李姐是否同行或仅为当地信息来源",
+          "住宿、预算上限与返程安排",
+          "e021 餐厅未标注城市，仅凭“经纬街店/关东/锅包肉”推断与哈尔滨行程相关，存在不确定性",
+          "出行目的为观光系推断，用户未明确声明"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "双井一带家庭健康准备（儿童退热用品与社区卫生服务中心查询）",
+        "category": "health_service",
+        "purpose": "unknown",
+        "status": "emerging",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e005",
+          "e025"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "用户在康民药房（双井店）加购2盒6片装儿童退热贴，选择到店自提，尚未见下单或支付",
+            "source_event_ids": [
+              "e005"
+            ]
+          },
+          {
+            "fact": "用户搜索并收藏了北京双井街道社区卫生服务中心，查看门诊时间、科室列表与周边公交",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "两条事件同为医疗健康品类、同处双井区域且时间邻近，可能指向同一家庭健康照护需求",
+            "source_event_ids": [
+              "e005",
+              "e025"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "退热贴是否最终下单、付款或取货",
+          "是否已挂号或前往社区卫生服务中心就诊",
+          "就诊/用药对象是否为家中儿童，具体症状与紧急程度",
+          "药房加购与社区卫生服务中心查询是否针对同一事件，仅为同品类同区域的弱关联推断"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e017",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e020",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e021",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e004",
+      "e007",
+      "e008",
+      "e010",
+      "e012",
+      "e014",
+      "e016",
+      "e017",
+      "e019",
+      "e020",
+      "e023",
+      "e026",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 2,
+      "unrelated_event_count": 13
+    }
+  },
+  "review": {
+    "sample_id": "c01-s01-c956c006",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "spurious_intent_from_noise_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e005",
+          "e025"
+        ],
+        "description": "盲标把两条噪声事件（e005 康民药房双井店加购儿童退热贴、e025 北京双井社区卫生服务中心 POI 搜索并收藏）拼成独立意图 i002「双井一带家庭健康准备」。其中 e025 是 hard_negative=true、surface_match 指向 e013 的难负例，按口径 D 不得升格为意图；两条均为孤立弱信号（加购/搜索收藏），不构成独立承诺簇。更关键的是样本侧噪声设计缺陷：e005 与 e025 被刻意放在同一商圈（双井）且同属医疗健康域，形成了意外的自洽弱簇，直接诱发盲标多出一个意图，破坏了本样本 D3 单意图弱证据的设计。",
+        "suggested_action": "裁决器判定 i002 不成立，e005/e025 维持 unrelated、intent_ids 置空；同时修改噪声池，去掉两条噪声的地域+品类互相印证（例如药房门店改为非双井商圈，或卫生服务中心改为其他区/其他品类），避免噪声内部形成可被解读为独立意图的证据簇。不要为迁就盲标而新增 health_service 意图。"
+      },
+      {
+        "issue_type": "purpose_overclaim",
+        "severity": "medium",
+        "event_ids": [
+          "e009",
+          "e015",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "description": "Gold purpose=unknown，盲标 purpose=tourism。窗口内只有攻略浏览/收藏、景点门票查看、方案对比、车次时刻表与天气咨询，没有任何直接声明出行目的的事件（也无探亲/商务的排除性证据）。按口径 2，攻略+门票+车次不足以确认 tourism。盲标自身在 unknown_information 中已写「出行目的为观光系推断，用户未明确声明」，却仍填 tourism，存在内部矛盾。",
+        "suggested_action": "维持 Gold 的 purpose=unknown，修正盲标；观光取向只保留在 inferred_facts 中作为推断，不上升为 purpose 字段。"
+      },
+      {
+        "issue_type": "confidence_level_mismatch",
+        "severity": "medium",
+        "event_ids": [
+          "e001",
+          "e009",
+          "e011",
+          "e013",
+          "e015",
+          "e018",
+          "e021",
+          "e022",
+          "e024",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "description": "Gold confidence=medium，盲标 confidence=high。全部 15 条证据均为浏览/搜索/收藏/比较/咨询类弱信号，supporting=0，无支付、预订、日程或对方确认。按口径 2，多条一致但非决定性证据只能给 medium；high 需强承诺或多条决定性证据互证。盲标为「证据数量多」调高置信度，属于对置信度语义的误用。",
+        "suggested_action": "裁决维持 medium，修正盲标 confidence_level；不得因事件条数多而升格。"
+      },
+      {
+        "issue_type": "weak_evidence_linkage_ambiguity",
+        "severity": "low",
+        "event_ids": [
+          "e021"
+        ],
+        "description": "e021「关东老灶（经纬街店）」缺少 city_name / 城市范围字段，与哈尔滨意图的关联完全依赖「经纬街 + 锅包肉 + 关东」的常识推断。盲标已在 unknown_information 中显式记录该不确定性。虽然关联合理（经纬街位于哈尔滨道里区），但可观察证据本身未直接给出城市，属于可避免的证据模糊。",
+        "suggested_action": "在 e021 content 中补一个自然的城市字段（如 city_name=哈尔滨 或门店全称含哈尔滨），或改为显式带城市的门店名；不新增事件。若保持现状，裁决时应在 unknown_information 中保留该不确定性说明。"
+      },
+      {
+        "issue_type": "internal_content_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e028"
+        ],
+        "description": "e028 的 candidate_dates 固定为「2027年01月15日至2027年01月18日」（共 4 天），却同时对比「市区三日方案」与「含周边雪场五日方案」。五日方案在该候选日期区间内不可行，日期约束与方案时长自相矛盾，属于轻度不自然业务逻辑（虽可解释为日期仍可弹性调整，但字段写法把日期写死了）。",
+        "suggested_action": "将 candidate_dates 改为「出发候选 2027年01月15日，返程 01月18日或01月20日待定」，或把对比方案改为三日/四日，使日期区间与方案时长自洽。"
+      },
+      {
+        "issue_type": "field_value_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e001",
+          "e017"
+        ],
+        "description": "视频类事件的观看时长与完成度描述不一致：e001 watch_duration_seconds=96 / video_length_seconds=118（约 81%）却标 play_completion=「完整看完」；e017 watch_duration_seconds=88 / video_length_seconds=132（约 67%）却标「看到四分之三退出」。数值与文本互相打架，属于生成字段未校验。",
+        "suggested_action": "修正数值或完成度文案使二者一致（如 e001 改为 118 秒或完成度改为「看到八成退出」；e017 改为 99 秒或「看到三分之二退出」）。不影响 relation 判定。"
+      }
+    ],
+    "summary": "i001 的 15 条 related_interest 事件集合与关系在 Gold 与盲标之间完全一致，无 supporting 误用、无状态违规（considering 正确）、无答案泄露、时间线与车次/路线/门票日期基本自洽，噪声中的北京天气、绍兴攻略、泰安车次等难负例语义判定正确。主要问题有三：(1) 噪声 e005 与 hard_negative e025 被设计成同商圈同品类的自洽弱簇，诱发盲标凭空多出 i002 健康意图，违反口径 D/1/4，需裁决否定该意图并去相关化噪声；(2) 盲标 purpose=tourism 缺乏直接证据且与自身 unknown_information 矛盾，应维持 unknown；(3) 盲标 confidence=high 在全弱证据下不成立，应维持 medium。另有 e021 缺城市字段、e028 五日方案与 4 天候选日期冲突、e001/e017 观看时长与完成度不符等低危字段问题。存在 1 项 high，故不通过。"
+  },
+  "adjudication": {
+    "sample_id": "c01-s01-c956c006",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "哈尔滨冬季行程关注",
+          "category": "travel",
+          "purpose": "unknown",
+          "status": "considering",
+          "confidence_level": "medium",
+          "supporting_event_ids": [],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e003",
+            "e006",
+            "e009",
+            "e011",
+            "e013",
+            "e015",
+            "e018",
+            "e021",
+            "e022",
+            "e024",
+            "e027",
+            "e028",
+            "e029"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [],
+          "inferred_facts": [
+            {
+              "fact": "用户在关注 2027年01月15日至01月18日 期间的哈尔滨冬季行程，窗口内门票与车次事件均显示未下单/未提交",
+              "source_event_ids": [
+                "e011",
+                "e027",
+                "e028",
+                "e029"
+              ]
+            },
+            {
+              "fact": "关注点集中在哈尔滨市区冰雪与老街教堂片区：索菲亚教堂、中央大街、冰雪大世界，并查询过 01月16日 15:30 中央大街到冰雪大世界的公共交通路线（约55分钟）",
+              "source_event_ids": [
+                "e009",
+                "e013",
+                "e018",
+                "e027"
+              ]
+            },
+            {
+              "fact": "出发地很可能为北京，查看过 01月15日 北京朝阳至哈尔滨西的高铁动车时刻与二等座，最短约4小时52分",
+              "source_event_ids": [
+                "e029"
+              ]
+            },
+            {
+              "fact": "在“市区三日方案”与“含周边雪场五日方案”之间按步行量、景点密度、预算区间做比较，尚未标记偏好方案",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "重点关注低温与保暖：查看哈尔滨一月白天-13℃/夜间-26℃、降雪概率40%与江边风力，收藏夜间保暖与拍照点位攻略，并向大学同学李姐询问羽绒服是否需换加厚长款，对方回复需帽子手套雪地靴",
+              "source_event_ids": [
+                "e011",
+                "e015",
+                "e022",
+                "e024"
+              ]
+            },
+            {
+              "fact": "内容取向偏冰雪景观与拍照休闲：完整观看冰雕夜场灯光秀短视频、浏览冰雪季拍摄合集与东北冬季玩法帖子、阅读东北游记并划出老街建筑最佳拍摄时段",
+              "source_event_ids": [
+                "e001",
+                "e002",
+                "e003",
+                "e006",
+                "e009",
+                "e015"
+              ]
+            },
+            {
+              "fact": "查看东北菜馆“关东老灶（经纬街店）”锅包肉评价与人均85元，可能是行程中的餐饮备选（事件未给出城市字段，关联为语义推断）",
+              "source_event_ids": [
+                "e021"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "最终是否成行，以及是否已在窗口外购票、订票或预订住宿",
+            "出行目的属于旅游、探亲还是其他安排（无任何直接声明目的的事件）",
+            "具体出发与返程日期是否确定为 01月15日 至 01月18日；三日/五日方案如何取舍（e028 候选日期区间为4天却含五日方案，日期与时长自相矛盾，无法据此判定最终天数）",
+            "是否有同行人；李姐是当地信息来源还是同行/接待方",
+            "住宿选择、预算上限与返程交通安排",
+            "e021 餐厅未标注城市，仅凭“经纬街店/关东/锅包肉”推断位于哈尔滨，存在不确定性",
+            "e005 儿童退热贴加购与 e025 双井社区卫生服务中心搜索是否指向同一家庭健康需求，缺乏进一步证据，无法判定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e025",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e004",
+        "e005",
+        "e007",
+        "e008",
+        "e010",
+        "e012",
+        "e014",
+        "e016",
+        "e017",
+        "e019",
+        "e020",
+        "e023",
+        "e025",
+        "e026",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c01-s01-c956c006"
+    },
+    "rationale": "i001 的 15 条证据集合在 Gold 与盲标之间完全一致，全部为浏览/搜索/收藏/比较/咨询类弱信号，无任何下单、支付、预订、日程或对方承诺，故 supporting 为空、status=considering 正确。修正三处：(1) 删除盲标 i002「双井一带家庭健康准备」——e005（药房加购）与 e025（hard_negative=true 的社区卫生服务中心 POI 搜索）均为孤立弱信号、无独立承诺证据簇，按口径 13 噪声尤其难负例不得升格为独立意图，二者与哈尔滨行程亦无语义关联，维持 unrelated 并把其是否同指一次家庭健康需求写入 unknown_information；(2) purpose 维持 unknown——攻略+门票+车次+天气咨询不能证明 tourism，也无排除探亲/其他目的的证据，观光取向仅保留在 inferred_facts；(3) confidence_level 维持 medium——多条一致但非决定性证据不得因数量多而升为 high。e021 缺城市字段，但“关东/锅包肉/经纬街”构成东北地域与菜系的实体语义关联，保留 related_interest 并在 unknown_information 记录不确定性；e028 日期区间与五日方案的矛盾同样记入 unknown_information，不影响关系判定。e004 北京天气、e008 本地科技馆票、e012 露营攻略、e016 绍兴攻略、e017 室内滑冰教学、e023 北京餐厅、e026 北京骑行路线、e030 泰安车次等难负例按内容语义均判 unrelated。事件本身足以支撑 D3 单意图弱证据场景，字段级瑕疵（e001/e017 时长与完成度、e028 日期、e021 城市字段、噪声同商圈同品类巧合）不构成重生成理由，故 revise_label。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 0,
+      "related_interest": 15,
+      "contradicting": 0,
+      "purposes": {
+        "unknown": 1
+      },
+      "statuses": {
+        "considering": 1
+      },
+      "categories": {
+        "travel": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 1.0
+    }
+  },
+  "blind_relation_agreement": 0.933,
+  "preset_relation_agreement": 0.933,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2674,
+      "completion_tokens": 2145,
+      "total_tokens": 4819,
+      "latency_s": 25.24,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3152,
+      "completion_tokens": 9597,
+      "total_tokens": 12749,
+      "latency_s": 94.69,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6359,
+      "completion_tokens": 9693,
+      "total_tokens": 16052,
+      "latency_s": 103.67,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 9655,
+      "completion_tokens": 6733,
+      "total_tokens": 16388,
+      "latency_s": 75.07,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 16551,
+      "completion_tokens": 3060,
+      "total_tokens": 19611,
+      "latency_s": 27.19,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 325.87
+}

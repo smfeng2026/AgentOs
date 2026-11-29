@@ -1,0 +1,1097 @@
+{
+  "sample_id": "c05-s02-b86864fa",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "regenerate",
+      "requires_regeneration": true,
+      "rationale": "主线 i001 证据完全成立：预约成功(e013)、挂号支付(e014)、胃镜预约(e016)、院方确认邮件(e022)、日程创建(e024)、母亲明确确认(e025)为 supporting；症状/既往报告/号源与医生浏览/药品搜索/检查须知/陪同征询/地图与地铁查询为 related_interest，purpose=treatment、status=confirmed、high 均有直接证据，无需修改。问题在噪声层且不可通过改标解决：被标为 hard_negative=true 的口腔簇含 e020、e023 两条『预约成功』决定性承诺，驾校簇含 e015 外部确认通知与 e028 已创建日程，普通噪声含 e017『场地我订好了』本人敲定与 e026 支付成功，按证据优先与第7/10条必须承认为独立承诺簇（i002–i005），但按第13条难负例不得升格为意图，两条口径在现有事件上互相冲突，说明噪声生成把独立承诺链当作表层相似难负例注入，样本已实质偏离 D2 单意图设定与 6/9/0 预算。此外 e020 的 linked_registration 指向尚未创建的 e023（22:14 早于 22:55），业务时序不可行；e026 事件时间与 payment_time 相差2小时18分无解释。故判定 regenerate：保留主线 15 条相关事件，将口腔/驾校簇降级为纯浏览搜索类弱信号（去掉 create_appointment / create_exam_appointment / 外部确认邮件 / 日程创建），将 e017 改为发起邀约、e026 改为查看账单，或正式改写为多意图样本并同步预算；同时修正 e020/e023 时序与 e026 时间戳。另采纳审查意见：e003 仅为同城通用天气查询，与驾校集训无实体绑定，按歧义噪声保持 unrelated（盲标的相关性推断与自述未知自相矛盾）。上方 gold_label 为按现有事件真实语义给出的临时一致版本，仅供重生成对照，不作为最终采纳标签。",
+      "errors": [
+        "unrelated count 3 outside [10, 20]"
+      ],
+      "warnings": [
+        "hard-negative noise labeled non-unrelated (caliber D): ['e002', 'e005', 'e012', 'e015']"
+      ],
+      "noise_pool_ids": [
+        "generated:n013",
+        "generated:n014",
+        "generated:n004",
+        "generated:n005",
+        "generated:n015",
+        "generated:n006",
+        "generated:n011",
+        "generated:n010",
+        "generated:n003",
+        "generated:n001",
+        "generated:n009",
+        "generated:n007",
+        "generated:n008",
+        "generated:n012",
+        "generated:n002"
+      ],
+      "hard_negative_ids": [
+        "generated:n013",
+        "generated:n004",
+        "generated:n005",
+        "generated:n006",
+        "generated:n011",
+        "generated:n003",
+        "generated:n001",
+        "generated:n009",
+        "generated:n007",
+        "generated:n012",
+        "generated:n002"
+      ],
+      "surface_alignment": {
+        "paired": 13,
+        "paired_fraction": 0.867,
+        "median_length_ratio": 0.974
+      }
+    },
+    {
+      "attempt": 1,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "主线证据完整且时序自洽：门诊预约成功(e014)、同预约号挂号支付成功(e015)、同预约下胃镜检查预约成功(e017)、院方时间确认邮件(e021)、已创建就诊日程(e025)、母亲明确敲定陪同(e029)共6条决定性证据，purpose=treatment、status=confirmed、confidence=high 均由直接证据支撑；症状自查、既往报告、医生与号源浏览、药品搜索、检查须知、发起陪同征询、驾车/地铁路线共9条按动作类型判 related_interest，与盲标 i001 一致，予以保留。驳回盲标 i002/i003/i004：牙科簇(e001/e005/e008/e016/e019/e023)全部为 hard_negative 背景噪声，按统一规范第13条不得升格为意图；驾校簇无任何报名/排课/承诺证据，e004 为群发推广邮件不构成兴趣证据，e013/e028 仅内容浏览、e024 仅路线查询，属孤立弱信号，不足以成立独立意图（更不足以判 planned）；羽毛球簇双方均明确『先别定/先别订』，无承诺且核心消息为 hard_negative，同样不升格。这些事件与 i001 无实体、日期或医学关联（异科室、异机构、异目标），按真实语义与主线无关，故标 unrelated，并已在 i001 的 unknown_information 中记录其归属歧义；e026 通用天气与 e018 燃气历史账单亦无绑定，保持 unrelated。噪声内部 12月19日上午的时间重叠发生在两条 unrelated 事件之间，不构成任何 Gold 意图的冲突证据，故不写入 conflicts。主线事件本身足以支持场景，无需重生成，仅需修正标签，故 decision=revise_label；实际配比为 6 supporting / 9 related_interest / 0 contradicting / 15 unrelated，intent_count=1。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n003",
+        "generated:n008",
+        "generated:n006",
+        "generated:n005",
+        "generated:n015",
+        "generated:n014",
+        "generated:n004",
+        "generated:n012",
+        "generated:n010",
+        "generated:n007",
+        "generated:n001",
+        "generated:n009",
+        "generated:n013",
+        "generated:n002",
+        "generated:n011"
+      ],
+      "hard_negative_ids": [
+        "generated:n003",
+        "generated:n006",
+        "generated:n005",
+        "generated:n004",
+        "generated:n010",
+        "generated:n007",
+        "generated:n001",
+        "generated:n009",
+        "generated:n011"
+      ],
+      "surface_alignment": {
+        "paired": 11,
+        "paired_fraction": 0.733,
+        "median_length_ratio": 0.846
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "陪母亲到市第一人民医院消化内科就诊并做胃镜",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e014",
+          "e015",
+          "e017",
+          "e021",
+          "e025",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e002",
+          "e003",
+          "e006",
+          "e007",
+          "e009",
+          "e010",
+          "e012",
+          "e022",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已成功预约市第一人民医院消化内科李医生12月22日上午09:20-09:40门诊，就诊人为母亲张淑兰，预约号MH2026122200937",
+            "source_event_ids": [
+              "e014"
+            ]
+          },
+          {
+            "fact": "已支付该预约对应的消化内科专家门诊挂号费50.00元，支付成功（医保电子凭证+储蓄卡）",
+            "source_event_ids": [
+              "e015",
+              "e014"
+            ]
+          },
+          {
+            "fact": "已预约12月22日10:30电子胃镜检查（门诊楼5层内镜中心），与门诊预约号关联，麻醉方式待门诊医生评估后确定",
+            "source_event_ids": [
+              "e017"
+            ]
+          },
+          {
+            "fact": "医院门诊服务中心邮件确认12月22日门诊09:20到诊、胃镜10:30，检查前一日22:00后禁食，需携带身份证与医保凭证并由家属陪同办理手续",
+            "source_event_ids": [
+              "e021"
+            ]
+          },
+          {
+            "fact": "已创建12月22日08:10-12:30「陪母亲到市第一人民医院看消化内科并做胃镜」日程，含12月21日20:00禁食提醒，参与人为本人与母亲",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "母亲明确回复确定22号上午由本人陪同就诊，七点半在家等候，并确认前一晚十点后禁食",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "本次就诊围绕上腹痛、反酸烧心等胃部症状，并参考了母亲2025年慢性非萎缩性胃炎、幽门螺杆菌阴性的既往检查资料",
+            "source_event_ids": [
+              "e002",
+              "e003",
+              "e006"
+            ]
+          },
+          {
+            "fact": "就诊前先查询12月22日上午李医生专家号源（剩3个号、50元），随后才完成预约与缴费",
+            "source_event_ids": [
+              "e007",
+              "e014",
+              "e015"
+            ]
+          },
+          {
+            "fact": "本人先向母亲征询是否22日陪同就诊，母亲当晚稍后确认，属于同一就诊安排的沟通过程",
+            "source_event_ids": [
+              "e012",
+              "e029"
+            ]
+          },
+          {
+            "fact": "在到院交通上比较驾车（12月22日08:10出发、约35分钟、南门停车场车位紧张）与地铁换乘（07:50出发、约58分钟）两个方案，尚未确定最终方式",
+            "source_event_ids": [
+              "e022",
+              "e027"
+            ]
+          },
+          {
+            "fact": "关注胃镜检查前禁食禁水与家属陪同要求，并查询过处方药奥美拉唑肠溶胶囊但未加购",
+            "source_event_ids": [
+              "e010",
+              "e009",
+              "e021"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "胃镜是否采用麻醉及最终评估结果未知",
+          "e002症状搜索描述的是本人还是母亲的症状无法确定",
+          "最终采用驾车还是地铁到院尚未确定",
+          "门诊后是否取药、后续治疗或复查安排未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "智齿牙龈问题口腔科面诊与拔牙准备",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e001",
+          "e005",
+          "e008",
+          "e016",
+          "e019",
+          "e023"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "近一周出现智齿牙龈肿痛、刷牙出血，自查提示口腔科面诊排查",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "关注市口腔医院口腔科周医生（擅长阻生智齿拔除，周二、周六全天出诊）",
+            "source_event_ids": [
+              "e001",
+              "e016"
+            ]
+          },
+          {
+            "fact": "查询12月26日下午周医生号源（剩5个号、挂号费30元），但未创建预约",
+            "source_event_ids": [
+              "e016"
+            ]
+          },
+          {
+            "fact": "规划12月26日13:10从家附近公交站到市口腔医院的地铁换乘路线（约51分钟），备注为先行了解耗时",
+            "source_event_ids": [
+              "e019",
+              "e016"
+            ]
+          },
+          {
+            "fact": "阅读拔牙术前注意事项（局麻无需禁食、复杂阻生齿建议有人陪同）并查询复方氯己定含漱液，未加入购物车",
+            "source_event_ids": [
+              "e005",
+              "e008"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否最终确定12月26日就诊并完成挂号未知",
+          "症状主体是否为本人无法从事件确认",
+          "是否需要拔牙手术、是否安排陪同人未知",
+          "含漱液是否会购买未知"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "科目二学车备考与训练场前往准备",
+        "category": "learning",
+        "purpose": "exam_prep",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e004",
+          "e013",
+          "e024",
+          "e028"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "在复习科目二内容：观看倒车入库分解讲解课程第1至2节（未报名），并阅读自有「学车笔记」中的场地考试要点整理",
+            "source_event_ids": [
+              "e013",
+              "e028"
+            ]
+          },
+          {
+            "fact": "笔记来源为城南驾校理论教研组，与收到的城南驾校冬季班次推广邮件指向同一驾校",
+            "source_event_ids": [
+              "e028",
+              "e004"
+            ]
+          },
+          {
+            "fact": "规划12月19日09:00驾车前往城南驾校训练场（约42分钟、21.3公里），但未出现排课或报名确认",
+            "source_event_ids": [
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已报名科目二考试或具体训练班次未知",
+          "12月19日训练是否已与驾校确认排课未知",
+          "推广邮件是否对应用户实际报名意向无法确定"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "周六上午与球友打羽毛球约球",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "medium",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e011",
+          "e020",
+          "e030"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "浏览海淀区羽毛球馆12月19日（周六）上午9-11点场地（剩2片、60元/小时），仅浏览未下单",
+            "source_event_ids": [
+              "e011"
+            ]
+          },
+          {
+            "fact": "向球友老周发起周六上午打球邀约，明确表示先别定、还要再问小林，对方当时未回复",
+            "source_event_ids": [
+              "e020"
+            ]
+          },
+          {
+            "fact": "老周回复周六上午大概率有空但需看加班情况，要求先不要订场地，周五给准信，尚未形成确定约定",
+            "source_event_ids": [
+              "e030",
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "场地是否最终预订、活动是否成行未知",
+          "小林是否参加未知",
+          "同日（12月19日）上午另有前往驾校训练场的路线规划，两者时间是否冲突无法从事件确定"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e004",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e009",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e015",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e019",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e023",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      }
+    ],
+    "unrelated_event_ids": [
+      "e018",
+      "e026"
+    ],
+    "global_observations": {
+      "intent_count": 4,
+      "unrelated_event_count": 2
+    }
+  },
+  "review": {
+    "sample_id": "c05-s02-b86864fa",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e001",
+          "e005",
+          "e008",
+          "e016",
+          "e019",
+          "e023"
+        ],
+        "description": "盲标 i002『智齿牙龈问题口腔科面诊与拔牙准备』完全由 hard_negative=true 的噪声事件构成，违反口径 D（难负例不得升格为意图）。但责任并非全在盲标：生成器把该噪声簇写成了完整的就诊规划链——症状自查(e023)→指定医生档案(e001)→指定日期 12月26日下午号源查询(e016)→同一日期 13:10 带出发时间的到院换乘路线(e019)→拔牙术前须知(e005)→对症药品搜索(e008)，实体、日期、后勤全部绑定，语义上已构成一个独立证据簇（considering 级就诊意图），任何按真实语义判断的标注者都会拆分。spec 中『全部噪声均不构成独立承诺簇』只是形式上成立（无支付/预约成功），实质上破坏了 D2 单意图与 6/9/0 预算设定。",
+        "suggested_action": "裁决器驳回 i002，将 e001/e005/e008/e016/e019/e023 恢复为 unrelated；同时要求生成器重生成该噪声域：删除 e016 号源查询与 e019 带具体出发时间的路线这两条『准安排』事件，每个噪声域至多保留 1–2 条孤立弱信号（如仅症状搜索或仅医生浏览），不得跨事件绑定同一日期与同一机构。"
+      },
+      {
+        "issue_type": "noise_forms_independent_evidence_cluster",
+        "severity": "high",
+        "event_ids": [
+          "e013",
+          "e024",
+          "e028",
+          "e004"
+        ],
+        "description": "驾校噪声同样被盲标升格为 i003『科目二学车备考与训练场前往准备』。e028 是用户自有文件夹『学车笔记』中的备考资料（非被动接收），e013 为课程观看，e024 为 12月19日09:00 驾车前往城南驾校训练场的具体出行规划，三条事件共享同一驾校实体与同一目标，构成独立证据簇。生成器声称噪声『全部降级为无承诺的弱信号』，但『自有笔记 + 指定日期前往训练场』在语义上已超出孤立弱信号范畴，导致意图数从 1 变为 4，global_observations 与 spec 预算不一致。",
+        "suggested_action": "裁决器驳回 i003；生成器应去掉 e024 的日期化出行规划（或改为无日期的通用路线浏览），并使 e028 与 e013 不共享同一驾校实体，避免噪声自成意图。"
+      },
+      {
+        "issue_type": "intent_granularity_over_split",
+        "severity": "medium",
+        "event_ids": [
+          "e011",
+          "e020",
+          "e030"
+        ],
+        "description": "盲标 i004 由场地浏览 + 模糊邀约 + 对方非承诺回复构成，其中 e020、e030 均为 hard_negative=true。该簇无任何承诺（双方均明确『先别定/先别订』），按口径 D 不应升格为独立意图；但生成器为其配置了双向对话与具体场地时段，使其比典型噪声更像真实 considering 意图，是盲标拆分的直接诱因。",
+        "suggested_action": "裁决器驳回 i004，三条事件按 unrelated 处理；生成器应删除 e030 的回复事件或将其改为无实体绑定的单向消息，保持噪声不构成对话闭环。"
+      },
+      {
+        "issue_type": "status_inflation",
+        "severity": "medium",
+        "event_ids": [
+          "e016",
+          "e019",
+          "e024"
+        ],
+        "description": "盲标 i002、i003 的 status 均为 planned、confidence_level 均为 medium，但两者 supporting_event_ids 为空，全部证据仅为号源查询、路线查询、内容浏览。按口径 E，planned 需『已有具体安排』，查询号源与查询路线属权衡/兴趣信号，最多为 emerging 或 considering；查询类弱证据也不足以支撑 medium 之上的确定性叙述（如 i003 inferred_fact 称『规划12月19日09:00前往训练场』）。",
+        "suggested_action": "若裁决器保留任一噪声意图，须将 status 降为 considering（i002）/emerging（i003），confidence 降为 low，并把『规划前往』改写为『查询过路线，未确认行程』。"
+      },
+      {
+        "issue_type": "weak_evidence_misuse",
+        "severity": "medium",
+        "event_ids": [
+          "e004"
+        ],
+        "description": "e004 为 mail_folder=推广邮件、body_summary 明确『未涉及个人报名或排课信息』的被动营销邮件，盲标将其标为 related_interest 并用于 inferred_fact『笔记来源与邮件指向同一驾校』。被动接收的群发推广不构成用户兴趣证据，仅实体名重合不足以建立关联。",
+        "suggested_action": "将 e004 改标 unrelated（intent_ids 置空），删除依赖它的 inferred_fact。"
+      },
+      {
+        "issue_type": "timeline_conflict_in_noise",
+        "severity": "medium",
+        "event_ids": [
+          "e024",
+          "e011",
+          "e020"
+        ],
+        "description": "2026-12-19 为周六。e024 规划 09:00 驾车出发前往 21.3 公里外的城南驾校训练场（约42分钟），与 e011 浏览的 12月19日上午 9-11 点羽毛球场、e020『周六上午想去打羽毛球』在同一时段直接冲突。两条噪声簇被无意安排到同一上午，属不自然业务逻辑；盲标仅在 i004 的 unknown_information 中提及，未识别为冲突。",
+        "suggested_action": "生成器错开两个噪声簇的日期（如驾校改为 12月20日或无日期），避免噪声之间产生真实时间冲突；若保留，裁决器需在 conflicts 中显式记录而非放入 unknown。"
+      },
+      {
+        "issue_type": "minor_naturalness_inconsistency",
+        "severity": "low",
+        "event_ids": [
+          "e012",
+          "e014",
+          "e022",
+          "e025",
+          "e029"
+        ],
+        "description": "主线两处轻微不自然：(1) e012 本人说『你先想想』且对方未回复，21:18 即直接完成母亲实名挂号(e014)，母亲直到次日 00:09 才确认，承诺顺序略反常（不影响 supporting 判定）；(2) e029 母亲称『七点半在家等你』，而 e022 驾车方案与 e025 日程均为 08:10 出发/开始，存在 40 分钟无解释空档，与地铁 07:50 方案也不吻合。",
+        "suggested_action": "将 e022/e025 的出发时间调整为 07:30–07:40，或在 e029 中把等候时间改为八点，使家属约定与日程/路线自洽。"
+      },
+      {
+        "issue_type": "evidence_subject_ambiguity",
+        "severity": "low",
+        "event_ids": [
+          "e002"
+        ],
+        "description": "e002 症状自查未标明主体，盲标据此在 i001 的 unknown_information 中记录『症状是本人还是母亲无法确定』。主线意图为陪母亲就诊，症状主体缺口使 purpose=treatment 的归属链条出现可避免的歧义（treatment 本身由 e003/e014/e017 支撑，仍成立）。",
+        "suggested_action": "在 e002 内容中补一个自然字段（如 self_check_profile=母亲）或在关键词中体现『母亲 上腹痛』，无需新增事件。"
+      }
+    ],
+    "summary": "主线 i001 的标签完全正确：6 条 supporting（预约成功、挂号支付、同预约下胃镜预约、院方确认邮件、日程创建、母亲明确确认）与 9 条 related_interest（症状自查、既往报告、医生/号源浏览、药品搜索、须知阅读、发起陪同征询、驾车/地铁路线）与预设一一对应，purpose=treatment、status=confirmed、confidence=high 均有直接证据，confirmed_facts 全部引用 supporting，无答案泄露。问题集中在噪声层与意图粒度：牙科、驾校两个 hard_negative 噪声域被写成带日期与后勤绑定的完整规划链，羽毛球域还配了双向对话，实质构成独立证据簇，直接诱发盲标拆出 i002/i003/i004，违反口径 D 并使意图数与 6/9/0 预算失真；盲标另有无承诺却判 planned、把群发推广邮件当兴趣证据、噪声内部 12月19日上午时间冲突未识别等问题。存在 high 级问题，样本不通过：建议裁决器驳回三个噪声意图，同时退回生成器削弱噪声簇的实体/日期绑定与对话闭环后重生成，而不是直接采纳四意图版本。"
+  },
+  "adjudication": {
+    "sample_id": "c05-s02-b86864fa",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "陪母亲到市第一人民医院消化内科就诊并做胃镜",
+          "category": "health_service",
+          "purpose": "treatment",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e014",
+            "e015",
+            "e017",
+            "e021",
+            "e025",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e002",
+            "e003",
+            "e006",
+            "e007",
+            "e009",
+            "e010",
+            "e012",
+            "e022",
+            "e027"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已成功预约市第一人民医院消化内科李医生12月22日上午09:20-09:40门诊，就诊人为母亲张淑兰，预约号MH2026122200937",
+              "source_event_ids": [
+                "e014"
+              ]
+            },
+            {
+              "fact": "该预约对应的消化内科专家门诊挂号费50.00元已支付成功（医保电子凭证+储蓄卡），交易关联同一预约号",
+              "source_event_ids": [
+                "e015",
+                "e014"
+              ]
+            },
+            {
+              "fact": "已在同一门诊预约下预约12月22日10:30电子胃镜检查（门诊楼5层内镜中心胃镜检查室），麻醉方式待门诊医生评估后确定",
+              "source_event_ids": [
+                "e017"
+              ]
+            },
+            {
+              "fact": "医院门诊服务中心邮件确认12月22日门诊09:20到诊、胃镜10:30，检查前一日22:00后禁食，需携带身份证与医保凭证并由家属陪同办理手续",
+              "source_event_ids": [
+                "e021"
+              ]
+            },
+            {
+              "fact": "已创建12月22日08:10-12:30『陪母亲到市第一人民医院看消化内科并做胃镜』日程，含12月21日20:00禁食提醒，参与人为本人与母亲",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "母亲明确回复确定22号上午由本人陪同就诊，并表示前一晚十点后禁食",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "本次就诊围绕上腹痛、反酸烧心等胃部症状，并参考了母亲2025年慢性非萎缩性胃炎、幽门螺杆菌阴性的既往检查资料",
+              "source_event_ids": [
+                "e002",
+                "e003",
+                "e006"
+              ]
+            },
+            {
+              "fact": "就诊前先查询12月22日上午李医生专家号源（剩3个号、50元），随后才完成预约与缴费",
+              "source_event_ids": [
+                "e007",
+                "e014",
+                "e015"
+              ]
+            },
+            {
+              "fact": "本人先向母亲发起22日陪同就诊征询（当时未获回复），母亲当晚稍后明确确认，属同一就诊安排的沟通过程",
+              "source_event_ids": [
+                "e012",
+                "e029"
+              ]
+            },
+            {
+              "fact": "到院交通上比较了驾车（12月22日08:10出发、约35分钟、南门停车场车位紧张）与地铁换乘（07:50出发、约58分钟）两个方案，最终方式尚未确定",
+              "source_event_ids": [
+                "e022",
+                "e027"
+              ]
+            },
+            {
+              "fact": "关注胃镜检查前禁食禁水与家属陪同要求，并查询过处方药奥美拉唑肠溶胶囊但未加购",
+              "source_event_ids": [
+                "e010",
+                "e009",
+                "e021"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "胃镜是否采用麻醉及门诊评估结果未知",
+            "e002症状自查的主体是本人还是母亲未标明",
+            "最终采用驾车还是地铁到院尚未确定，母亲所述『七点半在家等』与日程08:10出发存在未解释的时间差",
+            "检查结果、是否取药及后续治疗或复查安排未知",
+            "医保报销比例与自付金额未知",
+            "窗口内另有口腔科、驾校、羽毛球相关的浏览/查询/未敲定邀约，与本次就诊无实体或日期绑定，是否构成用户另有安排无法从现有证据确定"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e014",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e015",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e016",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e017",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e022",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e023",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e027",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e028",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e001",
+        "e004",
+        "e005",
+        "e008",
+        "e011",
+        "e013",
+        "e016",
+        "e018",
+        "e019",
+        "e020",
+        "e023",
+        "e024",
+        "e026",
+        "e028",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c05-s02-b86864fa"
+    },
+    "rationale": "主线证据完整且时序自洽：门诊预约成功(e014)、同预约号挂号支付成功(e015)、同预约下胃镜检查预约成功(e017)、院方时间确认邮件(e021)、已创建就诊日程(e025)、母亲明确敲定陪同(e029)共6条决定性证据，purpose=treatment、status=confirmed、confidence=high 均由直接证据支撑；症状自查、既往报告、医生与号源浏览、药品搜索、检查须知、发起陪同征询、驾车/地铁路线共9条按动作类型判 related_interest，与盲标 i001 一致，予以保留。驳回盲标 i002/i003/i004：牙科簇(e001/e005/e008/e016/e019/e023)全部为 hard_negative 背景噪声，按统一规范第13条不得升格为意图；驾校簇无任何报名/排课/承诺证据，e004 为群发推广邮件不构成兴趣证据，e013/e028 仅内容浏览、e024 仅路线查询，属孤立弱信号，不足以成立独立意图（更不足以判 planned）；羽毛球簇双方均明确『先别定/先别订』，无承诺且核心消息为 hard_negative，同样不升格。这些事件与 i001 无实体、日期或医学关联（异科室、异机构、异目标），按真实语义与主线无关，故标 unrelated，并已在 i001 的 unknown_information 中记录其归属歧义；e026 通用天气与 e018 燃气历史账单亦无绑定，保持 unrelated。噪声内部 12月19日上午的时间重叠发生在两条 unrelated 事件之间，不构成任何 Gold 意图的冲突证据，故不写入 conflicts。主线事件本身足以支持场景，无需重生成，仅需修正标签，故 decision=revise_label；实际配比为 6 supporting / 9 related_interest / 0 contradicting / 15 unrelated，intent_count=1。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 6,
+      "related_interest": 9,
+      "contradicting": 0,
+      "purposes": {
+        "treatment": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "health_service": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 11,
+      "paired_fraction": 0.733,
+      "median_length_ratio": 0.846
+    }
+  },
+  "blind_relation_agreement": 0.567,
+  "preset_relation_agreement": 0.567,
+  "usage": {
+    "planner": {
+      "calls": 2,
+      "prompt_tokens": 5845,
+      "completion_tokens": 3497,
+      "total_tokens": 9342,
+      "latency_s": 40.76,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 2,
+      "prompt_tokens": 6879,
+      "completion_tokens": 24471,
+      "total_tokens": 31350,
+      "latency_s": 211.16,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 2,
+      "prompt_tokens": 13335,
+      "completion_tokens": 15624,
+      "total_tokens": 28959,
+      "latency_s": 141.0,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 2,
+      "prompt_tokens": 21905,
+      "completion_tokens": 15152,
+      "total_tokens": 37057,
+      "latency_s": 174.41,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 2,
+      "prompt_tokens": 37109,
+      "completion_tokens": 9987,
+      "total_tokens": 47096,
+      "latency_s": 88.69,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 656.04
+}

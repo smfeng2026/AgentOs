@@ -1,0 +1,1075 @@
+{
+  "sample_id": "c03-s03-cc4a59d0",
+  "pipeline_version": "1.2.0",
+  "status": "HUMAN_APPROVAL_PENDING",
+  "run_state": "completed",
+  "decision": "revise_label",
+  "flags": [
+    "blind_low_agreement",
+    "blind_intent_count_mismatch"
+  ],
+  "attempts": [
+    {
+      "attempt": 0,
+      "stage": "adjudication",
+      "decision": "revise_label",
+      "requires_regeneration": false,
+      "rationale": "相关侧证据完整且自洽：家庭群生日提醒与偏好征询（e001/e002）→ 搜索、详情、收藏、比价、评价、增值服务与表妹通讯录地址（e007/e010/e011/e012/e013/e016/e017/e018）→ 含刻字「悦 1220」、礼品包装与贺卡、收件人为表妹的订单创建（e023）、支付成功（e025）、19日配送预约成功（e026）、20日生日聚餐日程（e028）与本人明确告知已下单（e029），足以支撑 shopping/gift、confirmed、high。据此修正盲标：(1) 合并 i002——e028 日程备注「带上米白礼盒，落座后给她」直接绑定礼物赠送，属同一目标的场合与后勤安排，按意图粒度规范不另立 social_dining 意图，e028 回归 i001 的 supporting（已创建日程为决定性证据），e029 仅归属 i001；(2) 恢复 e011 为 related_interest——真丝眼罩套装浏览处于 20:23 项链详情与 21:14「送人备选」收藏之间的连续选品会话，同品类且时间邻近，属候选礼品弱证据，与明确「自己戴」的 e030 形成对照，其是否最终作为送礼备选写入 unknown_information；(3) 撤销 i004/i005/i006——e019（健身房支付）、e020（书架配送预约）、e021（窗帘已付款群消息）及 e024/e027（窗帘收藏与比价）均为 origin=noise 且 hard_negative=true 的背景事件，与表妹生日礼物无任何实体或语义关联，按噪声不得升格为意图的规范维持 unrelated、intent_ids 置空；e004（洁牙复诊日程）同为与礼物无关的背景噪声，亦维持 unrelated；(4) 撤销 i007——e006 仅为单条孤立的羽毛球补位征询，无回应、无预订、无支付，不足以成立独立意图，标 unrelated；(5) 删除关于停水通知、大风预警、按摩仪的推测性 unknown_information，这些事件无任何指向当前意图的线索。修正后 supporting 5 条、related_interest 10 条、unrelated 15 条，各列表与 event_labels 完全镜像。噪声侧确实存在设计瑕疵（背景事件携带支付成功/预约成功/本人敲定/已创建日程等强承诺语义，易诱发意图拆分），建议后续生成时把这类噪声降级为浏览/搜索/他人闲聊等弱信号；但相关证据簇本身足以唯一确定 Gold Label，且规范对难负例有明确处置口径，故无需重生成，判定 revise_label。",
+      "errors": [],
+      "warnings": [],
+      "noise_pool_ids": [
+        "generated:n008",
+        "generated:n011",
+        "generated:n007",
+        "generated:n002",
+        "generated:n015",
+        "generated:n013",
+        "generated:n001",
+        "generated:n014",
+        "generated:n009",
+        "generated:n010",
+        "generated:n012",
+        "generated:n003",
+        "generated:n005",
+        "generated:n006",
+        "generated:n004"
+      ],
+      "hard_negative_ids": [
+        "generated:n009",
+        "generated:n010",
+        "generated:n012",
+        "generated:n006",
+        "generated:n004"
+      ],
+      "surface_alignment": {
+        "paired": 12,
+        "paired_fraction": 0.8,
+        "median_length_ratio": 0.826
+      }
+    }
+  ],
+  "blind_annotation": {
+    "intents": [
+      {
+        "intent_id": "i001",
+        "intent_name": "为表妹林悦购买24岁生日礼物（定制刻字项链礼盒）",
+        "category": "shopping",
+        "purpose": "gift",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e023",
+          "e025",
+          "e026",
+          "e029"
+        ],
+        "related_interest_event_ids": [
+          "e001",
+          "e002",
+          "e007",
+          "e010",
+          "e012",
+          "e013",
+          "e016",
+          "e017",
+          "e018"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建订单SO20261216093741：定制刻字项链礼盒925银，刻字「悦 1220」，米白礼盒+丝带，贺卡写「悦悦生日快乐，新的一岁顺顺利利」，收件人林悦，配送至北京市朝阳区望京西园三区12号楼2单元，金额340元，创建时状态为待支付，预计12月19日送达",
+            "source_event_ids": [
+              "e023"
+            ]
+          },
+          {
+            "fact": "该订单于12月16日23:49通过储蓄卡（尾号6721）向银饰工坊旗舰店支付340元，支付成功",
+            "source_event_ids": [
+              "e025"
+            ]
+          },
+          {
+            "fact": "该订单礼盒配送已预约成功：12月19日14:00-16:00送至林悦望京西园地址，备注礼盒怕压请勿折叠堆放",
+            "source_event_ids": [
+              "e026"
+            ]
+          },
+          {
+            "fact": "本人在家庭群明确告知项链已下单付款、刻了对方名字、19号下午送到望京、20号吃饭时当面赠送",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "送礼对象是表妹林悦，其生日为12月20日（满24岁），送礼由长辈在家庭群提醒发起",
+            "source_event_ids": [
+              "e001",
+              "e018",
+              "e023"
+            ]
+          },
+          {
+            "fact": "选品偏好为「能刻名字」的饰品，先在香薰蜡烛礼盒与刻字项链之间比较，收藏于「送人备选」文件夹后再做决定",
+            "source_event_ids": [
+              "e002",
+              "e007",
+              "e010",
+              "e012"
+            ]
+          },
+          {
+            "fact": "决策前进行了同款跨平台比价（价格与刻字工期）并查看刻字项链买家评价，最终选择328元商品页对应店铺下单",
+            "source_event_ids": [
+              "e013",
+              "e016",
+              "e023",
+              "e025"
+            ]
+          },
+          {
+            "fact": "使用了刻字预览、礼品包装与手写贺卡代写等送礼增值服务",
+            "source_event_ids": [
+              "e017",
+              "e023"
+            ]
+          },
+          {
+            "fact": "收货地址取自通讯录中表妹林悦的保存地址，礼物计划先寄达再于20日聚餐当面赠送",
+            "source_event_ids": [
+              "e018",
+              "e023",
+              "e026",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "礼盒是否已实际签收、林悦是否喜欢该礼物",
+          "收藏的香薰蜡烛礼盒是否还会另行购买",
+          "浏览的真丝眼罩套装、颈肩热敷按摩仪是否也属于送礼备选（无实体或收件人关联，无法判定）",
+          "望京西园12月19日停水通知与本次配送是否相关（本人与该小区的居住关系不明）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i002",
+        "intent_name": "12月20日表妹生日家庭聚餐",
+        "category": "social_dining",
+        "purpose": "family_gathering",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e028",
+          "e029"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建日程「悦悦24岁生日聚餐」：12月20日18:30-21:00，地点朝阳区望京家常菜馆（望京SOHO店），参与人妈妈、小姨、林悦，提前2小时提醒，备注带上米白礼盒落座后给她",
+            "source_event_ids": [
+              "e028"
+            ]
+          },
+          {
+            "fact": "本人在家庭群向妈妈、小姨说明20号吃饭时当面把项链给表妹",
+            "source_event_ids": [
+              "e029"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该聚餐是为庆祝表妹12月20日24岁生日的家庭聚会，并与生日礼物赠送安排在同一场合",
+            "source_event_ids": [
+              "e028",
+              "e029"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "餐厅是否已预订、是否有订金或订单",
+          "妈妈、小姨、林悦是否已明确回复确认出席",
+          "聚餐费用由谁承担"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i003",
+        "intent_name": "12月21日洁牙复诊",
+        "category": "health_service",
+        "purpose": "treatment",
+        "status": "planned",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e004"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "已创建日程「洁牙复诊」：12月21日10:00-11:00，地点海淀区中关村口腔门诊部，参与人仅本人，提前1天提醒，备注带上次的片子、就诊前一小时别吃东西",
+            "source_event_ids": [
+              "e004"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "属于此前洁牙治疗后的复诊，需携带上次影像资料并遵守就诊前禁食要求",
+            "source_event_ids": [
+              "e004"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否已在门诊部完成挂号或预约（窗口内无预约成功通知）",
+          "上次就诊的时间与具体治疗内容",
+          "复诊费用及是否需要后续治疗"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i004",
+        "intent_name": "客厅窗帘购买并安排21日上门安装",
+        "category": "family",
+        "purpose": "household_purchase",
+        "status": "confirmed",
+        "confidence_level": "high",
+        "supporting_event_ids": [
+          "e021"
+        ],
+        "related_interest_event_ids": [
+          "e024",
+          "e027"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "本人在家庭群明确表示客厅窗帘已付款下单，21号师傅上门安装，并请妈妈当天在家帮忙开门",
+            "source_event_ids": [
+              "e021"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "窗帘选购仍在款式与价格层面做比较：收藏「装修备选」中的全遮光定制窗帘与实木百叶帘，并对全遮光定制窗帘（宽2.6米、打孔加工）跨平台比价并加入降价提醒",
+            "source_event_ids": [
+              "e024",
+              "e027"
+            ]
+          },
+          {
+            "fact": "安装需要家人配合开门，属于家庭住所的家居布置事项",
+            "source_event_ids": [
+              "e021",
+              "e024"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "已付款窗帘的具体商品、订单号与金额（窗口内无对应订单或支付事件）",
+          "付款后继续收藏、比价的窗帘与已下单窗帘是否为同一件或另一扇窗",
+          "21日上门安装的具体时间与安装地址",
+          "厨房抽屉分隔收纳盒的搜索是否属于同一次家居布置计划"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i005",
+        "intent_name": "健身房消费支付（城市律动健身望京店）",
+        "category": "fitness",
+        "purpose": "training",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e019"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "12月16日晚间向商户「城市律动健身（望京店）」支付1980元，关联订单SO20261216088120，支付方式为储蓄卡（尾号6721），支付成功",
+            "source_event_ids": [
+              "e019"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "该笔支出用于健身房的健身服务消费，训练地点在望京一带",
+            "source_event_ids": [
+              "e019"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "购买的具体项目（会员卡、私教课或次卡）与有效期",
+          "是否已排定训练时间或已开始使用",
+          "是否与羽毛球活动属同一运动安排（无证据关联）"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i006",
+        "intent_name": "书架订单配送上门预约（12月18日）",
+        "category": "family",
+        "purpose": "household_purchase",
+        "status": "confirmed",
+        "confidence_level": "medium",
+        "supporting_event_ids": [
+          "e020"
+        ],
+        "related_interest_event_ids": [],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [
+          {
+            "fact": "运单WB7781209915（关联订单SO20261215071233）配送预约成功：12月18日09:00-11:00送至本人地址北京市海淀区双榆树东里5号楼1单元，服务备注书架为板材件需两人搬运上楼",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "inferred_facts": [
+          {
+            "fact": "此前已下单购买书架，本次事件是为该家居大件安排送货上楼",
+            "source_event_ids": [
+              "e020"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "书架订单的下单时间、商品与金额",
+          "是否与客厅窗帘属同一次家居布置计划",
+          "12月18日大风蓝色预警天气查询是否与本次送货相关（无明确关联）",
+          "是否已实际签收"
+        ],
+        "conflicts": []
+      },
+      {
+        "intent_id": "i007",
+        "intent_name": "12月20日下午羽毛球活动补位邀约",
+        "category": "fitness",
+        "purpose": "social",
+        "status": "considering",
+        "confidence_level": "low",
+        "supporting_event_ids": [],
+        "related_interest_event_ids": [
+          "e006"
+        ],
+        "contradicting_event_ids": [],
+        "confirmed_facts": [],
+        "inferred_facts": [
+          {
+            "fact": "本人在羽毛球搭子群发起征询，为12月20日下午三点那场招募一名补位球友，场地费按老规矩AA",
+            "source_event_ids": [
+              "e006"
+            ]
+          }
+        ],
+        "unknown_information": [
+          "是否有人应答补位、活动人数是否凑齐",
+          "场地是否已预订付费",
+          "本人当日是否确定参加（与当晚生日聚餐是否衔接）"
+        ],
+        "conflicts": []
+      }
+    ],
+    "event_labels": [
+      {
+        "event_id": "e001",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e002",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e003",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e004",
+        "relation": "supporting",
+        "intent_ids": [
+          "i003"
+        ]
+      },
+      {
+        "event_id": "e005",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e006",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i007"
+        ]
+      },
+      {
+        "event_id": "e007",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e008",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e009",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e010",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e011",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e012",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e013",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e014",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e015",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e016",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e017",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e018",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e019",
+        "relation": "supporting",
+        "intent_ids": [
+          "i005"
+        ]
+      },
+      {
+        "event_id": "e020",
+        "relation": "supporting",
+        "intent_ids": [
+          "i006"
+        ]
+      },
+      {
+        "event_id": "e021",
+        "relation": "supporting",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e022",
+        "relation": "unrelated",
+        "intent_ids": []
+      },
+      {
+        "event_id": "e023",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e024",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e025",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e026",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001"
+        ]
+      },
+      {
+        "event_id": "e027",
+        "relation": "related_interest",
+        "intent_ids": [
+          "i004"
+        ]
+      },
+      {
+        "event_id": "e028",
+        "relation": "supporting",
+        "intent_ids": [
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e029",
+        "relation": "supporting",
+        "intent_ids": [
+          "i001",
+          "i002"
+        ]
+      },
+      {
+        "event_id": "e030",
+        "relation": "unrelated",
+        "intent_ids": []
+      }
+    ],
+    "unrelated_event_ids": [
+      "e003",
+      "e005",
+      "e008",
+      "e009",
+      "e011",
+      "e014",
+      "e015",
+      "e022",
+      "e030"
+    ],
+    "global_observations": {
+      "intent_count": 7,
+      "unrelated_event_count": 9
+    }
+  },
+  "review": {
+    "sample_id": "c03-s03-cc4a59d0",
+    "passed": false,
+    "issues": [
+      {
+        "issue_type": "hard_negative_promoted_to_intent",
+        "severity": "high",
+        "event_ids": [
+          "e019",
+          "e020",
+          "e021",
+          "e024",
+          "e027"
+        ],
+        "description": "盲标把标注为 hard_negative 的背景事件升格为独立意图：e019（健身房支付成功1980元）→i005、e020（书架配送预约成功）→i006、e021（家庭群宣布窗帘已付款下单、21日上门安装）+e024/e027→i004。口径 D 明确规定难负例不得升格为意图，这些事件与 i001（表妹生日礼物）在语义上确无关联，gold 的 unrelated 判定正确，盲标据此新增三个承诺型意图属于口径违规，直接把 1 意图样本膨胀成 7 意图。",
+        "suggested_action": "裁决器撤销 i004/i005/i006，将 e019/e020/e021/e024/e027 维持 unrelated、intent_ids 置空；同时同步修正 intent_count 与 unrelated_event_count。"
+      },
+      {
+        "issue_type": "noise_design_induces_intent_split",
+        "severity": "high",
+        "event_ids": [
+          "e004",
+          "e019",
+          "e020",
+          "e021"
+        ],
+        "description": "样本设计缺陷（与上一条互为因果）：注入的噪声本身携带口径 A 中 supporting 级别的决定性语义——e019 支付成功、e020 预约成功、e021 本人明确敲定「已付款下单+21号师傅上门」、e004 已创建就诊日程；且 e021 与相关事件同群（家庭群）、同人物（妈妈），e020/e019 与相关事件同 App 同订单号形态。任何按语义标注的盲标者都必然据此拆出独立承诺簇，单意图 gold 与噪声语义不自洽，仅靠裁决器压制无法修复可标注性。",
+        "suggested_action": "重新生成这批噪声：保留表面相似（同 App、同群、同订单号格式）但降级为弱信号（浏览/搜索/查看/他人闲聊），或移出观察窗口并明确背景化；禁止在噪声中放置支付成功、预约成功、本人敲定、已创建日程等决定性承诺事件。不要为掩盖问题而补造相关事件。"
+      },
+      {
+        "issue_type": "intent_over_split",
+        "severity": "high",
+        "event_ids": [
+          "e028",
+          "e029"
+        ],
+        "description": "盲标把 e028（12月20日「悦悦24岁生日聚餐」日程，备注「带上米白礼盒，落座后给她」）拆为独立意图 i002（social_dining/family_gathering），并把 e028 从 i001 的 supporting 中移除。该聚餐是礼物赠送的场合与后勤安排，备注直接绑定礼盒，规格 optional_evidence 也明确将其列入 i001；按口径 4「同一目标的后勤、交通和目的不拆成独立意图」（类比商务出差中的客户会议不另立 work 意图），此处属过度拆分。后果是 i001 supporting 由规划的 5 条降为 4 条，与 related_event_budget 不符。",
+        "suggested_action": "合并 i002 回 i001：e028 标 supporting 并归属 i001（已创建日程=决定性证据），e029 仍 supporting i001；删除 i002 及其重复事实，聚餐时间地点作为 i001 的 confirmed_fact 保留。"
+      },
+      {
+        "issue_type": "weak_evidence_missed",
+        "severity": "medium",
+        "event_ids": [
+          "e011"
+        ],
+        "description": "e011（20:52 浏览「真丝眼罩套装 含收纳袋」189元）gold 为 related_interest/i001，盲标判 unrelated 并写入 unknown_information。该事件位于 20:23 项链详情与 21:14「送人备选」收藏之间的连续选品会话内，且属规格 key_entities 候选礼品之一，与 e030（明确标注「圈口14号 自己戴」的自用戒指难负例）形成对照，按口径 A 浏览类弱证据应归 related_interest。盲标漏标导致 i001 related_interest 由 10 降为 9。",
+        "suggested_action": "裁决器维持 e011 = related_interest/i001；若希望降低歧义，可在事件内容中补一处自然送礼线索（如筛选「礼盒装/送女生」或备注「送人备选」），不要新增事件。"
+      },
+      {
+        "issue_type": "isolated_weak_signal_promoted",
+        "severity": "medium",
+        "event_ids": [
+          "e006"
+        ],
+        "description": "盲标仅凭单条噪声弱信号 e006（羽毛球群补位邀约，无回应、无场地预订、无支付）新建意图 i007（considering/low）。口径 1 规定单次孤立弱信号不得升格为独立意图，该事件与礼物意图无关且无独立证据簇。",
+        "suggested_action": "撤销 i007，将 e006 标为 unrelated、intent_ids 置空。"
+      },
+      {
+        "issue_type": "speculative_unknown_information",
+        "severity": "low",
+        "event_ids": [
+          "e005",
+          "e014",
+          "e015"
+        ],
+        "description": "盲标在 i001/i006 的 unknown_information 中臆测无证据关联：望京西园 12月19日停水通知与礼盒配送是否相关、12月18日大风预警与书架送货是否相关、颈肩热敷按摩仪是否为送礼备选。这些均为表面相似噪声，事件本身无任何指向当前意图的线索，记录为待解问题会引入虚假不确定性。",
+        "suggested_action": "删除这三条推测性 unknown_information，仅保留证据确实无法回答的关键问题（如预算上限、是否另备蛋糕鲜花、礼盒是否已签收）。"
+      }
+    ],
+    "summary": "相关事件侧质量尚可：gift 目的有贺卡文案、刻字「悦 1220」、收件人表妹及家庭群生日提醒等直接证据支撑，支付成功→confirmed 状态正确，3天刻字工期与12月19日送达时间线可行，无答案泄露，e030 自用戒指是合格难负例。但样本在噪声侧存在系统性缺陷：注入的 hard_negative 携带支付成功/预约成功/本人敲定/已创建日程等决定性承诺语义（e019/e020/e021/e004），与单意图 gold 不自洽，盲标据此违规升格出 i004/i005/i006，并把孤立弱信号 e006 升格为 i007；同时把绑定礼盒赠送的生日聚餐日程 e028 过度拆分为 i002，使 i001 supporting 少 1 条，e011 选品浏览被漏标使 related_interest 少 1 条。存在 high 级问题，判定不通过：建议裁决器合并 i002、恢复 e011/e028 归属、撤销由难负例与孤立弱信号升格的意图，并要求生成器重做这批强承诺型噪声。"
+  },
+  "adjudication": {
+    "sample_id": "c03-s03-cc4a59d0",
+    "decision": "revise_label",
+    "gold_label": {
+      "intents": [
+        {
+          "intent_id": "i001",
+          "intent_name": "为表妹林悦准备24岁生日礼物（定制刻字项链礼盒）",
+          "category": "shopping",
+          "purpose": "gift",
+          "status": "confirmed",
+          "confidence_level": "high",
+          "supporting_event_ids": [
+            "e023",
+            "e025",
+            "e026",
+            "e028",
+            "e029"
+          ],
+          "related_interest_event_ids": [
+            "e001",
+            "e002",
+            "e007",
+            "e010",
+            "e011",
+            "e012",
+            "e013",
+            "e016",
+            "e017",
+            "e018"
+          ],
+          "contradicting_event_ids": [],
+          "confirmed_facts": [
+            {
+              "fact": "已创建订单SO20261216093741：定制刻字项链礼盒925银（字母吊坠+45cm链），刻字「悦 1220」，米白礼盒+丝带包装，贺卡文案「悦悦生日快乐，新的一岁顺顺利利」，收件人林悦，收货地址北京市朝阳区望京西园三区12号楼2单元，总额340元，创建时状态待支付，预计12月19日送达",
+              "source_event_ids": [
+                "e023"
+              ]
+            },
+            {
+              "fact": "该订单于12月16日23:49以储蓄卡（尾号6721）向银饰工坊旗舰店支付340元，支付成功",
+              "source_event_ids": [
+                "e025"
+              ]
+            },
+            {
+              "fact": "运单WB7781204463（关联同一订单SO20261216093741）配送预约成功：12月19日14:00-16:00送至林悦望京西园地址，备注礼盒怕压请勿折叠堆放",
+              "source_event_ids": [
+                "e026"
+              ]
+            },
+            {
+              "fact": "已创建日程「悦悦24岁生日聚餐」：12月20日18:30-21:00，朝阳区望京家常菜馆（望京SOHO店），参与人妈妈、小姨、林悦，提前2小时提醒，备注「带上米白礼盒，落座后给她」",
+              "source_event_ids": [
+                "e028"
+              ]
+            },
+            {
+              "fact": "本人在家庭群向妈妈、小姨明确告知项链已下单付款、刻了表妹名字、19号下午直送望京、20号吃饭时当面赠送",
+              "source_event_ids": [
+                "e029"
+              ]
+            }
+          ],
+          "inferred_facts": [
+            {
+              "fact": "送礼对象为表妹林悦，其12月20日满24岁，送礼由小姨在家庭群提醒发起",
+              "source_event_ids": [
+                "e001",
+                "e018",
+                "e023"
+              ]
+            },
+            {
+              "fact": "选品偏好为可刻名字的饰品，先在香薰蜡烛礼盒与刻字项链之间权衡，并收藏于「送人备选」文件夹后再决定",
+              "source_event_ids": [
+                "e002",
+                "e007",
+                "e010",
+                "e012"
+              ]
+            },
+            {
+              "fact": "决策前做了同款跨平台价格与刻字工期比较，并查看刻字与包装相关买家评价，最终在328元商品页所属店铺下单（含12元礼品包装共340元）",
+              "source_event_ids": [
+                "e013",
+                "e016",
+                "e017",
+                "e023",
+                "e025"
+              ]
+            },
+            {
+              "fact": "使用了刻字预览、礼品包装与手写贺卡代写等送礼增值服务，指向 gift 而非自用目的",
+              "source_event_ids": [
+                "e017",
+                "e023"
+              ]
+            },
+            {
+              "fact": "收货地址与通讯录中表妹林悦的保存地址一致，礼物先于19日寄达，再于20日生日聚餐当面赠送",
+              "source_event_ids": [
+                "e018",
+                "e023",
+                "e026",
+                "e028",
+                "e029"
+              ]
+            }
+          ],
+          "unknown_information": [
+            "礼物预算上限是多少",
+            "是否还打算另外准备蛋糕或鲜花",
+            "礼盒是否已实际签收、表妹是否已知道这份礼物",
+            "浏览的真丝眼罩套装是否也曾作为送礼备选（无明确送礼标记）",
+            "20日聚餐是否已预订餐厅、家人是否已明确回复出席"
+          ],
+          "conflicts": []
+        }
+      ],
+      "event_labels": [
+        {
+          "event_id": "e001",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e002",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e003",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e004",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e005",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e006",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e007",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e008",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e009",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e010",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e011",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e012",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e013",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e014",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e015",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e016",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e017",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e018",
+          "relation": "related_interest",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e019",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e020",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e021",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e022",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e023",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e024",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e025",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e026",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e027",
+          "relation": "unrelated",
+          "intent_ids": []
+        },
+        {
+          "event_id": "e028",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e029",
+          "relation": "supporting",
+          "intent_ids": [
+            "i001"
+          ]
+        },
+        {
+          "event_id": "e030",
+          "relation": "unrelated",
+          "intent_ids": []
+        }
+      ],
+      "unrelated_event_ids": [
+        "e003",
+        "e004",
+        "e005",
+        "e006",
+        "e008",
+        "e009",
+        "e014",
+        "e015",
+        "e019",
+        "e020",
+        "e021",
+        "e022",
+        "e024",
+        "e027",
+        "e030"
+      ],
+      "global_observations": {
+        "intent_count": 1,
+        "unrelated_event_count": 15
+      },
+      "sample_id": "c03-s03-cc4a59d0"
+    },
+    "rationale": "相关侧证据完整且自洽：家庭群生日提醒与偏好征询（e001/e002）→ 搜索、详情、收藏、比价、评价、增值服务与表妹通讯录地址（e007/e010/e011/e012/e013/e016/e017/e018）→ 含刻字「悦 1220」、礼品包装与贺卡、收件人为表妹的订单创建（e023）、支付成功（e025）、19日配送预约成功（e026）、20日生日聚餐日程（e028）与本人明确告知已下单（e029），足以支撑 shopping/gift、confirmed、high。据此修正盲标：(1) 合并 i002——e028 日程备注「带上米白礼盒，落座后给她」直接绑定礼物赠送，属同一目标的场合与后勤安排，按意图粒度规范不另立 social_dining 意图，e028 回归 i001 的 supporting（已创建日程为决定性证据），e029 仅归属 i001；(2) 恢复 e011 为 related_interest——真丝眼罩套装浏览处于 20:23 项链详情与 21:14「送人备选」收藏之间的连续选品会话，同品类且时间邻近，属候选礼品弱证据，与明确「自己戴」的 e030 形成对照，其是否最终作为送礼备选写入 unknown_information；(3) 撤销 i004/i005/i006——e019（健身房支付）、e020（书架配送预约）、e021（窗帘已付款群消息）及 e024/e027（窗帘收藏与比价）均为 origin=noise 且 hard_negative=true 的背景事件，与表妹生日礼物无任何实体或语义关联，按噪声不得升格为意图的规范维持 unrelated、intent_ids 置空；e004（洁牙复诊日程）同为与礼物无关的背景噪声，亦维持 unrelated；(4) 撤销 i007——e006 仅为单条孤立的羽毛球补位征询，无回应、无预订、无支付，不足以成立独立意图，标 unrelated；(5) 删除关于停水通知、大风预警、按摩仪的推测性 unknown_information，这些事件无任何指向当前意图的线索。修正后 supporting 5 条、related_interest 10 条、unrelated 15 条，各列表与 event_labels 完全镜像。噪声侧确实存在设计瑕疵（背景事件携带支付成功/预约成功/本人敲定/已创建日程等强承诺语义，易诱发意图拆分），建议后续生成时把这类噪声降级为浏览/搜索/他人闲聊等弱信号；但相关证据簇本身足以唯一确定 Gold Label，且规范对难负例有明确处置口径，故无需重生成，判定 revise_label。",
+    "requires_regeneration": false
+  },
+  "validation": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "intents": 1,
+      "unrelated": 15,
+      "supporting": 5,
+      "related_interest": 10,
+      "contradicting": 0,
+      "purposes": {
+        "gift": 1
+      },
+      "statuses": {
+        "confirmed": 1
+      },
+      "categories": {
+        "shopping": 1
+      }
+    }
+  },
+  "surface_alignment": {
+    "errors": [],
+    "warnings": [],
+    "stats": {
+      "paired": 12,
+      "paired_fraction": 0.8,
+      "median_length_ratio": 0.826
+    }
+  },
+  "blind_relation_agreement": 0.733,
+  "preset_relation_agreement": 0.733,
+  "usage": {
+    "planner": {
+      "calls": 1,
+      "prompt_tokens": 2668,
+      "completion_tokens": 1651,
+      "total_tokens": 4319,
+      "latency_s": 18.22,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "generator": {
+      "calls": 1,
+      "prompt_tokens": 3129,
+      "completion_tokens": 11448,
+      "total_tokens": 14577,
+      "latency_s": 103.17,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "annotator": {
+      "calls": 1,
+      "prompt_tokens": 6562,
+      "completion_tokens": 13959,
+      "total_tokens": 20521,
+      "latency_s": 144.04,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "reviewer": {
+      "calls": 1,
+      "prompt_tokens": 11224,
+      "completion_tokens": 5984,
+      "total_tokens": 17208,
+      "latency_s": 63.78,
+      "models": [
+        "qwen4-max"
+      ]
+    },
+    "adjudicator": {
+      "calls": 1,
+      "prompt_tokens": 18453,
+      "completion_tokens": 4177,
+      "total_tokens": 22630,
+      "latency_s": 32.93,
+      "models": [
+        "qwen4-max"
+      ]
+    }
+  },
+  "elapsed_s": 362.14
+}
