@@ -316,6 +316,10 @@ def run_one(gen_llm, judge_llm, task, cfg, taxonomy, noise_pool, sample_id=None,
             "hard_negative_ids": [e.get("pool_id") for e in noise if e.get("hard_negative")],
             "surface_alignment": (surface_alignment or {}).get("stats"),
         })
+        if validation["errors"] and attempt < max_regen:
+            hint = ("Gold Label 未通过结构/一致性校验，请重新生成并确保事件、噪声与标签镜像一致："
+                    + "; ".join(validation["errors"][:6]))
+            continue
         if decision == "regenerate" and attempt < max_regen:
             hint = (attempts[-1]["rationale"] or "regenerate") if isinstance(attempts[-1]["rationale"], str) \
                 else "regenerate"

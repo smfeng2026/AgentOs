@@ -122,15 +122,19 @@ def group_key(record):
     return f"{task.get('scenario_category', 'unknown')}|auto:{stable_hash(label, 8)}"
 
 
-def strong_entities(record):
+def strong_entities(record, cfg=None):
     ke = record["spec"].get("key_entities") or record["manifest"].get("spec_summary", {}).get("key_entities")
     if not isinstance(ke, dict):
         return set()
+    generic = {str(x).strip() for x in ((cfg or {}).get("strong_entities") or {}).get("generic_destinations") or []}
     out = set()
     for key in STRONG_ENTITY_KEYS:
         for v in ke.get(key) or []:
             if isinstance(v, str) and len(v) >= 2:
-                out.add(v.strip())
+                value = v.strip()
+                if key == "destinations" and value in generic:
+                    continue
+                out.add(value)
     return out
 
 
@@ -198,7 +202,7 @@ def assign_splits(records, templates, cfg):
     entity_groups = defaultdict(set)
     for r in records:
         uf.find(r["group_key"])
-        for e in strong_entities(r):
+        for e in strong_entities(r, cfg):
             entity_groups[e].add(r["group_key"])
     for e, groups in entity_groups.items():
         groups = sorted(groups)
@@ -287,7 +291,7 @@ def _token_set(model_input):
     return set(re.findall(r"[\u4e00-\u9fff]{2}|[A-Za-z_]{3,}|\d{2,}", text))
 
 
-def leakage_report(records):
+def leakage_report(records, cfg=None):
     train = [r for r in records if r["split"] == "train"]
     val = [r for r in records if r["split"] == "validation"]
     holdout = [r for r in records if r["split"] in ("test", "challenge_test")]
@@ -335,10 +339,10 @@ def leakage_report(records):
 
     ent_train, ent_holdout = Counter(), Counter()
     for r in train:
-        for e in strong_entities(r):
+        for e in strong_entities(r, cfg):
             ent_train[e] += 1
     for r in holdout:
-        for e in strong_entities(r):
+        for e in strong_entities(r, cfg):
             ent_holdout[e] += 1
     shared = sorted(((e, ent_train[e], ent_holdout[e]) for e in ent_train if e in ent_holdout),
                     key=lambda x: -(x[1] + x[2]))
@@ -464,7 +468,7 @@ def build(out_dir="data/splits", allow_unapproved=False, include_meta=False, for
             raise SystemExit("Release checks failed: no usable records")
         return summary
     split_info = assign_splits(records, templates, cfg)
-    leak = leakage_report(records)
+    leak = leakage_report(records, cfg)
     stats = dataset_stats(records)
     coverage = coverage_report(records, cfg)
     shortcuts = audit_records(records, cfg)

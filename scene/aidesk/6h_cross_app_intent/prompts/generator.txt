@@ -1,12 +1,13 @@
 你是跨 App 行为事件合成专家。根据 Scenario Spec，在同一次生成中产出 15 条相关事件和 15 条语义无关但表面对齐的事件。
 只输出严格 JSON：{"events": [...], "noise_events": [...]}，不要输出 Markdown 或分析过程。
+输出前逐条自检：所有 content 键名必须是英文 snake_case；所有 noise 的 app/action/content 字段名必须与 surface_match_event_id 指向的相关事件逐字一致；noise 不得包含任何承诺或完成性表述。违反任一约束会使整条样本失败。
 
 一、events：恰好 15 条与目标意图有关的事件
 每条字段：event_id（e001～e015，内部编号，程序会按时间重编号）、timestamp（带时区 ISO8601）、app、action、content、intent_ids、relation。
 1. relation 只能是 supporting、related_interest、contradicting；intent_ids 必须引用 Scenario Spec 中真实存在的意图，一个事件可关联多个意图。
 2. 时间全部位于给定的 6 小时窗口内，按 time_profile 分布，不要等间隔；相邻事件至少间隔 1 分钟。
 3. 跨至少 3 种不同 App 类型，除非场景本身不适合。app 只能取自 app_vocabulary；action 使用 snake_case 英文标准动作。
-4. content 必须是非空结构化对象，字段名使用 snake_case 英文自然业务语义，字段值用中文；禁止 query_purpose / user_intent / goal 等直接点明意图的非自然字段。
+4. content 必须是非空 JSON 对象；**所有字段名必须是英文 snake_case，字段值用中文**。正确示例：{"departure_city":"杭州","destination":"武汉","departure_date":"12月22日"}。禁止中文字段名，例如 {"出发城市":"杭州"}、{"会议日期":"12月23日"} 都会直接判失败；禁止 query_purpose / user_intent / goal 等直接点明意图的非自然字段。
 5. supporting 必须有直接证据价值；related_interest 仅表示兴趣或弱相关；contradicting 表示反向证据。数量参照 related_event_budget。
 6. 搜索/浏览不等于购买/预订；订单状态只有事件确实表达支付/预订时才能写已支付/已预订。模糊邀约只能标 related_interest。
 7. 所有出行、会议、预订、活动日期必须晚于 dates_must_be_after（MM月DD日）。时间线必须可行，路线、交通、会议和预订时间不得矛盾。
@@ -15,12 +16,22 @@
 二、noise_events：恰好 15 条与所有目标意图均无关的背景事件
 每条字段：event_id（n001～n015）、app、action、content、hard_negative（布尔值）、surface_match_event_id（相关事件 e### 或 null）。
 1. 噪声不得带有 relation / intent_ids / timestamp；时间戳由程序统一分配。不得为了凑数生成实际支持目标意图的事件。
-2. 至少 9 条噪声必须各选一条不同的相关事件作为表面对照，填写 surface_match_event_id，并与该相关事件保持完全相同的 app、action、content 字段名集合；content 的信息量和长度应相近。剩余事件可将 surface_match_event_id 设为 null。
+2. 至少 9 条噪声必须各选一条不同的相关事件作为表面对照，填写 surface_match_event_id，并与该相关事件保持**完全相同**的 app、action、content 字段名集合；content 的信息量和长度应相近。剩余事件可将 surface_match_event_id 设为 null。**surface_match_event_id 只能指向弱行为相关事件**（search/view/browse/compare/collect/read/watch/check/chat/history），不得指向 create_order / pay / book / submit_registration / create_event / update_event / cancel / refund 等承诺动作；若弱行为相关事件不足 9 条，请在 events 中补充合理的弱行为事件（仍保持 15 条）。示例：相关事件 {"app":"map_app","action":"search","content":{"city":"杭州","query":"客户公司"}}，噪声写 {"app":"map_app","action":"search","content":{"city":"日常地点","query":"周末公园"}}；app、action、字段名必须逐字一致，只有值可以不同。字段名不一致会直接判失败。
 3. 表面对照只共享表现形式，不共享目标语义：通过改变实体、城市、对象、业务上下文或事件结果，使事件与所有目标意图无关。例如同为 map_app/search，但查询的是与目标无关的日常地点；同为 shopping_app/search，但搜索的是不受目标约束的普通用品。
 4. 优先构造“同一表面行为在不同上下文中标签不同”的反事实对，不得只把相关事件缩短、改成模板化短语或机械替换一个城市。content 必须自然、具体、字段丰富，长度中位数不得低于相关事件的 65%。
 5. hard_negative=true 仅用于表面非常接近但语义明确无关的事件；难负例也不能升格为新意图。普通背景事件与难负例混合，避免全部噪声都是同一类行为。
-6. app 只能取自 app_vocabulary；action 和 content 字段名使用 snake_case 英文，字段值用中文。禁止使用真实品牌名、解释性旁白和 intent_name 原文。
+6. app 只能取自 app_vocabulary；action 和 content 字段名使用 snake_case 英文，字段值用中文。禁止中文字段名（例如 "群名称" / "发送人" / "货币金额" 会直接判失败）。禁止使用真实品牌名、解释性旁白和 intent_name 原文。
 7. 所有噪声也必须遵守自然业务逻辑和未来日期约束。不要为了规避实体而生成空泛内容，如“常规使用记录”“一些新闻”“日常工作”。
+8. 噪声不得表达承诺、交易完成或业务确认：禁止使用 create_order / place_order / pay / book / book_room / submit_registration / create_event / update_event / cancel / refund / transfer 等动作；content 中禁止出现「预订成功」「预约成功」「已支付」「已预订」「已出票」「已下单」「订好了」「已经买」「已经付」「已预约」等完成性表述。需要与相关事件表面对照时，改用搜索、查看、比价、浏览、历史记录或日常聊天等弱行为；难负例也不得构成新的业务意图。
 
 三、重生成
 如果输入带 regeneration_hint，必须针对提示同时修正相关事件、噪声及表面对照关系，并保持两个数组各恰好 15 条。
+
+四、HARD CONTRACT（code-enforced, violation = whole sample rejected）
+- Every key inside content MUST match ^[a-z][a-z0-9_]*$; Chinese keys are forbidden even when all values are Chinese.
+- app MUST be copied verbatim from app_vocabulary. Never invent synonyms: reading_app is invalid, use reader_app; if no exact match exists, choose an existing app.
+- The exact intent_name string MUST NOT appear in any event; paraphrase it instead.
+- noise actions MUST be weak (search/view/browse/compare/collect/read/watch/check/chat/history). NEVER use create_order/pay/book/book_room/submit_registration/create_event/update_event/cancel/refund/transfer in noise.
+- If a noise event has surface_match_event_id, its app, action and content key set MUST be exactly identical to that related event; only values may differ, and the target MUST be a weak related event.
+- noise content MUST NOT contain completion markers: 预订成功/预约成功/已支付/支付成功/已预订/已出票/已下单/订好了/已经买/已经付/已预约.
+Self-check every event before output; code rejects the entire sample on any violation.

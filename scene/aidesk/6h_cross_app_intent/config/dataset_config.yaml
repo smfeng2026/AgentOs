@@ -6,7 +6,7 @@ related_events: 15
 unrelated_events: 15        # TARGET composition (soft) — labels follow real event semantics
 min_unrelated_events: 10    # hard bounds: outside → NEEDS_HUMAN_REVIEW
 max_unrelated_events: 20
-max_regeneration_attempts: 2
+max_regeneration_attempts: 4
 human_review_required: true
 # Reviewer cost saving: skip the adversarial reviewer when blind annotation agrees with the generator
 # preset (relation agreement >= threshold AND same intent count). Adjudicator always runs. Skipped
@@ -36,6 +36,14 @@ noise_generation:
 split_plan:
   path: config/split_plan.json
   required: true
+
+# Strong-entity isolation for split components. Generic destination cities (北京/上海/成都/...) appear
+# legitimately across many templates and would otherwise chain unrelated groups across planned splits;
+# they are ignored for component linking. Products and specific destinations (e.g. 古北水镇/莫干山) remain strong.
+strong_entities:
+  generic_destinations: [北京, 上海, 广州, 深圳, 天津, 重庆, 杭州, 南京, 武汉, 成都, 西安, 苏州, 长沙, 郑州,
+                         青岛, 厦门, 福州, 济南, 合肥, 南昌, 沈阳, 大连, 哈尔滨, 长春, 昆明, 贵阳, 南宁, 海口,
+                         兰州, 太原, 石家庄, 乌鲁木齐, 呼和浩特, 拉萨, 西宁, 银川]
 
 # Reported by every build; enforced only by `build --release`.
 shortcut_audit:

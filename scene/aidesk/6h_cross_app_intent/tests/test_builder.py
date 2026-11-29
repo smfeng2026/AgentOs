@@ -41,14 +41,14 @@ class SplitIsolationTest(DataTestCase):
         names += [("C01-S04", "travel")] * 3                      # 4 samples of one template
         names += [("C02-S01", "work")]                             # shares entity with nothing → own component
         for i, (tpl, cat) in enumerate(names):
-            entities = ("成都",) if tpl in ("C01-S04", "C02-S01") else (f"实体{tpl}",)
+            entities = ("古北水镇",) if tpl in ("C01-S04", "C02-S01") else (f"实体{tpl}",)
             persist(make_sample(sid(f"iso-{i}-{tpl}-{entities[0]}"), category=cat, template_id=tpl,
                                 entities=entities, tag=f"{tpl}{i}"))
         summary = dataset_builder.build(out_dir="data/splits_iso", force=True)
         assignment = summary["assignment"]
         splits_of_c01 = {v["split"] for v in assignment.values() if v["group"] == "C01-S04"}
         self.assertEqual(len(splits_of_c01), 1, "samples of one template must share a split")
-        # C01-S04 and C02-S01 both contain destination 成都 → same component → same base split
+        # C01-S04 and C02-S01 both contain the specific destination 古北水镇 → same component → same base split
         base = lambda g: {v["split"] for v in assignment.values() if v["group"] == g}  # noqa: E731
         self.assertEqual(base("C01-S04"), base("C02-S01"))
         self.assertEqual(summary["split_info"]["errors"], [])
@@ -134,6 +134,15 @@ class ExportFormatTest(DataTestCase):
         templates = {t["template_id"]: t for t in load_json("config/templates.json")["templates"]}
         result = dataset_builder.assign_splits(records, templates, cfg)
         self.assertTrue(any("crosses planned splits" in e for e in result["errors"]))
+
+    def test_generic_city_does_not_link_groups(self):
+        persist(make_sample(sid("generic-a"), template_id="C12-M01", category="travel", entities=("成都",)))
+        persist(make_sample(sid("generic-b"), template_id="C12-M02", category="travel", entities=("成都",)))
+        cfg = load_yaml("config/dataset_config.yaml")
+        records, _ = dataset_builder.load_records(cfg, Taxonomy.load())
+        templates = {t["template_id"]: t for t in load_json("config/templates.json")["templates"]}
+        result = dataset_builder.assign_splits(records, templates, cfg)
+        self.assertEqual(result["errors"], [])
 
     def test_release_enforces_coverage_and_sft_uses_shared_policy(self):
         persist(make_sample(sid("release-small"), template_id="C01-S04", category="travel", entities=("丁",)))

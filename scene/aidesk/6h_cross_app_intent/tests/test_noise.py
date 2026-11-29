@@ -117,6 +117,31 @@ class GeneratedNoiseAlignmentTest(unittest.TestCase):
         self.assertIn("must share app/action/content keys", joined)
         self.assertIn("median content length ratio", joined)
 
+    def test_commitment_actions_are_rejected_as_noise(self):
+        related = self._related()
+        raw = self._noise()
+        raw[0]["action"] = "create_order"
+        _, report = prepare_generated_noise({"noise_events": raw}, related, 15,
+                                            {"min_paired_fraction": 0.6})
+        self.assertTrue(any("commitment action" in e for e in report["errors"]))
+
+    def test_completed_commitment_markers_are_rejected_as_noise(self):
+        related = self._related()
+        raw = self._noise()
+        raw[10]["content"] = {"message_text": "周六包间订好了，晚上六点半开席"}
+        _, report = prepare_generated_noise({"noise_events": raw}, related, 15,
+                                            {"min_paired_fraction": 0.6})
+        self.assertTrue(any("completed commitment" in e for e in report["errors"]))
+
+    def test_surface_pair_cannot_target_commitment_event(self):
+        related = self._related()
+        related[0]["action"] = "create_order"
+        raw = self._noise()
+        raw[0]["action"] = "create_order"
+        _, report = prepare_generated_noise({"noise_events": raw}, related, 15,
+                                            {"min_paired_fraction": 0.6})
+        self.assertTrue(any("must target a weak related event" in e for e in report["errors"]))
+
 
 if __name__ == "__main__":
     unittest.main()

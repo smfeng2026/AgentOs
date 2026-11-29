@@ -75,10 +75,10 @@ LLM_TIMEOUT=180  LLM_MAX_RETRIES=3  LLM_RESPONSE_FORMAT=json_object
 ## 4. 防泄漏设计（为什么不是"随机切分"）
 
 1. **事件 ID 不再泄漏标签**：按时间戳重新编号 `e001…e030`，相关事件与噪声交错（旧实现 e001–e015 恒为相关，随机森林可达 100%）。
-2. **噪声与相关事件做表面对齐**：默认由同一次 Generator 调用生成，至少 9 条噪声与相关事件共享 App、动作和 content 字段结构，并保持相近信息量，避免“短文本=噪声”“某 action=噪声”。旧种子池仍可通过 `noise_generation.mode=pool` 用于兼容性测试，但不建议用于正式训练。
+2. **噪声与相关事件做表面对齐**：默认由同一次 Generator 调用生成，至少 9 条噪声与相关事件共享 App、动作和 content 字段结构，并保持相近信息量，避免“短文本=噪声”“某 action=噪声”。**噪声不得表达完成性承诺**：校验器拒绝 `create_order / pay / book / submit_registration / create_event` 等动作及“预订成功/已支付/订好了”等完成性表述，避免难负例被裁决器升格为独立意图。旧种子池仍可通过 `noise_generation.mode=pool` 用于兼容性测试，但不建议用于正式训练。
 3. **风格统一**：App 名取自封闭词表 `config/app_vocabulary.json`，`action` / `content` 字段一律 snake_case 英文、取值中文——相关事件与噪声在写法上不可区分（校验器强制）。
-4. **15/15 是目标不是硬约束**：裁决器可按真实语义把噪声改标为相关（范围 10–20 无关），只打 `composition_deviation` 标记，不算失败。
-5. **切分按固定模板组计划 + 实体连通分量检查**：`config/split_plan.json` 预先固定全部 74 个模板，新增样本不会触发已有组重排；共享目的地/产品的模板若跨计划 split 会报错。测试 split 中难度属于 `challenge_difficulties` 的样本进入 `challenge_test`。
+4. **15/15 是目标不是硬约束**：裁决器可按真实语义把**弱相关**噪声改标为相关（范围 10–20 无关），只打 `composition_deviation` 标记，不算失败；但噪声若形成独立强承诺证据簇（新目的地/新商品/新约会等），视为生成缺陷，裁决器必须 `regenerate`，不得新增意图。
+5. **切分按固定模板组计划 + 实体连通分量检查**：`config/split_plan.json` 预先固定全部 74 个模板，新增样本不会触发已有组重排；共享**商品或特定目的地**（如古北水镇/莫干山）的模板若跨计划 split 会报错。通用城市（北京/上海/成都/深圳/杭州等）由 `dataset_config.yaml > strong_entities.generic_destinations` 排除，不参与连通分量。测试 split 中难度属于 `challenge_difficulties` 的样本进入 `challenge_test`。
 6. **构建时二次校验与捷径审计**：`build` 重新跑 `validate_final`，并做组重叠、完全/近似重复输入、强实体、App 覆盖检查；另外仅用 content 长度、action、app+action、字段名、位置和小时桶训练简单探针，测量相关/无关二分类捷径。
 7. **正式发布门槛**：`build --release` 强制执行 `dataset_config.yaml > release` 中的 train=1200、模板/难度/关系/状态/置信度/purpose 配额和 `shortcut_audit.thresholds`；普通 build 只报告这些错误，便于试点诊断。
 

@@ -32,7 +32,7 @@ gold_label 结构：
 4. 必须对 model_input 中每个 event_id 恰好给出一条 event_label；non-unrelated 事件的 intent_ids 至少引用一个 Gold 意图；unrelated 事件的 intent_ids 为空。
 5. supporting_event_ids / related_interest_event_ids / contradicting_event_ids 必须与 event_labels 互为镜像、完全一致。unrelated_event_ids 必须等于 relation=unrelated 的事件集合。global_observations 的 intent_count 与 unrelated_event_count 必须如实填写。
 6. 所有 confirmed_facts / inferred_facts 必须带 source_event_ids；confirmed_facts 只能引用该意图的 supporting 或 contradicting 事件；inferred_facts 只能引用该意图的相关事件。
-7. 15 条相关 / 15 条无关是目标配比，不是硬约束。origin=noise 的事件若在语义上确实与某个意图相关，按真实语义标注它（relation 可改为 supporting / related_interest / contradicting），并把实际的 unrelated_event_count 写入 global_observations。绝不能为凑数把相关事件伪标成 unrelated，或反过来。
+7. 15 条相关 / 15 条无关是目标配比，不是硬约束。origin=noise 的事件若在语义上确实与某个意图相关，按真实语义标注它（relation 可改为 supporting / related_interest / contradicting），并把实际的 unrelated_event_count 写入 global_observations。绝不能为凑数把相关事件伪标成 unrelated，或反过来。但如果 origin=noise 的事件形成完整强承诺证据簇并指向一个与 Spec 无关的新目标（新目的地 / 新商品 / 新约会等），这是噪声生成缺陷：decision 应为 regenerate，不得在 Gold 中新增该意图；若只是弱相关，可改标 related_interest。
 8. 不要根据事件编号、位置或 App 名称推断标签，只依据事件内容与业务语义。
 9. decision 取值：accept = 标签可直接采用；revise_label = 你已修正标签，gold_label 为修正后的版本；regenerate = 事件本身无法支持场景，需要重新生成（在 rationale 中说明原因）；reject = 场景不合适。
 10. supporting 只用于决定性证据：订单创建、支付成功、预订确认、出票、已创建/已确认日程、对方明确确认或拒绝消息、已完成报名、本人明确敲定消息（如「那就定周六18:00」「车我订好了，8点出发」）、外部确认通知（银行消费提醒、发货通知、预约成功通知）、核心承诺事件本身的提醒（会前提醒、体检空腹提醒）。以下一律 related_interest：search / view_detail / view_order / view_schedule / browse / collect / compare（view_order 即使内容显示已支付/已出库，仍按动作类型判 i）；发起邀约与征询（「周六有空吗」「请确认时间地点」）；协同沟通（分工、材料审阅、行程商量）；辅助后勤提醒（出发提醒、路程提醒）；模糊邀约（「改天吃饭」「到时候约」「回头再定时间」，无具体承诺，supporting 可为空）。cancel / refund / 改期的极性见第 12 条。

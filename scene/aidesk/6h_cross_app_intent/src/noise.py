@@ -41,6 +41,18 @@ def load_pool(path=DEFAULT_POOL_PATH):
 
 _SNAKE = re.compile(r"^[a-z][a-z0-9_]*$")
 
+# Noise must never carry a completed commitment: a booking/order/payment inside "noise" can form a
+# genuine independent intent and be promoted by the adjudicator, breaking intent_count/composition.
+NOISE_FORBIDDEN_ACTIONS = frozenset({
+    "create_order", "place_order", "pay", "pay_bill", "pay_utility_bill", "book", "book_room", "book_ticket",
+    "submit_registration", "register", "enroll", "create_event", "update_event", "cancel", "refund",
+    "transfer", "send_money",
+})
+NOISE_COMMITMENT_MARKERS = (
+    "预订成功", "预约成功", "已支付", "支付成功", "已预订", "已出票", "已下单", "订单已确认",
+    "订好了", "订好", "已经订", "已经买", "已经付", "买好了", "付好了", "已预约", "预约好了", "包间订",
+)
+
 
 def _content_chars(event):
     return len(json.dumps(event.get("content"), ensure_ascii=False, separators=(",", ":")))
@@ -78,12 +90,20 @@ def prepare_generated_noise(generated, related_events, expected_count, generatio
             value = event.get(field)
             if not isinstance(value, str) or not _SNAKE.match(value):
                 errors.append(f"{eid}: {field} must be snake_case English")
+        if event.get("action") in NOISE_FORBIDDEN_ACTIONS:
+            errors.append(f"{eid}: noise must not use commitment action {event.get('action')!r}; "
+                          "use a weak action (search/view/browse/compare/collect/chat/history)")
         if vocabulary is not None and event.get("app") not in vocabulary:
             errors.append(f"{eid}: app {event.get('app')!r} not in app_vocabulary")
         content = event.get("content")
         if not isinstance(content, dict) or not content:
             errors.append(f"{eid}: content must be a non-empty object")
             content = content if isinstance(content, dict) else {}
+        content_text = json.dumps(content, ensure_ascii=False)
+        commitment_markers = [m for m in NOISE_COMMITMENT_MARKERS if m in content_text]
+        if commitment_markers:
+            errors.append(f"{eid}: noise must not express a completed commitment {commitment_markers[:3]}; "
+                          "keep it as a weak/history/chat event")
         bad_keys = [k for k in content if not isinstance(k, str) or not _SNAKE.match(k)]
         if bad_keys:
             errors.append(f"{eid}: content keys must be snake_case English: {bad_keys[:4]}")
@@ -100,6 +120,9 @@ def prepare_generated_noise(generated, related_events, expected_count, generatio
             counterpart = related_by_id.get(ref)
             if counterpart is None:
                 errors.append(f"{eid}: unknown surface_match_event_id {ref!r}")
+            elif counterpart.get("action") in NOISE_FORBIDDEN_ACTIONS:
+                errors.append(f"{eid}: surface pair {ref} must target a weak related event, "
+                              f"not commitment action {counterpart.get('action')!r}")
             else:
                 same = (event.get("app") == counterpart.get("app")
                         and event.get("action") == counterpart.get("action")
