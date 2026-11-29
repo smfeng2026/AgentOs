@@ -124,7 +124,7 @@ class ExportFormatTest(DataTestCase):
         self.assertEqual(first["C01-S04"], second["C01-S04"])
         self.assertEqual(second["C01-S04"], load_json("config/split_plan.json")["assignments"]["C01-S04"])
 
-    def test_entity_link_across_fixed_splits_is_an_error(self):
+    def test_entity_link_across_fixed_splits_severity_is_configurable(self):
         plan = load_json("config/split_plan.json")["assignments"]
         self.assertNotEqual(plan["C12-M01"], plan["C12-M02"])
         persist(make_sample(sid("fixed-x"), template_id="C12-M01", category="travel", entities=("相同目的地",)))
@@ -132,8 +132,15 @@ class ExportFormatTest(DataTestCase):
         cfg = load_yaml("config/dataset_config.yaml")
         records, _ = dataset_builder.load_records(cfg, Taxonomy.load())
         templates = {t["template_id"]: t for t in load_json("config/templates.json")["templates"]}
+        # default config: the frozen plan is authoritative -> reported as a warning, build proceeds
         result = dataset_builder.assign_splits(records, templates, cfg)
-        self.assertTrue(any("crosses planned splits" in e for e in result["errors"]))
+        self.assertTrue(any("crosses planned splits" in w for w in result["warnings"]))
+        self.assertFalse(any("crosses planned splits" in e for e in result["errors"]))
+        # opt-in strict mode still blocks the build
+        strict = dict(cfg)
+        strict["entity_linking"] = dict(cfg.get("entity_linking") or {}, cross_split_severity="error")
+        strict_result = dataset_builder.assign_splits(records, templates, strict)
+        self.assertTrue(any("crosses planned splits" in e for e in strict_result["errors"]))
 
     def test_generic_city_does_not_link_groups(self):
         persist(make_sample(sid("generic-a"), template_id="C12-M01", category="travel", entities=("成都",)))

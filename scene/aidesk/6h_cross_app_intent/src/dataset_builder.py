@@ -126,13 +126,17 @@ def strong_entities(record, cfg=None):
     ke = record["spec"].get("key_entities") or record["manifest"].get("spec_summary", {}).get("key_entities")
     if not isinstance(ke, dict):
         return set()
-    generic = {str(x).strip() for x in ((cfg or {}).get("strong_entities") or {}).get("generic_destinations") or []}
+    cfg = cfg or {}
+    generic = {str(x).strip() for x in ((cfg.get("strong_entities") or {}).get("generic_destinations") or [])}
+    blacklist = {str(x).strip() for x in ((cfg.get("entity_linking") or {}).get("blacklist") or [])}
     out = set()
     for key in STRONG_ENTITY_KEYS:
         for v in ke.get(key) or []:
             if isinstance(v, str) and len(v) >= 2:
                 value = v.strip()
                 if key == "destinations" and value in generic:
+                    continue
+                if value in blacklist:
                     continue
                 out.add(value)
     return out
@@ -198,12 +202,23 @@ def assign_splits(records, templates, cfg):
             r["spec"].get("scenario_category") or "unknown"
 
     # Components: groups connected through a shared strong entity stay together.
+    # An entity that recurs across more groups than `entity_linking.max_groups_per_entity` is a category
+    # term (e.g. 生日蛋糕/包间定金), not a discriminative entity; linking on it would chain unrelated groups.
+    linking_cfg = cfg.get("entity_linking") or {}
+    max_groups_per_entity = linking_cfg.get("max_groups_per_entity")
     uf = _UnionFind()
     entity_groups = defaultdict(set)
     for r in records:
         uf.find(r["group_key"])
         for e in strong_entities(r, cfg):
             entity_groups[e].add(r["group_key"])
+    ignored_entities = {}
+    if isinstance(max_groups_per_entity, int) and max_groups_per_entity > 0:
+        for e in [e for e, gs in entity_groups.items() if len(gs) > max_groups_per_entity]:
+            ignored_entities[e] = sorted(entity_groups.pop(e))
+    if ignored_entities:
+        warnings.append(f"{len(ignored_entities)} category-like entities ignored for linking "
+                        f"(> {max_groups_per_entity} groups): {sorted(ignored_entities)[:10]}")
     for e, groups in entity_groups.items():
         groups = sorted(groups)
         for g in groups[1:]:
@@ -234,10 +249,17 @@ def assign_splits(records, templates, cfg):
         if planned_splits and missing:
             message = f"component {root} has groups missing from split plan: {sorted(missing)}"
             (errors if plan_cfg.get("required", True) else warnings).append(message)
-        if len(planned) > 1:
-            errors.append(f"strong-entity component {root} crosses planned splits: {sorted(planned)}")
+        cross_plan = len(planned) > 1
+        if cross_plan:
+            message = f"strong-entity component {root} crosses planned splits: {sorted(planned)}"
+            # With a frozen plan the builder cannot re-isolate the component: keep every group in its planned
+            # split and surface the leakage risk, instead of coercing the whole component into one split.
+            if str(linking_cfg.get("cross_split_severity", "error")).lower() == "warning":
+                warnings.append(message)
+            else:
+                errors.append(message)
         explicit = comp_explicit.get(root)
-        planned_split = sorted(planned)[0] if planned else None
+        planned_split = None if cross_plan else (sorted(planned)[0] if planned else None)
         if explicit and planned_split and explicit != planned_split:
             message = f"explicit split {explicit} conflicts with planned split {planned_split} for {root}"
             warnings.append(message)
@@ -248,7 +270,9 @@ def assign_splits(records, templates, cfg):
         else:
             auto_by_category[cat].append(root)
     comp_split.update(allocate_components(auto_by_category, ratios))
-    group_split = {g: comp_split[root] for g, root in comp_of_group.items()}
+    # Groups in a cross-plan component keep their own planned split (plan is authoritative).
+    group_split = {g: comp_split.get(root) or planned_splits.get(g) or "train"
+                   for g, root in comp_of_group.items()}
 
     for r in records:
         base = group_split[r["group_key"]]

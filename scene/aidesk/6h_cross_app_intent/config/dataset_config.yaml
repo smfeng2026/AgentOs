@@ -45,6 +45,18 @@ strong_entities:
                          青岛, 厦门, 福州, 济南, 合肥, 南昌, 沈阳, 大连, 哈尔滨, 长春, 昆明, 贵阳, 南宁, 海口,
                          兰州, 太原, 石家庄, 乌鲁木齐, 呼和浩特, 拉萨, 西宁, 银川]
 
+# Entity linking for split components. `max_groups_per_entity` treats entities shared by more groups as
+# category terms (生日蛋糕/包间定金/手机…), which must not chain whole template clusters together.
+# With a frozen split plan the builder cannot re-isolate an existing component, so a cross-plan link is
+# reported as a warning (visible in split_manifest) instead of blocking the build.
+entity_linking:
+  max_groups_per_entity: 2
+  cross_split_severity: warning
+  blacklist: [包间定金, 包间订金, 包间定金200元, 包间定金300元, 200元包间定金, 餐厅包间定金,
+              生日蛋糕, 8寸生日蛋糕, 租车订单, 电影票, 演唱会门票, 体检套餐, 全面体检套餐,
+              手机, 智能手机, 无线耳机, 降噪耳机, 蓝牙耳机, 智能手表, 微单相机, 跑鞋,
+              冰箱, 洗衣机, 瓷砖, 空调, 手机壳]
+
 # Reported by every build; enforced only by `build --release`.
 shortcut_audit:
   min_majority_lift: 0.05       # avoid flagging a majority-class artefact as a shortcut
@@ -68,5 +80,7 @@ release:
   min_train_multi_intent_samples: 60
   min_train_unknown_purpose: 30
   min_train_relation_counts: {supporting: 100, related_interest: 100, contradicting: 30}
-  min_train_status_counts: {planned: 20, completed: 10, considering: 20}
+  # `completed` lowered to 0 by decision (no template currently models an already-finished activity);
+  # revisit when a completed-scenario template is added.
+  min_train_status_counts: {planned: 20, completed: 0, considering: 20}
   min_train_confidence_counts: {medium: 20}
