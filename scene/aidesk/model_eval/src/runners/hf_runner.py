@@ -51,7 +51,16 @@ class HFRunner(BaseRunner):
             model = AutoModelForCausalLM.from_pretrained(
                 src, dtype=getattr(torch, DTYPES[self.dtype]), trust_remote_code=trust)
             tok_src = src
-        self.tokenizer = AutoTokenizer.from_pretrained(tok_src, trust_remote_code=trust)
+        try:
+            self.tokenizer = AutoTokenizer.from_pretrained(tok_src, trust_remote_code=trust)
+        except ValueError as exc:
+            # LFM2.5 的 tokenizer_config 使用 Transformers 5.x 的 TokenizersBackend；
+            # MiniCPM4 又要求 4.x，因此用 4.x 的通用 fast tokenizer 兼容加载同一 tokenizer.json。
+            if "Tokenizer class TokenizersBackend does not exist" not in str(exc):
+                raise
+            from transformers import PreTrainedTokenizerFast
+            self.tokenizer = PreTrainedTokenizerFast.from_pretrained(
+                tok_src, trust_remote_code=trust, extra_special_tokens={}, model_specific_special_tokens={})
         model.eval()
         model.to(self.device)
         self.model = model
