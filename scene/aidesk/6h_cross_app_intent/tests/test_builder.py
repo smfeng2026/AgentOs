@@ -68,8 +68,9 @@ class SplitIsolationTest(DataTestCase):
         self.assertTrue(any("train/validation and test" in e or "conflicting explicit" in e for e in summary["split_info"]["errors"]))
 
     def test_challenge_difficulty_moves_test_to_challenge(self):
-        persist(make_sample(sid("chal-1"), template_id="C12-M01", category="travel", split="test",
-                            difficulty="D5_multi_intent", entities=("丙",)))
+        # C01-S06 is planned test; a challenge difficulty routes it to challenge_test (plan authoritative).
+        persist(make_sample(sid("chal-1"), template_id="C01-S06", category="travel",
+                            difficulty="D6_conflict_state_change", entities=("丙",)))
         summary = dataset_builder.build(out_dir="data/splits_chal", force=True)
         self.assertEqual(summary["assignment"][sid("chal-1")]["split"], "challenge_test")
         self.assertTrue((tests.TEST_ROOT / "data/splits_chal/challenge_test.jsonl").exists())
@@ -91,7 +92,7 @@ class SplitIsolationTest(DataTestCase):
 class ExportFormatTest(DataTestCase):
     def test_sft_and_test_rows(self):
         persist(make_sample(sid("fmt-1"), template_id="C12-M01", category="travel", split="train", entities=("丁",)))
-        persist(make_sample(sid("fmt-2"), template_id="C12-M02", category="travel", split="test", entities=("戊",)))
+        persist(make_sample(sid("fmt-2"), template_id="C01-S03", category="travel", entities=("戊",)))
         summary = dataset_builder.build(out_dir="data/splits_fmt", force=True, include_meta=True)
         self.assertEqual(summary["split_info"]["errors"], [])
         train = load_jsonl("data/splits_fmt/train.jsonl")
@@ -107,7 +108,7 @@ class ExportFormatTest(DataTestCase):
         self.assertEqual(list(target)[:4], ["intents", "event_labels", "unrelated_event_ids", "global_observations"])
         self.assertEqual(row["meta"]["split"], "train")
         self.assertEqual(test[0]["gold_label"]["global_observations"]["unrelated_event_count"], 15)
-        self.assertEqual(test[0]["meta"]["template_id"], "C12-M02")
+        self.assertEqual(test[0]["meta"]["template_id"], "C01-S03")
         self.assertTrue((tests.TEST_ROOT / "data/splits_fmt/DATASET_REPORT.md").exists())
         self.assertTrue((tests.TEST_ROOT / "data/splits_fmt/split_manifest.json").exists())
     def test_fixed_plan_does_not_reallocate_existing_groups(self):
@@ -141,6 +142,30 @@ class ExportFormatTest(DataTestCase):
         strict["entity_linking"] = dict(cfg.get("entity_linking") or {}, cross_split_severity="error")
         strict_result = dataset_builder.assign_splits(records, templates, strict)
         self.assertTrue(any("crosses planned splits" in e for e in strict_result["errors"]))
+
+    def test_cross_plan_component_keeps_per_group_plan(self):
+        plan = load_json("config/split_plan.json")["assignments"]
+        self.assertNotEqual(plan["C12-M01"], plan["C12-M02"])
+        persist(make_sample(sid("auth-x"), template_id="C12-M01", category="travel", entities=("相同目的地",)))
+        persist(make_sample(sid("auth-y"), template_id="C12-M02", category="travel", entities=("相同目的地",)))
+        cfg = load_yaml("config/dataset_config.yaml")
+        records, _ = dataset_builder.load_records(cfg, Taxonomy.load())
+        templates = {t["template_id"]: t for t in load_json("config/templates.json")["templates"]}
+        result = dataset_builder.assign_splits(records, templates, cfg)
+        # P0: plan is authoritative per group even when the entity component crosses plans
+        self.assertEqual(result["group_split"]["C12-M01"], plan["C12-M01"])
+        self.assertEqual(result["group_split"]["C12-M02"], plan["C12-M02"])
+
+    def test_explicit_conflict_blocks_release_and_plan_wins(self):
+        plan = load_json("config/split_plan.json")["assignments"]
+        other = "train" if plan["C12-M01"] != "train" else "test"
+        persist(make_sample(sid("exp-x"), template_id="C12-M01", category="travel", entities=("独一",), split=other))
+        cfg = load_yaml("config/dataset_config.yaml")
+        records, _ = dataset_builder.load_records(cfg, Taxonomy.load())
+        templates = {t["template_id"]: t for t in load_json("config/templates.json")["templates"]}
+        result = dataset_builder.assign_splits(records, templates, cfg)
+        self.assertEqual(result["group_split"]["C12-M01"], plan["C12-M01"])
+        self.assertTrue(result["release_errors"])
 
     def test_generic_city_does_not_link_groups(self):
         persist(make_sample(sid("generic-a"), template_id="C12-M01", category="travel", entities=("成都",)))

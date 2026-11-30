@@ -228,51 +228,53 @@ def assign_splits(records, templates, cfg):
         components[uf.find(g)].append(g)
     comp_of_group = {g: uf.find(g) for g in uf.parent}
 
-    # Explicit splits must agree inside a component.
+    # Explicit splits per group (must agree inside a component).
+    explicit_by_group = {}
     comp_explicit = {}
     for r in records:
         exp = _explicit_split(r, templates)
         if exp:
-            root = comp_of_group[r["group_key"]]
+            g = r["group_key"]; root = comp_of_group[g]
+            explicit_by_group[g] = exp
             if root in comp_explicit and comp_explicit[root] != exp:
                 errors.append(f"conflicting explicit splits in component {root}: {comp_explicit[root]} vs {exp}")
             comp_explicit[root] = exp
 
-    # A fixed plan is authoritative for existing groups. Explicit task splits remain useful for tests and
-    # overrides, but a disagreement is always reported and blocks --release.
-    comp_split = {}
-    auto_by_category = defaultdict(list)
+    # Entity components are an AUDIT unit only (leakage risk), never an allocation unit.
     for root, groups in components.items():
-        cat = next((r["category"] for r in records if comp_of_group[r["group_key"]] == root), "unknown")
         planned = {planned_splits[g] for g in groups if g in planned_splits}
         missing = [g for g in groups if g not in planned_splits]
         if planned_splits and missing:
             message = f"component {root} has groups missing from split plan: {sorted(missing)}"
             (errors if plan_cfg.get("required", True) else warnings).append(message)
-        cross_plan = len(planned) > 1
-        if cross_plan:
+        if len(planned) > 1:
             message = f"strong-entity component {root} crosses planned splits: {sorted(planned)}"
-            # With a frozen plan the builder cannot re-isolate the component: keep every group in its planned
-            # split and surface the leakage risk, instead of coercing the whole component into one split.
             if str(linking_cfg.get("cross_split_severity", "error")).lower() == "warning":
                 warnings.append(message)
             else:
                 errors.append(message)
-        explicit = comp_explicit.get(root)
-        planned_split = None if cross_plan else (sorted(planned)[0] if planned else None)
-        if explicit and planned_split and explicit != planned_split:
-            message = f"explicit split {explicit} conflicts with planned split {planned_split} for {root}"
-            warnings.append(message)
-            release_errors.append(message)
-        chosen = explicit or planned_split
-        if chosen:
-            comp_split[root] = chosen
+
+    # P0: the fixed plan is authoritative PER GROUP. Auto-allocation only for groups with neither a planned
+    # nor an explicit split; an explicit split conflicting with the plan is reported and blocks release.
+    cat_of_group = {}
+    for r in records:
+        cat_of_group.setdefault(r["group_key"], r["category"])
+    group_split = {}
+    auto_by_category = defaultdict(list)
+    for g in sorted(comp_of_group):
+        planned_g = planned_splits.get(g)
+        exp_g = explicit_by_group.get(g)
+        if planned_g:
+            group_split[g] = planned_g
+            if exp_g and exp_g != planned_g:
+                message = f"explicit split {exp_g} conflicts with planned split {planned_g} for {g}"
+                warnings.append(message)
+                release_errors.append(message)
+        elif exp_g:
+            group_split[g] = exp_g
         else:
-            auto_by_category[cat].append(root)
-    comp_split.update(allocate_components(auto_by_category, ratios))
-    # Groups in a cross-plan component keep their own planned split (plan is authoritative).
-    group_split = {g: comp_split.get(root) or planned_splits.get(g) or "train"
-                   for g, root in comp_of_group.items()}
+            auto_by_category[cat_of_group.get(g, "unknown")].append(g)
+    group_split.update(allocate_components(auto_by_category, ratios))
 
     for r in records:
         base = group_split[r["group_key"]]
