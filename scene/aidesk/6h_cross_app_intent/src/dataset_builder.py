@@ -128,7 +128,9 @@ def strong_entities(record, cfg=None):
         return set()
     cfg = cfg or {}
     generic = {str(x).strip() for x in ((cfg.get("strong_entities") or {}).get("generic_destinations") or [])}
-    blacklist = {str(x).strip() for x in ((cfg.get("entity_linking") or {}).get("blacklist") or [])}
+    linking = cfg.get("entity_linking") or {}
+    blacklist = {str(x).strip() for x in (linking.get("blacklist") or [])}
+    norm = linking.get("product_normalization") or {}
     out = set()
     for key in STRONG_ENTITY_KEYS:
         for v in ke.get(key) or []:
@@ -136,6 +138,8 @@ def strong_entities(record, cfg=None):
                 value = v.strip()
                 if key == "destinations" and value in generic:
                     continue
+                if key == "products":
+                    value = norm.get(value, value)
                 if value in blacklist:
                     continue
                 out.add(value)
@@ -375,6 +379,21 @@ def leakage_report(records, cfg=None):
     if shared:
         report["warnings"].append(f"{len(shared)} strong entities appear in both train and test (top: {shared[:10]})")
     report["info"]["entity_overlap_top"] = [{"entity": e, "train": a, "test": b} for e, a, b in shared[:30]]
+
+    # P1: risk-tiered entity leakage. Specific destinations / canonical products shared across splits are
+    # high-risk. Those already accepted under the frozen plan stay warnings; a NEW high-risk overlap blocks.
+    linking = (cfg or {}).get("entity_linking") or {}
+    high_risk_set = set(linking.get("specific_destinations") or []) | set((linking.get("product_normalization") or {}).values())
+    accepted = set(linking.get("accepted_cross_plan_entities") or [])
+    high = [(e, a, b) for e, a, b in shared if e in high_risk_set]
+    new_high = [(e, a, b) for e, a, b in high if e not in accepted]
+    report["info"]["high_risk_entity_overlap"] = [{"entity": e, "train": a, "test": b} for e, a, b in high]
+    if new_high:
+        msg = f"{len(new_high)} NEW high-risk entities shared train/test (not in accepted plan): {new_high[:10]}"
+        if str(linking.get("high_risk_severity", "error")).lower() == "error":
+            report["errors"].append(msg)
+        else:
+            report["warnings"].append(msg)
 
     apps = {name: Counter() for name in SPLITS}
     for r in records:

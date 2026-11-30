@@ -167,6 +167,33 @@ class ExportFormatTest(DataTestCase):
         self.assertEqual(result["group_split"]["C12-M01"], plan["C12-M01"])
         self.assertTrue(result["release_errors"])
 
+    def test_product_normalization_merges_variants(self):
+        cfg = load_yaml("config/dataset_config.yaml")
+        a = make_sample(sid("norm-a"), template_id="C12-M01", category="travel")
+        b = make_sample(sid("norm-b"), template_id="C12-M02", category="travel")
+        a["spec"]["key_entities"]["products"] = ["无线降噪耳机"]
+        b["spec"]["key_entities"]["products"] = ["降噪耳机"]
+        self.assertEqual(dataset_builder.strong_entities(a, cfg), dataset_builder.strong_entities(b, cfg))
+        self.assertIn("降噪耳机", dataset_builder.strong_entities(a, cfg))
+
+    def test_new_high_risk_entity_blocks_but_accepted_stays_warning(self):
+        cfg = load_yaml("config/dataset_config.yaml")
+        templates = {t["template_id"]: t for t in load_json("config/templates.json")["templates"]}
+        # 三亚 = specific destination NOT in accepted list -> new high-risk -> error
+        persist(make_sample(sid("risk-tr"), template_id="C12-M01", category="travel", entities=("三亚",)))
+        persist(make_sample(sid("risk-te"), template_id="C01-S03", category="travel", entities=("三亚",)))
+        records, _ = dataset_builder.load_records(cfg, Taxonomy.load())
+        dataset_builder.assign_splits(records, templates, cfg)
+        rep = dataset_builder.leakage_report(records, cfg)
+        self.assertTrue(any("NEW high-risk" in e for e in rep["errors"]))
+        # 古北水镇 = accepted cross-plan entity -> warning only
+        persist(make_sample(sid("acc-tr"), template_id="C12-M02", category="travel", entities=("古北水镇",)))
+        persist(make_sample(sid("acc-te"), template_id="C01-S06", category="travel", entities=("古北水镇",)))
+        records, _ = dataset_builder.load_records(cfg, Taxonomy.load())
+        dataset_builder.assign_splits(records, templates, cfg)
+        rep2 = dataset_builder.leakage_report(records, cfg)
+        self.assertFalse(any("古北水镇" in e and "NEW high-risk" in e for e in rep2["errors"]))
+
     def test_generic_city_does_not_link_groups(self):
         persist(make_sample(sid("generic-a"), template_id="C12-M01", category="travel", entities=("成都",)))
         persist(make_sample(sid("generic-b"), template_id="C12-M02", category="travel", entities=("成都",)))
