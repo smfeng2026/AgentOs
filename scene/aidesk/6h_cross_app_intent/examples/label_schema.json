@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "6H-CrossApp-Intent Gold Label (assistant target)",
+  "description": "SFT 行格式为 {\"messages\":[{role:system},{role:user},{role:assistant}]}；user.content 为 model_input JSON 字符串，assistant.content 为本 Schema 的 JSON 字符串。本 Schema 描述 assistant 解析后的对象。",
+  "type": "object",
+  "required": ["intents", "event_labels", "unrelated_event_ids", "global_observations"],
+  "additionalProperties": false,
+  "properties": {
+    "intents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["intent_id", "intent_name", "category", "purpose", "status", "confidence_level",
+                     "supporting_event_ids", "related_interest_event_ids", "contradicting_event_ids",
+                     "confirmed_facts", "inferred_facts", "unknown_information", "conflicts"],
+        "additionalProperties": false,
+        "properties": {
+          "intent_id": {"type": "string", "pattern": "^i[0-9]{3}$"},
+          "intent_name": {"type": "string"},
+          "category": {"enum": ["travel", "work", "shopping", "social_dining", "health_service", "learning",
+                                "entertainment", "family", "finance_admin", "fitness", "local_transport", "multi_intent"]},
+          "purpose": {"type": "string", "description": "类别内取值，证据不足=unknown"},
+          "status": {"enum": ["emerging", "considering", "planned", "confirmed", "completed", "cancelled"]},
+          "confidence_level": {"enum": ["low", "medium", "high"]},
+          "supporting_event_ids": {"type": "array", "items": {"type": "string"}},
+          "related_interest_event_ids": {"type": "array", "items": {"type": "string"}},
+          "contradicting_event_ids": {"type": "array", "items": {"type": "string"}},
+          "confirmed_facts": {"type": "array", "items": {"type": "object", "required": ["fact", "source_event_ids"],
+            "properties": {"fact": {"type": "string"}, "source_event_ids": {"type": "array", "items": {"type": "string"}}}}},
+          "inferred_facts": {"type": "array", "items": {"type": "object", "required": ["fact", "source_event_ids"],
+            "properties": {"fact": {"type": "string"}, "source_event_ids": {"type": "array", "items": {"type": "string"}}}}},
+          "unknown_information": {"type": "array", "items": {"type": "string"}},
+          "conflicts": {"type": "array"}
+        }
+      }
+    },
+    "event_labels": {
+      "type": "array",
+      "description": "每个 event_id 恰好一条；与 intents 三列表镜像",
+      "items": {
+        "type": "object",
+        "required": ["event_id", "relation", "intent_ids"],
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {"type": "string", "pattern": "^e[0-9]{3}$"},
+          "relation": {"enum": ["supporting", "related_interest", "contradicting", "unrelated"]},
+          "intent_ids": {"type": "array", "items": {"type": "string"}, "description": "unrelated 时为空"}
+        }
+      }
+    },
+    "unrelated_event_ids": {"type": "array", "items": {"type": "string"}},
+    "global_observations": {
+      "type": "object",
+      "required": ["intent_count", "unrelated_event_count"],
+      "additionalProperties": false,
+      "properties": {"intent_count": {"type": "integer"}, "unrelated_event_count": {"type": "integer"}}
+    }
+  }
+}
