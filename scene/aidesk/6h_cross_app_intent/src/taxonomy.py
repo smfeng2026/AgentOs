@@ -1,4 +1,8 @@
 """Label taxonomy loader — single source of truth for canonical categories / enums."""
+import copy
+import hashlib
+import json
+
 from src.utils import load_yaml
 
 DEFAULT_PATH = "config/label_taxonomy.yaml"
@@ -13,6 +17,8 @@ class Taxonomy:
         self.intent_status = list(data["intent_status"])
         self.confidence = list(data["confidence"])
         self.purpose = {k: list(v) for k, v in data["purpose"].items()}
+        canonical = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        self.revision = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
     @classmethod
     def load(cls, path=DEFAULT_PATH):
@@ -37,3 +43,39 @@ class Taxonomy:
             "event_relation": self.event_relations,
             "purpose_by_category": self.purpose,
         }
+
+    def sft_contract(self):
+        """Closed-vocabulary instructions shared by SFT training and inference."""
+        purpose_lines = "\n".join(f"- {category}: {' / '.join(self.purpose[category])}"
+                                  for category in self.categories if category in self.purpose)
+        return (
+            "标签枚举（必须严格遵守；"
+            f"taxonomy_sha256={self.revision}）：\n"
+            f"- category 只能取：{' / '.join(self.categories)}\n"
+            f"- status 只能取：{' / '.join(self.intent_status)}\n"
+            f"- confidence_level 只能取：{' / '.join(self.confidence)}\n"
+            "- purpose 必须属于该 category 对应的封闭词表，不得混用其他类别的词：\n"
+            f"{purpose_lines}\n"
+            "无法从事件证明 purpose，或候选值不属于当前 category 时，purpose 一律输出 unknown。"
+        )
+
+    def ensure_sft_contract(self, prompt):
+        """Append or refresh the contract, including datasets exported by older taxonomy versions."""
+        marker = "标签枚举（必须严格遵守"
+        base = prompt.partition(marker)[0] if marker in prompt else prompt
+        return base.rstrip() + "\n\n" + self.sft_contract()
+
+    def repair_prediction(self, prediction):
+        """Return a copy with invalid category-purpose pairs conservatively changed to unknown."""
+        repaired = copy.deepcopy(prediction)
+        stats = {"purpose_fallback_count": 0, "invalid_category_count": 0}
+        intents = repaired.get("intents") if isinstance(repaired, dict) else []
+        for intent in intents if isinstance(intents, list) else []:
+            if not isinstance(intent, dict):
+                continue
+            if not self.valid_category(intent.get("category")):
+                stats["invalid_category_count"] += 1
+            if not self.valid_purpose(intent.get("category"), intent.get("purpose")):
+                intent["purpose"] = "unknown"
+                stats["purpose_fallback_count"] += 1
+        return repaired, stats

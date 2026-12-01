@@ -362,11 +362,50 @@ def _macro_f1(pairs):
     return statistics.fmean(v["f1"] for v in per.values())
 
 
-def evaluate(gold_rows, prediction_rows, threshold=0.4):
+def _taxonomy_prediction_metrics(pred, taxonomy):
+    """Validate every predicted intent, including intents that never match gold."""
+    intents = _intents(pred)
+    valid_count = 0
+    category_valid_count = 0
+    invalid_pairs = Counter()
+    for intent in intents:
+        category, purpose = intent.get("category"), intent.get("purpose")
+        category_valid = taxonomy.valid_category(category)
+        category_valid_count += int(category_valid)
+        if taxonomy.valid_purpose(category, purpose):
+            valid_count += 1
+        else:
+            invalid_pairs[f"{category}:{purpose}"] += 1
+    return len(intents), valid_count, category_valid_count, invalid_pairs
+
+
+def _taxonomy_match_metrics(gold, pred, taxonomy, threshold):
+    matches = match_intents(_intents(gold), _intents(pred), threshold)
+    valid_count = 0
+    invalid_pairs = Counter()
+    for _, pi, _ in matches:
+        intent = _intents(pred)[pi]
+        category, purpose = intent.get("category"), intent.get("purpose")
+        if taxonomy.valid_purpose(category, purpose):
+            valid_count += 1
+        else:
+            invalid_pairs[f"{category}:{purpose}"] += 1
+    return len(matches), valid_count, invalid_pairs
+
+
+def evaluate(gold_rows, prediction_rows, threshold=0.4, taxonomy=None):
     preds = {}
+    raw_preds = {}
     format_errors = []
+    purpose_fallback_count = 0
     for row in prediction_rows:
         sid = row.get("sample_id") if isinstance(row, dict) else None
+        if taxonomy is not None and isinstance(row, dict):
+            fallback = row.get("purpose_fallback_count")
+            if isinstance(fallback, (int, float)):
+                purpose_fallback_count += fallback
+            if row.get("prediction_raw") is not None:
+                raw_preds[sid] = row["prediction_raw"]
         if not sid:
             format_errors.append({"sample_id": None, "reason": "row has no sample_id"})
             continue
@@ -379,6 +418,10 @@ def evaluate(gold_rows, prediction_rows, threshold=0.4):
     per_sample = []
     missing_predictions = []
     format_error_sids = {e.get("sample_id") for e in format_errors}
+    matched_intents = matched_purpose_valid_count = 0
+    predicted_intents = purpose_valid_count = category_valid_count = 0
+    raw_predicted_intents = raw_purpose_valid_count = raw_category_valid_count = 0
+    invalid_pairs = Counter()
     for gold_row in gold_rows:
         sid = gold_row.get("sample_id")
         meta = gold_row.get("meta", {}) or {}
@@ -391,6 +434,20 @@ def evaluate(gold_rows, prediction_rows, threshold=0.4):
                 missing_predictions.append(sid)
             continue
         s = evaluate_sample(gold, pred, set(event_ids), threshold)
+        if taxonomy is not None:
+            matched, valid, _ = _taxonomy_match_metrics(gold, pred, taxonomy, threshold)
+            matched_intents += matched
+            matched_purpose_valid_count += valid
+            total, valid, category_valid, invalid = _taxonomy_prediction_metrics(pred, taxonomy)
+            predicted_intents += total
+            purpose_valid_count += valid
+            category_valid_count += category_valid
+            invalid_pairs.update(invalid)
+            if sid in raw_preds:
+                total, valid, category_valid, _ = _taxonomy_prediction_metrics(raw_preds[sid], taxonomy)
+                raw_predicted_intents += total
+                raw_purpose_valid_count += valid
+                raw_category_valid_count += category_valid
         agg_all.add(s)
         for key, value in (("category", meta.get("category")), ("difficulty", meta.get("difficulty")),
                            ("template", meta.get("template_id"))):
@@ -400,7 +457,7 @@ def evaluate(gold_rows, prediction_rows, threshold=0.4):
             "purpose_pairs": s["purpose_pairs"], "pairs": s["pairs"],
             "fact_grounded": s["facts"]["grounded"], "facts": s["facts"]["matched"],
         })
-    return {
+    result = {
         "meta": {
             "generated_at": now_iso(), "match_threshold": threshold,
             "n_gold_rows": len(gold_rows), "n_predictions": len(preds),
@@ -416,6 +473,24 @@ def evaluate(gold_rows, prediction_rows, threshold=0.4):
         "per_sample": per_sample,
         "design_targets": DESIGN_TARGETS,
     }
+    if taxonomy is not None:
+        result["taxonomy"] = {
+            "matched_intents": matched_intents,
+            "matched_purpose_valid_rate": round(matched_purpose_valid_count / matched_intents, 4) if matched_intents else None,
+            "matched_purpose_valid_count": matched_purpose_valid_count,
+            "predicted_intents": predicted_intents,
+            "purpose_valid_rate": round(purpose_valid_count / predicted_intents, 4) if predicted_intents else None,
+            "purpose_valid_count": purpose_valid_count,
+            "category_valid_rate": round(category_valid_count / predicted_intents, 4) if predicted_intents else None,
+            "category_valid_count": category_valid_count,
+            "invalid_pairs": dict(sorted(invalid_pairs.items())),
+            "purpose_fallback_count": purpose_fallback_count,
+            "raw_predicted_intents": raw_predicted_intents,
+            "raw_purpose_valid_rate": round(raw_purpose_valid_count / raw_predicted_intents, 4) if raw_predicted_intents else None,
+            "raw_purpose_valid_count": raw_purpose_valid_count,
+            "raw_category_valid_rate": round(raw_category_valid_count / raw_predicted_intents, 4) if raw_predicted_intents else None,
+        }
+    return result
 
 
 # ---- optional LLM judge for fact entailment -------------------------------------------------------
@@ -466,6 +541,18 @@ def render_markdown(result, title="Evaluation report"):
     m = result["meta"]
     lines = [f"# {title}", "", f"- 评估样本：{o.get('n_samples', 0)}（预测 {m['n_predictions']}，缺失 {m['n_missing_predictions']}，格式错误 {m['n_format_errors']}，格式有效率 {m['format_valid_rate']:.1%}）",
              f"- 意图匹配阈值（证据 Jaccard）：{m['match_threshold']}", ""]
+    if "taxonomy" in result:
+        t = result["taxonomy"]
+        valid_rate = t["purpose_valid_rate"]
+        pct = lambda x: "—" if x is None else f"{x:.1%}"
+        lines += ["## 标签词表合规（全部预测意图）", "",
+                  f"- 修复后 Purpose Valid Rate：{pct(valid_rate)}（{t['purpose_valid_count']}/{t['predicted_intents']}）",
+                  f"- Category Valid Rate：{pct(t['category_valid_rate'])}",
+                  f"- 匹配意图 Purpose Valid Rate：{pct(t['matched_purpose_valid_rate'])}",
+                  f"- Purpose Fallback 次数：{t['purpose_fallback_count']}"]
+        if t.get("raw_purpose_valid_rate") is not None:
+            lines.append(f"- 原始输出 Purpose Valid Rate：{t['raw_purpose_valid_rate']:.1%}")
+        lines.append("")
     if not o.get("n_samples"):
         lines.append("没有可评估的样本。")
         return "\n".join(lines)
@@ -524,14 +611,14 @@ def render_markdown(result, title="Evaluation report"):
     return "\n".join(lines)
 
 
-def run(gold_paths, prediction_paths, out_dir, threshold=0.4, llm_judge=False, title="Evaluation report"):
+def run(gold_paths, prediction_paths, out_dir, threshold=0.4, llm_judge=False, title="Evaluation report", taxonomy=None):
     gold_rows = []
     for p in gold_paths:
         gold_rows.extend(load_jsonl(p))
     prediction_rows = []
     for p in prediction_paths:
         prediction_rows.extend(load_jsonl(p))
-    result = evaluate(gold_rows, prediction_rows, threshold)
+    result = evaluate(gold_rows, prediction_rows, threshold, taxonomy=taxonomy)
     if llm_judge:
         from src.llm_client import OpenAICompatibleClient
         client = OpenAICompatibleClient.from_env("LLM_JUDGE")
@@ -569,6 +656,7 @@ def main(argv=None):
     parser.add_argument("--predictions", nargs="*", default=[], help="prediction JSONL files (omit with --self-check)")
     parser.add_argument("--out", default="data/eval")
     parser.add_argument("--match-threshold", type=float, default=0.4)
+    parser.add_argument("--taxonomy", help="label taxonomy YAML for purpose compliance metrics")
     parser.add_argument("--llm-judge", action="store_true", help="also judge fact entailment with the judge model")
     parser.add_argument("--self-check", action="store_true", help="oracle/trivial baselines instead of --predictions")
     args = parser.parse_args(argv)
@@ -596,7 +684,11 @@ def main(argv=None):
         perfect = oracle["intent"]["f1"] == 1.0 and all(oracle.get(k) == 1.0 for k in (
             "intent_count_accuracy", "relation_macro_f1", "relation_accuracy", "purpose_accuracy", "fact_grounding_precision"))
         return 0 if perfect else 1
-    _, md = run(args.gold, args.predictions, args.out, args.match_threshold, args.llm_judge)
+    taxonomy = None
+    if args.taxonomy:
+        from src.taxonomy import Taxonomy
+        taxonomy = Taxonomy.load(args.taxonomy)
+    _, md = run(args.gold, args.predictions, args.out, args.match_threshold, args.llm_judge, taxonomy=taxonomy)
     print(md)
     return 0
 

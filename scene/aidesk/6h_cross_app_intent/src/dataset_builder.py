@@ -446,14 +446,14 @@ def _pct(values, q):
     return values[min(len(values) - 1, int(round(q * (len(values) - 1))))]
 
 
-def dataset_stats(records):
+def dataset_stats(records, taxonomy=None):
     by_split = Counter(r["split"] for r in records)
     by_split_cat = defaultdict(Counter)
     by_split_diff = defaultdict(Counter)
     relations, purposes, statuses, confidences, categories = Counter(), Counter(), Counter(), Counter(), Counter()
     intents_per_sample, unrelated_counts = Counter(), Counter()
     in_len, out_len, in_tok, out_tok = [], [], [], []
-    system_prompt = sft_system_prompt()
+    system_prompt = sft_system_prompt(taxonomy)
     for r in records:
         by_split_cat[r["split"]][r["category"]] += 1
         by_split_diff[r["split"]][str(r.get("difficulty"))] += 1
@@ -514,10 +514,10 @@ def build(out_dir="data/splits", allow_unapproved=False, include_meta=False, for
         return summary
     split_info = assign_splits(records, templates, cfg)
     leak = leakage_report(records, cfg)
-    stats = dataset_stats(records)
+    stats = dataset_stats(records, taxonomy)
     coverage = coverage_report(records, cfg)
     shortcuts = audit_records(records, cfg)
-    system_prompt = sft_system_prompt()
+    system_prompt = sft_system_prompt(taxonomy)
 
     out_root.mkdir(parents=True, exist_ok=True)
     files = {}

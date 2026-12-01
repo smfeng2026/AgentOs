@@ -5,6 +5,7 @@ import unittest
 import tests  # noqa: F401
 from src import evaluator
 from src.evaluator import evaluate, evaluate_sample, match_intents, Aggregator
+from src.taxonomy import Taxonomy
 
 
 def _gold(n_intents=1, purpose="business"):
@@ -117,6 +118,59 @@ class EvaluateSampleTest(unittest.TestCase):
         self.assertEqual(res["meta"]["format_valid_rate"], 0.0)
         res = evaluate([row], [])
         self.assertEqual(res["meta"]["n_missing_predictions"], 1)
+
+
+class TaxonomyEvaluationTest(unittest.TestCase):
+    def test_valid_purpose_has_valid_rate_one(self):
+        row = _gold()
+        pred = _pred(row)
+        result = evaluate([row], [{"sample_id": "s", "prediction": pred}], taxonomy=Taxonomy.load())
+        metrics = result["taxonomy"]
+        self.assertEqual(metrics["matched_intents"], 1)
+        self.assertEqual(metrics["purpose_valid_count"], 1)
+        self.assertEqual(metrics["purpose_valid_rate"], 1.0)
+        self.assertEqual(metrics["invalid_pairs"], {})
+
+    def test_invalid_purpose_reports_pair_under_predicted_category(self):
+        row = _gold()
+        pred = _pred(row, category="work", purpose="business")
+        result = evaluate([row], [{"sample_id": "s", "prediction": pred}], taxonomy=Taxonomy.load())
+        metrics = result["taxonomy"]
+        self.assertEqual(metrics["matched_intents"], 1)
+        self.assertEqual(metrics["purpose_valid_count"], 0)
+        self.assertEqual(metrics["purpose_valid_rate"], 0.0)
+        self.assertEqual(metrics["invalid_pairs"], {"work:business": 1})
+
+    def test_raw_purpose_rate_and_fallback_count(self):
+        row = _gold()
+        pred = _pred(row)
+        raw = copy.deepcopy(pred)
+        raw["intents"][0]["purpose"] = "invalid-purpose"
+        prediction_row = {"sample_id": "s", "prediction": pred, "prediction_raw": raw,
+                          "purpose_fallback_count": 2}
+        result = evaluate([row], [prediction_row], taxonomy=Taxonomy.load())
+        metrics = result["taxonomy"]
+        self.assertEqual(metrics["purpose_valid_rate"], 1.0)
+        self.assertEqual(metrics["raw_purpose_valid_rate"], 0.0)
+        self.assertEqual(metrics["purpose_fallback_count"], 2)
+
+    def test_unmatched_invalid_intent_is_included_in_all_output_rate(self):
+        row = _gold()
+        pred = _pred(row)
+        unmatched = copy.deepcopy(pred["intents"][0])
+        unmatched["intent_id"] = "unmatched"
+        unmatched["category"] = "work"
+        unmatched["purpose"] = "business"  # invalid under work
+        unmatched["supporting_event_ids"] = ["e030"]
+        unmatched["related_interest_event_ids"] = []
+        pred["intents"].append(unmatched)
+        result = evaluate([row], [{"sample_id": "s", "prediction": pred}], taxonomy=Taxonomy.load())
+        metrics = result["taxonomy"]
+        self.assertEqual(metrics["matched_intents"], 1)
+        self.assertEqual(metrics["predicted_intents"], 2)
+        self.assertEqual(metrics["matched_purpose_valid_rate"], 1.0)
+        self.assertEqual(metrics["purpose_valid_rate"], 0.5)
+        self.assertEqual(metrics["invalid_pairs"], {"work:business": 1})
 
 
 if __name__ == "__main__":

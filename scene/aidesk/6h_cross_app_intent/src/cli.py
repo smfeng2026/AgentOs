@@ -202,6 +202,7 @@ def cmd_evaluate(args):
     from src import evaluator
     return evaluator.main(argv=[
         "--gold", *args.gold, "--out", args.out, "--match-threshold", str(args.match_threshold),
+        *(["--taxonomy", args.taxonomy] if args.taxonomy else []),
         *(["--llm-judge"] if args.llm_judge else []), *(["--self-check"] if args.self_check else ["--predictions", *args.predictions]),
     ])
 
@@ -264,6 +265,7 @@ def main(argv=None):
     e.add_argument("--predictions", nargs="*", default=None, help="prediction JSONL files (omit with --self-check)")
     e.add_argument("--out", default="data/eval")
     e.add_argument("--match-threshold", type=float, default=0.4)
+    e.add_argument("--taxonomy", help="label taxonomy YAML for purpose compliance metrics")
     e.add_argument("--llm-judge", action="store_true")
     e.add_argument("--self-check", action="store_true")
     e.set_defaults(func=cmd_evaluate)
