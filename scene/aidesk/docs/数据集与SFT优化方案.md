@@ -31,7 +31,7 @@ G3 小样本训练与推理冒烟通过
 G4 实验计划固定，输出目录和评价指标已登记
 ```
 
-当前状态：**G1 不通过**。存在 3 个留出组合零训练覆盖，因此禁止直接启动完整训练。
+当前状态：**V4.3 已通过 Release/SFT 硬门**（零覆盖/稀有组合为 0）；V4-A/V4-B 尚未训练。训练前仍需按本文 G0–G4 重新确认。
 
 ## 3. 数据集优化方案
 
@@ -279,6 +279,8 @@ planned primary/secondary metrics
 
 同时设置防退化：v4 不得用 Purpose 提升换取 Intent、Relation 或 unknown 的大幅下降。具体阈值在实验登记时固定，不看完结果后再改。
 
+> Purpose Accuracy 0.75 是阶段目标，不是“继续堆 SFT 轮次”的理由。未达标时优先按 §6.3 做归因和任务拆分。
+
 ### 6.2 生产门
 
 - 在新实体/新模板/新 App 留出集分别达标。
@@ -286,6 +288,17 @@ planned primary/secondary metrics
 - 低置信、非法组合、多意图和高风险动作有回退/人工确认策略。
 - 完成目标设备量化后准确率回归、内存、首 token 时延和解码速度验收。
 - 未满足时只允许灰度辅助，不允许无人值守执行支付、预订、发送等动作。
+
+### 6.3 能力边界判定与任务拆分
+
+当前 Qwen3-0.6B 在 Intent、事件关系、证据绑定上已达到研发验收线，但 purpose、unknown 校准、contradicting、多意图拆分未达标。V4-B 训练后按以下规则判定：
+
+- 若 Purpose Accuracy ≥0.75 且 unknown recall ≥0.90：继续 0.6B 单模型路线。
+- 若 Purpose Accuracy <0.75 或 unknown recall <0.90：
+  - 先跑同数据、同 prompt 的大模型对照；
+  - 大模型显著更高 → 判定为 0.6B 容量问题，转任务拆分；
+  - 大模型也低 → 判定为标签/数据问题，先修语义合同和覆盖，不换模型。
+- 任务拆分方案、分类器选型和端侧部署见 [模型能力边界与任务拆分.md](模型能力边界与任务拆分.md)。
 
 ## 7. 推荐实际执行清单
 
@@ -297,7 +310,8 @@ planned primary/secondary metrics
 6. 实现 purpose 字段 loss 与全部测试。
 7. 完成 prompt/tokenization 和小规模训练推理冒烟。
 8. 依次运行 V4-A、V4-B；只有必要时运行 V4-C。
-9. 用新留出集做最终验收，再进行真实数据和端侧部署验证。
+9. 跑大模型对照 + 能力边界判定；决定继续 SFT，还是转入任务拆分（0.6B evidence linker + 独立分类器）。
+10. 用新留出集做最终验收，再进行真实数据和端侧部署验证。
 
 这套流程的关键不是保证每次训练都必然达到高分，而是保证：**已知数据和工程缺陷不会进入训练，实验结果可归因，失败能定位到具体指标和具体数据切片。**
 
@@ -309,3 +323,7 @@ planned primary/secondary metrics
 - 已使用火山接口 `deepseek-v4.1-flash` high 完成单条生成冒烟；结构校验通过，样本保持 pending。
 - 批量生成已启动，run-id=`sft-coverage-v4`；候选不会自动批准或进入训练。
 - 覆盖计划：`../model_eval/reports/sft_coverage_plan_2026-12-01.json`。
+- 生成/审批漏斗：`../model_eval/reports/sft_coverage_generation_2026-12-01.json`。
+- **V4.3（最终）** 已构建并通过 Release/SFT 硬门：train 1866 / validation 328 / test 183 / challenge 130；零覆盖/稀有组合 0；validation unknown 60/356=16.85%，与 train 21.0% 差 4.15pp；train/val max tokens 6162/5755，截断 0。
+- V4.3 输出：`../6h_cross_app_intent/dist/v4_3/`；冻结记录：`../model_eval/reports/dataset_v4_3_freeze_2026-12-01.json`；审计：`../model_eval/reports/sft_preflight_v4_3_2026-12-01.json`。
+- 注意：V4.3 test 的 unknown purpose 为 0%，challenge 为 37.4%；purpose/unknown 校准必须分开报告，不能只看 test。

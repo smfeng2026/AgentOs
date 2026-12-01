@@ -25,6 +25,7 @@ from transformers.utils import logging as hf_logging
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.taxonomy import Taxonomy
+from src.labeling_policy import sft_system_prompt
 
 hf_logging.set_verbosity_error()
 
@@ -79,8 +80,7 @@ def load_rows(path: str, system_prompt: str, taxonomy: Taxonomy):
             if row.get("messages"):
                 msgs = list(row["messages"][:-1])
                 if msgs and msgs[0].get("role") == "system":
-                    msgs[0] = {**msgs[0],
-                               "content": taxonomy.ensure_sft_contract(msgs[0]["content"])}
+                    msgs[0] = {**msgs[0], "content": sft_system_prompt(taxonomy)}
                 else:
                     msgs.insert(0, {"role": "system", "content": system_prompt})
             else:
@@ -112,7 +112,7 @@ def main() -> int:
     with open(args.system_from, encoding="utf-8") as f:
         system_prompt = json.loads(f.readline())["messages"][0]["content"]
     taxonomy = Taxonomy.load(args.taxonomy)
-    system_prompt = taxonomy.ensure_sft_contract(system_prompt)
+    system_prompt = sft_system_prompt(taxonomy)
 
     rows = load_rows(args.gold, system_prompt, taxonomy)
     if args.limit:

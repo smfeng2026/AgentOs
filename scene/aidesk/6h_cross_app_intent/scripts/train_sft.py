@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -39,10 +40,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from src.taxonomy import Taxonomy
 from src.sft_audit import audit_sft_splits
+from src.labeling_policy import sft_system_prompt
+from src.sft_loss import build_label_weights, weighted_causal_lm_loss
 
 
 class SFTDataset(Dataset):
-    def __init__(self, path: str, tokenizer, max_seq_len: int, taxonomy: Taxonomy):
+    def __init__(self, path: str, tokenizer, max_seq_len: int, taxonomy: Taxonomy,
+                 purpose_weight: float = 1.0):
         self.samples: list[dict[str, list[int]]] = []
         self.purposes: list[set[str]] = []
         self.purpose_counts = Counter()
@@ -73,7 +77,7 @@ class SFTDataset(Dataset):
                     self.purpose_counts[purpose] += 1
                 self.purposes.append(sample_purposes)
                 self.samples.append(
-                    self._encode(msgs, tokenizer, max_seq_len, taxonomy)
+                    self._encode(msgs, tokenizer, max_seq_len, taxonomy, purpose_weight)
                 )
         if not self.samples:
             raise ValueError(f"no usable samples in {path}")
@@ -99,34 +103,45 @@ class SFTDataset(Dataset):
         self.sample_weights = [w / mean_weight for w in raw_weights]
 
     def _encode(self, msgs: list[dict[str, str]], tokenizer, max_seq_len: int,
-                taxonomy: Taxonomy) -> dict[str, list[int]]:
+                taxonomy: Taxonomy, purpose_weight: float = 1.0) -> dict[str, list[int]]:
         msgs = list(msgs)
         if msgs and msgs[0].get("role") == "system":
-            msgs[0] = {**msgs[0], "content": taxonomy.ensure_sft_contract(msgs[0]["content"])}
+            msgs[0] = {**msgs[0], "content": sft_system_prompt(taxonomy)}
         full_text = tokenizer.apply_chat_template(
             msgs, tokenize=False, add_generation_prompt=False, enable_thinking=False
         )
         prompt_text = tokenizer.apply_chat_template(
             msgs[:-1], tokenize=False, add_generation_prompt=True, enable_thinking=False
         )
-        input_ids = tokenizer(full_text, add_special_tokens=False).input_ids
+        encoded = tokenizer(full_text, add_special_tokens=False, return_offsets_mapping=True)
+        input_ids = encoded.input_ids
+        offsets = encoded.offset_mapping
         prompt_ids = tokenizer(prompt_text, add_special_tokens=False).input_ids
 
         if input_ids[: len(prompt_ids)] != prompt_ids:
             raise RuntimeError("prompt tokens are not a prefix of the full sequence")
 
         labels = [-100] * len(prompt_ids) + input_ids[len(prompt_ids):]
+        assistant_text = msgs[-1]["content"]
+        assistant_start = full_text.rfind(assistant_text)
+        if assistant_start < 0:
+            raise RuntimeError("assistant content not found in chat template output")
+        weights = build_label_weights(labels, offsets, assistant_start, assistant_text, purpose_weight)
 
         if len(input_ids) > max_seq_len:
+            if any(i >= max_seq_len and w > 1.0 for i, w in enumerate(weights)):
+                raise RuntimeError("purpose token span would be truncated; increase max_seq_len")
             self.truncated_samples += 1
             self.truncated_supervised_tokens += sum(x != -100 for x in labels[max_seq_len:])
             input_ids = input_ids[:max_seq_len]
             labels = labels[:max_seq_len]
+            weights = weights[:max_seq_len]
 
         return {
             "input_ids": input_ids,
             "labels": labels,
             "attention_mask": [1] * len(input_ids),
+            "label_weights": weights,
         }
 
     def __len__(self) -> int:
@@ -137,11 +152,12 @@ class SFTDataset(Dataset):
 
 
 class PurposeBalancedTrainer(Trainer):
-    """Use inverse-sqrt purpose weights while preserving Trainer's training/eval loop."""
+    """Optional purpose-weighted loss and optional inverse-sqrt sampling."""
 
-    def __init__(self, *args, purpose_balance=False, **kwargs):
+    def __init__(self, *args, purpose_balance=False, purpose_loss_weight=1.0, **kwargs):
         super().__init__(*args, **kwargs)
         self.purpose_balance = purpose_balance
+        self.purpose_loss_weight = float(purpose_loss_weight)
 
     def _get_train_sampler(self, *args, **kwargs):
         if not self.purpose_balance:
@@ -155,6 +171,23 @@ class PurposeBalancedTrainer(Trainer):
             generator=generator,
         )
 
+    def compute_loss(self, model, inputs, return_outputs=False, **kwargs):
+        weights = inputs.pop("label_weights", None)
+        labels = inputs.get("labels")
+        outputs = model(**inputs)
+        logits = outputs.logits if hasattr(outputs, "logits") else outputs[0]
+        if model.training and weights is not None and self.purpose_loss_weight != 1.0:
+            loss = weighted_causal_lm_loss(logits, labels, weights)
+        else:
+            shift_logits = logits[..., :-1, :].contiguous()
+            shift_labels = labels[..., 1:].contiguous()
+            loss = torch.nn.functional.cross_entropy(
+                shift_logits.view(-1, shift_logits.size(-1)),
+                shift_labels.view(-1),
+                ignore_index=-100,
+            )
+        return (loss, outputs) if return_outputs else loss
+
 
 class PadCollator:
     def __init__(self, pad_token_id: int):
@@ -162,13 +195,16 @@ class PadCollator:
 
     def __call__(self, features: list[dict[str, Any]]) -> dict[str, torch.Tensor]:
         max_len = max(len(f["input_ids"]) for f in features)
-        batch = {"input_ids": [], "labels": [], "attention_mask": []}
+        batch = {"input_ids": [], "labels": [], "attention_mask": [], "label_weights": []}
         for f in features:
             pad = max_len - len(f["input_ids"])
             batch["input_ids"].append(f["input_ids"] + [self.pad_token_id] * pad)
             batch["labels"].append(f["labels"] + [-100] * pad)
             batch["attention_mask"].append(f["attention_mask"] + [0] * pad)
-        return {k: torch.tensor(v, dtype=torch.long) for k, v in batch.items()}
+            batch["label_weights"].append(f.get("label_weights", [1.0] * len(f["input_ids"])) + [0.0] * pad)
+        out = {k: torch.tensor(v, dtype=torch.long) for k, v in batch.items() if k != "label_weights"}
+        out["label_weights"] = torch.tensor(batch["label_weights"], dtype=torch.float)
+        return out
 
 
 def parse_args() -> argparse.Namespace:
@@ -183,10 +219,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--allow-unseen-purpose", action="store_true",
                    help="仅用于泛化研究：允许留出 purpose 组合在训练集零覆盖")
     p.add_argument("--output-dir", default="outputs/qwen3-0.6b-sft-lora")
-    p.add_argument("--max-seq-len", type=int, default=6144)
+    p.add_argument("--max-seq-len", type=int, default=7680)
     p.add_argument("--epochs", type=float, default=3.0)
-    p.add_argument("--batch-size", type=int, default=2)
-    p.add_argument("--grad-accum", type=int, default=4)
+    p.add_argument("--batch-size", type=int, default=1)
+    p.add_argument("--grad-accum", type=int, default=8)
     p.add_argument("--lr", type=float, default=1e-4)
     p.add_argument("--warmup-ratio", type=float, default=0.03)
     p.add_argument("--weight-decay", type=float, default=0.0)
@@ -200,6 +236,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--full-ft", action="store_true", help="全参微调（默认 LoRA）")
     p.add_argument("--purpose-balance", action="store_true",
                    help="实验选项：开启 purpose 稀有类 inverse-sqrt 加权采样（默认关闭）")
+    p.add_argument("--purpose-loss-weight", type=float, default=1.0,
+                   help="purpose value token loss 权重；V4-A=1，V4-B 建议 5")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--no-eval", action="store_true")
     return p.parse_args()
@@ -231,9 +269,9 @@ def main() -> None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
 
-    train_ds = SFTDataset(args.train_file, tokenizer, args.max_seq_len, taxonomy)
+    train_ds = SFTDataset(args.train_file, tokenizer, args.max_seq_len, taxonomy, args.purpose_loss_weight)
     val_ds = (
-        SFTDataset(args.val_file, tokenizer, args.max_seq_len, taxonomy)
+        SFTDataset(args.val_file, tokenizer, args.max_seq_len, taxonomy, args.purpose_loss_weight)
         if args.val_file and os.path.exists(args.val_file)
         else None
     )
@@ -243,6 +281,8 @@ def main() -> None:
                  for purpose in purposes}
     # The key audit is purpose support; exact category-purpose validity was already enforced per row.
     taxonomy_audit = {
+        "prompt_sha256": hashlib.sha256(sft_system_prompt(taxonomy).encode("utf-8")).hexdigest(),
+        "purpose_loss_weight": args.purpose_loss_weight,
         "train_purpose_counts": dict(sorted(train_ds.purpose_counts.items())),
         "validation_purpose_counts": dict(sorted(val_ds.purpose_counts.items())) if val_ds else {},
         "missing_train_purposes": sorted({p for _, p in all_pairs} - set(train_ds.purpose_counts)),
@@ -323,6 +363,7 @@ def main() -> None:
         data_collator=PadCollator(tokenizer.pad_token_id),
         processing_class=tokenizer,
         purpose_balance=args.purpose_balance,
+        purpose_loss_weight=args.purpose_loss_weight,
     )
 
     resume = args.resume
@@ -342,7 +383,8 @@ def main() -> None:
     with open(os.path.join(final_dir, "train_metrics.json"), "w", encoding="utf-8") as f:
         json.dump(
             {"train_metrics": trainer.state.log_history, "final_eval": metrics,
-             "args": vars(args)},
+             "args": vars(args),
+             "prompt_sha256": hashlib.sha256(sft_system_prompt(taxonomy).encode("utf-8")).hexdigest()},
             f, ensure_ascii=False, indent=2,
         )
     print(f"[train] done -> {final_dir}", flush=True)

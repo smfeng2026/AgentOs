@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-01",
+  "dataset_version": "v4.3",
+  "dataset_sha256": {
+    "train": "19c2f94d3c1224f6469b55d057b1e74a0f0f114244b637723d6d76a93bb0404f",
+    "validation": "c091ac47db3207868a2e213cca3f3bd3df336300ecb9b0bac1d7b9e6eb12e5b3",
+    "test": "4e030c91fa992af665e063169ba613cf597b1037fc20de2bf94a32e219020b8e",
+    "challenge_test": "4c8997b84295d9df9d16d9f9f8b5ceafe47eabb70b0a7c43335f519ab09d3369"
+  },
+  "prompt_sha256": "2f73550712d9217cad1c1b757fa3440c0766ba5a6a4f4aa8306549fae8eaa3ab",
+  "base_model": "/home/media/projects/llm_train/models/Qwen3-0.6B",
+  "common_training_args": {
+    "max_seq_len": 7680,
+    "epochs": 3,
+    "batch_size": 1,
+    "grad_accum": 8,
+    "lr": 0.0001,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "purpose_balance": false,
+    "enable_thinking": false
+  },
+  "experiments": [
+    {
+      "id": "V4-A",
+      "purpose_loss_weight": 1.0,
+      "output_dir": "6h_cross_app_intent/outputs/qwen3-0.6b-sft-v4-a",
+      "goal": "clean baseline: V4.3 data + canonical prompt contract"
+    },
+    {
+      "id": "V4-B",
+      "purpose_loss_weight": 5.0,
+      "output_dir": "6h_cross_app_intent/outputs/qwen3-0.6b-sft-v4-b",
+      "goal": "V4-A + purpose-field token loss weighting"
+    }
+  ],
+  "api_ceiling_control": {
+    "script": "6h_cross_app_intent/scripts/predict_api_baseline.py",
+    "model_env": "LLM_MODEL=deepseek-v4.1-flash",
+    "subset": "first 100 test + first 100 challenge_test",
+    "output": "6h_cross_app_intent/outputs/pred_api_ceiling_200.jsonl",
+    "protocol": "same system prompt, taxonomy, compact user JSON, temperature=0, max_tokens=3000"
+  },
+  "evaluation_protocol": {
+    "separate_splits": ["test", "challenge_test"],
+    "report_raw_and_repaired": true,
+    "metrics": [
+      "format_valid_rate",
+      "intent_f1",
+      "intent_macro_f1",
+      "category_accuracy",
+      "relation_macro_f1",
+      "supporting_f1",
+      "related_interest_f1",
+      "contradicting_f1",
+      "purpose_accuracy",
+      "purpose_macro_f1",
+      "purpose_valid_rate_all_predictions",
+      "unknown_recall",
+      "unknown_precision",
+      "unknown_over_inference_rate",
+      "unknown_under_inference_rate",
+      "fact_grounding_precision",
+      "multi_intent_merge_error",
+      "multi_intent_split_error"
+    ],
+    "guardrails": {
+      "intent_f1_min": 0.95,
+      "relation_macro_f1_min": 0.75,
+      "format_valid_rate_min": 0.99
+    },
+    "selection_targets": {
+      "purpose_accuracy_stage1": 0.75,
+      "purpose_accuracy_design": 0.85,
+      "unknown_recall_min": 0.90,
+      "unknown_over_inference_max": 0.10
+    },
+    "large_model_significance_threshold": {
+      "purpose_accuracy_absolute_diff": 0.15,
+      "note": "fixed before looking at results; require non-overlapping confidence intervals where feasible"
+    }
+  }
+}

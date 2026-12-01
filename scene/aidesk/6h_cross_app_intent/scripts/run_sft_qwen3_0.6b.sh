@@ -9,17 +9,17 @@ export TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 MODEL="${MODEL:-/home/media/projects/llm_train/models/Qwen3-0.6B}"
-OUT="${OUT:-outputs/qwen3-0.6b-sft-lora-v3}"
+OUT="${OUT:-outputs/qwen3-0.6b-sft-v4-a}"
 
 exec .venv-train/bin/python scripts/train_sft.py \
   --model "$MODEL" \
   --train-file ds/splits/train.jsonl \
   --val-file ds/splits/validation.jsonl \
   --output-dir "$OUT" \
-  --max-seq-len 6144 \
+  --max-seq-len 7680 \
   --epochs 3 \
-  --batch-size 2 \
-  --grad-accum 4 \
+  --batch-size 1 \
+  --grad-accum 8 \
   --lr 1e-4 \
   --logging-steps 10 \
   --save-steps 0 \
