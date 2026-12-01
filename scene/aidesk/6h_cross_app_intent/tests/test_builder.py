@@ -48,9 +48,11 @@ class SplitIsolationTest(DataTestCase):
         assignment = summary["assignment"]
         splits_of_c01 = {v["split"] for v in assignment.values() if v["group"] == "C01-S04"}
         self.assertEqual(len(splits_of_c01), 1, "samples of one template must share a split")
-        # C01-S04 and C02-S01 both contain the specific destination 古北水镇 → same component → same base split
+        # 古北水镇 is an accepted cross-plan entity: C01-S04(val) and C02-S01(test) share it → audit warning, plan wins.
         base = lambda g: {v["split"] for v in assignment.values() if v["group"] == g}  # noqa: E731
-        self.assertEqual(base("C01-S04"), base("C02-S01"))
+        self.assertEqual(base("C01-S04"), {"validation"})
+        self.assertEqual(base("C02-S01"), {"test"})
+        self.assertTrue(any("crosses planned splits" in w for w in summary["split_info"]["warnings"]))
         self.assertEqual(summary["split_info"]["errors"], [])
         # every split that exists has samples from more than one category
         self.assertGreater(len(summary["stats"]["by_split_category"]["train"]), 1)
@@ -91,8 +93,8 @@ class SplitIsolationTest(DataTestCase):
 
 class ExportFormatTest(DataTestCase):
     def test_sft_and_test_rows(self):
-        persist(make_sample(sid("fmt-1"), template_id="C12-M01", category="travel", split="train", entities=("丁",)))
-        persist(make_sample(sid("fmt-2"), template_id="C01-S03", category="travel", entities=("戊",)))
+        persist(make_sample(sid("fmt-1"), template_id="C01-S01", category="travel", split="train", entities=("丁",)))
+        persist(make_sample(sid("fmt-2"), template_id="C01-S06", category="travel", entities=("戊",)))
         summary = dataset_builder.build(out_dir="data/splits_fmt", force=True, include_meta=True)
         self.assertEqual(summary["split_info"]["errors"], [])
         train = load_jsonl("data/splits_fmt/train.jsonl")
@@ -108,7 +110,7 @@ class ExportFormatTest(DataTestCase):
         self.assertEqual(list(target)[:4], ["intents", "event_labels", "unrelated_event_ids", "global_observations"])
         self.assertEqual(row["meta"]["split"], "train")
         self.assertEqual(test[0]["gold_label"]["global_observations"]["unrelated_event_count"], 15)
-        self.assertEqual(test[0]["meta"]["template_id"], "C01-S03")
+        self.assertEqual(test[0]["meta"]["template_id"], "C01-S06")
         self.assertTrue((tests.TEST_ROOT / "data/splits_fmt/DATASET_REPORT.md").exists())
         self.assertTrue((tests.TEST_ROOT / "data/splits_fmt/split_manifest.json").exists())
     def test_fixed_plan_does_not_reallocate_existing_groups(self):
@@ -180,8 +182,8 @@ class ExportFormatTest(DataTestCase):
         cfg = load_yaml("config/dataset_config.yaml")
         templates = {t["template_id"]: t for t in load_json("config/templates.json")["templates"]}
         # 三亚 = specific destination NOT in accepted list -> new high-risk -> error
-        persist(make_sample(sid("risk-tr"), template_id="C12-M01", category="travel", entities=("三亚",)))
-        persist(make_sample(sid("risk-te"), template_id="C01-S03", category="travel", entities=("三亚",)))
+        persist(make_sample(sid("risk-tr"), template_id="C01-S01", category="travel", entities=("三亚",)))
+        persist(make_sample(sid("risk-te"), template_id="C01-S06", category="travel", entities=("三亚",)))
         records, _ = dataset_builder.load_records(cfg, Taxonomy.load())
         dataset_builder.assign_splits(records, templates, cfg)
         rep = dataset_builder.leakage_report(records, cfg)
@@ -204,7 +206,7 @@ class ExportFormatTest(DataTestCase):
         self.assertEqual(result["errors"], [])
 
     def test_release_enforces_coverage_and_sft_uses_shared_policy(self):
-        persist(make_sample(sid("release-small"), template_id="C01-S04", category="travel", entities=("丁",)))
+        persist(make_sample(sid("release-small"), template_id="C01-S01", category="travel", entities=("丁",)))
         with self.assertRaises(SystemExit):
             dataset_builder.build(out_dir="data/splits_release", release=True)
         summary = dataset_builder.build(out_dir="data/splits_release", release=True, force=True, include_meta=True)
