@@ -52,7 +52,7 @@
 
 > 2026-12-02 已完成训练/导出代码与产物迁移；原一次性迁移方案已删除，所有权与路径以各模块 README 为准。
 
-> 历史报告（`../model_eval/reports/` 中带日期的 `purpose_optimization`、`selection_stage1`、`compare_2026-11-28` 等）保留原始结论，不作为当前状态；当前结论以本页和 `sft_v4_results_2026-12-02.json` 为准。
+> 历史报告（`../model_eval/reports/` 中带日期的 `selection_stage1`、`compare_2026-11-28`、`sft_preflight_2026-12-01` 等）保留原始结论，不作为当前状态；当前结论以本页和 `sft_v4_results_2026-12-02.json` 为准。
 
 ---
 
