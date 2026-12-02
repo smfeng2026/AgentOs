@@ -32,6 +32,44 @@ ArkTS pages ── router ──> InferenceWorker (worker 线程)
 - system prompt 与 6h SFT 模板一致（`rawfile/system_prompt.txt`）；non-thinking 模式（NAPI 侧 set_config）。
 - 样本来自 `6h_cross_app_intent/data/splits/{test,challenge_test}.jsonl`，由 `scripts/prepare_samples.py` 生成（固定种子 42，每类 4 条，普通测试集排前）。
 
+## 权重文件（`llm.mnn.weight` 不入库）
+
+`entry/src/main/resources/rawfile/model/llm.mnn.weight` **615,127,458 字节（约 615 MB）**，超过 GitHub 单文件 100 MB 限制，未随仓库提供。
+clone 后必须先补齐该文件，否则首次预热会失败（`rawfile/model/` 内其余 4 个文件已随仓库提供）。
+
+| 项 | 值 |
+|---|---|
+| 文件 | `llm.mnn.weight` |
+| 大小 | 615,127,458 字节（约 586.6 MiB / 615 MB） |
+| SHA256 | `dcc3613ee6b44a1439098e378d10ffa2fe6065ca5888b698be48ce6d3dda4375` |
+| 目标路径 | `entry/src/main/resources/rawfile/model/llm.mnn.weight` |
+
+**方式一：从本仓库的 model_store 复制（推荐，同一份文件）**
+
+```bash
+cp ../model_store/derived/qwen3-0.6b__v4.3__mnn__int8/llm.mnn.weight \
+   entry/src/main/resources/rawfile/model/llm.mnn.weight
+```
+
+**方式二：从魔塔下载**
+
+模型仓库 `smfeng/qwen3-0.6b-6h-intent-v4-a-mnn` 的 `int8/llm.mnn.weight` 与上表同一份文件：
+
+```bash
+pip install modelscope
+modelscope download --model smfeng/qwen3-0.6b-6h-intent-v4-a-mnn int8/llm.mnn.weight \
+  --local_dir /tmp/mnn-int8
+cp /tmp/mnn-int8/int8/llm.mnn.weight entry/src/main/resources/rawfile/model/llm.mnn.weight
+```
+
+**校验**
+
+```bash
+shasum -a 256 entry/src/main/resources/rawfile/model/llm.mnn.weight   # 应为 dcc3613ee6b44a1439098e378d10ffa2fe6065ca5888b698be48ce6d3dda4375
+```
+
+> `fp16` 基准包（1.1 GB）不参与本 App，仅在 `model_store/derived/qwen3-0.6b__v4.3__mnn__fp16/` 留作精度对照。
+
 ## 构建
 
 命令行（已验证 BUILD SUCCESSFUL）：
