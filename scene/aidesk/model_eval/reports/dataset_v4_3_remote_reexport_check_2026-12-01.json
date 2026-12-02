@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-01",
+  "question": "Did ModelScope rebuild/re-split the dataset (v4.4)? Does it affect the paused V4-A training?",
+  "answer": "No v4.4. The remote snapshot is a prompt-baked re-export of the same V4.3 samples; training is unaffected and checkpoint-234 remains valid.",
+  "remote_snapshot": {
+    "downloaded_to": "/tmp/opencode/ms_latest_check",
+    "manifest_generated_at": "2026-12-01T20:47:44+08:00",
+    "builder_version": "1.2.0",
+    "dataset_card_version": "v4.3-20261201 (unchanged)",
+    "split_counts": {"train": 1866, "validation": 328, "test": 183, "challenge_test": 130}
+  },
+  "local_freeze_reference": {
+    "manifest_generated_at": "2026-12-01T17:17:27+08:00",
+    "ds_files_mtime": "2026-12-01 18:27-18:28 (download of frozen V4.3)",
+    "training_started_after_freeze": true
+  },
+  "diff_findings": {
+    "train": {
+      "rows": "1866 -> 1866",
+      "added_samples": 0,
+      "removed_samples": 0,
+      "user_content_changes": 0,
+      "assistant_label_changes": 0,
+      "row_order_changed": false,
+      "only_change": "system message replaced: old 3966-char contract -> canonical 6074-char prompt incl. purpose_definitions (sha256 2f73550712d9217cad1c1b757fa3440c0766ba5a6a4f4aa8306549fae8eaa3ab)"
+    },
+    "validation": {
+      "rows": "328 -> 328",
+      "added_samples": 0,
+      "removed_samples": 0,
+      "user_content_changes": 0,
+      "assistant_label_changes": 0,
+      "row_order_changed": false,
+      "only_change": "same system-message replacement as train"
+    },
+    "test": "byte-identical (gold schema: sample_id/model_input/gold_label)",
+    "challenge_test": "byte-identical",
+    "full_artifacts.tar.zst": "byte-identical",
+    "DATASET_CARD.md": "identical",
+    "split_manifest.json": "generated_at + source paths (dist/v4_3 -> data/splits) + token stats reflecting longer system prompt; split assignment unchanged",
+    "DATASET_REPORT.md": "token percentiles updated (input p50 3595->4589, total p50 4464->5458); no sample/split changes",
+    "SHA256SUMS": "updated for train/validation/manifest/report"
+  },
+  "training_equivalence_proof": {
+    "method": "SFTDataset encodes both old and new files with Qwen3-0.6B tokenizer, max_seq_len=7680, purpose_weight=1.0; train_sft.py overrides the system message with sft_system_prompt() at encode time, so the baked-in prompt makes no difference.",
+    "train_encoded_digest_old": "5a13023406f3197a13c1a0bc8c32da32486247b7c2da968a850189c55824081f",
+    "train_encoded_digest_new": "5a13023406f3197a13c1a0bc8c32da32486247b7c2da968a850189c55824081f",
+    "validation_encoded_digest_old": "180c37cf5bb8a27695acbc58807aa10584c654bc33370845f30ef1081d431e1b",
+    "validation_encoded_digest_new": "180c37cf5bb8a27695acbc58807aa10584c654bc33370845f30ef1081d431e1b",
+    "truncation": "0 supervised-token truncation in both",
+    "conclusion": "Encoded training/validation sequences are byte-identical; V4-A checkpoint-234 is fully valid and --resume is safe."
+  },
+  "actions_taken": [
+    "Synced ds/splits/{train,validation}.jsonl, split_manifest.json, DATASET_REPORT.md and ds/SHA256SUMS to the remote snapshot (test/challenge/artifacts/card already identical).",
+    "sha256sum -c SHA256SUMS: all 7 files pass.",
+    "Re-ran audit_sft_splits on synced ds/: ok=true, errors=[], train unknown 417/1986=21.0%, all holdout pair support gates pass.",
+    "Updated sft_v4_experiment_registry_2026-12-01.json with new hashes and equivalence note."
+  ],
+  "new_ds_sha256": {
+    "train": "7306a79677acff53df3e5ad09603a9bc740fdc23ac1b304371ced9da71d2c05b",
+    "validation": "23935999a13ab10c7798ad0eec69611c3ae85ae55a31dc1154c99c4fd46bfc92",
+    "test": "4e030c91fa992af665e063169ba613cf597b1037fc20de2bf94a32e219020b8e",
+    "challenge_test": "4c8997b84295d9df9d16d9f9f8b5ceafe47eabb70b0a7c43335f519ab09d3369"
+  },
+  "training_status": "paused by user; V4-A checkpoint-234 preserved; V4-B not started; resume decision awaits user approval"
+}

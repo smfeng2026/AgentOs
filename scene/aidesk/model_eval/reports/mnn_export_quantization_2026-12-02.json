@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-02",
+  "model": "Qwen3-0.6B + V4-A SFT (merged bf16)",
+  "export_tool": "llmexport.py from /home/media/mnn-src (MNN 3.6.2 source snapshot)",
+  "runtime_note": "pip MNN wheel cannot run models exported by this source snapshot (op version mismatch); pymnn rebuilt from same source with build_deps.py llm; explicit model.load() required; generate binding defaults max_new_tokens=0 so cap must be passed explicitly",
+  "variants": {
+    "mnn-fp16": {
+      "size": "1.2 GB",
+      "quant": "none (16bit weights)",
+      "sample1": "valid JSON, 1 intent, category work correct, purpose business (near-tie flip vs HF business_development)",
+      "verdict": "runtime/export correctness baseline"
+    },
+    "mnn-int8": {
+      "size": "595 MB",
+      "quant": "8bit block128 min-max",
+      "quick_3_samples": "3/3 valid JSON, 1 intent each, 2/3 exact cat/purpose match vs bf16; sample1 purpose flip same as fp16 (MNN-vs-HF numerical boundary, not int8-specific)",
+      "verdict": "deployment candidate, 60-sample verification PASS (see full_60_verification)",
+      "full_60_verification": {
+        "intent_f1": 1.0,
+        "event_relation_micro_f1": 0.8719,
+        "supporting_f1": 0.8682,
+        "related_interest_f1": 0.8899,
+        "purpose_accuracy": 0.8983,
+        "fact_grounding_precision": 0.9669,
+        "format_valid_rate": 0.9833,
+        "format_errors": "1 fact-only fragment (schema guard + retry handles)",
+        "structural_agreement_vs_bf16": "20/60 (greedy free-text divergence; aggregate metrics preserved)",
+        "verdict": "PASS for intent-discovery + evidence-linking deployment scope"
+      }
+    },
+    "mnn-int4": {
+      "size": "311 MB",
+      "quant": "4bit block128 min-max asymmetric",
+      "quick_3_samples": "3/3 degenerate: semantic early divergence -> ~30 over-split intents -> 1600-token truncation, unclosed JSON",
+      "verdict": "UNUSABLE"
+    },
+    "mnn-int4-hqq": {
+      "size": "403 MB",
+      "quant": "4bit block64 HQQ + lm_head 8bit",
+      "quick_3_samples": "3/3 hit 1600 cap invalid; sample1 echoes input prompt",
+      "verdict": "UNUSABLE"
+    }
+  },
+  "isolation_experiments": [
+    "MNN first-token logits vs HF bf16 on 4723-token prompt: argmax identical, 33.09 vs 33.5 -> prefill correct",
+    "MNN first 8 generated tokens vs HF greedy: identical and deterministic across trials -> decode path correct",
+    "precision high/normal/low: bit-identical outputs -> fp16 compute precision ruled out",
+    "fp16-weight MNN: structure correct -> export/runtime correct; int4 weight quantization is the damage source"
+  ],
+  "conclusion": "4bit weight quantization (both min-max and HQQ) destroys SFT behavior of this 0.6B model; int8 is the minimum viable quantization. Small SFT models are far more quantization-sensitive than large models.",
+  "pending": null,
+  "deployment": {
+    "primary": "model_store/derived/qwen3-0.6b__v4.3__mnn__int8",
+    "modelscope_repo": "smfeng/qwen3-0.6b-6h-intent-v4-a-mnn (int8/ + fp16/ + model card + SHA256SUMS)",
+    "rejected": "int4 min-max and int4-HQQ archived in model_store/archive/, not published",
+    "publish_verified": "2026-12-02: downloaded from ModelScope, sha256sum -c 16/16 pass"
+  }
+}

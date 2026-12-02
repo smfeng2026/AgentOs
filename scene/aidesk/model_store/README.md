@@ -15,9 +15,12 @@ model_store/
 ├── derived/<artifact_id>/     # 衍生产物：微调适配器 / 合并权重 / 量化版
 │   ├── manifest.json          # 血缘登记（schema/artifact_manifest.schema.json）
 │   └── <权重文件>
+├── archive/                    # 被拒绝/不发布的量化产物（本地留档，不进 git）
 ├── schema/artifact_manifest.schema.json
 └── cli.py                     # list / verify / register-derived / register-base
 ```
+
+> `base/` 与 `derived/` 的权重文件不进 git，只保留 `upstream.json` / `manifest.json`；`archive/` 整体不入库。
 
 ## artifact 命名
 

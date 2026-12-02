@@ -2,10 +2,22 @@
   "date": "2026-12-01",
   "dataset_version": "v4.3",
   "dataset_sha256": {
-    "train": "19c2f94d3c1224f6469b55d057b1e74a0f0f114244b637723d6d76a93bb0404f",
-    "validation": "c091ac47db3207868a2e213cca3f3bd3df336300ecb9b0bac1d7b9e6eb12e5b3",
+    "train": "7306a79677acff53df3e5ad09603a9bc740fdc23ac1b304371ced9da71d2c05b",
+    "validation": "23935999a13ab10c7798ad0eec69611c3ae85ae55a31dc1154c99c4fd46bfc92",
     "test": "4e030c91fa992af665e063169ba613cf597b1037fc20de2bf94a32e219020b8e",
     "challenge_test": "4c8997b84295d9df9d16d9f9f8b5ceafe47eabb70b0a7c43335f519ab09d3369"
+  },
+  "dataset_sync_note": {
+    "synced_at": "2026-12-01T21:05+08:00",
+    "reason": "ModelScope re-export at 2026-12-01T20:47:44+08:00 baked the canonical SFT system prompt (sha 2f735507...) into train/validation system messages; samples, labels, order and splits unchanged (still v4.3, not v4.4).",
+    "previous_train_sha256": "19c2f94d3c1224f6469b55d057b1e74a0f0f114244b637723d6d76a93bb0404f",
+    "previous_validation_sha256": "c091ac47db3207868a2e213cca3f3bd3df336300ecb9b0bac1d7b9e6eb12e5b3",
+    "encoded_training_equivalence": {
+      "train_digest": "5a13023406f3197a13c1a0bc8c32da32486247b7c2da968a850189c55824081f",
+      "validation_digest": "180c37cf5bb8a27695acbc58807aa10584c654bc33370845f30ef1081d431e1b",
+      "note": "train_sft.py overrides system message with the same canonical prompt at encode time; encoded input_ids/labels/label_weights are byte-identical between old and new files, so checkpoint-234 remains valid for --resume."
+    },
+    "report": "model_eval/reports/dataset_v4_3_remote_reexport_check_2026-12-01.json"
   },
   "prompt_sha256": "2f73550712d9217cad1c1b757fa3440c0766ba5a6a4f4aa8306549fae8eaa3ab",
   "base_model": "/home/media/projects/llm_train/models/Qwen3-0.6B",
@@ -25,25 +37,34 @@
     {
       "id": "V4-A",
       "purpose_loss_weight": 1.0,
-      "output_dir": "6h_cross_app_intent/outputs/qwen3-0.6b-sft-v4-a",
+      "output_dir": "model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-a",
       "goal": "clean baseline: V4.3 data + canonical prompt contract"
     },
     {
       "id": "V4-B",
       "purpose_loss_weight": 5.0,
-      "output_dir": "6h_cross_app_intent/outputs/qwen3-0.6b-sft-v4-b",
+      "output_dir": "model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-b",
       "goal": "V4-A + purpose-field token loss weighting"
     }
   ],
   "api_ceiling_control": {
-    "script": "6h_cross_app_intent/scripts/predict_api_baseline.py",
+    "script": "model_finetune/scripts/predict_api_baseline.py",
     "model_env": "LLM_MODEL=deepseek-v4.1-flash",
     "subset": "first 100 test + first 100 challenge_test",
-    "output": "6h_cross_app_intent/outputs/pred_api_ceiling_200.jsonl",
-    "protocol": "same system prompt, taxonomy, compact user JSON, temperature=0, max_tokens=3000"
+    "output": "model_eval/runs/2026-12-02__api-ceiling__deepseek-v4.1-flash__v4.3-200/predictions.jsonl",
+    "protocol": "same system prompt, taxonomy, compact user JSON, temperature=0, max_tokens=3000, thinking=disabled (match SFT non-thinking; high thinking truncated final JSON in first attempt)"
+  },
+  "results": {
+    "report": "model_eval/reports/sft_v4_results_2026-12-02.json",
+    "completed_at": "2026-12-02",
+    "verdict": "decision tree row 1: not over capacity; continue 0.6B single-model route; primary candidate V4-B with decoding repetition_penalty fix; targeted second-layer work for contradicting / multi-intent merge / rare purposes",
+    "comparison_summary": "model_eval/reports/eval_v4_comparison.json"
   },
   "evaluation_protocol": {
-    "separate_splits": ["test", "challenge_test"],
+    "separate_splits": [
+      "test",
+      "challenge_test"
+    ],
     "report_raw_and_repaired": true,
     "metrics": [
       "format_valid_rate",
@@ -73,12 +94,20 @@
     "selection_targets": {
       "purpose_accuracy_stage1": 0.75,
       "purpose_accuracy_design": 0.85,
-      "unknown_recall_min": 0.90,
-      "unknown_over_inference_max": 0.10
+      "unknown_recall_min": 0.9,
+      "unknown_over_inference_max": 0.1
     },
     "large_model_significance_threshold": {
       "purpose_accuracy_absolute_diff": 0.15,
       "note": "fixed before looking at results; require non-overlapping confidence intervals where feasible"
     }
+  },
+  "migration_note": {
+    "date": "2026-12-02",
+    "plan": "docs/目录迁移方案_2026-12-02.md",
+    "weights": "model_store/derived/ (8 artifacts registered with lineage manifests)",
+    "runs": "model_eval/runs/2026-12-02__* (v4 experiments, api ceiling, deploy check); legacy in runs/legacy-6h-outputs/",
+    "code": "model_finetune/ (scripts + ftsrc + tests); 6h keeps data pipeline and evaluator CLI",
+    "historical_reports": "pre-migration reports keep original paths as historical record"
   }
 }

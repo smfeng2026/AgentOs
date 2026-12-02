@@ -9,7 +9,7 @@
 |---|---|
 | `6h_cross_app_intent/` | 数据工厂：产数据；其评测器被本项目以 CLI 方式复用（指标单一来源） |
 | `model_store/` | 权重唯一存放点 + artifact 注册表 |
-| `model_finetune/`（未建） | 训练过程；产出注册进 store 后才可评测 |
+| `model_finetune/` | 训练/导出/推理；产出注册进 store 后才可评测 |
 | `model_eval/` | 评测 run、格式统计、对比报告 |
 
 ## 命令（在 model_eval/ 下）
@@ -30,14 +30,17 @@ artifact manifest 与权重文件 sha256、数据集快照 sha256、system promp
 `predictions.jsonl` 每行：`{sample_id, raw, prediction, format_ok, repair_used, latency_ms, prompt_tokens, completion_tokens, error}`。
 原始格式有效率与修复后得分分开统计（`format_ok` 为修复后；`repair_used` 标记是否动用修复/重试）。
 
+> `runs/` 是本地产物，不随 git 提交；入库结论以 `reports/` 为准。
+
 ## 环境
 
 - 独立 `.venv`（`requirements.txt`），与 6h 生成环境隔离。**torch 等依赖安装、权重下载须先经用户确认。**
 - `.env` 中 `HF_HOME` 指向 `../model_store/.hf_cache`，下载缓存不越出 `scene/aidesk/`。
-- 当前骨架阶段：`snapshot / list / evaluate / compare` 可用 stdlib + pyyaml 运行；`predict` 需要 torch。
+- `snapshot / list / evaluate / compare` 可用 stdlib + pyyaml 运行；`predict` 需要 torch。
+- 当前已完成：四模型 zero-shot、V4-A/V4-B SFT、API 对照、MNN int8 服务端回验。
 
-## 阶段规划
+## 当前状态
 
-1. 阶段一（当前）：`runners/hf_runner.py` 服务端能力基线，统一精度、Qwen3 non-thinking。
-2. 阶段二：微调产物（store derived artifact）同流程评测。
-3. 阶段三：`runners/` 增加 mnn / llamacpp 适配器，真机效率 run 复用同一 run 结构。
+1. 阶段一：完成。四模型 zero-shot 基线（`reports/selection_stage1_2026-11-28.md`）。
+2. 阶段二：完成。V4-A/V4-B SFT、API 对照、逐 split 评测（`reports/sft_v4_results_2026-12-02.json`）。
+3. 阶段三：部分完成。MNN int8 服务端回验通过（`reports/mnn_export_quantization_2026-12-02.json`）；HarmonyOS 真机待测。

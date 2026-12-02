@@ -57,10 +57,10 @@ MOCK_LLM=0
 │   ├── labeling_policy.py# 统一标注口径注入 SFT system
 │   └── taxonomy.py       # 类别/purpose/status 枚举
 ├── config/
-│   ├── templates.json    # 76 场景模板
-│   ├── production_tasks.json # 放量计划 74×28=2072
-│   ├── pilot_tasks.json  # 试点 24模板×2
-│   ├── split_plan.json   # 固定切分（76组→train/val/test）
+│   ├── templates.json    # 105 场景模板（V4.3）
+│   ├── production_tasks.json # 放量计划
+│   ├── pilot_tasks.json  # 试点任务
+│   ├── split_plan.json   # 固定切分（105 组→train/val/test）
 │   ├── dataset_config.yaml # 窗口/噪声/实体链接/release配额/捷径阈值
 │   ├── label_taxonomy.yaml # 标签枚举
 │   ├── app_vocabulary.json # 封闭通用App词表
@@ -68,15 +68,14 @@ MOCK_LLM=0
 ├── prompts/              # 5 Agent + labeling_policy + sft_system 提示词
 ├── scripts/
 │   ├── package_dataset.sh# 打包发布产物（splits+全量包+SHA256+数据卡）
-│   ├── train_sft.py      # LoRA SFT：训练前门 + taxonomy + non-thinking 对齐
-│   ├── audit_sft_data.py # category-purpose 覆盖/unknown 分布审计
-│   ├── predict_sft.py    # 离线推理：逐行 taxonomy 注入 + 可审计回退
-│   ├── run_sft_qwen3_0.6b.sh # Qwen3 LoRA 训练入口（不覆盖旧基线）
+│   ├── auto_review.py    # 分层自动审核（训练集候选）
 │   └── select_strata.py  # 分层抽检名单（core/spot/backstop/eval）
-├── tests/                # 62 项单测
+├── tests/                # 80 项数据侧单测
 ├── data/                 # 生成产物（git 忽略，见 §5 从魔塔下载）
 └── docs/                 # （设计文档已上移到 ../docs/）
 ```
+
+> 训练/推理/导出代码已迁至 `../model_finetune/`（2026-12-02）；本目录只保留数据管线与 evaluator CLI。权重落 `../model_store/derived/`，评测 run 落 `../model_eval/runs/`。
 
 `data/` 子目录含义见 [`../docs/数据集设计.md`](../docs/数据集设计.md) 与 `data/README.md`。
 
@@ -143,15 +142,17 @@ modelscope download --dataset smfeng/6h-crossapp-intent --local_dir ./ds
 
 ```
 ds/
-├── splits/                  # 直接用于训练/评测
-│   ├── train.jsonl          # 1381 条 SFT messages
-│   ├── validation.jsonl     # 290
-│   ├── test.jsonl           # 193
-│   └── challenge_test.jsonl # 137
+├── splits/                  # 直接用于训练/评测（V4.3）
+│   ├── train.jsonl          # 1866 条 SFT messages
+│   ├── validation.jsonl     # 328
+│   ├── test.jsonl           # 183
+│   └── challenge_test.jsonl # 130
 ├── full_artifacts.tar.zst   # 全量单样本产物（manifests/gold/model_inputs/audit/内部）
 ├── DATASET_CARD.md
 └── SHA256SUMS
 ```
+
+> V4.3 为当前版本；旧 V3 为 1381 / 290 / 193 / 137。冻结与审计记录见 `../model_eval/reports/dataset_v4_3_freeze_2026-12-01.json` 与 `../model_eval/reports/sft_preflight_v4_3_2026-12-01.json`。
 
 校验与解包：
 
@@ -162,34 +163,35 @@ tar -xf full_artifacts.tar.zst        # 恢复 data/ 各目录（如需重新 bu
 
 训练只用 `splits/`；`full_artifacts` 内 `scenario_specs/`、`internal_labels/` 为内部留档，**不得进入训练**。
 
-### Qwen3-0.6B LoRA SFT 与评测
+### Qwen3-0.6B LoRA SFT 与评测（已迁至 model_finetune，2026-12-02）
+
+训练/推理/导出代码现属 `../model_finetune/`，权重统一落 `../model_store/derived/`，
+评测 run 落 `../model_eval/runs/`（所有权见各目录 README 与 `../docs/目录迁移方案_2026-12-02.md`）。
 
 ```bash
-# 先运行训练前门；当前数据若存在零覆盖组合会返回非零并阻止训练
-.venv-train/bin/python scripts/audit_sft_data.py --out outputs/sft_preflight.json
+cd ../model_finetune
 
-# 默认 taxonomy-only，不开启稀有类加权；新输出目录不覆盖旧模型
+# 训练前门（数据只读 ../6h_cross_app_intent/ds/splits）
+.venv-train/bin/python scripts/audit_sft_data.py
+
+# 训练（默认 V4-A，输出 ../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-a）
 bash scripts/run_sft_qwen3_0.6b.sh
 
-# 留出集推理；保存原始与 taxonomy 修复后的 prediction
+# 留出集推理（adapter 从 model_store 取）
 .venv-train/bin/python scripts/predict_sft.py \
-  --adapter outputs/qwen3-0.6b-sft-lora-v3/final \
-  --gold ds/splits/test.jsonl --output outputs/pred_test_v3.jsonl
-.venv-train/bin/python scripts/predict_sft.py \
-  --adapter outputs/qwen3-0.6b-sft-lora-v3/final \
-  --gold ds/splits/challenge_test.jsonl --output outputs/pred_challenge_v3.jsonl
+  --adapter ../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-a/final \
+  --gold ../6h_cross_app_intent/ds/splits/test.jsonl \
+  --output ../model_eval/runs/adhoc/pred_test.jsonl
 
-# 分开评估 test/challenge；taxonomy 合规率覆盖全部预测意图，并另报匹配子集
+# 评测仍用本数据工厂的评测器 CLI（指标单一来源）
+cd ../6h_cross_app_intent
 .venv-train/bin/python -m src.cli evaluate \
-  --gold ds/splits/test.jsonl --predictions outputs/pred_test_v3.jsonl \
-  --taxonomy config/label_taxonomy.yaml --out outputs/eval_test_v3
-.venv-train/bin/python -m src.cli evaluate \
-  --gold ds/splits/challenge_test.jsonl --predictions outputs/pred_challenge_v3.jsonl \
-  --taxonomy config/label_taxonomy.yaml --out outputs/eval_challenge_v3
+  --gold ds/splits/test.jsonl --predictions ../model_eval/runs/adhoc/pred_test.jsonl \
+  --taxonomy config/label_taxonomy.yaml --out ../model_eval/runs/adhoc/eval_test
 ```
 
 训练脚本固定 `enable_thinking=False`，与推理一致；同时逐行检查 assistant 标签并记录截断数。
-`outputs/<run>/sft_preflight.json` 记录组合覆盖与 unknown 分布，`taxonomy_audit.json` 记录覆盖和采样权重。
+`<artifact>/sft_preflight.json` 记录组合覆盖与 unknown 分布，`taxonomy_audit.json` 记录覆盖和采样权重。
 inverse-sqrt 采样默认关闭，仅可通过 `--purpose-balance` 显式做消融；旧 v2 捆绑实验未提高 Purpose Accuracy，
 且 unknown 明显退化，不能把它当作已验证优化。`--allow-unseen-purpose` 仅用于泛化研究。
 非法 purpose→unknown 是可审计后处理，`--no-taxonomy-repair` 可关闭；raw 与 repaired 始终同时保留。

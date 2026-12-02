@@ -2,7 +2,9 @@
 
 > 目标：所有已知数据、训练契约和评测问题在开训前闭环；训练只在硬门通过后启动。模型效果属于训练后验收项，不能用“训练跑完”代替“效果达标”。
 >
-> 基线：GitHub `f3cadc4`；当前魔塔数据 train 1381 / validation 290 / test 193 / challenge_test 137。当前审计报告见 `../model_eval/reports/dataset_training_audit_2026-12-01.md`。
+> 基线：V4.3（2026-12-01）；train 1866 / validation 328 / test 183 / challenge 130。当前冻结记录见 `../model_eval/reports/dataset_v4_3_freeze_2026-12-01.json`，SFT 审计见 `../model_eval/reports/sft_preflight_v4_3_2026-12-01.json`。
+>
+> 当前状态：**V4-A / V4-B 已完成**；V4-B 为 purpose 主候选，V4-A 为 challenge 校准/格式稳定性备选。结果见 `../model_eval/reports/sft_v4_results_2026-12-02.json`。
 
 ## 1. 原则与阶段边界
 
@@ -16,7 +18,7 @@
 
 - 当前 `ds/` 保持只读，作为历史基线。
 - 新数据写入独立版本目录，例如 `ds_v4_sft_ready/`，通过全部验收后再发布到魔塔。
-- 新训练输出使用独立 `outputs/qwen3-0.6b-sft-v4-*`，禁止覆盖 v1/v2。
+- 新训练输出落 `model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-*`（2026-12-02 迁移后），禁止覆盖 v1/v2。
 - 每次发布记录代码 commit、配置、split plan、prompt、taxonomy、数据和依赖哈希。
 
 ## 2. 开训前总开关
@@ -31,7 +33,7 @@ G3 小样本训练与推理冒烟通过
 G4 实验计划固定，输出目录和评价指标已登记
 ```
 
-当前状态：**V4.3 已通过 Release/SFT 硬门**（零覆盖/稀有组合为 0）；V4-A/V4-B 尚未训练。训练前仍需按本文 G0–G4 重新确认。
+当前状态：**V4.3 已通过 Release/SFT 硬门；V4-A/V4-B 已完成**。V4-B 为 purpose 主候选，V4-A 为 challenge 校准/格式稳定性备选；结果见 `../model_eval/reports/sft_v4_results_2026-12-02.json`。
 
 ## 3. 数据集优化方案
 
@@ -289,18 +291,20 @@ planned primary/secondary metrics
 - 完成目标设备量化后准确率回归、内存、首 token 时延和解码速度验收。
 - 未满足时只允许灰度辅助，不允许无人值守执行支付、预订、发送等动作。
 
-### 6.3 能力边界判定与任务拆分
+### 6.3 能力边界判定与任务拆分（已完成）
 
-当前 Qwen3-0.6B 在 Intent、事件关系、证据绑定上已达到研发验收线，但 purpose、unknown 校准、contradicting、多意图拆分未达标。V4-B 训练后按以下规则判定：
+V4-A（purpose_loss_weight=1）/ V4-B（weight=5）已在 V4.3 全量留出集完成评测，结果见 `../model_eval/reports/sft_v4_results_2026-12-02.json`。
 
-- 若 Purpose Accuracy ≥0.75 且 unknown recall ≥0.90：继续 0.6B 单模型路线。
-- 若 Purpose Accuracy <0.75 或 unknown recall <0.90：
-  - 先跑同数据、同 prompt 的大模型对照；
-  - 大模型显著更高 → 判定为 0.6B 容量问题，转任务拆分；
-  - 大模型也低 → 判定为标签/数据问题，先修语义合同和覆盖，不换模型。
-- 任务拆分方案、分类器选型和端侧部署见 [模型能力边界与任务拆分.md](模型能力边界与任务拆分.md)。
+- **V4-B**：Purpose Accuracy test 0.869 / challenge 0.825；challenge unknown recall 0.919，过度推断 0.081。
+- **V4-A**：Purpose Accuracy test 0.787 / challenge 0.860；challenge unknown recall 0.953，过度推断 0.047。
+- **阶段门判定**：V4-B 的 purpose ≥0.75（双 split）且 unknown recall ≥0.90 → 按决策树第一行，**核心意图+purpose 任务未超 0.6B 能力上限，继续单模型路线**。
+- **主候选**：V4-B（test purpose 显著优于 V4-A，McNemar p=0.011）；**备选**：V4-A（challenge 校准/格式稳定性优先时）。
+- **但完整生产验收线未全过**：challenge Intent F1 0.884～0.899（<0.95）、Relation macro-F1 0.671～0.677（<0.75）、Contradicting F1 0.000～0.122、多意图 merge error 0.33～0.375；V4-B 另有 2 条 repetition loop 格式失败（0.9846）。
+- **结论**：不启动整体任务拆分；只做定向修补：contradicting 数据/规则、多意图 merge、稀有 purpose、解码 repetition_penalty；生产签收前补 App-heldout / entity-heldout / 真实数据。
 
 ## 7. 推荐实际执行清单
+
+> 执行进度（2026-12-02）：第 1–9 步已完成；第 10 步进行中。当前不启动整体任务拆分，按 §6.3 做定向修补。
 
 1. 冻结当前代码和数据基线。
 2. 生成 purpose 组合覆盖矩阵和新训练任务，不使用旧 mid-pilot 配置。
@@ -312,18 +316,35 @@ planned primary/secondary metrics
 8. 依次运行 V4-A、V4-B；只有必要时运行 V4-C。
 9. 跑大模型对照 + 能力边界判定；决定继续 SFT，还是转入任务拆分（0.6B evidence linker + 独立分类器）。
 10. 用新留出集做最终验收，再进行真实数据和端侧部署验证。
+11. 定向修补 contradicting / 多意图 merge / 稀有 purpose / repetition_penalty；补 App-heldout、entity-heldout 和真实数据评测。
 
 这套流程的关键不是保证每次训练都必然达到高分，而是保证：**已知数据和工程缺陷不会进入训练，实验结果可归因，失败能定位到具体指标和具体数据切片。**
 
-## 8. 当前执行状态（2026-12-01）
+## 8. 当前执行状态（2026-12-02）
 
-- 已新增 17 个 train-only 模板，模板总数 76→93。
-- 已创建 `config/sft_coverage_tasks.json`：474 条新增候选，覆盖 3 个零覆盖组合和 9 个稀有组合。
-- 已新增 `config/purpose_definitions.yaml`：56 个 category-purpose 语义定义，与封闭词表一致。
-- 已使用火山接口 `deepseek-v4.1-flash` high 完成单条生成冒烟；结构校验通过，样本保持 pending。
-- 批量生成已启动，run-id=`sft-coverage-v4`；候选不会自动批准或进入训练。
-- 覆盖计划：`../model_eval/reports/sft_coverage_plan_2026-12-01.json`。
-- 生成/审批漏斗：`../model_eval/reports/sft_coverage_generation_2026-12-01.json`。
-- **V4.3（最终）** 已构建并通过 Release/SFT 硬门：train 1866 / validation 328 / test 183 / challenge 130；零覆盖/稀有组合 0；validation unknown 60/356=16.85%，与 train 21.0% 差 4.15pp；train/val max tokens 6162/5755，截断 0。
-- V4.3 输出：`../6h_cross_app_intent/dist/v4_3/`；冻结记录：`../model_eval/reports/dataset_v4_3_freeze_2026-12-01.json`；审计：`../model_eval/reports/sft_preflight_v4_3_2026-12-01.json`。
-- 注意：V4.3 test 的 unknown purpose 为 0%，challenge 为 37.4%；purpose/unknown 校准必须分开报告，不能只看 test。
+### 8.1 数据：V4.3 已冻结
+
+- train 1866 / validation 328 / test 183 / challenge 130；总 approved 2507；105 模板 / 71 个训练模板组。
+- 零覆盖/稀有组合 0；validation unknown 60/356=16.85%，与 train 21.0% 差 4.15pp；train/val max tokens 6162/5755，截断 0。
+- 冻结记录：`../model_eval/reports/dataset_v4_3_freeze_2026-12-01.json`；审计：`../model_eval/reports/sft_preflight_v4_3_2026-12-01.json`；输出：`../6h_cross_app_intent/dist/v4_3/`。
+- 注意：test 的 unknown purpose 为 0%，challenge 为 37.4%；purpose/unknown 校准必须分开报告。
+
+### 8.2 训练：V4-A / V4-B 已完成
+
+| 指标 | V4-A test | V4-B test | V4-A challenge | V4-B challenge |
+|---|---:|---:|---:|---:|
+| Purpose Accuracy | 0.787 | **0.869** | **0.860** | 0.825 |
+| unknown recall | — | — | **0.953** | 0.919 |
+| unknown 过度推断 | — | — | **0.047** | 0.081 |
+| Intent F1 | **1.000** | 0.997 | **0.899** | 0.884 |
+| 格式有效率 | 1.000 | 1.000 | 1.000 | 0.9846 |
+
+- V4-B 为 purpose 主候选（test 显著优于 V4-A，McNemar p=0.011）；V4-A 为 challenge 校准/格式稳定性备选。
+- 完整结果、API 对照和 McNemar：`../model_eval/reports/sft_v4_results_2026-12-02.json`；逐 run 对比：`../model_eval/reports/eval_v4_comparison.json`。
+- **完整生产验收线未全过**：challenge Intent F1 <0.95、Relation macro-F1 <0.75、Contradicting F1 0～0.12、多意图 merge error 0.33～0.375；V4-B 有 2 条 repetition loop 格式失败。按 §6.3 做定向修补，不启动整体任务拆分。
+
+### 8.3 覆盖生成历史（已完成）
+
+- 新增 17 个 train-only 模板；`config/sft_coverage_tasks.json` 474 条新增候选；生成/审批漏斗 484 候选 / 102 建议通过 / 6 拒绝。
+- 覆盖计划：`../model_eval/reports/sft_coverage_plan_2026-12-01.json`；生成/审批漏斗：`../model_eval/reports/sft_coverage_generation_2026-12-01.json`。
+- 56 个 category-purpose 语义定义：`../6h_cross_app_intent/config/purpose_definitions.yaml`。

@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-01",
+  "model": "deepseek-v4.1-flash",
+  "thinking": "disabled",
+  "prompt_sha256": "2f73550712d9217cad1c1b757fa3440c0766ba5a6a4f4aa8306549fae8eaa3ab",
+  "subset": "first 100 test + first 100 challenge_test from V4.3",
+  "json_ok": "200/200",
+  "test_100": {
+    "format_valid_rate": 1.0,
+    "intent_f1": 0.2821,
+    "category_accuracy": 0.86,
+    "relation_macro_f1": 0.5889,
+    "contradicting_f1": 0.2041,
+    "purpose_accuracy": 0.77,
+    "purpose_macro_f1": 0.3397,
+    "unknown_recall": null,
+    "unknown_over_inference_rate": null,
+    "fact_grounding_precision": 0.9905,
+    "purpose_valid_rate_all_predictions": 1.0
+  },
+  "challenge_100": {
+    "format_valid_rate": 1.0,
+    "intent_f1": 0.3165,
+    "category_accuracy": 0.9455,
+    "relation_macro_f1": 0.5368,
+    "contradicting_f1": 0.125,
+    "purpose_accuracy": 0.6,
+    "purpose_macro_f1": 0.415,
+    "unknown_recall": 0.3333,
+    "unknown_over_inference_rate": 0.6667,
+    "fact_grounding_precision": 0.9332,
+    "multi_intent_merge_error": 0.0714,
+    "multi_intent_split_error": 0.0809,
+    "purpose_valid_rate_all_predictions": 1.0
+  },
+  "interpretation": [
+    "Large-model purpose accuracy is materially higher than old 0.6B v2 baseline (0.334), especially on test (0.77).",
+    "Unknown calibration is still poor on challenge (recall 0.333, over-inference 0.667), so this is not purely a 0.6B capacity problem.",
+    "Intent F1 diagnosis (2026-12-02): low API Intent F1 (0.282/0.317) is a granularity-compliance failure, NOT evidence alignment. Recall=1.0 (all gold intents matched, mean Jaccard 0.91/0.86) but precision=0.164: API emits 2-13 intents per sample (gold test=1, challenge=1-2). Extra intents are weak fragments (mean 1.89 events, e.g. single-event travel:tourism), violating the prompt rules '单次孤立弱信号不得升格为独立意图' and '同域弱内容兴趣合并'.",
+    "Consequence: Intent F1 is NOT directly comparable between API (over-splits) and SFT models (trained on gold granularity). Purpose accuracy on matched core intents remains a valid ceiling signal.",
+    "Final capacity judgement must wait for V4-A/V4-B on the same V4.3 splits."
+  ]
+}
