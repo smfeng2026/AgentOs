@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 ARTIFACT_RE = re.compile(r"^[a-z0-9][a-z0-9.\-]*(__[a-z0-9][a-z0-9.\-]*)+$")
-WEIGHT_SUFFIXES = {".safetensors", ".bin", ".pt", ".pth", ".gguf", ".onnx", ".mnn", ".npz"}
+WEIGHT_SUFFIXES = {".safetensors", ".bin", ".pt", ".pth", ".gguf", ".onnx", ".mnn", ".npz", ".weight", ".mtok"}
 
 
 def sha256_file(path):

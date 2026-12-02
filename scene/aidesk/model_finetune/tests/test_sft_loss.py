@@ -1,9 +1,14 @@
+import os as _os, sys as _sys
+_FT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _FT)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_FT), "6h_cross_app_intent"))
+
 import unittest
 
 import torch
 
 from src.labeling_policy import sft_system_prompt
-from src.sft_loss import build_label_weights, purpose_value_spans, weighted_causal_lm_loss
+from ftsrc.sft_loss import build_label_weights, purpose_value_spans, weighted_causal_lm_loss
 from src.taxonomy import Taxonomy
 
 

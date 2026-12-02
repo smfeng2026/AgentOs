@@ -13,7 +13,9 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_FT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _FT_ROOT)
+sys.path.insert(0, os.path.join(os.path.dirname(_FT_ROOT), "6h_cross_app_intent"))
 from dotenv_loader import load_dotenv
 from src.llm_client import OpenAICompatibleClient
 from src.labeling_policy import sft_system_prompt
@@ -23,9 +25,9 @@ from src.utils import compact_json
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--gold", nargs="+", default=["ds/splits/test.jsonl", "ds/splits/challenge_test.jsonl"])
+    p.add_argument("--gold", nargs="+", default=["../6h_cross_app_intent/ds/splits/test.jsonl", "../6h_cross_app_intent/ds/splits/challenge_test.jsonl"])
     p.add_argument("--per-file", type=int, default=100)
-    p.add_argument("--output", default="outputs/pred_api_ceiling_200.jsonl")
+    p.add_argument("--output", default="../model_eval/runs/adhoc/pred_api_ceiling_200.jsonl")
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--max-tokens", type=int, default=3000)
     args = p.parse_args()
@@ -44,7 +46,8 @@ def main():
     def run(row):
         recorder = []
         obj = client.generate_json(system_prompt, row["model_input"], temperature=0.0,
-                                   recorder=recorder, max_tokens=args.max_tokens)
+                                   recorder=recorder, max_tokens=args.max_tokens,
+                                   thinking="disabled")
         repaired, stats = taxonomy.repair_prediction(obj)
         return {
             "sample_id": row["sample_id"],
@@ -56,6 +59,7 @@ def main():
 
     results = []
     t0 = time.time()
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as fout:
         with ThreadPoolExecutor(max_workers=args.workers) as ex:
             futures = {ex.submit(run, row): row["sample_id"] for row in rows}

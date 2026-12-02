@@ -1,9 +1,14 @@
 import json
 import tempfile
+import os as _os, sys as _sys
+_FT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _FT)
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_FT), "6h_cross_app_intent"))
+
 import unittest
 from pathlib import Path
 
-from src.sft_audit import audit_sft_splits
+from ftsrc.sft_audit import audit_sft_splits
 from src.taxonomy import Taxonomy
 
 

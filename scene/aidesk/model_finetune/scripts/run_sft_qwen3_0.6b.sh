@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Qwen3-0.6B LoRA SFT 启动脚本
-# 数据：当前 ds/splits；先执行 category-purpose 覆盖审计，不达标则拒绝训练。
-# 默认仅启用 taxonomy 约束；inverse-sqrt 采样须用 --purpose-balance 显式开启。
+# Qwen3-0.6B LoRA SFT 启动脚本（model_finetune 所有权）
+# 数据：只读 ../6h_cross_app_intent/ds/splits（冻结快照）；权重输出：../model_store/derived/。
+# 默认 V4-A；inverse-sqrt 采样须用 --purpose-balance 显式开启。
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -9,12 +9,12 @@ export TOKENIZERS_PARALLELISM=false
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 MODEL="${MODEL:-/home/media/projects/llm_train/models/Qwen3-0.6B}"
-OUT="${OUT:-outputs/qwen3-0.6b-sft-v4-a}"
+OUT="${OUT:-../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-a}"
 
 exec .venv-train/bin/python scripts/train_sft.py \
   --model "$MODEL" \
-  --train-file ds/splits/train.jsonl \
-  --val-file ds/splits/validation.jsonl \
+  --train-file ../6h_cross_app_intent/ds/splits/train.jsonl \
+  --val-file ../6h_cross_app_intent/ds/splits/validation.jsonl \
   --output-dir "$OUT" \
   --max-seq-len 7680 \
   --epochs 3 \

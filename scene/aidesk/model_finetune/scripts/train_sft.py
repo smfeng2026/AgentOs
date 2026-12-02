@@ -6,9 +6,9 @@
 
 用法：
     .venv-train/bin/python scripts/train_sft.py \
-        --train-file ds/splits/train.jsonl \
-        --val-file ds/splits/validation.jsonl \
-        --output-dir outputs/qwen3-0.6b-sft-lora
+        --train-file ../6h_cross_app_intent/ds/splits/train.jsonl \
+        --val-file ../6h_cross_app_intent/ds/splits/validation.jsonl \
+        --output-dir ../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-a
 
 冒烟测试：
     ... --max-steps 20 --output-dir outputs/smoke
@@ -36,12 +36,14 @@ from transformers import (
     set_seed,
 )
 # Allow direct execution as `python scripts/train_sft.py` from the project root.
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_FT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _FT_ROOT)
+sys.path.insert(0, os.path.join(os.path.dirname(_FT_ROOT), "6h_cross_app_intent"))
 
 from src.taxonomy import Taxonomy
-from src.sft_audit import audit_sft_splits
+from ftsrc.sft_audit import audit_sft_splits
 from src.labeling_policy import sft_system_prompt
-from src.sft_loss import build_label_weights, weighted_causal_lm_loss
+from ftsrc.sft_loss import build_label_weights, weighted_causal_lm_loss
 
 
 class SFTDataset(Dataset):
@@ -210,15 +212,15 @@ class PadCollator:
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
     p.add_argument("--model", default="/home/media/projects/llm_train/models/Qwen3-0.6B")
-    p.add_argument("--taxonomy", default="config/label_taxonomy.yaml")
-    p.add_argument("--train-file", default="ds/splits/train.jsonl")
-    p.add_argument("--val-file", default="ds/splits/validation.jsonl")
+    p.add_argument("--taxonomy", default="../6h_cross_app_intent/config/label_taxonomy.yaml")
+    p.add_argument("--train-file", default="../6h_cross_app_intent/ds/splits/train.jsonl")
+    p.add_argument("--val-file", default="../6h_cross_app_intent/ds/splits/validation.jsonl")
     p.add_argument("--holdout-files", nargs="+",
-                   default=["ds/splits/test.jsonl", "ds/splits/challenge_test.jsonl"],
+                   default=["../6h_cross_app_intent/ds/splits/test.jsonl", "../6h_cross_app_intent/ds/splits/challenge_test.jsonl"],
                    help="仅审计 purpose 覆盖，不把留出输入用于训练")
     p.add_argument("--allow-unseen-purpose", action="store_true",
                    help="仅用于泛化研究：允许留出 purpose 组合在训练集零覆盖")
-    p.add_argument("--output-dir", default="outputs/qwen3-0.6b-sft-lora")
+    p.add_argument("--output-dir", default="../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-a")
     p.add_argument("--max-seq-len", type=int, default=7680)
     p.add_argument("--epochs", type=float, default=3.0)
     p.add_argument("--batch-size", type=int, default=1)

@@ -7,7 +7,7 @@
 
 用法：
     .venv-train/bin/python scripts/predict_sft.py \
-        --gold ds/splits/test.jsonl --output outputs/pred_test.jsonl
+        --gold ../6h_cross_app_intent/ds/splits/test.jsonl --output ../model_eval/runs/adhoc/pred_test.jsonl
 """
 from __future__ import annotations
 
@@ -23,7 +23,9 @@ from peft import PeftModel
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import logging as hf_logging
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_FT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, _FT_ROOT)
+sys.path.insert(0, os.path.join(os.path.dirname(_FT_ROOT), "6h_cross_app_intent"))
 from src.taxonomy import Taxonomy
 from src.labeling_policy import sft_system_prompt
 
@@ -95,14 +97,14 @@ def load_rows(path: str, system_prompt: str, taxonomy: Taxonomy):
 def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--base", default="/home/media/projects/llm_train/models/Qwen3-0.6B")
-    p.add_argument("--adapter", default="outputs/qwen3-0.6b-sft-lora/final")
-    p.add_argument("--gold", default="ds/splits/test.jsonl")
-    p.add_argument("--system-from", default="ds/splits/train.jsonl",
+    p.add_argument("--adapter", default="../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-a/final")
+    p.add_argument("--gold", default="../6h_cross_app_intent/ds/splits/test.jsonl")
+    p.add_argument("--system-from", default="../6h_cross_app_intent/ds/splits/train.jsonl",
                    help="取 system prompt 的 SFT 文件（自动补充当前 taxonomy）")
-    p.add_argument("--taxonomy", default="config/label_taxonomy.yaml")
+    p.add_argument("--taxonomy", default="../6h_cross_app_intent/config/label_taxonomy.yaml")
     p.add_argument("--no-taxonomy-repair", action="store_true",
                    help="保留非法 purpose 原值；默认仅做可审计的 unknown 回退")
-    p.add_argument("--output", default="outputs/pred_test.jsonl")
+    p.add_argument("--output", default="../model_eval/runs/adhoc/pred_test.jsonl")
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--max-new-tokens", type=int, default=1600)
     p.add_argument("--limit", type=int, default=0)
@@ -140,6 +142,7 @@ def main() -> int:
     t0 = time.time()
     n_ok = 0
     n_purpose_fallback = 0
+    os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as fout:
         for start in range(0, len(prompts), args.batch_size):
             batch_prompts = prompts[start:start + args.batch_size]
