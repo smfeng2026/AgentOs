@@ -8,11 +8,11 @@
 | 目录（`model_store/derived/`） | 体积 | 用途 |
 |---|---|---|
 | `qwen3-0.6b__v4.3__merged__bf16/` | 1.2 GB | HF 合并模型，llmexport 的标准输入 |
-| `qwen3-0.6b__v4.3__torchao__int8/` | 736 MB | torchao int8（HF 生态备用） |
-| `qwen3-0.6b__v4.3__mnn__fp16/` | 1.2 GB | MNN 16bit 权重，精度基准 |
 | **`qwen3-0.6b__v4.3__mnn__int8/`** | **595 MB** | **MNN 部署主候选** |
 | `archive/qwen3-0.6b-v4-a-mnn-int4/` | 311 MB | ❌ 不可用（min-max int4 破坏 SFT 行为） |
 | `archive/qwen3-0.6b-v4-a-mnn-int4-hqq/` | 403 MB | ❌ 不可用（HQQ int4 + lm_head 8bit 仍退化） |
+
+> 2026-12-02 清理：`torchao__int8`（736 MB）与 `mnn__fp16`（1.2 GB）已删除；两者可由 `export_int8.py` / `llmexport.py` 从 `merged__bf16` 重建。
 
 ## 2. 关键诊断结论（2026-12-02）
 
