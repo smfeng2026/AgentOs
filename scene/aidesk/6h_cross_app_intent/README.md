@@ -166,7 +166,7 @@ tar -xf full_artifacts.tar.zst        # 恢复 data/ 各目录（如需重新 bu
 ### Qwen3-0.6B LoRA SFT 与评测（已迁至 model_finetune，2026-12-02）
 
 训练/推理/导出代码现属 `../model_finetune/`，权重统一落 `../model_store/derived/`，
-评测 run 落 `../model_eval/runs/`（所有权见各目录 README 与 `../docs/目录迁移方案_2026-12-02.md`）。
+评测 run 落 `../model_eval/runs/`（所有权见 `../model_finetune/README.md`、`../model_store/README.md`、`../model_eval/README.md`）。
 
 ```bash
 cd ../model_finetune

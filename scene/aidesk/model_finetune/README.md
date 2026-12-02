@@ -41,4 +41,4 @@ cd model_finetune
 .venv-train/bin/python scripts/train_sft.py --train-file ../6h_cross_app_intent/ds/splits/train.jsonl ...
 ```
 
-迁移映射与步骤见 `../docs/目录迁移方案_2026-12-02.md`。
+迁移已于 2026-12-02 完成；所有权与路径见本 README、`../model_store/README.md`、`../model_eval/README.md`。

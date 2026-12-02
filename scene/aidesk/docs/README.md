@@ -31,7 +31,7 @@
 | 模型选型 | [`模型选型.md`](模型选型.md)、[`四个端侧模型对比.md`](四个端侧模型对比.md) |
 | 能力边界 | [`模型能力边界与任务拆分.md`](模型能力边界与任务拆分.md) |
 | 量化 / 部署 | [`MNN端侧部署说明.md`](MNN端侧部署说明.md) |
-| 目录与所有权 | [`目录迁移方案_2026-12-02.md`](目录迁移方案_2026-12-02.md) |
+| 目录与所有权 | 各模块 README：[`../6h_cross_app_intent/README.md`](../6h_cross_app_intent/README.md)、[`../model_finetune/README.md`](../model_finetune/README.md)、[`../model_store/README.md`](../model_store/README.md)、[`../model_eval/README.md`](../model_eval/README.md) |
 | 背景/参考 | [`Qwen3TechnicalReport.md`](Qwen3TechnicalReport.md) |
 
 ---
@@ -47,9 +47,10 @@
 | `模型选型.md` | **当前** | 选型结论、候选对比、V4-A/B 决策 |
 | `模型能力边界与任务拆分.md` | **当前** | 能力边界、判定实验、备选拆分方案 |
 | `MNN端侧部署说明.md` | **当前** | INT8/INT4 诊断、运行时注意、内存/延迟 |
-| `目录迁移方案_2026-12-02.md` | 记录 | 已执行的所有权迁移方案 |
 | `四个端侧模型对比.md` | 背景 | 四模型架构与产品适配分析，选型结论以 `模型选型.md` 为准 |
 | `Qwen3TechnicalReport.md` | 参考 | Qwen3 论文分析，非工程规范 |
+
+> 2026-12-02 已完成训练/导出代码与产物迁移；原一次性迁移方案已删除，所有权与路径以各模块 README 为准。
 
 > 历史报告（`../model_eval/reports/` 中带日期的 `purpose_optimization`、`selection_stage1`、`compare_2026-11-28` 等）保留原始结论，不作为当前状态；当前结论以本页和 `sft_v4_results_2026-12-02.json` 为准。
 

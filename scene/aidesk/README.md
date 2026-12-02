@@ -25,7 +25,7 @@ scene/aidesk/
 | `model_eval/` | 评 artifact、产 run/report | 不改数据、不存权重 |
 | `docs/` | 设计与结论 | 不替代代码/README |
 
-详细边界见各目录 README 与 [`docs/目录迁移方案_2026-12-02.md`](docs/目录迁移方案_2026-12-02.md)。
+详细边界见各目录 README：[`6h_cross_app_intent/README.md`](6h_cross_app_intent/README.md)、[`model_finetune/README.md`](model_finetune/README.md)、[`model_store/README.md`](model_store/README.md)、[`model_eval/README.md`](model_eval/README.md)。
 
 ---
 
