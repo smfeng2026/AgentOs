@@ -62,9 +62,7 @@ scene/aidesk/
 - 全量文档索引：[`docs/README.md`](docs/README.md)
 - 数据规格：[`docs/数据集设计.md`](docs/数据集设计.md)
 - 标注口径：[`docs/标注口径.md`](docs/标注口径.md)
-- 数据优化与训练：[`docs/数据集与SFT优化方案.md`](docs/数据集与SFT优化方案.md)
 - 模型选型：[`docs/模型选型.md`](docs/模型选型.md)
-- 能力边界：[`docs/模型能力边界与任务拆分.md`](docs/模型能力边界与任务拆分.md)
 - 量化部署：[`docs/MNN端侧部署说明.md`](docs/MNN端侧部署说明.md)
 
 ---
