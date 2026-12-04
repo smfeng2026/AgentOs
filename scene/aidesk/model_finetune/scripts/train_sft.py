@@ -12,6 +12,11 @@
 
 冒烟测试：
     ... --max-steps 20 --output-dir outputs/smoke
+
+V5 紧凑协议（docs/输入输出协议优化方案.md）：
+    ... --protocol v5 --output-dir ../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v5-a
+    训练前把业务 JSON 转换为紧凑视图（源 splits 不动），转换结果落盘 output-dir/sft_*_v5.jsonl
+    供审计；protocol.json 记录协议版本/转换器 SHA，随导出链传递供 predict_* 校验。
 """
 from __future__ import annotations
 
@@ -42,18 +47,24 @@ sys.path.insert(0, os.path.join(os.path.dirname(_FT_ROOT), "6h_cross_app_intent"
 
 from src.taxonomy import Taxonomy
 from ftsrc.sft_audit import audit_sft_splits
-from src.labeling_policy import sft_system_prompt
+from src.labeling_policy import sft_system_prompt, sft_system_prompt_v5
+from src.compact_protocol import PROTOCOL_VERSION, compress_input, derive_output, protocol_metadata
 from ftsrc.sft_loss import build_label_weights, weighted_causal_lm_loss
 
 
 class SFTDataset(Dataset):
     def __init__(self, path: str, tokenizer, max_seq_len: int, taxonomy: Taxonomy,
-                 purpose_weight: float = 1.0):
+                 purpose_weight: float = 1.0, protocol: str = "v4"):
         self.samples: list[dict[str, list[int]]] = []
         self.purposes: list[set[str]] = []
         self.purpose_counts = Counter()
         self.truncated_samples = 0
         self.truncated_supervised_tokens = 0
+        self.protocol = protocol
+        self.system_prompt = (sft_system_prompt_v5(taxonomy) if protocol == "v5"
+                              else sft_system_prompt(taxonomy))
+        # V5: converted training view, dumped by main() for audit/reproducibility.
+        self.converted_rows: list[dict] = []
         with open(path, encoding="utf-8") as f:
             for line_no, line in enumerate(f, 1):
                 line = line.strip()
@@ -78,6 +89,25 @@ class SFTDataset(Dataset):
                     sample_purposes.add(purpose)
                     self.purpose_counts[purpose] += 1
                 self.purposes.append(sample_purposes)
+                if self.protocol == "v5":
+                    # Pre-training conversion (docs/输入输出协议优化方案.md §5): business JSON ->
+                    # compact protocol view. Source splits stay frozen; gold is untouched.
+                    try:
+                        model_input = json.loads(msgs[-2]["content"])
+                        derived = derive_output(target, model_input)
+                    except Exception as exc:
+                        raise ValueError(f"{path}:{line_no}: V5 protocol conversion failed") from exc
+                    msgs = [
+                        {"role": "system", "content": self.system_prompt},
+                        {"role": "user", "content": json.dumps(
+                            compress_input(model_input), ensure_ascii=False, separators=(",", ":"))},
+                        {"role": "assistant", "content": json.dumps(
+                            derived, ensure_ascii=False, separators=(",", ":"))},
+                    ]
+                    self.converted_rows.append(
+                        {"sample_id": row.get("sample_id", f"{os.path.basename(path)}:{line_no}"),
+                         "messages": msgs}
+                    )
                 self.samples.append(
                     self._encode(msgs, tokenizer, max_seq_len, taxonomy, purpose_weight)
                 )
@@ -108,7 +138,7 @@ class SFTDataset(Dataset):
                 taxonomy: Taxonomy, purpose_weight: float = 1.0) -> dict[str, list[int]]:
         msgs = list(msgs)
         if msgs and msgs[0].get("role") == "system":
-            msgs[0] = {**msgs[0], "content": sft_system_prompt(taxonomy)}
+            msgs[0] = {**msgs[0], "content": self.system_prompt}
         full_text = tokenizer.apply_chat_template(
             msgs, tokenize=False, add_generation_prompt=False, enable_thinking=False
         )
@@ -240,6 +270,8 @@ def parse_args() -> argparse.Namespace:
                    help="实验选项：开启 purpose 稀有类 inverse-sqrt 加权采样（默认关闭）")
     p.add_argument("--purpose-loss-weight", type=float, default=1.0,
                    help="purpose value token loss 权重；V4-A=1，V4-B 建议 5")
+    p.add_argument("--protocol", choices=["v4", "v5"], default="v4",
+                   help="v5=紧凑协议（训练前转换，源 splits 不动；见 docs/输入输出协议优化方案.md）")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--no-eval", action="store_true")
     return p.parse_args()
@@ -271,19 +303,38 @@ def main() -> None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
 
-    train_ds = SFTDataset(args.train_file, tokenizer, args.max_seq_len, taxonomy, args.purpose_loss_weight)
+    train_ds = SFTDataset(args.train_file, tokenizer, args.max_seq_len, taxonomy,
+                          args.purpose_loss_weight, protocol=args.protocol)
     val_ds = (
-        SFTDataset(args.val_file, tokenizer, args.max_seq_len, taxonomy, args.purpose_loss_weight)
+        SFTDataset(args.val_file, tokenizer, args.max_seq_len, taxonomy,
+                   args.purpose_loss_weight, protocol=args.protocol)
         if args.val_file and os.path.exists(args.val_file)
         else None
     )
 
     os.makedirs(args.output_dir, exist_ok=True)
+    prompt_sha = hashlib.sha256(train_ds.system_prompt.encode("utf-8")).hexdigest()
+    proto_meta = {"protocol_version": PROTOCOL_VERSION if args.protocol == "v5" else "v4",
+                  **({"converter_sha256": protocol_metadata()["converter_sha256"]}
+                     if args.protocol == "v5" else {}),
+                  "prompt_sha256": prompt_sha}
+    if args.protocol == "v5":
+        # Audit/reproducibility snapshot of what the model actually trains on.
+        for name, ds in (("sft_train_v5.jsonl", train_ds), ("sft_validation_v5.jsonl", val_ds)):
+            if ds is None:
+                continue
+            with open(os.path.join(args.output_dir, name), "w", encoding="utf-8") as f:
+                for row in ds.converted_rows:
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        print(f"[protocol] v5 converted view dumped -> {args.output_dir}/sft_*_v5.jsonl", flush=True)
+    with open(os.path.join(args.output_dir, "protocol.json"), "w", encoding="utf-8") as f:
+        json.dump(proto_meta, f, ensure_ascii=False, indent=2)
     all_pairs = {(category, purpose) for category, purposes in taxonomy.purpose.items()
                  for purpose in purposes}
     # The key audit is purpose support; exact category-purpose validity was already enforced per row.
     taxonomy_audit = {
-        "prompt_sha256": hashlib.sha256(sft_system_prompt(taxonomy).encode("utf-8")).hexdigest(),
+        "prompt_sha256": prompt_sha,
+        "protocol": proto_meta,
         "purpose_loss_weight": args.purpose_loss_weight,
         "train_purpose_counts": dict(sorted(train_ds.purpose_counts.items())),
         "validation_purpose_counts": dict(sorted(val_ds.purpose_counts.items())) if val_ds else {},
@@ -381,12 +432,15 @@ def main() -> None:
     final_dir = os.path.join(args.output_dir, "final")
     trainer.save_model(final_dir)
     tokenizer.save_pretrained(final_dir)
+    with open(os.path.join(final_dir, "protocol.json"), "w", encoding="utf-8") as f:
+        json.dump(proto_meta, f, ensure_ascii=False, indent=2)
     metrics = trainer.evaluate() if (val_ds is not None and not args.no_eval) else {}
     with open(os.path.join(final_dir, "train_metrics.json"), "w", encoding="utf-8") as f:
         json.dump(
             {"train_metrics": trainer.state.log_history, "final_eval": metrics,
              "args": vars(args),
-             "prompt_sha256": hashlib.sha256(sft_system_prompt(taxonomy).encode("utf-8")).hexdigest()},
+             "prompt_sha256": prompt_sha,
+             "protocol": proto_meta},
             f, ensure_ascii=False, indent=2,
         )
     print(f"[train] done -> {final_dir}", flush=True)

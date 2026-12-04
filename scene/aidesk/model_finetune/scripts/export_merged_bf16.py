@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Merge V4-A LoRA into Qwen3-0.6B base and export a standalone bf16 model directory."""
+import os
+import shutil
+
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 from peft import PeftModel
@@ -17,4 +20,7 @@ print(f"saving -> {OUT}", flush=True)
 model.save_pretrained(OUT, safe_serialization=True)
 tok = AutoTokenizer.from_pretrained(BASE)
 tok.save_pretrained(OUT)
+# Protocol lineage travels with the artifact (predict_* guard reads it).
+if os.path.exists(os.path.join(ADAPTER, "protocol.json")):
+    shutil.copyfile(os.path.join(ADAPTER, "protocol.json"), os.path.join(OUT, "protocol.json"))
 print("done", flush=True)

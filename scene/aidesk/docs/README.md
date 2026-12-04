@@ -6,6 +6,7 @@
 > - 模型：**Qwen3-0.6B**；purpose 主候选 **V4-B**，部署/校准备选 **V4-A**
 > - 端侧：**MNN INT8**（基于 V4-A，60 条回验通过）
 > - 结论：核心意图+purpose 未超 0.6B 能力上限；contradicting、多意图 merge、真实数据评测仍是生产前缺口
+> - 评测口径（2026-12-04）：训练对比重点关注**意图识别 / 意图数量 / 事件关系 / 证据归属 / 引用有效性 / 格式合法性**六类指标，其余质量指标暂缓（详见 [`../AGENTS.md`](../AGENTS.md)；compare 默认列已同步调整）
 
 ---
 
@@ -31,6 +32,7 @@
 | 模型选型 | [`模型选型.md`](模型选型.md)、[`四个端侧模型对比.md`](四个端侧模型对比.md) |
 | 能力边界 | [`模型能力边界与任务拆分.md`](模型能力边界与任务拆分.md) |
 | 量化 / 部署 | [`MNN端侧部署说明.md`](MNN端侧部署说明.md) |
+| 推理提速 / 协议优化 | [`输入输出协议优化方案.md`](输入输出协议优化方案.md)（合并版最终决策：schema 讨论 + DSL 分析 + 实测裁决 + 同源示例） |
 | 目录与所有权 | 各模块 README：[`../6h_cross_app_intent/README.md`](../6h_cross_app_intent/README.md)、[`../model_finetune/README.md`](../model_finetune/README.md)、[`../model_store/README.md`](../model_store/README.md)、[`../model_eval/README.md`](../model_eval/README.md) |
 | 背景/参考 | [`Qwen3TechnicalReport.md`](Qwen3TechnicalReport.md) |
 
@@ -47,6 +49,7 @@
 | `模型选型.md` | **当前** | 选型结论、候选对比、V4-A/B 决策 |
 | `模型能力边界与任务拆分.md` | **当前** | 能力边界、判定实验、备选拆分方案 |
 | `MNN端侧部署说明.md` | **当前** | INT8/INT4 诊断、运行时注意、内存/延迟 |
+| `输入输出协议优化方案.md` | **当前** | 合并版（2026-12-04）：原 `推理提速优化方案.md`（决策）+ `输入输出schema优化方案.md`（讨论）+ `输入输出DSL 优化方案.md`（分析）；含 V5/CAID/原始 JSON 同源示例、token 实测与 DSL 裁决 |
 | `四个端侧模型对比.md` | 背景 | 四模型架构与产品适配分析，选型结论以 `模型选型.md` 为准 |
 | `Qwen3TechnicalReport.md` | 参考 | Qwen3 论文分析，非工程规范 |
 

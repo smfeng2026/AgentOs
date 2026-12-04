@@ -21,9 +21,11 @@ import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 from predict_sft import load_rows
-from src.labeling_policy import sft_system_prompt
 from src.taxonomy import Taxonomy
 from src.utils import extract_json
+from ftsrc.protocol_io import (
+    PROTOCOLS, DEFAULT_MAX_NEW_TOKENS, check_protocol_guard, finalize_record, system_prompt_for,
+)
 
 
 def main() -> int:
@@ -32,13 +34,19 @@ def main() -> int:
     p.add_argument("--gold", default="../6h_cross_app_intent/ds/splits/test.jsonl")
     p.add_argument("--output", required=True)
     p.add_argument("--batch-size", type=int, default=8)
-    p.add_argument("--max-new-tokens", type=int, default=1600)
+    p.add_argument("--max-new-tokens", type=int, default=0,
+                   help="0 = 按协议取默认（v4:1600, v5:800）")
+    p.add_argument("--protocol", choices=list(PROTOCOLS), default="v4",
+                   help="v5=紧凑协议；须与模型目录的 protocol.json 一致")
     p.add_argument("--limit", type=int, default=0)
     args = p.parse_args()
 
+    check_protocol_guard(args.model, args.protocol)
+    if not args.max_new_tokens:
+        args.max_new_tokens = DEFAULT_MAX_NEW_TOKENS[args.protocol]
     taxonomy = Taxonomy.load()
-    system_prompt = sft_system_prompt(taxonomy)
-    rows = load_rows(args.gold, system_prompt, taxonomy)
+    system_prompt = system_prompt_for(taxonomy, args.protocol)
+    rows = load_rows(args.gold, system_prompt, taxonomy, protocol=args.protocol)
     if args.limit:
         rows = rows[: args.limit]
 
@@ -76,15 +84,10 @@ def main() -> int:
             texts = tok.batch_decode(gen_ids, skip_special_tokens=True)
             for row, text in zip(rows[start:start + len(texts)], texts):
                 obj = extract_json(text)
-                if obj is not None:
-                    repaired, stats = taxonomy.repair_prediction(obj)
-                    fb = stats["purpose_fallback_count"]
-                    n_fallback += fb
-                    rec = {"sample_id": row["sample_id"], "prediction": repaired,
-                           "prediction_raw": obj, "purpose_fallback_count": fb}
-                    n_ok += 1
-                else:
-                    rec = {"sample_id": row["sample_id"], "raw": text}
+                rec, ok_i, fb = finalize_record(
+                    row["sample_id"], obj, text, row["model_input"], args.protocol, taxonomy)
+                n_ok += ok_i
+                n_fallback += fb
                 fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 fout.flush()
             done = min(start + args.batch_size, len(prompts))

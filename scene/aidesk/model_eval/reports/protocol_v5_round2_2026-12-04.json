@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-04",
+  "artifact": "qwen3-0.6b__v4.3__lora-sft__v5-a1 (protocol v5.0 wire, prompt v5.1 744 tok: exclusivity + 意图粒度 + fact grounding rules)",
+  "baseline": "v4-a bf16 eval_repaired (2026-12-02); v5-a round1 (protocol_v5_round1_2026-12-04.json)",
+  "comparison_columns": "AGENTS.md 六类口径 (model_eval/src/cli.py COMPARE_COLS)",
+  "results": {
+    "test_183": {
+      "v4_a":  {"format": 1.0, "intent_f1": 1.0, "intent_count_acc": 1.0, "relation_macro_f1": 0.722, "evidence_micro_f1": 0.899, "evidence_jaccard": 0.920, "citation_valid": 1.0, "citation_acc": 0.968},
+      "v5_a":  {"format": 0.984, "intent_f1": 1.0, "intent_count_acc": 1.0, "relation_macro_f1": 0.704, "evidence_micro_f1": 0.913, "evidence_jaccard": 0.953, "citation_valid": 1.0, "citation_acc": 0.989},
+      "v5_a1": {"format": 0.995, "intent_f1": 1.0, "intent_count_acc": 1.0, "relation_macro_f1": 0.701, "evidence_micro_f1": 0.908, "evidence_jaccard": 0.951, "citation_valid": 1.0, "citation_acc": 0.987}
+    },
+    "challenge_130": {
+      "v4_a":  {"format": 1.0, "intent_f1": 0.899, "intent_macro_f1": 0.811, "intent_count_acc": 0.769, "merge_err": 0.330, "relation_macro_f1": 0.670, "evidence_micro_f1": 0.853, "evidence_jaccard": 0.822, "citation_valid": 0.992, "citation_acc": 0.864},
+      "v5_a":  {"format": 0.969, "intent_f1": 0.857, "intent_macro_f1": 0.806, "intent_count_acc": 0.667, "merge_err": 0.500, "relation_macro_f1": 0.664, "evidence_micro_f1": 0.842, "evidence_jaccard": 0.816, "citation_valid": 1.0, "citation_acc": 0.861},
+      "v5_a1": {"format": 0.992, "intent_f1": 0.857, "intent_macro_f1": 0.818, "intent_count_acc": 0.667, "merge_err": 0.488, "relation_macro_f1": 0.666, "evidence_micro_f1": 0.854, "evidence_jaccard": 0.833, "citation_valid": 1.0, "citation_acc": 0.880}
+    }
+  },
+  "format_detail_v5_a1": {
+    "test": {"ok": "182/183", "fail": "1 repetition loop", "normalized_events": 9, "normalized_samples": 7, "format_raw": 0.995, "format_repaired": 0.995},
+    "challenge": {"ok": "129/130", "fail": "1 repetition loop", "normalized_events": 13, "normalized_samples": 8, "format_raw": 0.992, "format_repaired": 0.992}
+  },
+  "diagnosis": {
+    "prompt_fix_effect": "redundancy normalization events 16->9 (test); format 0.984->0.995 / 0.969->0.992; evidence/jaccard/citation all >= V4-A on both splits",
+    "remaining_gap": "challenge multi-intent merge persists: 43/44 two-intent samples predicted as 1 intent (42 true merges covering both gold clusters, 1 drop); V4-A merges 30/44. Prompt 意图粒度 rules did NOT fix it.",
+    "hypothesis": "v5.0 wire deferred rel to a top-level map AFTER all intents; V4 enumerated per-intent evidence id lists DURING intent formation. Deferred evidence enumeration lets the model commit to one dominant cluster before considering the second."
+  },
+  "corrective_action": {
+    "protocol_v5_1_wire": "rel moved INSIDE each intent object, placed before facts (evidence enumerated while intent is formed, mirrors V4 order); top-level rel rejected; PROTOCOL_VERSION 5.0 -> 5.1; converter + prompt + tests updated, full 2507 round-trip green",
+    "retrain": "v5-a2 launched (qwen3-0.6b__v4.3__lora-sft__v5-a2)"
+  },
+  "gate_status_round2": {
+    "test": "PASS (intent 1.0, evidence micro 0.908 > 0.899, format 0.995 >= 0.99)",
+    "challenge": "evidence/jaccard/citation PASS; intent_f1 0.857 < 0.899 and merge_err 0.488 > 0.330 FAIL (multi-intent merge, known V4 weakness amplified)",
+    "verdict": "v5-a2 pending; if merge gap persists, next lever = multi-intent oversampling in training sampler (no data change)"
+  },
+  "runs": {
+    "v5_a1": "model_eval/runs/2026-12-04__qwen3-0.6b__v5-a1__protocol-v5.1__test-challenge"
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-04",
+  "artifact": "qwen3-0.6b__v4.3__lora-sft__v5-a (protocol v5.0, prompt 628 tok, pre-fix)",
+  "baseline": "qwen3-0.6b__v4.3__lora-sft__v4-a (bf16, eval_repaired, 2026-12-02)",
+  "protocol": {
+    "version": "v5.0",
+    "input": "compact JSON (win/ev/id/t/app/act/c), lossless seconds + day-offset",
+    "output": "derived JSON (intents meta+facts(src)+unknown+conflicts, rel s/r/c groups)",
+    "restorer": "strict on invalid refs; round-1 was zero-tolerance on redundancy"
+  },
+  "token_costs_test183": {
+    "v4": {"system": 2399, "input_mean": 2426, "output_mean": 1126},
+    "v5": {"system": 628, "input_mean": 1746, "output_mean": 403, "output_max": 625}
+  },
+  "results": {
+    "test_183": {
+      "v4_a": {"format": 1.0, "intent_f1": 1.0, "evidence_micro_f1": 0.899, "supporting_f1": 0.892, "related_interest_f1": 0.915},
+      "v5_a": {"format": 0.984, "intent_f1": 1.0, "evidence_micro_f1": 0.913, "supporting_f1": 0.872, "related_interest_f1": 0.935}
+    },
+    "challenge_130": {
+      "v4_a": {"format": 1.0, "intent_f1": 0.899, "evidence_micro_f1": 0.853, "supporting_f1": 0.788, "related_interest_f1": 0.870},
+      "v5_a": {"format": 0.969, "intent_f1": 0.857, "evidence_micro_f1": 0.842, "supporting_f1": 0.713, "related_interest_f1": 0.867}
+    },
+    "challenge_paired_126_valid_only": {
+      "v4_a": {"intent_f1": 0.903, "evidence_micro_f1": 0.852, "supporting_f1": 0.785},
+      "v5_a": {"intent_f1": 0.857, "evidence_micro_f1": 0.842, "supporting_f1": 0.713}
+    }
+  },
+  "failure_diagnosis": {
+    "test": {"repetition_loop_truncated": 3, "same_event_in_s_and_r": 8, "dup_in_list": 2},
+    "challenge": {"repetition_loop_truncated": 4},
+    "multi_intent_merge": "V5 merged 42/44 two-intent challenge samples vs V4 30/44; primary challenge regression, persists on paired valid subset",
+    "root_causes": [
+      "V5 prompt lacked the event-relation exclusivity constraint (V4: 每个事件恰好一条 event_label)",
+      "V5 prompt dropped 意图粒度 multi-intent rules from labeling_policy.txt",
+      "strict restorer discarded whole samples for redundancy that V4 evaluator tolerated per-field"
+    ]
+  },
+  "corrective_actions": {
+    "prompt_v5_1": "added exclusivity + no-duplicate rule, 意图粒度 compact rules, confirmed_facts grounding rule; system 628 -> 744 tok",
+    "restorer": "deterministic audited normalization: list dedup + same-intent strongest-relation precedence (s>c>r), counted via protocol_normalize_count; cross-intent conflicts and unknown refs remain hard errors",
+    "retrain": "v5-a1 launched with prompt v5.1"
+  },
+  "gate_status_round1": {
+    "test": "intent F1 pass, evidence micro pass (+0.014), format 0.984 < 0.99 target",
+    "challenge": "intent F1 -0.042 fail, evidence micro -0.010 marginal fail; multi-intent merge regression",
+    "verdict": "not accepted; v5-a1 pending"
+  },
+  "runs": {
+    "v5_a": "model_eval/runs/2026-12-04__qwen3-0.6b__v5-a__protocol-v5__test-challenge",
+    "v4_a_baseline": "model_eval/runs/2026-12-02__v4-a__bf16__v4.3-{test,challenge}"
+  }
+}

@@ -235,15 +235,21 @@ def cmd_evaluate(args):
 
 # ---- compare -----------------------------------------------------------------------------------------
 
+# 2026-12-04 口径（用户指定）：训练效果对比优先 意图识别/意图数量/事件关系/证据归属/引用有效性/格式合法性。
+# purpose 校准、事实 grounding 等其余指标仍由各 run 的 eval/metrics.json 全量保留，暂不进对比表。
 COMPARE_COLS = [
     ("n_evaluated", lambda m: m["meta"]["n_evaluated"]),
     ("format_valid", lambda m: m["meta"]["format_valid_rate"]),
     ("intent_f1", lambda m: (m["overall"].get("intent") or {}).get("f1")),
     ("intent_macro_f1", lambda m: m["overall"].get("intent_macro_f1")),
+    ("intent_count_acc", lambda m: m["overall"].get("intent_count_accuracy")),
+    ("merge_err", lambda m: (m["overall"].get("multi_intent") or {}).get("merge_error_rate")),
+    ("split_err", lambda m: (m["overall"].get("multi_intent") or {}).get("split_error_rate")),
     ("relation_macro_f1", lambda m: m["overall"].get("relation_macro_f1")),
-    ("purpose_acc", lambda m: m["overall"].get("purpose_accuracy")),
-    ("purpose_over_inf", lambda m: m["overall"].get("purpose_over_inference_rate")),
-    ("fact_grounding", lambda m: m["overall"].get("fact_grounding_precision")),
+    ("evidence_micro_f1", lambda m: ((m["overall"].get("event_to_intent") or {}).get("micro") or {}).get("f1")),
+    ("evidence_jaccard", lambda m: (m["overall"].get("event_to_intent") or {}).get("evidence_jaccard_mean")),
+    ("citation_valid", lambda m: m["overall"].get("evidence_citation_validity")),
+    ("citation_acc", lambda m: m["overall"].get("evidence_citation_accuracy")),
 ]
 
 

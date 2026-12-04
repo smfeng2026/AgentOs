@@ -28,12 +28,12 @@ sys.path.insert(0, _FT_ROOT)
 sys.path.insert(0, os.path.join(os.path.dirname(_FT_ROOT), "6h_cross_app_intent"))
 from src.taxonomy import Taxonomy
 from src.labeling_policy import sft_system_prompt
+from ftsrc.protocol_io import (
+    PROTOCOLS, DEFAULT_MAX_NEW_TOKENS, check_protocol_guard,
+    finalize_record, system_prompt_for, user_content_for,
+)
 
 hf_logging.set_verbosity_error()
-
-
-def compact_json(obj) -> str:
-    return json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
 
 
 def extract_json(text: str):
@@ -71,7 +71,7 @@ def extract_json(text: str):
     return None
 
 
-def load_rows(path: str, system_prompt: str, taxonomy: Taxonomy):
+def load_rows(path: str, system_prompt: str, taxonomy: Taxonomy, protocol: str = "v4"):
     rows = []
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -81,16 +81,24 @@ def load_rows(path: str, system_prompt: str, taxonomy: Taxonomy):
             row = json.loads(line)
             if row.get("messages"):
                 msgs = list(row["messages"][:-1])
-                if msgs and msgs[0].get("role") == "system":
+                model_input = json.loads(msgs[-1]["content"])
+                if protocol == "v5":
+                    msgs = [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_content_for(model_input, protocol)},
+                    ]
+                elif msgs and msgs[0].get("role") == "system":
                     msgs[0] = {**msgs[0], "content": sft_system_prompt(taxonomy)}
                 else:
                     msgs.insert(0, {"role": "system", "content": system_prompt})
             else:
+                model_input = row["model_input"]
                 msgs = [
                     {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": compact_json(row["model_input"])},
+                    {"role": "user", "content": user_content_for(model_input, protocol)},
                 ]
-            rows.append({"sample_id": row["sample_id"], "messages": msgs})
+            rows.append({"sample_id": row["sample_id"], "messages": msgs,
+                         "model_input": model_input})
     return rows
 
 
@@ -99,24 +107,26 @@ def main() -> int:
     p.add_argument("--base", default="/home/media/projects/llm_train/models/Qwen3-0.6B")
     p.add_argument("--adapter", default="../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v4-a/final")
     p.add_argument("--gold", default="../6h_cross_app_intent/ds/splits/test.jsonl")
-    p.add_argument("--system-from", default="../6h_cross_app_intent/ds/splits/train.jsonl",
-                   help="取 system prompt 的 SFT 文件（自动补充当前 taxonomy）")
     p.add_argument("--taxonomy", default="../6h_cross_app_intent/config/label_taxonomy.yaml")
     p.add_argument("--no-taxonomy-repair", action="store_true",
                    help="保留非法 purpose 原值；默认仅做可审计的 unknown 回退")
     p.add_argument("--output", default="../model_eval/runs/adhoc/pred_test.jsonl")
     p.add_argument("--batch-size", type=int, default=8)
-    p.add_argument("--max-new-tokens", type=int, default=1600)
+    p.add_argument("--max-new-tokens", type=int, default=0,
+                   help="0 = 按协议取默认（v4:1600, v5:800）")
+    p.add_argument("--protocol", choices=list(PROTOCOLS), default="v4",
+                   help="v5=紧凑协议；须与 adapter 的 protocol.json 一致")
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--no-thinking", action="store_true", default=True)
     args = p.parse_args()
 
-    with open(args.system_from, encoding="utf-8") as f:
-        system_prompt = json.loads(f.readline())["messages"][0]["content"]
+    check_protocol_guard(args.adapter, args.protocol)
+    if not args.max_new_tokens:
+        args.max_new_tokens = DEFAULT_MAX_NEW_TOKENS[args.protocol]
     taxonomy = Taxonomy.load(args.taxonomy)
-    system_prompt = sft_system_prompt(taxonomy)
+    system_prompt = system_prompt_for(taxonomy, args.protocol)
 
-    rows = load_rows(args.gold, system_prompt, taxonomy)
+    rows = load_rows(args.gold, system_prompt, taxonomy, protocol=args.protocol)
     if args.limit:
         rows = rows[: args.limit]
 
@@ -158,18 +168,11 @@ def main() -> int:
             texts = tok.batch_decode(gen_ids, skip_special_tokens=True)
             for row, text in zip(rows[start:start + len(texts)], texts):
                 obj = extract_json(text)
-                if obj is not None:
-                    if args.no_taxonomy_repair:
-                        repaired, fallback_count = obj, 0
-                    else:
-                        repaired, repair_stats = taxonomy.repair_prediction(obj)
-                        fallback_count = repair_stats["purpose_fallback_count"]
-                    n_purpose_fallback += fallback_count
-                    rec = {"sample_id": row["sample_id"], "prediction": repaired,
-                           "prediction_raw": obj, "purpose_fallback_count": fallback_count}
-                    n_ok += 1
-                else:
-                    rec = {"sample_id": row["sample_id"], "raw": text}
+                rec, ok, fallback_count = finalize_record(
+                    row["sample_id"], obj, text, row["model_input"], args.protocol,
+                    taxonomy, no_taxonomy_repair=args.no_taxonomy_repair)
+                n_purpose_fallback += fallback_count
+                n_ok += ok
                 fout.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 fout.flush()
                 results.append(rec)

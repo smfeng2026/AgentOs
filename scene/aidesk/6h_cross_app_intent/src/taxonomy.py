@@ -59,6 +59,23 @@ class Taxonomy:
             "无法从事件证明 purpose，或候选值不属于当前 category 时，purpose 一律输出 unknown。"
         )
 
+    def compact_contract(self):
+        """Closed-vocabulary contract for the V5 compact protocol (no sha, no definitions).
+
+        The full sft_contract() carries a 64-char taxonomy hash and prose; V5 keeps only
+        the enums (lineage hashes live in run configs / protocol.json instead).
+        """
+        purpose_lines = "; ".join(f"{c}: {'/'.join(self.purpose[c])}"
+                                  for c in self.categories if c in self.purpose)
+        return (
+            "标签封闭词表（严格遵守）："
+            f"category={'/'.join(self.categories)}；"
+            f"status={'/'.join(self.intent_status)}；"
+            f"confidence_level={'/'.join(self.confidence)}；"
+            f"purpose按category取：{purpose_lines}。"
+            "无法从事件证明purpose时一律unknown。"
+        )
+
     def ensure_sft_contract(self, prompt):
         """Append or refresh the contract, including datasets exported by older taxonomy versions."""
         marker = "标签枚举（必须严格遵守"
