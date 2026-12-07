@@ -77,13 +77,27 @@ export interface SampleFile {
 
 export interface InferStats {
   text: string;
-  prompt_len: number;
+  prompt_len: number;      // 模型概念上看到的全部 prompt token（system + user）
+  prefill_len: number;     // 本次实际 prefill 的 token（KV 复用时为 user 增量）
   gen_seq_len: number;
   prefill_us: number;
   decode_us: number;
   ttfa_us: number;
   total_us: number;
   status: number;
+  kv_active: boolean;
+  kv_warmed: boolean;
+  kv_system_tokens: number;
+  kv_path: string;
+  kv_fallback: string;
+}
+
+export interface KvInfo {
+  enabled: boolean;
+  active: boolean;
+  warmed: boolean;
+  systemTokens: number;
+  fallback: string;
 }
 
 export interface InferResult {
@@ -114,6 +128,7 @@ export interface WorkerDoneMsg {
 export interface WorkerRunMsg {
   cmd: string;
   modelDir: string;
+  reuseKv: boolean;
   messages: string;
   modelInputJson: string;
   maxTokens: number;

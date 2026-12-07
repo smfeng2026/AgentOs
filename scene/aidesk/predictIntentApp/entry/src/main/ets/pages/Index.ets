@@ -14,10 +14,12 @@ struct Index {
   @State modelState: string = 'idle';
   @State modelProgress: number = 0;
   @State modelError: string = '';
+  @State kvOn: boolean = false;
   private stateCb: () => void = (): void => {
     this.modelState = InferenceService.state;
     this.modelProgress = InferenceService.progress;
     this.modelError = InferenceService.error;
+    this.kvOn = InferenceService.reuseKv;
   };
 
   async aboutToAppear(): Promise<void> {
@@ -78,6 +80,17 @@ struct Index {
             .fontSize(12)
             .fontColor(this.modelState === 'error' ? '#E64340' : '#666666')
             .margin({ left: 6 })
+          Blank()
+          // 引擎开关：KV 复用（切换会重新加载模型，用于 A/B 对比 prefill 耗时与输出一致性）
+          Text(`KV复用 ${this.kvOn ? '开' : '关'}`)
+            .fontSize(11)
+            .fontColor(this.kvOn ? '#00B578' : '#B25E00')
+            .backgroundColor(this.kvOn ? '#E6F7EF' : '#FFF3E0')
+            .borderRadius(4)
+            .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+            .onClick(() => {
+              InferenceService.setReuseKv(!this.kvOn);
+            })
         }
         .margin({ top: 6 })
         .onClick(() => {

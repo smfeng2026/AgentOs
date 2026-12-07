@@ -12,15 +12,19 @@ const RETRY_REPETITION_PENALTY = 1.1;
 wp.onmessage = (e: MessageEvents): void => {
   const msg = e.data as WorkerRunMsg;
   if (msg.cmd === 'load') {
-    const ok = native.init(msg.modelDir);
-    wp.postMessage({ type: 'loaded', message: ok ? '' : '模型加载失败: ' + native.lastError() });
+    const ok = native.init(msg.modelDir, msg.reuseKv);
+    wp.postMessage({
+      type: 'loaded',
+      message: ok ? '' : '模型加载失败: ' + native.lastError(),
+      text: ok ? native.kvInfo() : ''
+    });
     return;
   }
   if (msg.cmd !== 'run') {
     return;
   }
   try {
-    if (!native.init(msg.modelDir)) {
+    if (!native.init(msg.modelDir, msg.reuseKv)) {
       wp.postMessage({ type: 'error', message: '模型加载失败: ' + native.lastError() });
       return;
     }

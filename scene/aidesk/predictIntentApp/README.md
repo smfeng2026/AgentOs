@@ -26,6 +26,7 @@
 | 归一（可审计） | rel 列表去重、同意图多关系取强（s > c > r）、杂交顶层 rel 忽略；计数在结果页展示 | 同上 + `RestoreStats` |
 | 守卫 | JSON 提取/围栏剥离/尾逗号修复 → 结构不符即失败；失败样本定向重试一次 `repetition_penalty=1.1`（MNN greedy 默认跳过惩罚步，需 mixed+penalty 配置） | `service/JsonGuard.ets`、`napi_bridge.cpp` |
 | 输出上限 | `max_new_tokens=800`（V5 gold max ~620 tok；提高上限不解决事实级循环，只会拉长 decode） | `service/InferenceService.ets` |
+| **KV 复用** | 常驻 system 块（753 tok）跨样本复用：`attention_mode=10` + `reuse_kv`，样本间用 `eraseHistory(sysLen,0)` 代替 `reset()`，只 prefill 用户增量。**运行时可自校验**（system 必须是完整 prompt 的 token 级前缀且可拼接），不满足则整条降级为全量 prompt | `napi_bridge.cpp` `prepareKvLayout` |
 | 双实现一致性 | `tests/protocol_vectors.json` golden 向量（12 真实样本）Python 生成，Node 跑 ArkTS 转译版逐字比对 + 7 条守卫边界用例 | `scripts/gen_protocol_vectors.py`、`scripts/test_protocol_node.js` |
 
 ```bash
@@ -75,9 +76,46 @@ cp ../model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a/llm.mnn.weig
 shasum -a 256 entry/src/main/resources/rawfile/model/llm.mnn.weight   # 应为 70a47ad7cef6a9d6e7618150fb81aa5dafc7b3bc1bcafff6b9f40af4d4e8cff3
 ```
 
+## KV 复用（默认关闭 · 实测结论见 docs/prefixKV缓存评测报告.md）
+
+> **结论：默认 `reuseKv=false`。** 真机 A/B（同样本）：首 token −17%，但端到端仅 −1%，
+> 且三档输出长度 413/400/410 不一致（未过逐字节一致门）。reuse_kv 的 mode-9 内核 decode 更慢
+> （44.8→37.6 tok/s），把 prefill 收益吃掉。开关保留，引擎层修好后再开。详见
+> [`../docs/prefixKV缓存评测报告.md`](../docs/prefixKV缓存评测报告.md)。
+
+实现：`reuse_kv=true` + `attention_mode=10`（MNN 在 `load()` 时固定 runtime hint，故切换需重载模型）。
+样本间 `eraseHistory(sysLen, 0)` 丢掉 system 之后的 KV，只 prefill 用户增量；首样本仍全量 prefill。
+
+**三层安全网**（任一不满足即整条降级，输出不受影响，只损失速度）：
+1. `apply_chat_template([system])` 去掉 assistant 标记后必须是完整 prompt 的**字符串前缀**；
+2. 该前缀的 token 必须与完整 prompt 的 **token 级前缀**逐 token 相同；
+3. `tokenize(sys) + tokenize(rest)` 必须等于 `tokenize(full)`。
+
+离线 HF tokenizer 12/12 可拼接（system 753 tok）；端侧 MNN tokenizer 实测 system 787 tok。
+
+**真机 A/B 步骤**（首页右上角 `KV复用 开/关` 胶囊，切换即重载模型）：
+1. 选同一条样本 → 开始推理（首条全量）→ 再推理一次（增量）；
+2. 切到另一档 → 再跑同一条样本；
+3. 每次推理自动落盘 `filesDir/kv_ab_runs.jsonl`，`hdc file recv` 拉取后
+   `python3 scripts/analyze_kv_ab.py results/kv_ab_runs.jsonl` 出对比表；
+4. 正确性判据：开（第 2 次起）与关两档「结构化结果」JSON 必须**逐字节一致**；不一致即不应开启。
+
+> **坑（已修）**：`.so` 的静态全局 `g_llm`/`g_kv` 活在进程里，`worker.terminate()` 不会卸载它们。
+> 切换 KV 模式时新 worker 调 `init(dir, newMode)` 会命中旧实例；若模式不同必须 `Llm::destroy` 后按新
+> 配置重载（attention hint 在 `load()` 时固定）。早期版本直接返回 false 导致「模型加载失败」。
+
 ## 构建
 
-命令行（已验证 BUILD SUCCESSFUL）：
+推荐用脚本（会自动注入本地签名配置，避免 `build-profile.json5` 被 git 还原后签名丢失）：
+
+```bash
+./scripts/build_hap.sh
+```
+
+签名材料存档在 `scripts/.local/signing.local.json`（**gitignore，含 DevEco 加密后的密码**，勿外传）。
+新机器首次使用：在 DevEco 勾选自动签名后，把 `build-profile.json5` 的 `signingConfigs` 段存入该文件。
+
+手动构建：
 
 ```bash
 T=/Applications/DevEco-Studio.app/Contents/tools

@@ -52,7 +52,8 @@ struct Inference {
     },
     onDone: (raw: string, derivedJson: string, parsedJson: string, statsJson: string, retries: number,
       reason: string, normalizeCount: number): void => {
-      this.stats = JSON.parse(statsJson) as InferStats;
+      const st = JSON.parse(statsJson) as InferStats;
+      this.stats = st;
       this.parsed = parsedJson !== '' ? JSON.parse(parsedJson) as GoldLabel : null;
       this.retries = retries;
       this.normalizeCount = normalizeCount;
@@ -64,11 +65,12 @@ struct Inference {
         parsed: this.parsed,
         formatOk: this.parsed !== null,
         retries: retries,
-        stats: this.stats,
+        stats: st,
         reason: reason,
         normalizeCount: normalizeCount
       };
       ResultStore.set(result);
+      InferenceService.recordRun(this.sampleId, st, this.parsed !== null, retries);
       this.phase = 'done';
     },
     onError: (msg: string): void => {
@@ -129,6 +131,22 @@ struct Inference {
       return '—';
     }
     return (tokens / (us / 1e6)).toFixed(1);
+  }
+
+  kvPathLabel(path: string): string {
+    if (path === 'delta') {
+      return '增量复用';
+    }
+    if (path === 'warm-full') {
+      return '首条全量';
+    }
+    if (path === 'relayout-full') {
+      return '重排全量';
+    }
+    if (path === 'guard-fallback') {
+      return '守卫降级';
+    }
+    return '未启用';
   }
 
   ms(us: number): string {
@@ -295,9 +313,24 @@ struct Inference {
                 .width('100%')
 
                 Row() {
-                  this.MetricCell('Prefill tok/s', this.speed(this.stats.prompt_len, this.stats.prefill_us))
+                  this.MetricCell('Prefill tok/s', this.speed(this.stats.prefill_len, this.stats.prefill_us))
                   this.MetricCell('Decode tok/s', this.speed(Math.max(0, this.stats.gen_seq_len - 1), this.stats.decode_us))
                   this.MetricCell('首 token ms', this.ms(this.stats.ttfa_us))
+                }
+                .width('100%')
+
+                Row() {
+                  Text(`实际 prefill ${this.stats.prefill_len} / 共 ${this.stats.prompt_len} tok`)
+                    .fontSize(11)
+                    .fontColor('#888888')
+                    .layoutWeight(1)
+                  Text(this.stats.kv_path === 'off'
+                    ? 'KV复用 关（未启用）'
+                    : (this.stats.kv_active
+                      ? `KV复用 常驻${this.stats.kv_system_tokens}tok · ${this.kvPathLabel(this.stats.kv_path)}`
+                      : `KV复用 降级${this.stats.kv_fallback !== '' ? '（' + this.stats.kv_fallback + '）' : ''}`))
+                    .fontSize(11)
+                    .fontColor(this.stats.kv_active && this.stats.kv_path === 'delta' ? '#00B578' : '#888888')
                 }
                 .width('100%')
 
