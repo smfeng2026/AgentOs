@@ -19,6 +19,9 @@ from src.compact_protocol import (  # noqa: E402
 from src.labeling_policy import sft_system_prompt, sft_system_prompt_v5  # noqa: E402
 
 PROTOCOLS = ("v4", "v5")
+# v5 cap 800: gold max ~650 tok. Raising the cap does NOT fix Pocket's fact-level
+# repetition loops (verified 2026-12-07: identical failures at 800 and 1200, loops just
+# run longer) — it only wastes decode time. Loops are handled by repetition_penalty.
 DEFAULT_MAX_NEW_TOKENS = {"v4": 1600, "v5": 800}
 
 
@@ -81,7 +84,8 @@ def finalize_record(sample_id: str, obj, text: str, model_input: dict, protocol:
         except ProtocolError as exc:
             return {"sample_id": sample_id, "raw": text, "protocol_error": str(exc)}, False, 0
         extra["protocol_raw"] = derived
-        n_norm = norm_stats.get("dup_removed", 0) + norm_stats.get("multi_relation_resolved", 0)
+        n_norm = (norm_stats.get("dup_removed", 0) + norm_stats.get("multi_relation_resolved", 0)
+                  + norm_stats.get("extra_top_level_rel_ignored", 0))
         if n_norm:
             extra["protocol_normalize_count"] = n_norm
             extra["protocol_normalize_stats"] = norm_stats

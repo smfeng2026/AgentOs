@@ -57,6 +57,7 @@ class SFTDataset(Dataset):
                  purpose_weight: float = 1.0, protocol: str = "v4"):
         self.samples: list[dict[str, list[int]]] = []
         self.purposes: list[set[str]] = []
+        self.intent_counts: list[int] = []
         self.purpose_counts = Counter()
         self.truncated_samples = 0
         self.truncated_supervised_tokens = 0
@@ -89,6 +90,7 @@ class SFTDataset(Dataset):
                     sample_purposes.add(purpose)
                     self.purpose_counts[purpose] += 1
                 self.purposes.append(sample_purposes)
+                self.intent_counts.append(len(intents))
                 if self.protocol == "v5":
                     # Pre-training conversion (docs/输入输出协议优化方案.md §5): business JSON ->
                     # compact protocol view. Source splits stay frozen; gold is untouched.
@@ -183,22 +185,40 @@ class SFTDataset(Dataset):
         return self.samples[idx]
 
 
-class PurposeBalancedTrainer(Trainer):
-    """Optional purpose-weighted loss and optional inverse-sqrt sampling."""
+def combine_sample_weights(base_weights, intent_counts, multi_intent_boost):
+    """Multi-intent oversampling (no data change): samples with >=2 intents get boost x weight.
 
-    def __init__(self, *args, purpose_balance=False, purpose_loss_weight=1.0, **kwargs):
+    boost<=1 returns base weights unchanged. Result is mean-normalized.
+    """
+    if multi_intent_boost <= 1.0:
+        return list(base_weights)
+    ws = [w * (multi_intent_boost if n >= 2 else 1.0)
+          for w, n in zip(base_weights, intent_counts)]
+    mean = sum(ws) / len(ws)
+    return [w / mean for w in ws]
+
+
+class PurposeBalancedTrainer(Trainer):
+    """Optional purpose-weighted loss, inverse-sqrt sampling and multi-intent oversampling."""
+
+    def __init__(self, *args, purpose_balance=False, purpose_loss_weight=1.0,
+                 multi_intent_boost=1.0, **kwargs):
         super().__init__(*args, **kwargs)
         self.purpose_balance = purpose_balance
         self.purpose_loss_weight = float(purpose_loss_weight)
+        self.multi_intent_boost = float(multi_intent_boost)
 
     def _get_train_sampler(self, *args, **kwargs):
-        if not self.purpose_balance:
+        if not self.purpose_balance and self.multi_intent_boost <= 1.0:
             return super()._get_train_sampler(*args, **kwargs)
+        ds = self.train_dataset
+        base = ds.sample_weights if self.purpose_balance else [1.0] * len(ds)
+        weights = combine_sample_weights(base, ds.intent_counts, self.multi_intent_boost)
         generator = torch.Generator()
         generator.manual_seed(self.args.data_seed)
         return WeightedRandomSampler(
-            self.train_dataset.sample_weights,
-            num_samples=len(self.train_dataset),
+            weights,
+            num_samples=len(ds),
             replacement=True,
             generator=generator,
         )
@@ -268,6 +288,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--full-ft", action="store_true", help="全参微调（默认 LoRA）")
     p.add_argument("--purpose-balance", action="store_true",
                    help="实验选项：开启 purpose 稀有类 inverse-sqrt 加权采样（默认关闭）")
+    p.add_argument("--multi-intent-boost", type=float, default=1.0,
+                   help="多意图样本(>=2 intents)采样权重倍数；1=关闭。建议 3~4（不动数据）")
     p.add_argument("--purpose-loss-weight", type=float, default=1.0,
                    help="purpose value token loss 权重；V4-A=1，V4-B 建议 5")
     p.add_argument("--protocol", choices=["v4", "v5"], default="v4",
@@ -341,6 +363,8 @@ def main() -> None:
         "missing_train_purposes": sorted({p for _, p in all_pairs} - set(train_ds.purpose_counts)),
         "rare_train_purposes": {p: n for p, n in sorted(train_ds.purpose_counts.items()) if n < 30},
         "purpose_balance": args.purpose_balance,
+        "multi_intent_boost": args.multi_intent_boost,
+        "multi_intent_train_samples": sum(1 for n in train_ds.intent_counts if n >= 2),
         "weighting": "inverse_sqrt_support",
         "sample_weight_min": min(train_ds.sample_weights),
         "sample_weight_max": max(train_ds.sample_weights),
@@ -417,6 +441,7 @@ def main() -> None:
         processing_class=tokenizer,
         purpose_balance=args.purpose_balance,
         purpose_loss_weight=args.purpose_loss_weight,
+        multi_intent_boost=args.multi_intent_boost,
     )
 
     resume = args.resume

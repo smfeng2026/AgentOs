@@ -114,6 +114,8 @@ def main() -> int:
     p.add_argument("--batch-size", type=int, default=8)
     p.add_argument("--max-new-tokens", type=int, default=0,
                    help="0 = 按协议取默认（v4:1600, v5:800）")
+    p.add_argument("--repetition-penalty", type=float, default=1.0,
+                   help=">1 抑制重复循环（Pocket 事实级循环建议 1.05~1.1；greedy 下生效）")
     p.add_argument("--protocol", choices=list(PROTOCOLS), default="v4",
                    help="v5=紧凑协议；须与 adapter 的 protocol.json 一致")
     p.add_argument("--limit", type=int, default=0)
@@ -163,6 +165,7 @@ def main() -> int:
                     **enc, max_new_tokens=args.max_new_tokens,
                     do_sample=False, eos_token_id=tok.eos_token_id,
                     pad_token_id=tok.pad_token_id,
+                    repetition_penalty=args.repetition_penalty,
                 )
             gen_ids = out[:, enc.input_ids.shape[1]:]
             texts = tok.batch_decode(gen_ids, skip_special_tokens=True)

@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-07",
+  "experiment": "Route 3: official QAT INT4 base (taobao-mnn/MNN-Pocket-0.3B-MNN, 171MB) + bf16-trained LoRA via split export",
+  "engineering_breakthrough": {
+    "blocker": "Official QAT binary graph differs from our llmexport snapshot graph (qkv/gate_up fusion + rotary export path drift). Standard --lora_split export anchors to OUR graph -> create_lora segfaults on official base.",
+    "solution": "LoRA.apply is conv-name-anchored: inject LoRA A/B chains + ADD rewiring DIRECTLY into the official graph JSON (197 projection convs match by name), convert JSON->MNN WITHOUT fusion passes (preserve official weight offsets). lora.mnn = official graph + 392 LoRA convs + 196 ADDs (30MB), shares official 171MB QAT weights at runtime.",
+    "reproduce": [
+      "MNNConvert -f MNN --modelFile official/llm.mnn --JsonFile official.json",
+      "python: utils.lora.LoRA(adapter_final).apply('official.json', 'official_lora.json')  # cwd=mnn-src/transformers/llm/export",
+      "MNNConvert -f JSON --modelFile official_lora.json --MNNModel lora.mnn  # NO transformer_c4 args",
+      "assemble: official llm.mnn.weight/config/tokenizer + lora.mnn; runtime base.create_lora('lora.mnn')"
+    ],
+    "teardown_quirk": "pymnn split-LoRA exit segfault: Context objects pin the C++ Llm wrapper; must del ctx -> lora -> base explicitly (fixed in predict_mnn.py). Data always complete before crash."
+  },
+  "artifact": "model_store/derived/mnn-pocket-0.3b__v4.3__qat-int4__lora-split-v5-a (~205MB decimal: official base 174MB + lora.mnn 30.6MB; earlier '196MB' was du MiB)",
+  "results": {
+    "test_183": {
+      "pocket_bf16_guard": {"format": 0.995, "intent_f1": 1.0, "evidence_micro_f1": 0.840, "jaccard": 0.917, "citation_acc": 0.976},
+      "pocket_qat_lora":   {"format": 0.962, "intent_f1": 1.0, "evidence_micro_f1": 0.746, "jaccard": 0.842, "citation_acc": 0.944},
+      "qwen3_v5a2":        {"format": 0.995, "intent_f1": 1.0, "evidence_micro_f1": 0.913, "jaccard": 0.955, "citation_acc": 0.983}
+    },
+    "challenge_130": {
+      "pocket_bf16_guard": {"format": 1.0, "intent_f1": 0.849, "merge_err": 0.477, "evidence_micro_f1": 0.832, "jaccard": 0.809},
+      "pocket_qat_lora":   {"format": 0.954, "intent_f1": 0.847, "merge_err": 0.475, "evidence_micro_f1": 0.778, "jaccard": 0.759},
+      "qwen3_v5a2":        {"format": 0.992, "intent_f1": 0.857, "merge_err": 0.442, "evidence_micro_f1": 0.875, "jaccard": 0.860}
+    }
+  },
+  "speed_x86_cpu_8threads": {
+    "pocket_qat_lora": "prefill 713 tok/s, decode 93 tok/s, ~8.7 s/sample wall",
+    "qwen3_int8_reference": "prefill 260-340 tok/s, decode 75 tok/s (deploy doc)",
+    "ratio": "~2.4x prefill, ~1.24x decode"
+  },
+  "failure_mode_shift": "QAT+LoRA failures are STRUCTURAL DRIFT (hallucinated extra fact fields like order_status/payment_method, malformed JSON), not repetition loops. 7 test + 6 challenge. Matches Qwen3 post-SFT INT4 lesson: quant noise breaks SFT structural behavior; near-tie s/r decisions flip.",
+  "verdict": {
+    "intent_identification": "QAT-robust (challenge intent F1 0.847 vs bf16 0.849)",
+    "evidence_attribution": "NOT QAT-robust: micro -0.094 test / -0.054 challenge vs bf16; fails gate",
+    "root_cause": "train/deploy base mismatch: LoRA trained on bf16 weights, deployed on QAT INT4 grid weights",
+    "route_3_as_is": "REJECTED for production (~205MB + speed bought with unacceptable evidence loss)",
+    "principled_fix_route_B": "Dequantize official INT4 weights -> HF bf16 checkpoint (weights on INT4 grid) -> retrain LoRA ON THAT BASE -> adapter learns to compensate quant noise -> deploy official QAT base + new split LoRA (train/deploy bases identical). Requires MNN weight-file extraction engineering + ~37min retrain.",
+    "safe_fallback_route_A": "Pocket bf16 merged -> INT8 (~350MB), micro 0.840/0.832 with guard retry, proven Qwen3 INT8 path"
+  },
+  "isolation_experiment_30_samples": {
+    "design": "same fp32 LoRA adapter, three bases: (a) HF bf16, (b) MNN own fp16 export + standard --lora_split, (c) MNN official QAT + manual graph injection",
+    "structure_agreement_intent_plus_evidence": {"a_vs_b": "20/25 (80%)", "a_vs_c": "0/25", "b_vs_c": "0/25"},
+    "per_event_relation_exact": {"a_vs_b": "20/25", "a_vs_c": "1/25"},
+    "format_valid": {"a": "26/30", "b": "27/30", "c": "28/30"},
+    "verdict": "export/injection mechanism EXONERATED (fp16 path reproduces HF; residual 5/25 diffs are fp16-vs-bf16 near-tie flips). QAT base is the sole causal variable. LoRA weights verified fp32 in both paths (392 convs, embedded float lists, 30MB). Intent identification survives QAT (coarse decisions); near-tie evidence assignments flip on ~every sample."
+  },
+  "runs": "model_eval/runs/2026-12-07__pocket-qat-int4-lora-split__v5-a; model_eval/runs/2026-12-07__qat-isolation-30"
+}

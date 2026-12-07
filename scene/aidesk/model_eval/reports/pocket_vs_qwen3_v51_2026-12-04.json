@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-04",
+  "experiment": "Plan A: MNN-Pocket-0.3B vs Qwen3-0.6B, identical protocol v5.1 (rel inside intent), identical LoRA hyperparams (r16/alpha32/lr1e-4/3ep), bf16 base weights (Pocket verified all-BF16 311 tensors, NOT the INT4 QAT release)",
+  "artifacts": {
+    "pocket": "mnn-pocket-0.3b__v4.3__lora-sft__v5-a (303M params, eval_loss 0.6113)",
+    "qwen3": "qwen3-0.6b__v4.3__lora-sft__v5-a2 (600M params, eval_loss ~0.52)"
+  },
+  "results_six_categories": {
+    "test_183": {
+      "qwen3_v5a2": {"format": 0.995, "intent_f1": 1.0, "relation_macro_f1": 0.736, "supporting_f1": 0.885, "related_f1": 0.938, "contradicting_f1": 0.144, "evidence_micro_f1": 0.913, "evidence_jaccard": 0.955, "citation_acc": 0.983},
+      "pocket_v5a": {"format": 0.973, "intent_f1": 1.0, "relation_macro_f1": 0.652, "supporting_f1": 0.770, "related_f1": 0.883, "contradicting_f1": 0.0, "evidence_micro_f1": 0.848, "evidence_jaccard": 0.918, "citation_acc": 0.976}
+    },
+    "challenge_130": {
+      "qwen3_v5a2": {"format": 0.992, "intent_f1": 0.857, "intent_macro_f1": 0.816, "intent_count_acc": 0.667, "merge_err": 0.442, "relation_macro_f1": 0.667, "supporting_f1": 0.760, "evidence_micro_f1": 0.875, "evidence_jaccard": 0.860, "citation_acc": 0.889},
+      "pocket_v5a": {"format": 0.954, "intent_f1": 0.848, "intent_macro_f1": 0.824, "intent_count_acc": 0.661, "merge_err": 0.476, "relation_macro_f1": 0.650, "supporting_f1": 0.645, "evidence_micro_f1": 0.831, "evidence_jaccard": 0.812, "citation_acc": 0.858},
+      "v4_a_reference": {"format": 1.0, "intent_f1": 0.899, "intent_count_acc": 0.769, "merge_err": 0.330, "evidence_micro_f1": 0.853}
+    }
+  },
+  "speed_gpu_bf16_batch8": {
+    "pocket_test": "376s/183 = 2.05 s/sample",
+    "qwen3_test": "623s/183 = 3.40 s/sample",
+    "ratio": "Pocket ~1.65x faster (GPU proxy; MNN CPU ratio pending export)"
+  },
+  "findings": [
+    "Intent identification: Pocket nearly matches Qwen3 (test both 1.0; challenge 0.848 vs 0.857; intent_macro Pocket slightly higher 0.824 vs 0.816)",
+    "Evidence attribution is the main capacity gap: micro F1 -0.065 test / -0.044 challenge; supporting F1 -0.115 test / -0.115 challenge; contradicting 0.0 for Pocket",
+    "Format stability: Pocket 11 truncation/loop failures vs Qwen3 2; Pocket facts more verbose, hits 800-token cap (raw ~1400 chars). Lever: cap 1000-1200 for Pocket or repetition_penalty",
+    "v5.1 wire improved Qwen3 vs v5.0: challenge merge 0.488->0.442, evidence micro 0.854->0.875, test relation_macro 0.701->0.736; but multi-intent merge still worse than V4-A (0.330) for BOTH models — protocol-level gap remains, next lever = multi-intent oversampling",
+    "Restorer tolerance added: hybrid stray top-level rel ignored+counted when per-intent rel present (recovered 5 Qwen3 challenge samples); pure v5.0 legacy output still rejected",
+    "Pocket purpose_fallback 5 (challenge) vs Qwen3 3 — taxonomy compliance slightly weaker, not gated per user decision"
+  ],
+  "gate_status": {
+    "qwen3_v5a2": "test PASS all; challenge evidence/jaccard/citation PASS, intent_f1/count_acc/merge FAIL vs V4-A (multi-intent only)",
+    "pocket_v5a": "same pattern, slightly wider gaps; format 0.973/0.954 below 0.99 target"
+  },
+  "runs": "model_eval/runs/2026-12-04__pocket-vs-qwen3__protocol-v5.1",
+  "next_levers": [
+    "multi-intent oversampling in train sampler (120 samples, no data change) — addresses the shared merge gap",
+    "Pocket max_new_tokens 1000-1200 / repetition_penalty — addresses truncation failures",
+    "MNN INT8 export both models + 60-sample recheck + prefill/decode timing (deployment speed comparison)",
+    "Pocket INT4 QAT experiment after SFT (base QAT robustness does not guarantee post-SFT robustness)"
+  ]
+}

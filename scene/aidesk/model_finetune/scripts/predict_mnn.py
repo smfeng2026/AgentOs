@@ -12,6 +12,7 @@ matching protocol.json. Per-sample prefill/decode split timing is printed for be
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import sys
@@ -41,8 +42,12 @@ def main() -> int:
     p.add_argument("--output", required=True)
     p.add_argument("--max-new-tokens", type=int, default=0,
                    help="0 = 按协议取默认（v4:1600, v5:800）")
+    p.add_argument("--repetition-penalty", type=float, default=1.0,
+                   help=">1 抑制重复循环（建议 1.05~1.1）")
     p.add_argument("--protocol", choices=list(PROTOCOLS), default="v4",
                    help="v5=紧凑协议；须与模型目录的 protocol.json 一致")
+    p.add_argument("--lora", default=None,
+                   help="split LoRA 文件名（相对模型目录，如 lora.mnn）；基座保持原样（如官方 QAT INT4）")
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--limit", type=int, default=0)
     args = p.parse_args()
@@ -58,19 +63,39 @@ def main() -> int:
         rows = rows[: args.limit]
 
     tok = AutoTokenizer.from_pretrained(args.tokenizer)
-    model = mnn_llm.create(os.path.join(args.model, "config.json"))
-    ok = model.set_config({
-        "sampler_type": "greedy",
+    # NOTE: in this MNN snapshot sampler_type="greedy" SKIPS the penalty step entirely
+    # (sampler.cpp: "no filtering steps needed"). Greedy + repetition penalty requires
+    # mixed pipeline ["penalty"] with penalty_sampler="greedy" (argmax select).
+    sampler_cfg = ({"sampler_type": "mixed", "mixed_samplers": ["penalty"],
+                    "penalty_sampler": "greedy"}
+                   if args.repetition_penalty > 1.0 else {"sampler_type": "greedy"})
+    base_model = mnn_llm.create(os.path.join(args.model, "config.json"))
+    ok = base_model.set_config({
+        **sampler_cfg,
         "max_new_tokens": args.max_new_tokens,
         "thread_num": args.threads,
-        "repetition_penalty": 1.0,
+        "repetition_penalty": args.repetition_penalty,
     })
     print(f"set_config ok={ok}", flush=True)
-    model.load()
+    base_model.load()
     print("model loaded", flush=True)
+    model = base_model
+    if args.lora:
+        # create_lora resolves the path relative to the config dir (C++ concatenates).
+        if not os.path.exists(os.path.join(args.model, args.lora)):
+            raise SystemExit(f"lora file not found in model dir: {args.lora}")
+        model = base_model.create_lora(args.lora)
+        model.set_config({
+            **sampler_cfg,
+            "max_new_tokens": args.max_new_tokens,
+            "thread_num": args.threads,
+            "repetition_penalty": args.repetition_penalty,
+        })
+        print(f"split lora applied: {args.lora}", flush=True)
 
     n_ok = n_fallback = 0
     sum_prefill = sum_decode = 0.0
+    prev_prefill_us = prev_decode_us = 0  # raw generate() accumulates; report per-sample deltas
     t0 = time.time()
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
     with open(args.output, "w", encoding="utf-8") as fout:
@@ -86,7 +111,9 @@ def main() -> int:
             # pass the cap explicitly via the optional 2nd arg ("O|i").
             out_ids = model._c_obj.generate(ids, args.max_new_tokens)
             ctx = model.context
-            prefill_s, decode_s = ctx.prefill_us / 1e6, ctx.decode_us / 1e6
+            prefill_s = (ctx.prefill_us - prev_prefill_us) / 1e6
+            decode_s = (ctx.decode_us - prev_decode_us) / 1e6
+            prev_prefill_us, prev_decode_us = ctx.prefill_us, ctx.decode_us
             sum_prefill += prefill_s
             sum_decode += decode_s
             text = tok.decode(out_ids, skip_special_tokens=True)
@@ -105,6 +132,18 @@ def main() -> int:
     n = len(rows)
     print(f"done: {args.output} json_valid={n_ok}/{n} fallback={n_fallback} "
           f"avg_prefill={sum_prefill/n:.1f}s avg_decode={sum_decode/n:.1f}s", flush=True)
+    # Explicit teardown order: the split-LoRA instance holds a raw pointer to the base
+    # module; interpreter-shutdown GC order can segfault. Destroy lora first, then base.
+    # Context objects also pin the C++ Llm wrapper — release them before the models.
+    try:
+        del ctx
+    except NameError:
+        pass
+    del model
+    gc.collect()
+    if args.lora:
+        del base_model
+        gc.collect()
     return 0
 
 

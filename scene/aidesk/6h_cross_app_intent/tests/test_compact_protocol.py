@@ -140,6 +140,16 @@ class OutputRoundTripTest(unittest.TestCase):
         with self.assertRaises(ProtocolError):
             restore_output({"intents": [_intent()], "rel": {"i001": {"r": ["e001"]}}}, mi)
 
+    def test_restore_ignores_hybrid_stray_top_level_rel(self):
+        mi = _mi([_ev("e001", "2026-12-03T18:31:00+08:00")])
+        derived = {"intents": [{**_intent(), "rel": {"r": ["e001"]}}],
+                   "rel": {"s": ["e001"]}}
+        stats = {}
+        restored = restore_output(derived, mi, stats=stats)
+        self.assertEqual(restored["intents"][0]["related_interest_event_ids"], ["e001"])
+        self.assertEqual(restored["intents"][0]["supporting_event_ids"], [])
+        self.assertEqual(stats.get("extra_top_level_rel_ignored"), 1)
+
     def test_restore_rejects_conflicting_relations(self):
         mi = _mi([_ev("e001", "2026-12-03T18:31:00+08:00")])
         derived = {"intents": [{**_intent("i001"), "rel": {"s": ["e001"]}},

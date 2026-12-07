@@ -252,7 +252,13 @@ def restore_output(derived: dict, model_input: dict, stats: dict | None = None) 
     iidset = set(iids)
 
     if "rel" in derived:
-        raise ProtocolError("v5.1 expects rel inside each intent, not top-level")
+        # Hybrid noise: model emitted per-intent rel AND a stray top-level rel.
+        # Ignore the extra key (counted); pure v5.0 legacy output stays a hard error.
+        if any(isinstance(it.get("rel"), dict) and it["rel"] for it in intents_in):
+            if stats is not None:
+                stats["extra_top_level_rel_ignored"] = stats.get("extra_top_level_rel_ignored", 0) + 1
+        else:
+            raise ProtocolError("v5.1 expects rel inside each intent, not top-level")
     rel_in = {}
     for it in intents_in:
         groups = it.get("rel", {})

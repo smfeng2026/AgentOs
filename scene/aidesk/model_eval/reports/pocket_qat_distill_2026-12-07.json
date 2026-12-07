@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-07",
+  "experiment": "Self-OPD + QAT (arXiv:2611.12311 §5.7 adapted): bf16 SFT self-teacher -> INT4 student via Top-K Reverse KL, stage 1 teacher-forced on gold V5 trajectories",
+  "user_hypothesis_confirmed": "quantizing the SFT model with QAT-style distillation (not crude PTQ, not bf16-LoRA-on-QAT-base) recovers the quantization loss",
+  "method": {
+    "teacher": "mnn-pocket-0.3b__v4.3__merged__bf16 (base + v5-a LoRA merged, frozen)",
+    "student": "fp32 master weights, INT4 fake-quant STE in every F.linear/F.embedding (W4A16, group 64, min-max formula numerically identical to llmexport quant_dequant, verified diff=0.0)",
+    "loss": "Top-8 Reverse KL(p_S||q_T) on teacher top-K support, renormalized, at assistant positions (teacher-forced gold trajectories)",
+    "training": "468 steps (2 epochs x 1866 / accum 8), lr 1e-5 cosine, 31 min A5000; KL 0.12 -> 0.0123",
+    "export": "llmexport --quant_bit 4 --quant_block 64 -> single MNN INT4 model, NO LoRA needed at runtime",
+    "bug_fixed": "initial fake-quant clamp range error (round((w-min)/scale) is [0,15], must add clip_min before clamping to [-8,7]); caught via init KL 9.5 anomaly + numerical cross-check vs llmexport"
+  },
+  "artifacts": {
+    "qat_checkpoint_fp32": "model_store/derived/mnn-pocket-0.3b__v4.3__qat-int4__v5-a",
+    "mnn_deploy": "model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a (173.2MB decimal; weight 170.7MB vs official 171.5MB — same quant geometry 4bit/block64/fp16-alpha, 0.76MB diff is toolchain packing layout; earlier '167MB' was du MiB incl. debug json)"
+  },
+  "results": {
+    "test_183": {
+      "qat_lora_split_before": {"format": 0.962, "evidence_micro_f1": 0.746, "jaccard": 0.842, "relation_macro": 0.588, "citation_acc": 0.944},
+      "qat_distill": {"format": 0.940, "intent_f1": 1.0, "evidence_micro_f1": 0.847, "jaccard": 0.916, "relation_macro": 0.653, "citation_acc": 0.980},
+      "qat_distill_guard_rp11": {"format": 0.978, "evidence_micro_f1": 0.831, "jaccard": 0.911},
+      "bf16_teacher_guard_ref": {"format": 0.995, "evidence_micro_f1": 0.840, "jaccard": 0.917}
+    },
+    "challenge_130": {
+      "qat_lora_split_before": {"format": 0.954, "intent_f1": 0.847, "evidence_micro_f1": 0.778, "jaccard": 0.759},
+      "qat_distill": {"format": 0.954, "intent_f1": 0.858, "intent_macro_f1": 0.833, "evidence_micro_f1": 0.821, "jaccard": 0.802},
+      "qat_distill_guard_rp11": {"format": 0.992, "intent_f1": 0.854, "evidence_micro_f1": 0.815},
+      "bf16_teacher_guard_ref": {"format": 1.0, "intent_f1": 0.849, "evidence_micro_f1": 0.832},
+      "qwen3_v5a2_ref": {"format": 0.992, "intent_f1": 0.857, "evidence_micro_f1": 0.875}
+    }
+  },
+  "speed_x86_cpu_8threads": {"prefill_tok_s": 803, "decode_tok_s": 126, "wall_per_sample_s": 6.9,
+    "vs_qwen3_int8": "~2.7x prefill, ~1.7x decode", "vs_qat_lora_split": "faster (no LoRA overhead: 713/93 -> 803/126)"},
+  "mnn_sampler_bug_found": "sampler_type='greedy' SKIPS penalty step entirely in this MNN snapshot (sampler.cpp 'no filtering steps needed'); repetition_penalty silently ignored. Greedy+penalty requires sampler_type='mixed', mixed_samplers=['penalty'], penalty_sampler='greedy'. Fixed in predict_mnn.py; deployment guard docs must use this config. First guard retry recovered 0/17 due to this bug; after fix recovered 7/11 test + 5/6 challenge.",
+  "verdict": {
+    "evidence_recovery": "test micro 0.746->0.847 (fully recovered, >= bf16 teacher 0.840); challenge 0.778->0.821 (87% of gap to bf16 0.832 recovered); challenge intent F1 0.858 exceeds bf16 0.849 and matches Qwen3 0.857",
+    "remaining_gap": "format/loops: 4 test samples still loop at rp1.1 (guard 0.978 vs bf16 0.995); stage-2 on-policy rollouts on residual failure samples is the paper-faithful next lever",
+    "deployment": "173MB single INT4 model (decimal, ~same as official 174MB), no LoRA runtime, 6.9s/sample x86 CPU — best size/speed/quality point so far",
+    "applicability": "same recipe can be tried on Qwen3-0.6B to rescue its failed post-SFT INT4 (311MB target)"
+  },
+  "runs": "model_eval/runs/2026-12-07__pocket-qat-distill__v5-a"
+}

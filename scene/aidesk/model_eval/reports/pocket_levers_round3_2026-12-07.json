@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-07",
+  "experiment": "Pocket levers: multi-intent oversampling x4 (train) + max_new_tokens 1200 (inference), then isolated controls",
+  "artifacts": {
+    "pocket_v5_a2_boost4": "mnn-pocket-0.3b__v4.3__lora-sft__v5-a2 (v5.1 + --multi-intent-boost 4)",
+    "pocket_v5_a": "mnn-pocket-0.3b__v4.3__lora-sft__v5-a (v5.1, no boost)"
+  },
+  "results": {
+    "test_183": {
+      "pocket_a_cap800":   {"format": 0.973, "intent_f1": 1.0, "intent_macro_f1": 1.0, "evidence_micro_f1": 0.848, "jaccard": 0.918},
+      "pocket_a_cap1200":  {"format": 0.973, "intent_f1": 1.0, "intent_macro_f1": 1.0, "evidence_micro_f1": 0.848, "jaccard": 0.918, "note": "IDENTICAL to cap800 — cap has zero effect"},
+      "pocket_a2_boost4":  {"format": 0.989, "intent_f1": 0.997, "intent_macro_f1": 0.997, "split_err": 0.5, "evidence_micro_f1": 0.832, "jaccard": 0.902}
+    },
+    "challenge_130": {
+      "pocket_a_cap800":   {"format": 0.954, "intent_f1": 0.848, "intent_macro_f1": 0.824, "merge_err": 0.476, "evidence_micro_f1": 0.831, "jaccard": 0.812},
+      "pocket_a_cap1200":  {"format": 0.954, "intent_f1": 0.848, "intent_macro_f1": 0.824, "merge_err": 0.476, "evidence_micro_f1": 0.831, "jaccard": 0.812, "note": "IDENTICAL to cap800"},
+      "pocket_a2_boost4":  {"format": 0.985, "intent_f1": 0.840, "intent_macro_f1": 0.691, "merge_err": 0.488, "split_err": 0.5, "evidence_micro_f1": 0.819, "jaccard": 0.798},
+      "qwen3_v5a2_ref":    {"format": 0.992, "intent_f1": 0.857, "intent_macro_f1": 0.816, "merge_err": 0.442, "evidence_micro_f1": 0.875}
+    }
+  },
+  "corrected_findings": [
+    "cap 1200 alone has ZERO effect: the 11 Pocket failures are fact-level repetition loops (same fact text repeated to any cap; raw grows 1400->2100 chars, still invalid). Earlier attribution of v5-a2's format gain to the cap was WRONG — it came from the retrained (boost) model itself.",
+    "multi-intent oversampling x4 is NEGATIVE for Pocket: merge_err unchanged (0.476->0.488), intent_macro_f1 0.824->0.691 (distribution skew), test over-split appeared (split_err 0.5), evidence micro/jaccard/supporting all slightly down. Format gain (11->3 failures) is a training-run side effect, not worth the quality cost.",
+    "ROOT CAUSE of challenge merge gap: challenge multi-intent combos (family+shopping 20, family+health_service 24) have ZERO coverage in train (train combos: entertainment+social_dining, fitness+learning, travel+work, entertainment+local_transport, finance_admin+shopping). This is held-out-combo generalization, not exposure — oversampling seen combos cannot fix it. Matches the documented V4 pre-production gap.",
+    "DEFAULT_MAX_NEW_TOKENS v5 reverted to 800 (cap wastes decode time on loops); --repetition-penalty added to predict_sft/predict_merged/predict_mnn (greedy-compatible).",
+    "rp=1.05 GLOBAL control: wash on test (0.973, different samples loop — penalty shifts trajectories), challenge 0.954->0.977 with slight quality cost (micro 0.831->0.821). Global penalty is NOT the answer.",
+    "GUARD-STYLE TARGETED RETRY (rp=1.1 only on failed samples, successes untouched — matches MNN deployment doc prescription): test 4/5 recovered -> 0.995, challenge 6/6 recovered -> 1.000, quality unchanged (micro 0.840/0.832, intent 1.0/0.849). THIS is the correct Pocket format fix."
+  ],
+  "final_pocket_config": {
+    "artifact": "mnn-pocket-0.3b__v4.3__lora-sft__v5-a (v5.1, no boost)",
+    "inference": "greedy, cap 800, rp 1.0; on parse/protocol failure retry once with rp 1.1 (runtime guard)",
+    "test_183": {"format": 0.995, "intent_f1": 1.0, "evidence_micro_f1": 0.840, "jaccard": 0.917, "citation_acc": 0.976},
+    "challenge_130": {"format": 1.0, "intent_f1": 0.849, "intent_macro_f1": 0.824, "merge_err": 0.477, "evidence_micro_f1": 0.832, "jaccard": 0.809, "citation_acc": 0.856},
+    "vs_qwen3_v5a2": "intent near-parity (1.0/0.849 vs 1.0/0.857); evidence micro -0.073 test / -0.043 challenge; supporting weaker; 1.65x GPU speed, ~half weights",
+    "run": "model_eval/runs/2026-12-07__pocket-v5-a__guard-retry"
+  },
+  "recommendations": [
+    "Pocket candidate = v5-a (no boost) + repetition_penalty 1.05 (pending verification)",
+    "Do NOT ship multi-intent oversampling for Pocket; if revisited, boost <=2 and watch macro F1",
+    "challenge merge gap is a DATA COVERAGE boundary: fixing it requires new multi-intent templates (family+shopping, family+health_service) in the data factory — a separate data-version decision, not a training trick",
+    "Qwen3 v5-a2 remains the accuracy leader; Pocket trades ~0.04-0.07 evidence F1 for 1.65x speed and half the weights"
+  ],
+  "runs": [
+    "model_eval/runs/2026-12-07__pocket-v5-a2__boost4__cap1200",
+    "model_eval/runs/2026-12-07__pocket-v5-a__cap1200",
+    "model_eval/runs/2026-12-07__pocket-v5-a__rp105"
+  ]
+}
