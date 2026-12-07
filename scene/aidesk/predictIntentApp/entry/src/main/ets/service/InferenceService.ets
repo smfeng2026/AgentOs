@@ -169,6 +169,7 @@ class InferenceServiceClass {
         'reuse_requested': this.reuseKv,
         'kv_active': stats.kv_active,
         'kv_path': stats.kv_path,
+        'kv_mode': stats.kv_mode,
         'kv_system_tokens': stats.kv_system_tokens,
         'kv_fallback': stats.kv_fallback,
         'prompt_len': stats.prompt_len,

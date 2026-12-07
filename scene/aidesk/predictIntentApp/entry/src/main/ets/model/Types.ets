@@ -90,6 +90,7 @@ export interface InferStats {
   kv_system_tokens: number;
   kv_path: string;
   kv_fallback: string;
+  kv_mode: number;
 }
 
 export interface KvInfo {

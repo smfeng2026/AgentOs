@@ -76,15 +76,17 @@ cp ../model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a/llm.mnn.weig
 shasum -a 256 entry/src/main/resources/rawfile/model/llm.mnn.weight   # 应为 70a47ad7cef6a9d6e7618150fb81aa5dafc7b3bc1bcafff6b9f40af4d4e8cff3
 ```
 
-## KV 复用（默认关闭 · 实测结论见 docs/prefixKV缓存评测报告.md）
+## KV 复用（float KV / mode-8 · 默认暂关 · 详见 docs/prefixKV缓存评测报告.md）
 
-> **结论：默认 `reuseKv=false`。** 真机 A/B（同样本）：首 token −17%，但端到端仅 −1%，
-> 且三档输出长度 413/400/410 不一致（未过逐字节一致门）。reuse_kv 的 mode-9 内核 decode 更慢
-> （44.8→37.6 tok/s），把 prefill 收益吃掉。开关保留，引擎层修好后再开。详见
-> [`../docs/prefixKV缓存评测报告.md`](../docs/prefixKV缓存评测报告.md)。
+> **结论：mode-8（float KV）+ reuse 机制成立、有真实收益，但默认暂关，待批量质量验证。**
+> 同样本实测：第二次起 prefill 少算 787 tok，**首 token −33%（12.12→8.15s）**，decode 不被拖累（46.7≈OFF 45.3 tok/s）；
+> 端到端 −27% 含输出长度运气，**净收益 ~20%**。首次暖机 ≈ OFF。
+> 关键：传 `attention_mode=8`（float KV）而非 10——避免 MNN 强制 10→9（int8-K）关掉 GQA decode 批处理。
+> 引擎有 run-to-run 非确定性（OFF 对 OFF 输出都不同），**逐字节一致不可作正确性判据**，需按六类质量指标批量验收。
+> 详见 [`../docs/prefixKV缓存评测报告.md`](../docs/prefixKV缓存评测报告.md)。
 
-实现：`reuse_kv=true` + `attention_mode=10`（MNN 在 `load()` 时固定 runtime hint，故切换需重载模型）。
-样本间 `eraseHistory(sysLen, 0)` 丢掉 system 之后的 KV，只 prefill 用户增量；首样本仍全量 prefill。
+实现：`reuse_kv=true` + `attention_mode=8`（MNN 在 `load()` 时固定 runtime hint，故切换需重载模型）。
+样本间 `eraseHistory(sysLen, 0)` 丢掉 system 之后的 KV，只 prefill 用户增量；首样本仍全量 prefill（暖机）。
 
 **三层安全网**（任一不满足即整条降级，输出不受影响，只损失速度）：
 1. `apply_chat_template([system])` 去掉 assistant 标记后必须是完整 prompt 的**字符串前缀**；

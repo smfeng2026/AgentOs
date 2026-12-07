@@ -26,15 +26,17 @@ static std::string g_lastError;
 
 // ---- prefix KV reuse (system block stays resident between samples) -------------------------------
 // Rationale: every sample shares the identical V5 system prompt (753 tok out of ~2500 prefill).
-// reuse_kv keeps history_tokens alive across generate_init (llm.cpp:1005/1015) and attention_mode=10
-// is the hint MNN requires (llm.cpp:273). Between samples we drop everything after the system block
-// with eraseHistory(sysLen, 0) instead of reset() — reset() would clear history_tokens.
+// reuse_kv keeps history_tokens alive across generate_init (llm.cpp:1005/1015). We pass
+// attention_mode=8 (float KV) so MNN does NOT force 10→9 (int8-K), preserving GQA decode batching.
+// Between samples we drop everything after the system block with eraseHistory(sysLen, 0) instead
+// of reset() — reset() would clear history_tokens.
 // Guards: the split is verified at runtime (token prefixes + concatenation); any mismatch falls back
 // to a full prompt, so a wrong assumption costs speed, never correctness.
 struct KvReuseState {
     bool enabled = false;          // requested at load time (runtime hint is fixed per load)
     bool active = false;           // guards passed -> delta path usable
     bool warmed = false;           // at least one generate done with reuse layout
+    int attentionMode = 0;         // attention_mode passed when reuse on (8=float KV, 10→forced 9=int8K); 0=off
     std::string fallback;          // why active=false (empty when fine)
     std::string sysText;
     std::vector<int> sysIds;
@@ -182,12 +184,16 @@ static napi_value Init(napi_env env, napi_callback_info info) {
     // non-thinking mode (matches training/eval setup)
     g_llm->set_config(R"({"jinja":{"context":{"enable_thinking":false}}})");
     if (reuseKv) {
-        // attention_mode=10 + reuse_kv keeps history_tokens across generate_init (MNN llm.cpp:273/1005).
-        g_llm->set_config(R"({"attention_mode":10,"reuse_kv":true})");
+        // attention_mode=8 (float KV) + reuse_kv. MNN only force-overrides 10→9 (int8-K),
+        // which disables GQA decode batching (CPUAttention.cpp:214 requires K/V float).
+        // Mode 8 keeps hint=8 → float KV → GQA decode batch stays on, so reuse should not
+        // tax decode. reuse history logic (generate_init) only checks reuse_kv, not mode 10.
+        g_llm->set_config(R"({"attention_mode":8,"reuse_kv":true})");
     }
     g_kv.enabled = reuseKv;
     g_kv.active = reuseKv;
     g_kv.warmed = false;
+    g_kv.attentionMode = reuseKv ? 8 : 0;
     g_kv.fallback.clear();
     g_kv.sysText.clear();
     g_kv.sysIds.clear();
@@ -350,6 +356,7 @@ static napi_value Generate(napi_env env, napi_callback_info info) {
     w.Key("kv_system_tokens"); w.Int(static_cast<int>(g_kv.sysIds.size()));
     w.Key("kv_path"); w.String(kvPath);
     w.Key("kv_fallback"); w.String(g_kv.fallback.c_str());
+    w.Key("kv_mode"); w.Int(g_kv.attentionMode);
     w.EndObject();
     napi_create_string_utf8(env, sb.GetString(), sb.GetSize(), &ret);
     return ret;
