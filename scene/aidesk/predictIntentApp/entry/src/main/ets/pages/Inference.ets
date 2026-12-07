@@ -4,6 +4,7 @@ import { SampleStore } from '../service/SampleStore';
 import { ResultStore } from '../service/ResultStore';
 import { InferenceService, InferListener } from '../service/InferenceService';
 import { Sample, GoldLabel, GoldIntent, InferStats, InferResult, ChatMsg } from '../model/Types';
+import { compressInput } from '../service/CompactProtocol';
 
 @Entry
 @Component
@@ -15,6 +16,8 @@ struct Inference {
   @State stats: InferStats | null = null;
   @State parsed: GoldLabel | null = null;
   @State retries: number = 0;
+  @State normalizeCount: number = 0;
+  @State failReason: string = '';
   @State sampleId: string = '';
   private sample: Sample | null = null;
   private pendingRun: boolean = false;
@@ -47,17 +50,23 @@ struct Inference {
         this.streamScroller.scrollEdge(Edge.Bottom);
       }, 0);
     },
-    onDone: (raw: string, parsedJson: string, statsJson: string, retries: number): void => {
+    onDone: (raw: string, derivedJson: string, parsedJson: string, statsJson: string, retries: number,
+      reason: string, normalizeCount: number): void => {
       this.stats = JSON.parse(statsJson) as InferStats;
       this.parsed = parsedJson !== '' ? JSON.parse(parsedJson) as GoldLabel : null;
       this.retries = retries;
+      this.normalizeCount = normalizeCount;
+      this.failReason = reason;
       const result: InferResult = {
         sampleId: this.sampleId,
         raw: raw,
+        derived: derivedJson !== '' ? JSON.parse(derivedJson) as Object : null,
         parsed: this.parsed,
         formatOk: this.parsed !== null,
         retries: retries,
-        stats: this.stats
+        stats: this.stats,
+        reason: reason,
+        normalizeCount: normalizeCount
       };
       ResultStore.set(result);
       this.phase = 'done';
@@ -103,12 +112,16 @@ struct Inference {
     this.liveText = '';
     this.stats = null;
     this.parsed = null;
+    this.normalizeCount = 0;
+    this.failReason = '';
     this.errorMsg = '';
+    // V5.1：输入压缩为短键 JSON（win/ev/id/t/app/act/c），与训练侧转换器同一算法
+    const compact = compressInput(this.sample.model_input);
     const messages: ChatMsg[] = [
       { role: 'system', content: SampleStore.systemPrompt },
-      { role: 'user', content: JSON.stringify(this.sample.model_input) }
+      { role: 'user', content: JSON.stringify(compact) }
     ];
-    InferenceService.run(JSON.stringify(messages), 2048, this.listener);
+    InferenceService.run(JSON.stringify(messages), this.sample.model_input, this.listener);
   }
 
   speed(tokens: number, us: number): string {
@@ -248,7 +261,7 @@ struct Inference {
                 .fontColor('#666666')
               Progress({ value: this.progress * 100, total: 100, type: ProgressType.Linear })
                 .width('80%')
-              Text('首次运行需将 615MB 权重复制到应用沙箱').fontSize(12).fontColor('#999999')
+              Text('首次运行需将约 175MB 权重复制到应用沙箱').fontSize(12).fontColor('#999999')
             }
             .width('100%')
             .padding(20)
@@ -283,13 +296,20 @@ struct Inference {
 
                 Row() {
                   this.MetricCell('Prefill tok/s', this.speed(this.stats.prompt_len, this.stats.prefill_us))
-                  this.MetricCell('Decode tok/s', this.speed(this.stats.gen_seq_len, this.stats.decode_us))
+                  this.MetricCell('Decode tok/s', this.speed(Math.max(0, this.stats.gen_seq_len - 1), this.stats.decode_us))
                   this.MetricCell('首 token ms', this.ms(this.stats.ttfa_us))
                 }
                 .width('100%')
 
                 if (this.retries > 0) {
-                  Text('⚠ 输出经过 schema 修复重试').fontSize(12).fontColor('#B25E00')
+                  Text('⚠ 首试输出不合法，已用 repetition_penalty 1.1 定向重试')
+                    .fontSize(12)
+                    .fontColor('#B25E00')
+                }
+                if (this.normalizeCount > 0) {
+                  Text(`协议还原归一 ${this.normalizeCount} 处（去重/多关系取强，已计数）`)
+                    .fontSize(12)
+                    .fontColor('#888888')
                 }
               }
               .width('100%')
@@ -310,7 +330,6 @@ struct Inference {
                     .fontColor('#999999')
                 }
                 .width('100%')
-
                 Scroll(this.streamScroller) {
                   Text(this.liveText)
                     .fontSize(11)
@@ -332,7 +351,10 @@ struct Inference {
 
             if (this.phase === 'done') {
               if (this.parsed === null) {
-                Text('输出未通过结构校验，可查看完整输出排查').fontSize(14).fontColor('#E64340').padding(14)
+                Text('输出未通过结构校验，可查看完整输出排查').fontSize(14).fontColor('#E64340').padding({ left: 14, right: 14, top: 14 })
+                if (this.failReason !== '') {
+                  Text(this.failReason).fontSize(12).fontColor('#999999').padding({ left: 14, right: 14, bottom: 14 })
+                }
               } else {
                 Text(`识别到 ${this.parsed.intents.length} 个意图`)
                   .fontSize(15)

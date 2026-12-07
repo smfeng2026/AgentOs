@@ -5,7 +5,8 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 const MODEL_FILES: string[] = ['llm.mnn', 'llm.mnn.weight', 'tokenizer.mtok', 'llm_config.json', 'config.json'];
 const CHUNK = 8 * 1024 * 1024;
 // v2: 修复 readSync offset 语义（相对文件指针）导致的权重损坏；版本号变化强制重拷
-const COPY_VERSION = '2';
+// v3: 替换为 MNN-Pocket-0.3B INT4（~175MB），旧 Qwen3-0.6B INT8 沙箱文件必须失效
+const COPY_VERSION = '3';
 
 export function modelDir(ctx: common.Context): string {
   return ctx.filesDir + '/model';

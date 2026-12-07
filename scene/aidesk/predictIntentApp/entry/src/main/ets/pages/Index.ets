@@ -64,7 +64,7 @@ struct Index {
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
           .fontColor('#1A1A1A')
-        Text('Qwen3-0.6B · SFT v4.3 · MNN INT8 · 端侧推理')
+        Text('MNN-Pocket-0.3B · SFT v4.3 QAT · MNN INT4 · 端侧推理')
           .fontSize(12)
           .fontColor('#888888')
           .margin({ top: 4 })

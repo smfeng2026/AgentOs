@@ -6,7 +6,8 @@ import { WorkerDoneMsg } from '../model/Types';
 
 export interface InferListener {
   onToken: (text: string) => void;
-  onDone: (raw: string, parsedJson: string, statsJson: string, retries: number) => void;
+  onDone: (raw: string, derivedJson: string, parsedJson: string, statsJson: string, retries: number,
+    reason: string, normalizeCount: number) => void;
   onError: (msg: string) => void;
 }
 
@@ -97,7 +98,8 @@ class InferenceServiceClass {
       }
     } else if (msg.type === 'done') {
       if (this.listener !== null) {
-        this.listener.onDone(msg.raw, msg.parsedJson, msg.statsJson, msg.retries);
+        this.listener.onDone(msg.raw, msg.derivedJson, msg.parsedJson, msg.statsJson, msg.retries,
+          msg.reason, msg.normalizeCount);
       }
     } else if (msg.type === 'error') {
       if (this.listener !== null) {
@@ -110,7 +112,7 @@ class InferenceServiceClass {
     }
   }
 
-  run(messages: string, maxTokens: number, listener: InferListener): void {
+  run(messages: string, modelInput: Object, listener: InferListener): void {
     this.listener = listener;
     if (this.wk === null || this.state !== 'ready') {
       listener.onError('模型未就绪');
@@ -120,7 +122,9 @@ class InferenceServiceClass {
       cmd: 'run',
       modelDir: this.ctx !== null ? modelDir(this.ctx) : '',
       messages: messages,
-      maxTokens: maxTokens
+      modelInputJson: JSON.stringify(modelInput),
+      maxTokens: 800,           // V5 输出上限：gold max ~620 tok
+      repetitionPenalty: 1.0    // 首试无惩罚；守卫重试由 worker 内 rp1.1 处理
     });
   }
 

@@ -4,6 +4,7 @@ import { pasteboard } from '@kit.BasicServicesKit';
 import { promptAction } from '@kit.ArkUI';
 import { SampleStore } from '../service/SampleStore';
 import { Sample } from '../model/Types';
+import { compressInput, PROTOCOL_VERSION } from '../service/CompactProtocol';
 
 @Entry
 @Component
@@ -22,9 +23,9 @@ struct ModelInput {
 
   refresh(): void {
     if (this.sample !== null) {
-      this.userJson = this.pretty
-        ? JSON.stringify(this.sample.model_input, null, 2)
-        : JSON.stringify(this.sample.model_input);
+      // V5.1：展示真正发送给模型的短键 JSON（不是业务全键 JSON）
+      const compact = compressInput(this.sample.model_input);
+      this.userJson = this.pretty ? JSON.stringify(compact, null, 2) : JSON.stringify(compact);
     }
   }
 
@@ -53,7 +54,7 @@ struct ModelInput {
       .width('100%')
       .padding(16)
 
-      Text('以下为实际发送给模型的完整内容：system 提示 + user 消息（紧凑 JSON）。')
+      Text(`以下为实际发送给模型的完整内容：system 提示（V5.1）+ user 短键 JSON（V5.1 协议）。`)
         .fontSize(12)
         .fontColor('#888888')
         .padding({ left: 16, right: 16, bottom: 8 })
@@ -92,7 +93,7 @@ struct ModelInput {
 
           Column({ space: 6 }) {
             Row() {
-              Text('user 消息（model_input）')
+              Text('user 消息（V5.1 短键 JSON）')
                 .fontSize(14)
                 .fontWeight(FontWeight.Medium)
                 .fontColor('#1A1A1A')

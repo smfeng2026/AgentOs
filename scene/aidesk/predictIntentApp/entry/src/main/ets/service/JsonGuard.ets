@@ -1,5 +1,7 @@
-// JSON schema guard：与 model_eval postprocess 同策略（围栏剥离 + 深度扫描 + 尾逗号修复）
+// JSON schema guard（V5.1 协议）：围栏剥离 + 深度扫描 + 尾逗号修复 + 协议还原
+// 与 model_eval postprocess / 6h compact_protocol.py 同策略：结构不合法即算格式失败，不静默补全。
 import { GoldLabel } from '../model/Types';
+import { isDerivedOutput, restoreOutput, RestoreStats, newRestoreStats } from './CompactProtocol';
 
 function stripFences(text: string): string {
   let t = text.trim();
@@ -12,14 +14,14 @@ function stripFences(text: string): string {
 
 function scanObject(text: string): Object | null {
   for (let start = 0; start < text.length; start++) {
-    if (text[start] !== '{') {
+    if (text.charAt(start) !== '{') {
       continue;
     }
     let depth = 0;
     let inStr = false;
     let esc = false;
     for (let i = start; i < text.length; i++) {
-      const ch = text[i];
+      const ch = text.charAt(i);
       if (inStr) {
         if (esc) {
           esc = false;
@@ -49,34 +51,49 @@ function scanObject(text: string): Object | null {
   return null;
 }
 
-function isPrediction(obj: Object | null): boolean {
-  if (obj === null) {
-    return false;
-  }
-  const rec = obj as Record<string, Object>;
-  return Array.isArray(rec['intents']) && Array.isArray(rec['event_labels']);
-}
-
-// 返回结构化预测；失败返回 null
-export function extractPrediction(raw: string): GoldLabel | null {
+/** 从原始输出里抠出 V5.1 派生式对象；失败返回 null。 */
+export function extractDerived(raw: string): Object | null {
   const text = stripFences(raw);
   try {
     const direct = JSON.parse(text) as Object;
-    if (isPrediction(direct)) {
-      return direct as GoldLabel;
+    if (isDerivedOutput(direct)) {
+      return direct;
     }
   } catch (e) {
     // fallthrough
   }
   const scanned = scanObject(text);
-  if (isPrediction(scanned)) {
-    return scanned as GoldLabel;
+  if (isDerivedOutput(scanned)) {
+    return scanned;
   }
   const repaired = scanObject(text.replace(/,(\s*[}\]])/g, '$1'));
-  if (isPrediction(repaired)) {
-    return repaired as GoldLabel;
+  if (isDerivedOutput(repaired)) {
+    return repaired;
   }
   return null;
+}
+
+export interface ParseResult {
+  derived: Object | null;      // 模型原始派生式输出（未还原）
+  restored: GoldLabel | null;  // 还原后的完整业务 JSON；null 表示失败
+  reason: string;              // 失败原因（空表示成功）
+  stats: RestoreStats;         // 归一计数（可审计）
+}
+
+/** 解析 + 还原一步到位：只有还原成功才算格式合法（与 Python finalize_record 一致）。 */
+export function parsePrediction(raw: string, modelInput: Object): ParseResult {
+  const stats = newRestoreStats();
+  const derived = extractDerived(raw);
+  if (derived === null) {
+    return { derived: null, restored: null, reason: 'JSON 结构不符合 V5.1 协议', stats: stats };
+  }
+  try {
+    const restored = restoreOutput(derived, modelInput, stats) as Object;
+    return { derived: derived, restored: restored as GoldLabel, reason: '', stats: stats };
+  } catch (e) {
+    const msg = e instanceof Error ? (e as Error).message : String(e);
+    return { derived: derived, restored: null, reason: '还原失败: ' + msg, stats: stats };
+  }
 }
 
 export const RETRY_SUFFIX = '你上一条输出不是合法 JSON。请只输出一个符合 system 提示结构的 JSON 对象，不要输出任何其他文本。';

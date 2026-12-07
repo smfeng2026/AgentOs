@@ -1,4 +1,4 @@
-// 完整输出页：原始输出 / 结构化结果 两视图，支持复制
+// 完整输出页：原始输出 / 协议派生输出 / 还原后结构化结果 三视图，支持复制
 import { router } from '@kit.ArkUI';
 import { pasteboard } from '@kit.BasicServicesKit';
 import { promptAction } from '@kit.ArkUI';
@@ -10,6 +10,8 @@ struct FullOutput {
   @State tab: number = 0;
   @State content: string = '';
 
+  private tabs: string[] = ['原始输出', '协议派生', '结构化结果'];
+
   aboutToAppear(): void {
     this.refresh();
   }
@@ -18,9 +20,12 @@ struct FullOutput {
     const res = ResultStore.last;
     if (this.tab === 0) {
       this.content = res !== null ? res.raw : '（无推理结果）';
+    } else if (this.tab === 1) {
+      this.content = res !== null && res.derived !== null
+        ? JSON.stringify(res.derived, null, 2) : '（未解析出 V5.1 派生对象）';
     } else {
       this.content = res !== null && res.parsed !== null
-        ? JSON.stringify(res.parsed, null, 2) : '（输出未通过结构校验）';
+        ? JSON.stringify(res.parsed, null, 2) : '（输出未通过结构校验，无法还原）';
     }
   }
 
@@ -57,10 +62,10 @@ struct FullOutput {
       .width('100%')
       .padding(16)
 
-      Row({ space: 8 }) {
-        ForEach(['原始输出', '结构化结果'], (label: string, idx: number) => {
+      Row({ space: 6 }) {
+        ForEach(this.tabs, (label: string, idx: number) => {
           Button(label)
-            .fontSize(13)
+            .fontSize(12)
             .height(32)
             .layoutWeight(1)
             .backgroundColor(this.tab === idx ? '#0A59F7' : '#F0F0F0')

@@ -89,18 +89,24 @@ export interface InferStats {
 export interface InferResult {
   sampleId: string;
   raw: string;
-  parsed: GoldLabel | null;
+  derived: Object | null;      // 模型原始 V5.1 派生式输出
+  parsed: GoldLabel | null;    // 还原后的完整业务 JSON
   formatOk: boolean;
   retries: number;
   stats: InferStats;
+  reason: string;
+  normalizeCount: number;
 }
 
 export interface WorkerDoneMsg {
   type: string;
   raw: string;
+  derivedJson: string;
   parsedJson: string;
   statsJson: string;
   retries: number;
+  reason: string;
+  normalizeCount: number;
   message: string;
   text: string;
 }
@@ -109,7 +115,9 @@ export interface WorkerRunMsg {
   cmd: string;
   modelDir: string;
   messages: string;
+  modelInputJson: string;
   maxTokens: number;
+  repetitionPenalty: number;
 }
 
 export interface ChatMsg {
