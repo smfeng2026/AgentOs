@@ -111,6 +111,7 @@ export interface InferResult {
   stats: InferStats;
   reason: string;
   normalizeCount: number;
+  demoted: number;
 }
 
 export interface WorkerDoneMsg {
@@ -122,6 +123,7 @@ export interface WorkerDoneMsg {
   retries: number;
   reason: string;
   normalizeCount: number;
+  demoted: number;
   message: string;
   text: string;
 }

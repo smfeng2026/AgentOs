@@ -69,6 +69,7 @@ wp.onmessage = (e: MessageEvents): void => {
       retries: retries,
       reason: result.reason,
       normalizeCount: normalizeCount,
+      demoted: result.demoted,
       message: '',
       text: ''
     });

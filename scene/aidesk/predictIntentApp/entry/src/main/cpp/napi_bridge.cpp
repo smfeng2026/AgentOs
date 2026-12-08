@@ -149,6 +149,8 @@ static std::string GetStringArg(napi_env env, napi_value value) {
 // init(modelDir: string): boolean — loads llm_config.json + weights once.
 // init(modelDir: string, reuseKv?: boolean): boolean
 // reuseKv must be decided here: MNN fixes the runtime attention hint at load() time.
+// init(modelDir: string, reuseKv?: boolean): boolean
+// reuseKv must be decided here: MNN fixes the runtime attention hint at load() time.
 static napi_value Init(napi_env env, napi_callback_info info) {
     size_t argc = 2;
     napi_value argv[2];

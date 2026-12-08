@@ -440,3 +440,151 @@ export function isDerivedOutput(obj: Object | null): boolean {
   }
   return true;
 }
+
+// ---- 证据-action 降级修复层（与服务器 compact_protocol.enforce_evidence_action_rules 对齐）------
+// 可审计修复（非无损还原的一部分）：把「动作本身不可能成为决定性证据」的 supporting 事件降级为
+// related_interest，并同步改写 event_labels。确定性、计数、绝不静默。动作集源自 V4.3 全量 2507 条
+// gold 统计（这些动作从未作为 supporting 出现）。服务器在 finalize_record 里 restore 之后调用。
+
+export const NEVER_SUPPORTING_ACTIONS: Set<string> = new Set<string>([
+  'add_to_cart', 'add_to_study_list', 'apply_after_sale', 'browse_category', 'browse_content', 'browse_document',
+  'check_availability', 'check_delivery', 'check_guide', 'check_history', 'check_reminder', 'check_result',
+  'check_schedule', 'collect_course', 'comment', 'comment_document', 'compare', 'compare_appointment_slots',
+  'compare_courses', 'compare_history', 'compose_email', 'create_checklist', 'create_draft', 'create_note',
+  'delete_draft', 'draft', 'edit_note', 'listen', 'open_file', 'play',
+  'post', 'practice', 'practice_record', 'read_article', 'read_document', 'receive_quote',
+  'remove_from_cart', 'save_document', 'search', 'search_room', 'select_payment_method', 'select_session',
+  'settings', 'setup_reminder', 'start_mock_exam', 'submit_version', 'track', 'update_address',
+  'update_board', 'update_cart', 'update_content', 'update_draft', 'update_note', 'update_task',
+  'update_task_board', 'update_training_plan', 'upload_file', 'upload_photo', 'upload_photos', 'verify_identity',
+  'view_analysis', 'view_appointment', 'view_appointment_detail', 'view_bill_detail', 'view_bill_history', 'view_branch_detail',
+  'view_cart', 'view_checklist', 'view_contact', 'view_course', 'view_course_detail', 'view_delivery_schedule',
+  'view_detail', 'view_doc', 'view_doctor_schedule', 'view_document', 'view_draft', 'view_gear_guide',
+  'view_hotel', 'view_inbox', 'view_item', 'view_menu', 'view_note', 'view_progress',
+  'view_receipt', 'view_recent', 'view_refund_detail', 'view_refund_policy', 'view_refund_progress', 'view_refund_status',
+  'view_reminder', 'view_requirements', 'view_reviews', 'view_room', 'view_route', 'view_seat_map',
+  'view_sent', 'view_slot', 'view_task_board', 'view_traffic', 'view_train_detail', 'view_training_plan',
+  'view_visit_notice', 'watch',
+]);
+
+export interface EvidenceRepairResult {
+  prediction: Object;
+  demoted: number;
+}
+
+function copyRecord(src: Record<string, Object>): Record<string, Object> {
+  const out: Record<string, Object> = {};
+  for (const k of Object.keys(src)) {
+    out[k] = src[k];
+  }
+  return out;
+}
+
+export function enforceEvidenceActionRules(prediction: Object, modelInput: Object): EvidenceRepairResult {
+  const pred = asRecord(prediction);
+  const mi = asRecord(modelInput);
+  if (pred === null || mi === null) {
+    return { prediction: prediction, demoted: 0 };
+  }
+  const amap: Map<string, string> = new Map<string, string>();
+  const evs = asArray(mi['events']);
+  if (evs !== null) {
+    for (const e of evs) {
+      const er = asRecord(e);
+      if (er !== null) {
+        const id = asString(er['event_id']);
+        const act = asString(er['action']);
+        if (id !== null && act !== null) {
+          amap.set(id, act);
+        }
+      }
+    }
+  }
+  const intents = asArray(pred['intents']);
+  if (intents === null) {
+    return { prediction: prediction, demoted: 0 };
+  }
+  const demoted: Set<string> = new Set<string>();
+  for (const item of intents) {
+    const it = asRecord(item);
+    if (it === null) {
+      continue;
+    }
+    const sup = asArray(it['supporting_event_ids']);
+    if (sup === null) {
+      continue;
+    }
+    for (const e of sup) {
+      const eid = asString(e);
+      if (eid !== null && NEVER_SUPPORTING_ACTIONS.has(amap.get(eid) ?? '')) {
+        demoted.add(eid);
+      }
+    }
+  }
+  if (demoted.size === 0) {
+    return { prediction: prediction, demoted: 0 };
+  }
+  const newIntents: Object[] = [];
+  for (const item of intents) {
+    const it = asRecord(item);
+    if (it === null) {
+      newIntents.push(item);
+      continue;
+    }
+    const ni = copyRecord(it);
+    const sup = asArray(it['supporting_event_ids']) ?? [];
+    const relExisting = asArray(it['related_interest_event_ids']) ?? [];
+    const newSup: string[] = [];
+    const newRel: string[] = [];
+    for (const r of relExisting) {
+      const rs = asString(r);
+      if (rs !== null) {
+        newRel.push(rs);
+      }
+    }
+    const relSet = new Set<string>(newRel);
+    for (const e of sup) {
+      const eid = asString(e);
+      if (eid === null) {
+        continue;
+      }
+      if (demoted.has(eid)) {
+        if (!relSet.has(eid)) {
+          newRel.push(eid);
+          relSet.add(eid);
+        }
+      } else {
+        newSup.push(eid);
+      }
+    }
+    ni['supporting_event_ids'] = newSup;
+    ni['related_interest_event_ids'] = newRel;
+    newIntents.push(ni);
+  }
+  const newLabels: Object[] = [];
+  const labels = asArray(pred['event_labels']);
+  if (labels !== null) {
+    for (const l of labels) {
+      const lr = asRecord(l);
+      if (lr === null) {
+        newLabels.push(l);
+        continue;
+      }
+      const eid = asString(lr['event_id']);
+      const rel = asString(lr['relation']);
+      if (eid !== null && demoted.has(eid) && rel === 'supporting') {
+        const nl = copyRecord(lr);
+        nl['relation'] = 'related_interest';
+        newLabels.push(nl);
+      } else {
+        newLabels.push(l);
+      }
+    }
+  }
+  const out = copyRecord(pred);
+  out['intents'] = newIntents;
+  if (labels !== null) {
+    out['event_labels'] = newLabels;
+  }
+  return { prediction: out, demoted: demoted.size };
+}

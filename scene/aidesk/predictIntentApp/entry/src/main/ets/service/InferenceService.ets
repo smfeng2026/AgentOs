@@ -8,7 +8,7 @@ import { WorkerDoneMsg, KvInfo, InferStats } from '../model/Types';
 export interface InferListener {
   onToken: (text: string) => void;
   onDone: (raw: string, derivedJson: string, parsedJson: string, statsJson: string, retries: number,
-    reason: string, normalizeCount: number) => void;
+    reason: string, normalizeCount: number, demoted: number) => void;
   onError: (msg: string) => void;
 }
 
@@ -110,7 +110,7 @@ class InferenceServiceClass {
     } else if (msg.type === 'done') {
       if (this.listener !== null) {
         this.listener.onDone(msg.raw, msg.derivedJson, msg.parsedJson, msg.statsJson, msg.retries,
-          msg.reason, msg.normalizeCount);
+          msg.reason, msg.normalizeCount, msg.demoted);
       }
     } else if (msg.type === 'error') {
       if (this.listener !== null) {
@@ -157,7 +157,7 @@ class InferenceServiceClass {
   }
 
   /** 把每次推理的完整参数追加到沙箱 JSONL，供 hdc 拉取做 KV A/B 对比。 */
-  recordRun(sampleId: string, stats: InferStats, formatOk: boolean, retries: number): void {
+  recordRun(sampleId: string, stats: InferStats, formatOk: boolean, retries: number, demoted: number): void {
     if (this.ctx === null) {
       return;
     }
@@ -180,7 +180,8 @@ class InferenceServiceClass {
         'decode_us': stats.decode_us,
         'total_us': stats.total_us,
         'format_ok': formatOk,
-        'retries': retries
+        'retries': retries,
+        'demoted': demoted
       };
       const line = JSON.stringify(rec) + '\n';
       const f = fs.openSync(path, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.APPEND);

@@ -127,4 +127,30 @@ if (edgeFail.length) {
   console.log(edgeFail.join('\n'));
   process.exit(1);
 }
-console.log('OK — ArkTS 与 Python 协议实现一致（压缩 + 还原 + 归一计数 + 守卫边界）。');
+
+// ---- 证据-action 降级修复层：与服务器 Python 实现逐条比对 -------------------------------------
+const repairFile = JSON.parse(fs.readFileSync(path.join(APP, 'tests/repair_vectors.json'), 'utf8'));
+let rPass = 0;
+const rFail = [];
+for (const v of repairFile.vectors) {
+  try {
+    const r = proto.enforceEvidenceActionRules(v.restored, v.model_input);
+    if (r.demoted !== v.demoted) {
+      rFail.push(`${v.sample_id}: demoted ${r.demoted} != ${v.demoted}`);
+      continue;
+    }
+    if (norm(r.prediction) !== norm(v.expected)) {
+      rFail.push(`${v.sample_id}: prediction mismatch`);
+      continue;
+    }
+    rPass++;
+  } catch (e) {
+    rFail.push(`${v.sample_id}: ${e.message}`);
+  }
+}
+console.log(`evidence-action repair: ${rPass}/${repairFile.vectors.length} passed`);
+if (rFail.length) {
+  console.log(rFail.join('\n'));
+  process.exit(1);
+}
+console.log('OK — ArkTS 与 Python 协议实现一致（压缩 + 还原 + 归一计数 + 守卫边界 + 证据-action 降级）。');

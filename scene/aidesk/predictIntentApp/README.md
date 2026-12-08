@@ -1,6 +1,6 @@
 # predictIntentApp — 端侧意图推理评测 App
 
-基于 `model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a`（MNN-Pocket-0.3B SFT v4.3 QAT，MNN INT4，~175MB）的 HarmonyOS 评测应用。
+基于 `model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a3`（MNN-Pocket-0.3B SFT v4.3 QAT 蒸馏 a3，MNN INT4，~175MB）的 HarmonyOS 评测应用。
 **推理协议 = V5.1**（短键 JSON 输入 + 派生式 JSON 输出 + 短 system，见 `docs/优化版本纪要.md`）。
 48 条人工批准测试样本（12 场景 × 4），端侧 MNN CPU 推理，输出意图预测 + 证据关联 + 速率指标。
 
@@ -24,10 +24,15 @@
 | 输入压缩 | 业务 `model_input` → `{win, ev:[{id,t,app,act,c}]}`（app 去 `_app`、秒为 0 省略、跨天 `+Nd`、窗口头带日期锚点与时区；空 `history_intents` 不传） | `service/CompactProtocol.ets` `compressInput` |
 | 输出还原 | 派生式 `{intents:[{..., rel:{s,r,c}, confirmed_facts:[{fact,src}]}]}` → 完整业务 JSON（补 `event_labels`/`unrelated_event_ids`/`global_observations`、id 列表、`source_event_ids`） | 同文件 `restoreOutput` |
 | 归一（可审计） | rel 列表去重、同意图多关系取强（s > c > r）、杂交顶层 rel 忽略；计数在结果页展示 | 同上 + `RestoreStats` |
+| 证据-action 降级（可审计） | restore 后把「动作不可能成为决定性证据」的 supporting 降级为 related_interest（104 个搜索/浏览/比较类动作，源自 V4.3 gold 统计），同步改写 event_labels；计数 `demoted` 落盘+展示。与服务器 `enforce_evidence_action_rules` 逐字对齐 | 同上 `enforceEvidenceActionRules` |
 | 守卫 | JSON 提取/围栏剥离/尾逗号修复 → 结构不符即失败；失败样本定向重试一次 `repetition_penalty=1.1`（MNN greedy 默认跳过惩罚步，需 mixed+penalty 配置） | `service/JsonGuard.ets`、`napi_bridge.cpp` |
 | 输出上限 | `max_new_tokens=800`（V5 gold max ~620 tok；提高上限不解决事实级循环，只会拉长 decode） | `service/InferenceService.ets` |
-| **KV 复用** | 常驻 system 块（753 tok）跨样本复用：`attention_mode=10` + `reuse_kv`，样本间用 `eraseHistory(sysLen,0)` 代替 `reset()`，只 prefill 用户增量。**运行时可自校验**（system 必须是完整 prompt 的 token 级前缀且可拼接），不满足则整条降级为全量 prompt | `napi_bridge.cpp` `prepareKvLayout` |
-| 双实现一致性 | `tests/protocol_vectors.json` golden 向量（12 真实样本）Python 生成，Node 跑 ArkTS 转译版逐字比对 + 7 条守卫边界用例 | `scripts/gen_protocol_vectors.py`、`scripts/test_protocol_node.js` |
+| **KV 复用**（默认关） | 常驻 system 块跨样本复用：`attention_mode=8`（float KV，保住 GQA decode 批处理）+ `reuse_kv`，样本间 `eraseHistory(sysLen,0)` 代替 `reset()`，只 prefill 用户增量；首条暖机全量。运行时三层自校验，不满足整条降级。详见 `../docs/prefixKV缓存评测报告.md` | `napi_bridge.cpp` `prepareKvLayout` |
+| 双实现一致性 | `tests/protocol_vectors.json`（12 真实样本压缩/还原）+ `tests/repair_vectors.json`（13 条证据降级，含合成边界）Python 生成，Node 跑 ArkTS 转译版逐字比对 + 7 条守卫边界 | `scripts/gen_protocol_vectors.py`、`scripts/test_protocol_node.js` |
+
+> **v5-a3 血缘同步（2026-12-08）**：训练版 system prompt（sha `19dcdc7c…`，含「证据判定清单」）已同步到
+> `rawfile/system_prompt.txt`；服务器推理链在 restore 后追加证据-action 降级修复，端侧已同序移植。
+> 换权重时若 prompt/转换器 sha 与产物 `protocol.json` 不符，必须先同步再部署，否则质量静默漂移。
 
 ```bash
 # 协议一致性测试（改转换器/还原器后必跑）
@@ -60,20 +65,20 @@ clone 后必须先补齐该文件，否则首次预热会失败（`rawfile/model
 |---|---|
 | 文件 | `llm.mnn.weight` |
 | 大小 | 170,724,594 字节（约 162.8 MiB / 170.7 MB） |
-| SHA256 | `70a47ad7cef6a9d6e7618150fb81aa5dafc7b3bc1bcafff6b9f40af4d4e8cff3` |
+| SHA256 | `f4141193fd367dd3dda109ebbe530810f8c1c4c12dbbc99e18a85bd5a98d201b` |
 | 目标路径 | `entry/src/main/resources/rawfile/model/llm.mnn.weight` |
 
 **方式一：从本仓库的 model_store 复制（推荐，同一份文件）**
 
 ```bash
-cp ../model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a/llm.mnn.weight \
+cp ../model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a3/llm.mnn.weight \
    entry/src/main/resources/rawfile/model/llm.mnn.weight
 ```
 
 **校验**
 
 ```bash
-shasum -a 256 entry/src/main/resources/rawfile/model/llm.mnn.weight   # 应为 70a47ad7cef6a9d6e7618150fb81aa5dafc7b3bc1bcafff6b9f40af4d4e8cff3
+shasum -a 256 entry/src/main/resources/rawfile/model/llm.mnn.weight   # 应为 f4141193fd367dd3dda109ebbe530810f8c1c4c12dbbc99e18a85bd5a98d201b
 ```
 
 ## KV 复用（float KV / mode-8 · 默认暂关 · 详见 docs/prefixKV缓存评测报告.md）

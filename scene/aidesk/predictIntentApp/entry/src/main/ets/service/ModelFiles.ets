@@ -6,7 +6,8 @@ const MODEL_FILES: string[] = ['llm.mnn', 'llm.mnn.weight', 'tokenizer.mtok', 'l
 const CHUNK = 8 * 1024 * 1024;
 // v2: 修复 readSync offset 语义（相对文件指针）导致的权重损坏；版本号变化强制重拷
 // v3: 替换为 MNN-Pocket-0.3B INT4（~175MB），旧 Qwen3-0.6B INT8 沙箱文件必须失效
-const COPY_VERSION = '3';
+// v4: 替换为 v5-a3 QAT 蒸馏权重 + 同步训练版 prompt/证据-action 修复层，强制重拷
+const COPY_VERSION = '4';
 
 export function modelDir(ctx: common.Context): string {
   return ctx.filesDir + '/model';

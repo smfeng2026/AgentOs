@@ -1,7 +1,7 @@
 // JSON schema guard（V5.1 协议）：围栏剥离 + 深度扫描 + 尾逗号修复 + 协议还原
 // 与 model_eval postprocess / 6h compact_protocol.py 同策略：结构不合法即算格式失败，不静默补全。
 import { GoldLabel } from '../model/Types';
-import { isDerivedOutput, restoreOutput, RestoreStats, newRestoreStats } from './CompactProtocol';
+import { isDerivedOutput, restoreOutput, RestoreStats, newRestoreStats, enforceEvidenceActionRules } from './CompactProtocol';
 
 function stripFences(text: string): string {
   let t = text.trim();
@@ -75,24 +75,26 @@ export function extractDerived(raw: string): Object | null {
 
 export interface ParseResult {
   derived: Object | null;      // 模型原始派生式输出（未还原）
-  restored: GoldLabel | null;  // 还原后的完整业务 JSON；null 表示失败
+  restored: GoldLabel | null;  // 还原 + 证据-action 修复后的完整业务 JSON；null 表示失败
   reason: string;              // 失败原因（空表示成功）
   stats: RestoreStats;         // 归一计数（可审计）
+  demoted: number;             // 证据-action 降级计数（可审计）
 }
 
-/** 解析 + 还原一步到位：只有还原成功才算格式合法（与 Python finalize_record 一致）。 */
+/** 解析 + 还原 + 证据-action 修复一步到位（与服务器 finalize_record 同序）。 */
 export function parsePrediction(raw: string, modelInput: Object): ParseResult {
   const stats = newRestoreStats();
   const derived = extractDerived(raw);
   if (derived === null) {
-    return { derived: null, restored: null, reason: 'JSON 结构不符合 V5.1 协议', stats: stats };
+    return { derived: null, restored: null, reason: 'JSON 结构不符合 V5.1 协议', stats: stats, demoted: 0 };
   }
   try {
     const restored = restoreOutput(derived, modelInput, stats) as Object;
-    return { derived: derived, restored: restored as GoldLabel, reason: '', stats: stats };
+    const repair = enforceEvidenceActionRules(restored, modelInput);
+    return { derived: derived, restored: repair.prediction as GoldLabel, reason: '', stats: stats, demoted: repair.demoted };
   } catch (e) {
     const msg = e instanceof Error ? (e as Error).message : String(e);
-    return { derived: derived, restored: null, reason: '还原失败: ' + msg, stats: stats };
+    return { derived: derived, restored: null, reason: '还原失败: ' + msg, stats: stats, demoted: 0 };
   }
 }
 

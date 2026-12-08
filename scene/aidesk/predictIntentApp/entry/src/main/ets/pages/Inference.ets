@@ -17,6 +17,7 @@ struct Inference {
   @State parsed: GoldLabel | null = null;
   @State retries: number = 0;
   @State normalizeCount: number = 0;
+  @State demotedCount: number = 0;
   @State failReason: string = '';
   @State sampleId: string = '';
   private sample: Sample | null = null;
@@ -51,12 +52,13 @@ struct Inference {
       }, 0);
     },
     onDone: (raw: string, derivedJson: string, parsedJson: string, statsJson: string, retries: number,
-      reason: string, normalizeCount: number): void => {
+      reason: string, normalizeCount: number, demoted: number): void => {
       const st = JSON.parse(statsJson) as InferStats;
       this.stats = st;
       this.parsed = parsedJson !== '' ? JSON.parse(parsedJson) as GoldLabel : null;
       this.retries = retries;
       this.normalizeCount = normalizeCount;
+      this.demotedCount = demoted;
       this.failReason = reason;
       const result: InferResult = {
         sampleId: this.sampleId,
@@ -67,10 +69,11 @@ struct Inference {
         retries: retries,
         stats: st,
         reason: reason,
-        normalizeCount: normalizeCount
+        normalizeCount: normalizeCount,
+        demoted: demoted
       };
       ResultStore.set(result);
-      InferenceService.recordRun(this.sampleId, st, this.parsed !== null, retries);
+      InferenceService.recordRun(this.sampleId, st, this.parsed !== null, retries, demoted);
       this.phase = 'done';
     },
     onError: (msg: string): void => {
@@ -115,6 +118,7 @@ struct Inference {
     this.stats = null;
     this.parsed = null;
     this.normalizeCount = 0;
+    this.demotedCount = 0;
     this.failReason = '';
     this.errorMsg = '';
     // V5.1：输入压缩为短键 JSON（win/ev/id/t/app/act/c），与训练侧转换器同一算法
@@ -341,6 +345,11 @@ struct Inference {
                 }
                 if (this.normalizeCount > 0) {
                   Text(`协议还原归一 ${this.normalizeCount} 处（去重/多关系取强，已计数）`)
+                    .fontSize(12)
+                    .fontColor('#888888')
+                }
+                if (this.demotedCount > 0) {
+                  Text(`证据-action 降级 ${this.demotedCount} 处（搜索/浏览类 supporting→related_interest，已计数）`)
                     .fontSize(12)
                     .fontColor('#888888')
                 }
