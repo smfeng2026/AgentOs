@@ -67,6 +67,64 @@ class ProtocolError(ValueError):
     """Invalid protocol payload or broken business-JSON invariant. Never repaired silently."""
 
 
+# Audited business-rule repair layer (separate from the lossless restorer above).
+# Actions that NEVER appear as gold supporting across all 2507 V4.3 samples (verified
+# 2026-12-07). Dataset-derived from the template generator's action semantics; MUST be
+# re-verified against real data before production use. Same audit mechanism as
+# taxonomy.repair_prediction: deterministic, counted, never silent.
+NEVER_SUPPORTING_ACTIONS = frozenset({
+    "add_to_cart", "add_to_study_list", "apply_after_sale", "browse_category", "browse_content", "browse_document",
+    "check_availability", "check_delivery", "check_guide", "check_history", "check_reminder", "check_result",
+    "check_schedule", "collect_course", "comment", "comment_document", "compare", "compare_appointment_slots",
+    "compare_courses", "compare_history", "compose_email", "create_checklist", "create_draft", "create_note",
+    "delete_draft", "draft", "edit_note", "listen", "open_file", "play",
+    "post", "practice", "practice_record", "read_article", "read_document", "receive_quote",
+    "remove_from_cart", "save_document", "search", "search_room", "select_payment_method", "select_session",
+    "settings", "setup_reminder", "start_mock_exam", "submit_version", "track", "update_address",
+    "update_board", "update_cart", "update_content", "update_draft", "update_note", "update_task",
+    "update_task_board", "update_training_plan", "upload_file", "upload_photo", "upload_photos", "verify_identity",
+    "view_analysis", "view_appointment", "view_appointment_detail", "view_bill_detail", "view_bill_history", "view_branch_detail",
+    "view_cart", "view_checklist", "view_contact", "view_course", "view_course_detail", "view_delivery_schedule",
+    "view_detail", "view_doc", "view_doctor_schedule", "view_document", "view_draft", "view_gear_guide",
+    "view_hotel", "view_inbox", "view_item", "view_menu", "view_note", "view_progress",
+    "view_receipt", "view_recent", "view_refund_detail", "view_refund_policy", "view_refund_progress", "view_refund_status",
+    "view_reminder", "view_requirements", "view_reviews", "view_room", "view_route", "view_seat_map",
+    "view_sent", "view_slot", "view_task_board", "view_traffic", "view_train_detail", "view_training_plan",
+    "view_visit_notice", "watch",
+})
+
+
+def enforce_evidence_action_rules(prediction: dict, model_input: dict):
+    """Demote supporting events whose action can never be decisive (V4.3 policy).
+
+    Audited repair (NOT part of the lossless restorer): moves demoted ids from
+    supporting_event_ids to related_interest_event_ids in every intent and rewrites
+    event_labels accordingly. Returns (prediction_copy, n_demoted).
+    """
+    import copy
+    amap = {e["event_id"]: e["action"] for e in model_input["events"]}
+    demoted = set()
+    for it in prediction.get("intents", []):
+        for eid in it.get("supporting_event_ids", []):
+            if amap.get(eid) in NEVER_SUPPORTING_ACTIONS:
+                demoted.add(eid)
+    if not demoted:
+        return prediction, 0
+    out = copy.deepcopy(prediction)
+    for it in out.get("intents", []):
+        sup = [eid for eid in it.get("supporting_event_ids", []) if eid not in demoted]
+        rel = list(it.get("related_interest_event_ids", []))
+        for eid in it.get("supporting_event_ids", []):
+            if eid in demoted and eid not in rel:
+                rel.append(eid)
+        it["supporting_event_ids"] = sup
+        it["related_interest_event_ids"] = rel
+    for lab in out.get("event_labels", []):
+        if lab["event_id"] in demoted and lab["relation"] == "supporting":
+            lab["relation"] = "related_interest"
+    return out, len(demoted)
+
+
 def converter_sha256() -> str:
     return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 

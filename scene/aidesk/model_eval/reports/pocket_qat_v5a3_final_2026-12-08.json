@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-08",
+  "experiment": "Self-OPD+QAT distillation of the v5-a3 evidence-package teacher -> final INT4 deployment candidate",
+  "pipeline": "merge v5-a3 teacher -> qat_distill (468 steps, 32 min, topk8 reverse KL) -> llmexport INT4 block64 -> MNN predict -> rp1.1 guard retry -> evaluate",
+  "artifact": "model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a3 (~173MB decimal single model, no runtime LoRA)",
+  "results_with_guard": {
+    "test_183": {
+      "qat_v5a3": {"format": 0.989, "intent_f1": 1.0, "relation_macro_f1": 0.727, "evidence_micro_f1": 0.910, "jaccard": 0.959, "citation_acc": 0.986},
+      "bf16_v5a3_teacher": {"format": 1.0, "intent_f1": 0.997, "relation_macro_f1": 0.755, "evidence_micro_f1": 0.918, "jaccard": 0.957, "citation_acc": 0.985},
+      "qwen3_v5a2_int8_ref": {"format": 0.995, "intent_f1": 1.0, "relation_macro_f1": 0.736, "evidence_micro_f1": 0.913, "jaccard": 0.955, "citation_acc": 0.983}
+    },
+    "challenge_130": {
+      "qat_v5a3": {"format": 0.992, "intent_f1": 0.858, "merge_err": 0.489, "relation_macro_f1": 0.700, "evidence_micro_f1": 0.861, "jaccard": 0.834, "citation_acc": 0.867},
+      "bf16_v5a3_teacher": {"format": 0.992, "intent_f1": 0.868, "merge_err": 0.465, "relation_macro_f1": 0.696, "evidence_micro_f1": 0.867, "jaccard": 0.837, "citation_acc": 0.870},
+      "qwen3_v5a2_int8_ref": {"format": 0.992, "intent_f1": 0.857, "merge_err": 0.442, "relation_macro_f1": 0.667, "evidence_micro_f1": 0.875, "jaccard": 0.860, "citation_acc": 0.889}
+    }
+  },
+  "quantization_cost_after_distillation": {
+    "evidence_micro": "test -0.008, challenge -0.006 (vs crude QAT+LoRA -0.094/-0.054)",
+    "verdict": "Self-OPD+QAT recovers ~92% of the quantization loss on the improved teacher"
+  },
+  "residual_issues": [
+    "2 stubborn test failures (0.989): 1 structural drift (hallucinated 'intensity' field + facts nested inside rel), 1 repetition loop; rp1.1 retry did not recover; deployment guard discards/retries window",
+    "challenge merge_err 0.489 vs teacher 0.465 / Qwen3 0.442 — held-out multi-intent combos, data coverage boundary",
+    "guard retry recovered 4/5 challenge failures"
+  ],
+  "deployment_recommendation": {
+    "primary": "mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a3: ~173MB, evidence quality parity with Qwen3-0.6B INT8 (595MB) within 0.003/0.014 micro F1, ~2.7x prefill / ~1.7x decode on x86 CPU",
+    "runtime_requirements": [
+      "V5.1 protocol input builder + lossless restorer (port of compact_protocol.py)",
+      "narrow action guardrail (104 never-supporting actions, audited demotion) — re-verify on real data",
+      "failure guard: retry once with sampler_type=mixed + mixed_samplers=[penalty] + penalty_sampler=greedy + repetition_penalty=1.1 (plain greedy IGNORES penalty in this MNN snapshot)",
+      "max_new_tokens 800; prefix KV cache optional (system prompt now ~900 tok)"
+    ],
+    "fallback": "bf16 v5-a3 + INT8 export if real-data validation flags INT4 drift"
+  },
+  "runs": "model_eval/runs/2026-12-08__pocket-qat-distill-v5a3"
+}

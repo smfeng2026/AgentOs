@@ -72,3 +72,31 @@ class PromptContractTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RelSpanWeightTest(unittest.TestCase):
+    def test_rel_spans_found(self):
+        from ftsrc.sft_loss import rel_value_spans
+        text = '{"intents":[{"intent_id":"i001","rel":{"s":["e001"],"r":["e002","e003"]},"confirmed_facts":[]}]}'
+        spans = rel_value_spans(text)
+        self.assertEqual(len(spans), 1)
+        s, e = spans[0]
+        self.assertTrue(text[s:e].startswith('"rel"'))
+        self.assertTrue(text[s:e].endswith('}'))
+        self.assertIn('"e003"', text[s:e])
+
+    def test_rel_weights_applied(self):
+        from ftsrc.sft_loss import build_label_weights, rel_value_spans
+        text = '{"rel":{"s":["e001"]},"purpose":"meeting"}'
+        # fake offsets: 1 char per token
+        offsets = [(i, i + 1) for i in range(len(text))]
+        labels = list(range(len(text)))  # all supervised
+        w = build_label_weights(labels, offsets, 0, text, purpose_weight=1.0, rel_weight=4.0)
+        s, e = rel_value_spans(text)[0]
+        self.assertTrue(all(w[i] == 4.0 for i in range(s, e)))
+        self.assertTrue(all(w[i] == 1.0 for i in range(e, len(text))))
+
+    def test_multi_intent_rel_spans(self):
+        from ftsrc.sft_loss import rel_value_spans
+        text = '{"intents":[{"rel":{"s":["e001"]}},{"rel":{"r":["e002"]}}]}'
+        self.assertEqual(len(rel_value_spans(text)), 2)

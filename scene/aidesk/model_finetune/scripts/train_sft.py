@@ -54,7 +54,7 @@ from ftsrc.sft_loss import build_label_weights, weighted_causal_lm_loss
 
 class SFTDataset(Dataset):
     def __init__(self, path: str, tokenizer, max_seq_len: int, taxonomy: Taxonomy,
-                 purpose_weight: float = 1.0, protocol: str = "v4"):
+                 purpose_weight: float = 1.0, protocol: str = "v4", rel_weight: float = 1.0):
         self.samples: list[dict[str, list[int]]] = []
         self.purposes: list[set[str]] = []
         self.intent_counts: list[int] = []
@@ -62,6 +62,7 @@ class SFTDataset(Dataset):
         self.truncated_samples = 0
         self.truncated_supervised_tokens = 0
         self.protocol = protocol
+        self.rel_weight = rel_weight
         self.system_prompt = (sft_system_prompt_v5(taxonomy) if protocol == "v5"
                               else sft_system_prompt(taxonomy))
         # V5: converted training view, dumped by main() for audit/reproducibility.
@@ -160,11 +161,12 @@ class SFTDataset(Dataset):
         assistant_start = full_text.rfind(assistant_text)
         if assistant_start < 0:
             raise RuntimeError("assistant content not found in chat template output")
-        weights = build_label_weights(labels, offsets, assistant_start, assistant_text, purpose_weight)
+        weights = build_label_weights(labels, offsets, assistant_start, assistant_text,
+                                      purpose_weight, rel_weight=self.rel_weight)
 
         if len(input_ids) > max_seq_len:
             if any(i >= max_seq_len and w > 1.0 for i, w in enumerate(weights)):
-                raise RuntimeError("purpose token span would be truncated; increase max_seq_len")
+                raise RuntimeError("weighted span (purpose/rel) would be truncated; increase max_seq_len")
             self.truncated_samples += 1
             self.truncated_supervised_tokens += sum(x != -100 for x in labels[max_seq_len:])
             input_ids = input_ids[:max_seq_len]
@@ -202,11 +204,12 @@ class PurposeBalancedTrainer(Trainer):
     """Optional purpose-weighted loss, inverse-sqrt sampling and multi-intent oversampling."""
 
     def __init__(self, *args, purpose_balance=False, purpose_loss_weight=1.0,
-                 multi_intent_boost=1.0, **kwargs):
+                 multi_intent_boost=1.0, rel_loss_weight=1.0, **kwargs):
         super().__init__(*args, **kwargs)
         self.purpose_balance = purpose_balance
         self.purpose_loss_weight = float(purpose_loss_weight)
         self.multi_intent_boost = float(multi_intent_boost)
+        self.rel_loss_weight = float(rel_loss_weight)
 
     def _get_train_sampler(self, *args, **kwargs):
         if not self.purpose_balance and self.multi_intent_boost <= 1.0:
@@ -228,7 +231,8 @@ class PurposeBalancedTrainer(Trainer):
         labels = inputs.get("labels")
         outputs = model(**inputs)
         logits = outputs.logits if hasattr(outputs, "logits") else outputs[0]
-        if model.training and weights is not None and self.purpose_loss_weight != 1.0:
+        if model.training and weights is not None and (
+                self.purpose_loss_weight != 1.0 or self.rel_loss_weight != 1.0):
             loss = weighted_causal_lm_loss(logits, labels, weights)
         else:
             shift_logits = logits[..., :-1, :].contiguous()
@@ -292,6 +296,8 @@ def parse_args() -> argparse.Namespace:
                    help="多意图样本(>=2 intents)采样权重倍数；1=关闭。建议 3~4（不动数据）")
     p.add_argument("--purpose-loss-weight", type=float, default=1.0,
                    help="purpose value token loss 权重；V4-A=1，V4-B 建议 5")
+    p.add_argument("--rel-loss-weight", type=float, default=1.0,
+                   help="rel 段(s/r/c 事件关系) token loss 权重；Pocket 证据边界强化建议 3~5")
     p.add_argument("--protocol", choices=["v4", "v5"], default="v4",
                    help="v5=紧凑协议（训练前转换，源 splits 不动；见 docs/输入输出协议优化方案.md）")
     p.add_argument("--resume", action="store_true")
@@ -326,10 +332,12 @@ def main() -> None:
     tokenizer.padding_side = "right"
 
     train_ds = SFTDataset(args.train_file, tokenizer, args.max_seq_len, taxonomy,
-                          args.purpose_loss_weight, protocol=args.protocol)
+                          args.purpose_loss_weight, protocol=args.protocol,
+                          rel_weight=args.rel_loss_weight)
     val_ds = (
         SFTDataset(args.val_file, tokenizer, args.max_seq_len, taxonomy,
-                   args.purpose_loss_weight, protocol=args.protocol)
+                   args.purpose_loss_weight, protocol=args.protocol,
+                   rel_weight=args.rel_loss_weight)
         if args.val_file and os.path.exists(args.val_file)
         else None
     )
@@ -358,6 +366,7 @@ def main() -> None:
         "prompt_sha256": prompt_sha,
         "protocol": proto_meta,
         "purpose_loss_weight": args.purpose_loss_weight,
+        "rel_loss_weight": args.rel_loss_weight,
         "train_purpose_counts": dict(sorted(train_ds.purpose_counts.items())),
         "validation_purpose_counts": dict(sorted(val_ds.purpose_counts.items())) if val_ds else {},
         "missing_train_purposes": sorted({p for _, p in all_pairs} - set(train_ds.purpose_counts)),
@@ -442,6 +451,7 @@ def main() -> None:
         purpose_balance=args.purpose_balance,
         purpose_loss_weight=args.purpose_loss_weight,
         multi_intent_boost=args.multi_intent_boost,
+        rel_loss_weight=args.rel_loss_weight,
     )
 
     resume = args.resume

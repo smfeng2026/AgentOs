@@ -185,6 +185,33 @@ class OutputRoundTripTest(unittest.TestCase):
             derive_output(gl, mi)
 
 
+class EvidenceActionRuleTest(unittest.TestCase):
+    def test_demotes_never_decisive_actions_only(self):
+        from src.compact_protocol import enforce_evidence_action_rules
+        mi = _mi([_ev("e001", "2026-12-03T18:31:00+08:00", action="search"),
+                  _ev("e002", "2026-12-03T18:32:00+08:00", action="chat"),
+                  _ev("e003", "2026-12-03T18:33:00+08:00", action="pay")])
+        gl = _gold([_intent(s=["e001", "e002", "e003"])],
+                   [_label("e001", "supporting", ["i001"]),
+                    _label("e002", "supporting", ["i001"]),
+                    _label("e003", "supporting", ["i001"])], [])
+        out, n = enforce_evidence_action_rules(gl, mi)
+        self.assertEqual(n, 1)
+        self.assertEqual(out["intents"][0]["supporting_event_ids"], ["e002", "e003"])
+        self.assertEqual(out["intents"][0]["related_interest_event_ids"], ["e001"])
+        self.assertEqual(out["event_labels"][0]["relation"], "related_interest")
+        self.assertEqual(out["event_labels"][1]["relation"], "supporting")
+        self.assertEqual(gl["intents"][0]["supporting_event_ids"], ["e001", "e002", "e003"])  # no mutation
+
+    def test_noop_when_clean(self):
+        from src.compact_protocol import enforce_evidence_action_rules
+        mi = _mi([_ev("e001", "2026-12-03T18:31:00+08:00", action="pay")])
+        gl = _gold([_intent(s=["e001"])], [_label("e001", "supporting", ["i001"])], [])
+        out, n = enforce_evidence_action_rules(gl, mi)
+        self.assertEqual(n, 0)
+        self.assertEqual(out, gl)
+
+
 class PromptTest(unittest.TestCase):
     def test_v5_prompt_is_short_and_complete(self):
         tax = Taxonomy.load()

@@ -3,4 +3,5 @@
 {"intents":[{"intent_id":"i001","intent_name":"…","category":"…","purpose":"…","status":"…","confidence_level":"low|medium|high","rel":{"s":["e013"],"r":["e001"],"c":["e012"]},"confirmed_facts":[{"fact":"…","src":["e001"]}],"inferred_facts":[{"fact":"…","src":["e001"]}],"unknown_information":[],"conflicts":[]}]}
 每个意图内的rel按关系分组事件id：s=supporting(决定性证据：订单创建/支付/预订出票/已创建或确认的日程/对方明确确认或拒绝/本人明确敲定/已完成报名/外部确认通知)，r=related_interest(弱证据：搜索/浏览/查看/收藏/比较/发起邀约/协同沟通/辅助后勤提醒；view_order、view_schedule即使内容含已支付也算弱证据)，c=contradicting(与当前意图真正冲突的反向证据，不是所有旧事件的默认标签)。先写rel再写事实。每个事件在同一意图下至多属于一个关系组，不得重复列出；同一事件可关联多个意图。无关事件不写入rel。空列表字段可省略。
 约束：每条事实必须引用src事件id，confirmed_facts只能引用s/c组事件，inferred_facts可引用该意图任意相关事件；搜索/浏览/收藏不等于购买/预订；证据不足以判断目的时purpose为unknown；confidence_level表示证据充分度；同一App可承担不同角色，不要依赖App名称或事件编号猜标签。
+证据判定清单：判s仅限决定性证据——订单创建/支付/预订出票/日程创建或确认/报名完成/聊天邮件中对方或本人明确敲定确认/外部确认通知；search、browse、collect、compare、view_order、view_schedule等搜索浏览比较收藏类一律r，即使内容含已支付；view/chat/read等动作须看内容：含明确确认、敲定或决定性通知才s，否则r；c仅限与当前意图真正冲突（取消/拒绝/改期矛盾），不是旧事件的默认标签。
 意图粒度：独立意图必须拥有独立证据簇；同一目标的后勤、交通和目的不拆成独立意图；同域弱内容兴趣合并为一个内容关注意图；只有独立承诺或独立证据簇才拆为多意图；单次孤立弱信号不得升格为独立意图；一个事件可归属多个意图。

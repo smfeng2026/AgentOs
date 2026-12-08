@@ -14,7 +14,7 @@ _FT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(_FT_ROOT), "6h_cross_app_intent"))
 
 from src.compact_protocol import (  # noqa: E402
-    ProtocolError, compress_input, converter_sha256, restore_output,
+    ProtocolError, compress_input, converter_sha256, enforce_evidence_action_rules, restore_output,
 )
 from src.labeling_policy import sft_system_prompt, sft_system_prompt_v5  # noqa: E402
 
@@ -89,11 +89,16 @@ def finalize_record(sample_id: str, obj, text: str, model_input: dict, protocol:
         if n_norm:
             extra["protocol_normalize_count"] = n_norm
             extra["protocol_normalize_stats"] = norm_stats
+    # Audited business-rule repair (both protocols): demote never-decisive actions.
+    raw_obj = obj
+    obj, n_demoted = enforce_evidence_action_rules(obj, model_input)
+    if n_demoted:
+        extra["evidence_rule_demotions"] = n_demoted
     if no_taxonomy_repair:
         repaired, fallback = obj, 0
     else:
         repaired, stats = taxonomy.repair_prediction(obj)
         fallback = stats["purpose_fallback_count"]
-    rec = {"sample_id": sample_id, "prediction": repaired, "prediction_raw": obj,
+    rec = {"sample_id": sample_id, "prediction": repaired, "prediction_raw": raw_obj,
            "purpose_fallback_count": fallback, **extra}
     return rec, True, fallback

@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-07",
+  "experiment": "Pocket evidence-boundary package (v5-a3): rel-token loss weight x4 + LoRA r32/alpha64 + 6 epochs + explicit evidence checklist prompt + narrow action guardrail (104 never-supporting actions, audited demotion)",
+  "artifact": "mnn-pocket-0.3b__v4.3__lora-sft__v5-a3 (14.3M trainable, eval_loss 0.5957 vs v5-a 0.6113)",
+  "error_closure": {
+    "test_r_to_s_overpromotion": {"v5_a": 200, "v5_a3": 60, "qwen3_v5a2": 52},
+    "test_u_to_r_overassociation": {"v5_a": 118, "v5_a3": 51, "qwen3_v5a2": 43},
+    "test_supporting_precision": {"v5_a": 0.655, "v5_a3": 0.873, "qwen3_v5a2": 0.885},
+    "challenge_r_to_s": {"v5_a": 83, "v5_a3": 31, "qwen3_v5a2": 45},
+    "guardrail_demotions_at_inference": {"test": 3, "challenge": 0, "note": "model itself now rarely makes action-level errors; guardrail is a safety net"}
+  },
+  "results_with_guard_retry_rp11": {
+    "test_183": {
+      "pocket_v5a3": {"format": 1.0, "intent_f1": 0.997, "relation_macro_f1": 0.755, "evidence_micro_f1": 0.918, "jaccard": 0.957, "citation_acc": 0.985, "split_err": 0.5},
+      "qwen3_v5a2": {"format": 0.995, "intent_f1": 1.0, "relation_macro_f1": 0.736, "evidence_micro_f1": 0.913, "jaccard": 0.955, "citation_acc": 0.983}
+    },
+    "challenge_130": {
+      "pocket_v5a3": {"format": 0.992, "intent_f1": 0.868, "intent_count_acc": 0.690, "merge_err": 0.465, "relation_macro_f1": 0.696, "evidence_micro_f1": 0.867, "jaccard": 0.837, "citation_acc": 0.870},
+      "qwen3_v5a2": {"format": 0.992, "intent_f1": 0.857, "intent_count_acc": 0.667, "merge_err": 0.442, "relation_macro_f1": 0.667, "evidence_micro_f1": 0.875, "jaccard": 0.860, "citation_acc": 0.889}
+    }
+  },
+  "verdict": {
+    "evidence_gap_closed": "test micro 0.918 >= Qwen3 0.913; relation_macro/jaccard/citation all exceed Qwen3 on BOTH splits; challenge micro gap shrunk 0.043 -> 0.008; challenge intent F1 0.868 > Qwen3 0.857",
+    "remaining": [
+      "challenge merge_err 0.465 vs 0.442 — held-out multi-intent combos (data coverage boundary, shared gap)",
+      "1 test over-split sample (social_dining x2), split_err 0.5",
+      "challenge citation_acc 0.870 vs 0.889 (marginal)"
+    ],
+    "next": "Self-OPD+QAT distillation of v5-a3 teacher -> ~173MB INT4 single-model deployment (proven recipe, ~30min train + export + eval)"
+  },
+  "runs": "model_eval/runs/2026-12-07__pocket-v5-a3__evidence-package"
+}
