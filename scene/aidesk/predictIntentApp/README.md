@@ -1,7 +1,7 @@
 # predictIntentApp — 端侧意图推理评测 App
 
 基于 `model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a`（MNN-Pocket-0.3B SFT v4.3 QAT，MNN INT4，~175MB）的 HarmonyOS 评测应用。
-**推理协议 = V5.1**（短键 JSON 输入 + 派生式 JSON 输出 + 短 system，见 `docs/输入输出协议优化方案.md`）。
+**推理协议 = V5.1**（短键 JSON 输入 + 派生式 JSON 输出 + 短 system，见 `docs/优化版本纪要.md`）。
 48 条人工批准测试样本（12 场景 × 4），端侧 MNN CPU 推理，输出意图预测 + 证据关联 + 速率指标。
 
 ## 功能与页面

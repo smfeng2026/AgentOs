@@ -26,7 +26,7 @@ def sft_system_prompt(taxonomy=None):
 
 
 def sft_system_prompt_v5(taxonomy=None):
-    """Short system prompt for the V5 compact protocol (docs/输入输出协议优化方案.md).
+    """Short system prompt for the V5 compact protocol (docs/优化版本纪要.md).
 
     Labelling policy and purpose semantics are internalised by SFT data; only the
     protocol description and the closed vocabulary stay in the prompt.

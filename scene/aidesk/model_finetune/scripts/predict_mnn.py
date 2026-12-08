@@ -5,7 +5,7 @@ Prompt construction uses the HF tokenizer + canonical system prompt + non-thinki
 chat template (identical to training/SFT inference); token ids are fed directly to
 MNN Llm.generate, bypassing MNN's internal chat template. Greedy.
 
---protocol v5 enables the compact protocol (docs/输入输出协议优化方案.md): compact input,
+--protocol v5 enables the compact protocol (docs/优化版本纪要.md): compact input,
 derived output restored to business JSON before evaluation. The artifact must carry a
 matching protocol.json. Per-sample prefill/decode split timing is printed for benchmarks.
 """

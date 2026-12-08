@@ -5,7 +5,7 @@ Measures, with the deployed model's own tokenizer:
   1. baseline: system prompt / user input / gold output tokens + output section breakdown
   2. protocol prototypes: V1 short-key JSON, V2 pipe ECF, derived output JSON, ICF text
 
-Used to produce docs/输入输出协议优化方案.md. Read-only; writes nothing.
+Used to produce docs/优化版本纪要.md. Read-only; writes nothing.
 
 Run:
   cd scene/aidesk

@@ -13,7 +13,7 @@
 冒烟测试：
     ... --max-steps 20 --output-dir outputs/smoke
 
-V5 紧凑协议（docs/输入输出协议优化方案.md）：
+V5 紧凑协议（docs/优化版本纪要.md）：
     ... --protocol v5 --output-dir ../model_store/derived/qwen3-0.6b__v4.3__lora-sft__v5-a
     训练前把业务 JSON 转换为紧凑视图（源 splits 不动），转换结果落盘 output-dir/sft_*_v5.jsonl
     供审计；protocol.json 记录协议版本/转换器 SHA，随导出链传递供 predict_* 校验。
@@ -93,7 +93,7 @@ class SFTDataset(Dataset):
                 self.purposes.append(sample_purposes)
                 self.intent_counts.append(len(intents))
                 if self.protocol == "v5":
-                    # Pre-training conversion (docs/输入输出协议优化方案.md §5): business JSON ->
+                    # Pre-training conversion (docs/优化版本纪要.md §5): business JSON ->
                     # compact protocol view. Source splits stay frozen; gold is untouched.
                     try:
                         model_input = json.loads(msgs[-2]["content"])
@@ -299,7 +299,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--rel-loss-weight", type=float, default=1.0,
                    help="rel 段(s/r/c 事件关系) token loss 权重；Pocket 证据边界强化建议 3~5")
     p.add_argument("--protocol", choices=["v4", "v5"], default="v4",
-                   help="v5=紧凑协议（训练前转换，源 splits 不动；见 docs/输入输出协议优化方案.md）")
+                   help="v5=紧凑协议（训练前转换，源 splits 不动；见 docs/优化版本纪要.md）")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--no-eval", action="store_true")
     return p.parse_args()

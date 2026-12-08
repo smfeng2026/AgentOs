@@ -2,7 +2,7 @@
 
 Ownership: data factory. The protocol is a data contract shared by training preprocessing
 (train_sft.py), server inference (predict_*.py), evaluation restoration and the device port.
-See docs/输入输出协议优化方案.md for the decision and measured token costs.
+See docs/优化版本纪要.md for the decision and measured token costs.
 
 Input view (business model_input -> compact):
     {"win": "2026-12-03 18:20-00:20+08:00",
