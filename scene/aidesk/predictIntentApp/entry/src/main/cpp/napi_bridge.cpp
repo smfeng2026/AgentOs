@@ -183,8 +183,11 @@ static napi_value Init(napi_env env, napi_callback_info info) {
         napi_get_boolean(env, false, &ret);
         return ret;
     }
-    // non-thinking mode (matches training/eval setup)
-    g_llm->set_config(R"({"jinja":{"context":{"enable_thinking":false}}})");
+    // non-thinking mode (matches training/eval setup) + power=high to pin MNN threads to big cores.
+    // power defaults to "normal" (llmconfig.hpp:316) which leaves mCpuIds empty -> NO sched_setaffinity
+    // (CPUBackend.cpp:195-205), so threads float across little+big cores. "high" binds to the
+    // highest-freq group (big cores). Must be set before load().
+    g_llm->set_config(R"({"jinja":{"context":{"enable_thinking":false}},"power":"high"})");
     if (reuseKv) {
         // attention_mode=8 (float KV) + reuse_kv. MNN only force-overrides 10→9 (int8-K),
         // which disables GQA decode batching (CPUAttention.cpp:214 requires K/V float).
