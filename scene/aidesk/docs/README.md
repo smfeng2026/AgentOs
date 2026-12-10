@@ -1,104 +1,60 @@
 # aidesk 文档索引
 
-> 当前状态（2026-12-02）：
+> 当前状态（2026-12-10）：
 >
 > - 数据：**V4.3** — train 1866 / validation 328 / test 183 / challenge 130
-> - 模型：**Qwen3-0.6B**；purpose 主候选 **V4-B**，部署/校准备选 **V4-A**
-> - 端侧：**MNN INT8**（基于 V4-A，60 条回验通过）
-> - 结论：核心意图+purpose 未超 0.6B 能力上限；contradicting、多意图 merge、真实数据评测仍是生产前缺口
-> - 评测口径（2026-12-04）：训练对比重点关注**意图识别 / 意图数量 / 事件关系 / 证据归属 / 引用有效性 / 格式合法性**六类指标，其余质量指标暂缓（详见 [`../AGENTS.md`](../AGENTS.md)；compare 默认列已同步调整）
+> - 协议：**V5.1**（短键 JSON 输入 + 派生式输出，转换器归数据工厂）
+> - 部署模型：**MNN-Pocket-0.3B v5-a3**（Self-OPD + QAT 蒸馏，INT4 单模型 ~173 MB，运行时零 LoRA）
+> - 端侧：HarmonyOS 真机 App（`../predictIntentApp/`），前缀 KV 复用已开启
+> - 魔塔：权重 `smfeng/mnn-pocket-0.3b-6h-intent-v5-a-mnn`（内容已升级 v5-a3）·
+>   数据集 `smfeng/6h-crossapp-intent`（下载方式见 [工程 README](../README.md)）
+
+> **2026-12-10 文档清理**：已删除被取代的《模型选型.md》《MNN端侧部署说明.md》《场景架构分析.md》
+> 与 `model/` 三篇模型调研笔记——选型与部署结论以《优化版本纪要.md》为准，
+> MNN 运行时通用坑已迁移至其附录 E。历史评测报告（`../model_eval/reports/`）保留原始结论不作当前状态。
 
 ---
 
 ## 1. 建议阅读顺序
 
-### 第一次进入项目
-
-1. [`场景架构分析.md`](场景架构分析.md) — 系统要解决什么问题、数据从哪来
-2. [`数据集设计.md`](数据集设计.md) — 数据集规格、Schema、切分、发布门
-3. [`标注口径.md`](标注口径.md) — A–F 标注规则
-4. [`模型选型.md`](模型选型.md) — 为什么选 Qwen3-0.6B / V4-A / V4-B
-5. [`MNN端侧部署说明.md`](MNN端侧部署说明.md) — 量化、运行时、端侧守卫
-
-### 按主题查
-
-| 主题 | 文档 |
-|---|---|
-| 场景与系统架构 | [`场景架构分析.md`](场景架构分析.md) |
-| 数据集设计 | [`数据集设计.md`](数据集设计.md)、[`标注口径.md`](标注口径.md) |
-| 模型选型 | [`模型选型.md`](模型选型.md)、[`四个端侧模型对比.md`](四个端侧模型对比.md) |
-| 量化 / 部署 | [`MNN端侧部署说明.md`](MNN端侧部署说明.md) |
-| 推理优化五版本 | [`优化版本纪要.md`](优化版本纪要.md)（协议重构 / 模型对比 / 量化方式 / 前缀KV缓存 / 精度调优，每版本含原因分析·方案·实测效果） |
-| 目录与所有权 | 各模块 README：[`../6h_cross_app_intent/README.md`](../6h_cross_app_intent/README.md)、[`../model_finetune/README.md`](../model_finetune/README.md)、[`../model_store/README.md`](../model_store/README.md)、[`../model_eval/README.md`](../model_eval/README.md) |
-
----
+1. [`数据集设计.md`](数据集设计.md) — 任务定义、类别体系、Schema、切分、发布门
+2. [`标注口径.md`](标注口径.md) — A–F 标注判定细则
+3. [`优化版本纪要.md`](优化版本纪要.md) — **五版本优化全记录**（协议重构 / 模型对比 / 量化方式 / 前缀KV缓存 / 精度调优，每版本含原因分析·方案·实测效果）
+4. [`端侧CPU内存基准报告.md`](端侧CPU内存基准报告.md) — 真机 CPU/峰值内存基准（KV OFF vs ON，绑大核）
 
 ## 2. 文档状态
 
 | 文档 | 状态 | 说明 |
 |---|---|---|
-| `场景架构分析.md` | 背景 | 系统级采集/理解架构分析，不是当前实现规范 |
 | `数据集设计.md` | **当前** | V4.3 规格、Schema、切分、发布门 |
 | `标注口径.md` | **当前** | A–F 标注口径 |
-| `模型选型.md` | **当前** | 选型结论、候选对比、V4-A/B 决策 |
-| `MNN端侧部署说明.md` | **当前** | INT8/INT4 诊断、运行时注意、内存/延迟 |
-| `优化版本纪要.md` | **当前** | 五版本优化纪要（2026-12-08）：V5.1 协议重构、Pocket vs Qwen3 bf16 对照、Self-OPD+QAT 量化、真机前缀 KV 缓存 A/B（决策开启）、Pocket 证据包调优；取代原《输入输出协议优化方案.md》合并版 |
-| `四个端侧模型对比.md` | 背景 | 四模型架构与产品适配分析，选型结论以 `模型选型.md` 为准 |
-
-> 2026-12-02 已完成训练/导出代码与产物迁移；原一次性迁移方案已删除，所有权与路径以各模块 README 为准。
-
-> 历史报告（`../model_eval/reports/` 中带日期的 `selection_stage1`、`compare_2026-11-28`、`sft_preflight_2026-12-01` 等）保留原始结论，不作为当前状态；当前结论以本页和 `sft_v4_results_2026-12-02.json` 为准。
-
----
+| `优化版本纪要.md` | **当前** | 选型/协议/量化/部署/调优的唯一权威结论 + 产物血缘 + 报告索引 + MNN 通用坑（附录 E） |
+| `端侧CPU内存基准报告.md` | **当前** | 2026-12-09 SGT-AL10 真机基准（KV OFF vs ON；取代 12-07 prefixKV A/B 报告） |
+| `app_bundle_map.json` | 数据 | 系统侧包名参考（训练集仍用角色名） |
 
 ## 3. 模块所有权
 
 | 目录 | 职责 | README |
 |---|---|---|
-| `../6h_cross_app_intent/` | 数据工厂：生成、校验、审批、切分、导出 | [`../6h_cross_app_intent/README.md`](../6h_cross_app_intent/README.md) |
-| `../model_finetune/` | 训练、purpose loss、推理、导出、量化 | [`../model_finetune/README.md`](../model_finetune/README.md) |
-| `../model_store/` | 权重唯一存放点 + artifact manifest | [`../model_store/README.md`](../model_store/README.md) |
-| `../model_eval/` | 评测 run、格式统计、对比报告 | [`../model_eval/README.md`](../model_eval/README.md) |
-| `../docs/` | 设计、选型、部署、索引 | 本文件 |
+| `../6h_cross_app_intent/` | 数据工厂 + evaluator + V5.1 协议转换器 | [`README`](../6h_cross_app_intent/README.md) |
+| `../model_finetune/` | 训练、损失加权、QAT 蒸馏、推理、导出 | [`README`](../model_finetune/README.md) |
+| `../model_store/` | 权重唯一存放点 + artifact manifest | [`README`](../model_store/README.md) |
+| `../model_eval/` | 评测 run、六类指标、对比报告 | [`README`](../model_eval/README.md) |
+| `../predictIntentApp/` | HarmonyOS 端侧 App + 真机评测 | [`README`](../predictIntentApp/README.md) |
 
----
-
-## 4. 数据流
-
-```text
-6h_cross_app_intent
-  └─ V4.3 数据 / splits / SHA
-        │
-        ▼
-model_finetune
-  └─ LoRA SFT / purpose loss / 导出 / 量化
-        │
-        ├──► model_store/derived/<artifact_id> + manifest
-        │
-        ▼
-model_eval
-  └─ test / challenge / API 对照 / 部署回验 → reports/
-        │
-        ▼
-docs
-  └─ 选型、能力边界、部署结论
-```
-
----
-
-## 5. 关键数字速查
+## 4. 关键数字速查（v5-a3 最终部署形态，+守卫重试）
 
 | 项 | 值 |
 |---|---:|
 | V4.3 train / val / test / challenge | 1866 / 328 / 183 / 130 |
-| V4.3 模板 / 训练模板组 | 105 / 71 |
-| V4-B test / challenge purpose | 0.869 / 0.825 |
-| V4-B challenge unknown recall | 0.919 |
-| V4-A challenge unknown recall | 0.953 |
-| MNN INT8 体积 | 595 MB |
-| MNN INT8 60 条意图 F1 | 1.0 |
-| MNN INT8 60 条证据 micro-F1 | 0.872 |
-| MNN INT8 60 条 purpose | 0.898 |
-| MNN INT8 60 条格式率 | 0.983 |
+| 部署体积（INT4 单模型） | ~173 MB |
+| 证据 micro-F1（test / challenge） | 0.910 / 0.861 |
+| Intent F1（test / challenge） | 1.000 / 0.858 |
+| 格式有效率（test / challenge） | 0.989 / 0.992 |
+| x86 CPU（prefill / decode） | ~800 / ~126 tok/s，~6.7 s/样本 |
+| 真机（SGT-AL10 Kirin，绑大核，4 线程） | prefill ~294 / decode ~73 tok/s，~14 s/样本 |
+| 真机前缀 KV 复用收益 | 首 token −34%（prefill −36%）；decode/峰值内存不变 |
+| 真机峰值内存 | ~492 MB（含全上下文 KV） |
 
-完整指标见 [`../model_eval/reports/sft_v4_results_2026-12-02.json`](../model_eval/reports/sft_v4_results_2026-12-02.json) 与 [`../model_eval/reports/deploy_export_check.json`](../model_eval/reports/deploy_export_check.json)。
+完整指标见 [`../model_eval/reports/pocket_qat_v5a3_final_2026-12-08.json`](../model_eval/reports/pocket_qat_v5a3_final_2026-12-08.json)；
+六类指标对比工具：`../model_eval/scripts/compare_metrics.py`。

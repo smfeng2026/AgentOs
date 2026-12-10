@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-run metrics comparison using the canonical COMPARE_COLS (AGENTS.md 六类口径).
+"""Cross-run metrics comparison using the canonical COMPARE_COLS (六类质量指标口径).
 
 Metrics single source: 6h_cross_app_intent evaluator's metrics.json. This tool only
 renders; it does not recompute anything.
