@@ -7,10 +7,18 @@
 #include <rapidjson/stringbuffer.h>
 #include <rapidjson/writer.h>
 #include <algorithm>
+#include <atomic>
 #include <chrono>
+#include <cstdlib>
+#include <dirent.h>
+#include <fstream>
+#include <map>
 #include <ostream>
+#include <sstream>
 #include <streambuf>
 #include <string>
+#include <thread>
+#include <unistd.h>
 #include <vector>
 
 #undef LOG_DOMAIN
@@ -232,6 +240,73 @@ static napi_value KvInfo(napi_env env, napi_callback_info info) {
     return ret;
 }
 
+// ---- inference-only CPU / memory accounting helpers -------------------------------------------
+static long readRssKb() {
+    std::ifstream f("/proc/self/statm");
+    long size = 0, resident = 0;
+    if (f >> size >> resident) {
+        return resident * (sysconf(_SC_PAGESIZE) / 1024);
+    }
+    return 0;
+}
+
+// per-thread utime+stime (ticks). stat: after last ')' -> [11]=utime [12]=stime (0-based).
+static std::map<int, long long> snapshotThreadCpu() {
+    std::map<int, long long> m;
+    DIR* d = opendir("/proc/self/task");
+    if (!d) return m;
+    struct dirent* e;
+    while ((e = readdir(d)) != nullptr) {
+        if (e->d_name[0] == '.') continue;
+        std::string p = std::string("/proc/self/task/") + e->d_name + "/stat";
+        std::ifstream f(p);
+        std::string line;
+        if (!std::getline(f, line)) continue;
+        auto pos = line.rfind(')');
+        if (pos == std::string::npos) continue;
+        std::istringstream ss(line.substr(pos + 2));
+        std::vector<std::string> v;
+        std::string tok;
+        while (ss >> tok) v.push_back(tok);
+        if (v.size() > 12) {
+            m[atoi(e->d_name)] = atoll(v[11].c_str()) + atoll(v[12].c_str());
+        }
+    }
+    closedir(d);
+    return m;
+}
+
+static long long sumCpuDelta(const std::map<int, long long>& before,
+                             const std::map<int, long long>& after) {
+    long long sum = 0;
+    for (const auto& kv : after) {
+        auto it = before.find(kv.first);
+        long long b = (it == before.end()) ? 0 : it->second;
+        long long d = kv.second - b;
+        if (d > 0) sum += d;   // only threads that actually ran during inference
+    }
+    return sum;
+}
+
+// RSS of the weight file mapping (0 if weights are read into anonymous memory, not file-mmap).
+static long readWeightRssKb() {
+    std::ifstream f("/proc/self/smaps");
+    std::string line;
+    long rss = 0;
+    bool inWeight = false;
+    while (std::getline(f, line)) {
+        if (line.find("llm.mnn.weight") != std::string::npos) {
+            inWeight = true;
+        } else if (!line.empty() && (isdigit((unsigned char)line[0]) ||
+                   (line[0] >= 'a' && line[0] <= 'f')) && line.find('-') != std::string::npos) {
+            inWeight = false;   // new VMA header
+        } else if (inWeight && line.compare(0, 4, "Rss:") == 0) {
+            rss += atol(line.c_str() + 4);
+        }
+    }
+    return rss;
+}
+
 // generate(messagesJson: string, maxTokens: number, onToken: (chunk: string) => void, repetitionPenalty?: number): string
 // messagesJson = [{"role":"system","content":"..."},{"role":"user","content":"..."}]
 // repetitionPenalty > 1 applies ONLY on guard retries: MNN's sampler_type="greedy" silently
@@ -282,6 +357,20 @@ static napi_value Generate(napi_env env, napi_callback_info info) {
     auto t0 = std::chrono::steady_clock::now();
     JsStreamBuf buf(env, argv[2], t0);
     std::ostream os(&buf);
+
+    // inference-only accounting: RSS baseline + per-thread CPU baseline + 2ms peak sampler
+    const long rssBeforeKb = readRssKb();
+    const auto cpuBefore = snapshotThreadCpu();
+    std::atomic<bool> stopSample{false};
+    std::atomic<long> peakRssKb{rssBeforeKb};
+    std::thread rssSampler([&stopSample, &peakRssKb]() {
+        while (!stopSample.load(std::memory_order_relaxed)) {
+            long r = readRssKb();
+            long cur = peakRssKb.load(std::memory_order_relaxed);
+            if (r > cur) peakRssKb.store(r, std::memory_order_relaxed);
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        }
+    });
 
     const char* kvPath = "off";
     if (g_kv.enabled && g_kv.active) {
@@ -337,8 +426,19 @@ static napi_value Generate(napi_env env, napi_callback_info info) {
         prefillLen = c0->prompt_len;
     }
 
+    // stop accounting immediately after generation
+    stopSample.store(true);
+    rssSampler.join();
+    const auto cpuAfter = snapshotThreadCpu();
+    const long long inferCpuTicks = sumCpuDelta(cpuBefore, cpuAfter);
+    const long rssPeakKb = peakRssKb.load();
+    const long memDeltaKb = rssPeakKb - rssBeforeKb;
+    const long weightRssKb = readWeightRssKb();
+
     auto totalUs = std::chrono::duration_cast<std::chrono::microseconds>(
         std::chrono::steady_clock::now() - t0).count();
+    const double clk = (double)sysconf(_SC_CLK_TCK);
+    const double inferCpuPct = (totalUs > 0) ? (inferCpuTicks / clk) / (totalUs / 1e6) * 100.0 : 0.0;
     const auto* ctx = g_llm->getContext();
     // Measured here because MNN's text-only path leaves ttfa_us/decode_us at 0.
     const int64_t ttftUs = buf.ttftUs();
@@ -362,6 +462,12 @@ static napi_value Generate(napi_env env, napi_callback_info info) {
     w.Key("kv_path"); w.String(kvPath);
     w.Key("kv_fallback"); w.String(g_kv.fallback.c_str());
     w.Key("kv_mode"); w.Int(g_kv.attentionMode);
+    w.Key("infer_cpu_pct"); w.Double(inferCpuPct);
+    w.Key("infer_cpu_ticks"); w.Int64(inferCpuTicks);
+    w.Key("rss_before_kb"); w.Int64(rssBeforeKb);
+    w.Key("rss_peak_kb"); w.Int64(rssPeakKb);
+    w.Key("mem_delta_kb"); w.Int64(memDeltaKb);
+    w.Key("weight_rss_kb"); w.Int64(weightRssKb);
     w.EndObject();
     napi_create_string_utf8(env, sb.GetString(), sb.GetSize(), &ret);
     return ret;

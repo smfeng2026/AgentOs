@@ -167,3 +167,42 @@ normal 模式下 **OS 调度器本就把计算线程大多放在大核**（快�
 
 **保留 `power:"high"`**（已成为构建默认）：无速度损失，保证 ≥2.27GHz 大核、避免偶发小核调度导致的离群慢样本。
 定位是**稳定性修复，不是提速手段**。原始数据：`results/perf_off_high1.csv`、`perf_on_high_warm.csv`、`perf_on_delta`（device2）。
+
+---
+
+## 9. 仅推理计量（剥离 App 运行时，2026-12-10）
+
+### 9.1 方法（NAPI 桥内计量，不依赖设备采样器）
+
+在 `Generate` 里包裹 response()：
+- **CPU（精确）**：generate 前后枚举 `/proc/self/task/*`，对每线程 `utime+stime` 差分，只累加有增量的线程
+  （即推理期间真正运行的 MNN 计算线程）→ `infer_cpu_pct = ticks/CLK_TCK / 墙钟秒 ×100`。
+- **内存（推理窗）**：generate 前读 VmRSS 作基线；NAPI 内起 2ms 采样线程读 `/proc/self/statm` 取推理窗峰值；
+  `mem_delta = 峰值 − 基线` ≈ KV cache + 激活 working set。
+- **权重归属**：扫 `/proc/self/smaps` 找 `llm.mnn.weight` 文件映射 RSS。本机返回 **0** → 权重读进**匿名内存**
+  （非 file-mmap），含在基线里，无法按文件名切分（符合预期）。
+- 字段落盘 `kv_ab_runs.jsonl`：`infer_cpu_pct / rss_before_kb / rss_peak_kb / mem_delta_kb / weight_rss_kb`，结果页同步展示。
+
+### 9.2 三档实测（同样本 c09-s02-1a0fabed，prompt 2518 / system 912）
+
+| 模式 | 推理 CPU | 内存净增 | 推理窗峰值 | 推理前基线 | prefill s | decode tok/s | 输出 tok |
+|---|---|---|---|---|---|---|---|
+| OFF | 388% | 134MB | 446MB | 312MB | 8.56 | 74.2 | 398 |
+| ON 暖机 | 392% | 129MB | 470MB | 342MB | 8.72 | 69.8 | 446 |
+| ON 增量 | 400% | 146MB | 426MB | 280MB | 5.87 | 76.3 | 443 |
+
+### 9.3 结论
+
+1. **推理专属 CPU ≈ 388–400%（~4 核）**，与整 app 推理期 CPU（~390–398%）几乎一致 →
+   **推理期 CPU 基本全是模型计算，UI/运行时可忽略**。剥离与否对 CPU 结论无实质影响。
+2. **推理内存净增 ≈ 130–146MB**（KV+激活 working set），这是剥离 App 基线后模型推理真正多占的内存。
+3. **推理窗峰值 426–470MB**（含基线）；基线 280–342MB 随历史 run 残留 KV 波动，故**净增比峰值更稳定可比**。
+4. ON 增量峰值（426MB）略低于 OFF（446）/暖机（470）——复用少算 prefill 激活，峰值稍降，但幅度小。
+5. 权重 ~173MB 在匿名内存（基线内），smaps 归属失效；要「模型总占用」≈ 权重(基线内) + 净增。
+
+### 9.4 局限
+
+- 内存净增含共享 allocator 碎片/复用开销，非纯 KV；基线随残留 KV 波动。
+- `infer_cpu_ticks` 未落盘（仅 pct），如需原始 ticks 可补。
+- 设备会锁屏导致 UI 自动化 tap 失效；采集前需唤醒解锁（`power-shell wakeup` + 上滑）。
+- 原始数据：`results/kv_ab_inferonly.jsonl`。

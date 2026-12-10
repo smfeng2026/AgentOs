@@ -181,7 +181,12 @@ class InferenceServiceClass {
         'total_us': stats.total_us,
         'format_ok': formatOk,
         'retries': retries,
-        'demoted': demoted
+        'demoted': demoted,
+        'infer_cpu_pct': stats.infer_cpu_pct,
+        'rss_before_kb': stats.rss_before_kb,
+        'rss_peak_kb': stats.rss_peak_kb,
+        'mem_delta_kb': stats.mem_delta_kb,
+        'weight_rss_kb': stats.weight_rss_kb
       };
       const line = JSON.stringify(rec) + '\n';
       const f = fs.openSync(path, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE | fs.OpenMode.APPEND);

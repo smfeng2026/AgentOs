@@ -91,6 +91,12 @@ export interface InferStats {
   kv_path: string;
   kv_fallback: string;
   kv_mode: number;
+  infer_cpu_pct: number;
+  infer_cpu_ticks: number;
+  rss_before_kb: number;
+  rss_peak_kb: number;
+  mem_delta_kb: number;
+  weight_rss_kb: number;
 }
 
 export interface KvInfo {

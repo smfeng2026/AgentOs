@@ -358,6 +358,27 @@ struct Inference {
               .padding(14)
               .backgroundColor(Color.White)
               .borderRadius(12)
+
+              Column({ space: 8 }) {
+                Text('仅推理（线程级 CPU + 推理窗内存，剥离 App 运行时）')
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#1A1A1A')
+                Row() {
+                  this.MetricCell('推理 CPU', this.stats.infer_cpu_pct.toFixed(0) + '%')
+                  this.MetricCell('内存净增', (this.stats.mem_delta_kb / 1024).toFixed(0) + 'MB')
+                  this.MetricCell('推理窗峰值', (this.stats.rss_peak_kb / 1024).toFixed(0) + 'MB')
+                }
+                .width('100%')
+                Text(`推理前基线 ${(this.stats.rss_before_kb / 1024).toFixed(0)}MB · 权重文件映射 ${(this.stats.weight_rss_kb / 1024).toFixed(0)}MB（0=匿名内存）`)
+                  .fontSize(11)
+                  .fontColor('#888888')
+              }
+              .alignItems(HorizontalAlign.Start)
+              .width('100%')
+              .padding(14)
+              .backgroundColor(Color.White)
+              .borderRadius(12)
             }
 
             if (this.phase === 'running') {

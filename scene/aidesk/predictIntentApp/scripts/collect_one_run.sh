@@ -13,7 +13,7 @@ OFF=$($HDC shell "date -u +%s.%N ; cut -d' ' -f1 /proc/uptime" | tr -d '\r')
 EPOCH=$(echo "$OFF" | head -1); UPT=$(echo "$OFF" | tail -1)
 OFFSET=$(python3 -c "print($EPOCH - $UPT)")
 echo "PID=$PID offset=$OFFSET kv_before=$N0"
-$HDC shell "uitest uiInput click 973 2424"
+$HDC shell "uitest uiInput click 973 2646"
 for i in $(seq 1 30); do
   N=$($HDC shell "wc -l < $KV" | tr -d '\r ')
   if [ "$N" -gt "$N0" ]; then echo "done lines=$N after ~$((i*2))s"; break; fi
