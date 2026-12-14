@@ -1,4 +1,4 @@
-// Gemma Lens：摄像头 + 语音的端侧多模态助手，以及文本 / 音频 / 图片 / 视频四个能力页。
+// Gemma 4 E2B：摄像头 + 语音的端侧多模态助手，以及文本 / 音频 / 图片 / 视频四个能力页。
 import { abilityAccessCtrl, common, Permissions } from '@kit.AbilityKit';
 import { display, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -17,7 +17,7 @@ import { SpeechService } from '../services/SpeechService';
 const DOMAIN: number = 0x0001;
 const TAG: string = 'GemmaLens';
 
-const SYSTEM_PROMPT: string = '你是 Gemma Lens，一个运行在手机端的视觉与语音助手。' +
+const SYSTEM_PROMPT: string = '你是 Gemma 4 E2B，一个运行在手机端的视觉与语音助手。' +
   '直接给出最终回答，不要输出思考过程、分析步骤或草稿。' +
   '回答要简洁、口语化，适合直接语音播报；看不清或不确定时直说，不要编造。';
 const TRANSCRIBE_PROMPT: string = '请逐字转写这段语音，只输出转写内容，不要回答，也不要补充说明。';
@@ -1033,7 +1033,7 @@ struct Index {
       .linearGradient({ angle: 135, colors: [['#5B7CFF', 0.0], ['#8B5CF6', 1.0]] })
 
       Column() {
-        Text('Gemma Lens')
+        Text('Gemma 4 E2B')
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
           .fontColor(Palette.TEXT)

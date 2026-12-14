@@ -1,4 +1,4 @@
-# Gemma Lens 开发说明
+# Gemma 4 E2B 开发说明
 
 ## 1. 组成
 
