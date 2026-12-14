@@ -24,7 +24,23 @@ curl -L https://github.com/smfeng2026/AgentOs/archive/refs/heads/main.tar.gz \
 
 权重不在仓库里：各子工程 README 给出下载地址与校验值。
 
-## 2. 目录结构
+## 2. 权重下载总览
+
+权重一律不入库，clone 后按下表补齐；每项的校验值与下载命令写在其文档里。
+
+| 权重 | 体积 | 存放位置 | 下载入口 |
+|---|---|---|---|
+| laya-en checkpoint | 803 MB | `models/laya-en/` | [models/README.md](models/README.md) |
+| vega-U + Qwen3.5-0.8B reader | ~1.7 GB | `models/vega-U/` | [models/README.md](models/README.md) |
+| whisper-small | 920 MB | `models/whisper-small/` | [models/README.md](models/README.md) |
+| MNN-Pocket-0.3B INT4（对话 demo） | 164 MB | `demo/MNNPocket/entry/src/main/resources/rawfile/model/` | [demo/MNNPocket/SETUP.md](demo/MNNPocket/SETUP.md) |
+| Gemma 4 E2B GGUF + mmproj | 2.65 GB + 531 MB | `demo/gemma4E2B/models/` | [demo/gemma4E2B/docs/DEVELOPMENT.md](demo/gemma4E2B/docs/DEVELOPMENT.md) §3 |
+| MNN-Pocket-0.3B QAT INT4 v5-a3（端侧评测 App） | 163 MB | `scene/aidesk/predictIntentApp/entry/src/main/resources/rawfile/model/` | [predictIntentApp/README.md](scene/aidesk/predictIntentApp/README.md)「权重文件」 |
+| 训练基座与导出产物 | 按需 | `scene/aidesk/model_store/` | [model_store/README.md](scene/aidesk/model_store/README.md) |
+
+大文件下载统一支持断点续传（`curl -C -` 或 `modelscope download` 重跑）；国内直连 HuggingFace 用 `hf-mirror.com` 或本地代理。
+
+## 3. 目录结构
 
 | 目录 | 职责 | 说明 |
 |---|---|---|
@@ -33,7 +49,7 @@ curl -L https://github.com/smfeng2026/AgentOs/archive/refs/heads/main.tar.gz \
 | `models/` | 决策模型与多模态依赖 | laya 源码副本、laya-en checkpoint、vega-U、whisper-small —— [models/README.md](models/README.md) |
 | `web/` | laya 决策模型测试网站 | FastAPI + 单页前端，支持文本/图片/音频/视频 —— [web/README.md](web/README.md) |
 
-## 3. 分工与约定
+## 4. 分工与约定
 
 `scene/aidesk/` 内部按所有权拆分，跨目录只通过 manifest 与 JSONL 交互：
 

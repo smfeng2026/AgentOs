@@ -64,3 +64,19 @@ cd ../model_eval
 ```
 
 下载脚本钉住上游 commit revision，落盘到 `base/<base_id>/`，缓存固定在本目录 `.hf_cache/`（不入库）。就位后用 `cli.py verify` 复核 sha256。
+## 已发布的派生产物（derived）
+
+权重不入库，但已在魔塔发布可直接下载；`manifest.json` 里的 `files[].sha256` 与仓库 `SHA256SUMS` 一一对应。
+
+| artifact_id | 魔塔仓库 | 路径 |
+|---|---|---|
+| `mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a3` | `smfeng/mnn-pocket-0.3b-6h-intent-v5-a-mnn` | `int4/` |
+| `qwen3-0.6b__v4.3__mnn__int8` / `__fp16` | `smfeng/qwen3-0.6b-6h-intent-v4-a-mnn` | `int8/`、`fp16/` |
+
+```bash
+pip install modelscope
+modelscope download --model smfeng/mnn-pocket-0.3b-6h-intent-v5-a-mnn int4/llm.mnn.weight --local_dir /tmp/pocket-int4
+modelscope download --model smfeng/qwen3-0.6b-6h-intent-v4-a-mnn int8/ --local_dir /tmp/qwen-mnn
+```
+
+其余 derived（LoRA adapter、merged bf16、torchao int8）未发布，需在训练侧重新导出。下载后就位到 `derived/<artifact_id>/`，再用 `cli.py verify --artifact-id <id>` 复核。

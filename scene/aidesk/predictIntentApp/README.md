@@ -27,7 +27,7 @@
 | 证据-action 降级（可审计） | restore 后把「动作不可能成为决定性证据」的 supporting 降级为 related_interest（104 个搜索/浏览/比较类动作，源自 V4.3 gold 统计），同步改写 event_labels；计数 `demoted` 落盘+展示。与服务器 `enforce_evidence_action_rules` 逐字对齐 | 同上 `enforceEvidenceActionRules` |
 | 守卫 | JSON 提取/围栏剥离/尾逗号修复 → 结构不符即失败；失败样本定向重试一次 `repetition_penalty=1.1`（MNN greedy 默认跳过惩罚步，需 mixed+penalty 配置） | `service/JsonGuard.ets`、`napi_bridge.cpp` |
 | 输出上限 | `max_new_tokens=800`（V5 gold max ~620 tok；提高上限不解决事实级循环，只会拉长 decode） | `service/InferenceService.ets` |
-| **KV 复用**（默认关） | 常驻 system 块跨样本复用：`attention_mode=8`（float KV，保住 GQA decode 批处理）+ `reuse_kv`，样本间 `eraseHistory(sysLen,0)` 代替 `reset()`，只 prefill 用户增量；首条暖机全量。运行时三层自校验，不满足整条降级。详见 `../docs/prefixKV缓存评测报告.md` | `napi_bridge.cpp` `prepareKvLayout` |
+| **KV 复用**（默认关） | 常驻 system 块跨样本复用：`attention_mode=8`（float KV，保住 GQA decode 批处理）+ `reuse_kv`，样本间 `eraseHistory(sysLen,0)` 代替 `reset()`，只 prefill 用户增量；首条暖机全量。运行时三层自校验，不满足整条降级。详见 `../docs/端侧CPU内存基准报告.md` | `napi_bridge.cpp` `prepareKvLayout` |
 | 双实现一致性 | `tests/protocol_vectors.json`（12 真实样本压缩/还原）+ `tests/repair_vectors.json`（13 条证据降级，含合成边界）Python 生成，Node 跑 ArkTS 转译版逐字比对 + 7 条守卫边界 | `scripts/gen_protocol_vectors.py`、`scripts/test_protocol_node.js` |
 
 > **v5-a3 血缘同步（2026-12-08）**：训练版 system prompt（sha `19dcdc7c…`，含「证据判定清单」）已同步到
@@ -68,7 +68,22 @@ clone 后必须先补齐该文件，否则首次预热会失败（`rawfile/model
 | SHA256 | `f4141193fd367dd3dda109ebbe530810f8c1c4c12dbbc99e18a85bd5a98d201b` |
 | 目标路径 | `entry/src/main/resources/rawfile/model/llm.mnn.weight` |
 
-**方式一：从本仓库的 model_store 复制（推荐，同一份文件）**
+**方式一：魔塔下载（推荐）**
+
+同一份文件发布在 `smfeng/mnn-pocket-0.3b-6h-intent-v5-a-mnn` 的 `int4/` 下，SHA256 与该仓库 `SHA256SUMS` 一致：
+
+```bash
+pip install modelscope
+modelscope download --model smfeng/mnn-pocket-0.3b-6h-intent-v5-a-mnn int4/llm.mnn.weight \
+  --local_dir /tmp/pocket-int4
+cp /tmp/pocket-int4/int4/llm.mnn.weight entry/src/main/resources/rawfile/model/llm.mnn.weight
+```
+
+直连慢时可用 curl 走镜像/代理：`https://www.modelscope.cn/models/smfeng/mnn-pocket-0.3b-6h-intent-v5-a-mnn/resolve/master/int4/llm.mnn.weight`。
+
+**方式二：本地已同步过 model_store 时直接复制**
+
+`../model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a3/` 里的权重与上面同一份文件；注意**新 clone 该目录只有 manifest.json，没有权重**，需先下载。
 
 ```bash
 cp ../model_store/derived/mnn-pocket-0.3b__v4.3__mnn-qat-int4__v5-a3/llm.mnn.weight \
@@ -88,7 +103,7 @@ shasum -a 256 entry/src/main/resources/rawfile/model/llm.mnn.weight   # 应为 f
 > 端到端 −27% 含输出长度运气，**净收益 ~20%**。首次暖机 ≈ OFF。
 > 关键：传 `attention_mode=8`（float KV）而非 10——避免 MNN 强制 10→9（int8-K）关掉 GQA decode 批处理。
 > 引擎有 run-to-run 非确定性（OFF 对 OFF 输出都不同），**逐字节一致不可作正确性判据**，需按六类质量指标批量验收。
-> 详见 [`../docs/prefixKV缓存评测报告.md`](../docs/prefixKV缓存评测报告.md)。
+> 详见 [`../docs/端侧CPU内存基准报告.md`](../docs/端侧CPU内存基准报告.md)。
 
 实现：`reuse_kv=true` + `attention_mode=8`（MNN 在 `load()` 时固定 runtime hint，故切换需重载模型）。
 样本间 `eraseHistory(sysLen, 0)` 丢掉 system 之后的 KV，只 prefill 用户增量；首样本仍全量 prefill（暖机）。
