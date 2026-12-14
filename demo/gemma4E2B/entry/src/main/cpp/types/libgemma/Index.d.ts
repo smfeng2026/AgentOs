@@ -7,6 +7,7 @@ export interface LoadConfig {
   nBatch?: number;
   imageMinTokens?: number;
   imageMaxTokens?: number;
+  useGpu?: boolean;
 }
 
 export interface ModelInfo {
@@ -15,6 +16,7 @@ export interface ModelInfo {
   sizeBytes: number;
   nCtx: number;
   nCtxTrain: number;
+  gpu: boolean;
   vision: boolean;
   audio: boolean;
   audioSampleRate: number;

@@ -132,8 +132,19 @@ bool Engine::load(const LoadConfig & cfg, ModelInfo * info, const ProgressCb & p
 
     ProgressCb progress_copy = progress;
 
+    bool gpu_requested = false;
+#if defined(GEMMA_HAVE_VULKAN)
+    gpu_requested = cfg.use_gpu;
+#else
+    if (cfg.use_gpu) {
+        *err = "当前构建没有 Vulkan 后端";
+        return false;
+    }
+#endif
+
     llama_model_params mparams = llama_model_default_params();
-    mparams.n_gpu_layers        = 0;
+    // 负数表示所有层都放 GPU
+    mparams.n_gpu_layers        = gpu_requested ? -1 : 0;
     mparams.progress_callback   = [](float p, void * ud) -> bool {
         const ProgressCb & cb = *static_cast<const ProgressCb *>(ud);
         if (cb) {
@@ -159,6 +170,7 @@ bool Engine::load(const LoadConfig & cfg, ModelInfo * info, const ProgressCb & p
     cparams.n_threads       = cfg.n_threads;
     cparams.n_threads_batch = cfg.n_threads;
     cparams.no_perf         = true;
+    cparams.offload_kqv     = gpu_requested;
     cparams.abort_callback  = [](void * ud) -> bool {
         return static_cast<Engine *>(ud)->cancel_.load(std::memory_order_relaxed);
     };
@@ -173,7 +185,8 @@ bool Engine::load(const LoadConfig & cfg, ModelInfo * info, const ProgressCb & p
 
     if (!cfg.mmproj_path.empty()) {
         mtmd_context_params mp = mtmd_context_params_default();
-        mp.use_gpu          = false;
+        // 视觉/音频编码器也放 GPU；驱动不稳时可以单独关掉
+        mp.use_gpu          = gpu_requested;
         mp.print_timings    = false;
         mp.n_threads        = cfg.n_threads;
         mp.warmup           = true;
@@ -220,6 +233,7 @@ bool Engine::load(const LoadConfig & cfg, ModelInfo * info, const ProgressCb & p
     info_.size_bytes  = llama_model_size(model_);
     info_.n_ctx       = (int) llama_n_ctx(lctx_);
     info_.n_ctx_train = llama_model_n_ctx_train(model_);
+    info_.gpu         = gpu_requested;
     info_.vision      = mctx_ && mtmd_support_vision(mctx_);
     info_.audio       = mctx_ && mtmd_support_audio(mctx_);
     info_.audio_sample_rate = mctx_ ? mtmd_get_audio_sample_rate(mctx_) : -1;

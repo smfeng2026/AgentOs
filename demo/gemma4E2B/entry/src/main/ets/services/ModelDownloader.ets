@@ -11,29 +11,40 @@ import { MMPROJ_FILE, MODEL_FILE } from '../model/ModelFiles';
 const DOMAIN: number = 0x0001;
 const TAG: string = 'GemmaLens';
 
-export const MIRROR_BASES: string[] = [
+const GOOGLE_BASES: string[] = [
+  'https://www.modelscope.cn/models/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/master',
+  'https://hf-mirror.com/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/main'
+];
+const GGML_ORG_BASES: string[] = [
   'https://www.modelscope.cn/models/ggml-org/gemma-4-E2B-it-GGUF/resolve/master',
   'https://hf-mirror.com/ggml-org/gemma-4-E2B-it-GGUF/resolve/main'
 ];
+
+// 手动指定单一来源时（从电脑传输）用它覆盖所有文件
+export const MIRROR_BASES: string[] = GOOGLE_BASES;
 
 export class ModelFileSpec {
   name: string = '';
   size: number = 0;
   sha256: string = '';
+  bases: string[] = [];
 
-  constructor(name: string, size: number, sha256: string) {
+  constructor(name: string, size: number, sha256: string, bases: string[]) {
     this.name = name;
     this.size = size;
     this.sha256 = sha256;
+    this.bases = bases;
   }
 }
 
 export const MODEL_SPECS: ModelFileSpec[] = [
-  new ModelFileSpec(MODEL_FILE, 2841481184, '8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52'),
-  new ModelFileSpec(MMPROJ_FILE, 557368096, '042cc2561806cd3b5cb5efb25cab76911e3100c43cc09d854904f921924b1429')
+  new ModelFileSpec(MODEL_FILE, 3349516256,
+    'fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634', GOOGLE_BASES),
+  new ModelFileSpec(MMPROJ_FILE, 557368096,
+    '042cc2561806cd3b5cb5efb25cab76911e3100c43cc09d854904f921924b1429', GGML_ORG_BASES)
 ];
 
-export const MODEL_TOTAL_BYTES: number = 2841481184 + 557368096;
+export const MODEL_TOTAL_BYTES: number = 3349516256 + 557368096;
 
 export class DownloadStatus {
   stage: string = 'download'; // download | verify
@@ -102,9 +113,11 @@ export class ModelDownloader {
 
       let lastError = '没有可用的下载地址';
       let ok = false;
-      for (let b = 0; b < bases.length && !ok && !this.cancelled; b++) {
+      // bases 是调用方指定的统一来源（从电脑传输）；为空时用每个文件自己的镜像列表
+      const sources: string[] = bases.length > 0 ? bases : spec.bases;
+      for (let b = 0; b < sources.length && !ok && !this.cancelled; b++) {
         try {
-          await this.fetch(`${bases[b]}/${spec.name}`, partPath, spec, status, doneBytes, onStatus);
+          await this.fetch(`${sources[b]}/${spec.name}`, partPath, spec, status, doneBytes, onStatus);
           status.stage = 'verify';
           onStatus(status);
           const digest = await this.sha256File(partPath, status, doneBytes, onStatus);

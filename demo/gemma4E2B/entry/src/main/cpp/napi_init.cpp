@@ -152,6 +152,7 @@ bool parse_load_config(napi_env env, napi_value obj, gemma::LoadConfig * cfg, st
     cfg->n_batch          = (int) get_number_prop(env, obj, "nBatch", cfg->n_batch);
     cfg->image_min_tokens = (int) get_number_prop(env, obj, "imageMinTokens", cfg->image_min_tokens);
     cfg->image_max_tokens = (int) get_number_prop(env, obj, "imageMaxTokens", cfg->image_max_tokens);
+    cfg->use_gpu          = get_bool_prop(env, obj, "useGpu", cfg->use_gpu);
     return true;
 }
 
@@ -226,6 +227,7 @@ napi_value make_info(napi_env env, const gemma::ModelInfo & info) {
     set_prop(env, obj, "sizeBytes", make_number(env, (double) info.size_bytes));
     set_prop(env, obj, "nCtx", make_number(env, info.n_ctx));
     set_prop(env, obj, "nCtxTrain", make_number(env, info.n_ctx_train));
+    set_prop(env, obj, "gpu", make_bool(env, info.gpu));
     set_prop(env, obj, "vision", make_bool(env, info.vision));
     set_prop(env, obj, "audio", make_bool(env, info.audio));
     set_prop(env, obj, "audioSampleRate", make_number(env, info.audio_sample_rate));

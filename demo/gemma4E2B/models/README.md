@@ -1,27 +1,47 @@
 # gemma-4-E2B 权重
 
-来源：`ggml-org/gemma-4-E2B-it-GGUF`（Hugging Face）。本目录的权重不提交版本库。
+当前是混合方案：**文本用 Google 官方 QAT，视觉/音频投影器用 ggml-org 的 Q8_0**。
 
-| 文件 | 大小 | sha256 | 用途 |
+| 文件 | 大小（字节） | sha256 | 来源 |
 |---|---|---|---|
-| `gemma-4-E2B-it-Q4_0.gguf` | 2,841,481,184 B | `8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52` | 语言模型，4-bit |
-| `mmproj-gemma-4-E2B-it-Q8_0.gguf` | 557,368,096 B | `042cc2561806cd3b5cb5efb25cab76911e3100c43cc09d854904f921924b1429` | 视觉 + 音频编码器 |
+| `gemma-4-E2B_q4_0-it.gguf` | 3,349,516,256 | `fa401b55…63a`（完整：`fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634`） | `google/gemma-4-E2B-it-qat-q4_0-gguf` |
+| `mmproj-gemma-4-E2B-it-Q8_0.gguf` | 557,368,096 | `042cc256…429`（完整：`042cc2561806cd3b5cb5efb25cab76911e3100c43cc09d854904f921924b1429`） | `ggml-org/gemma-4-E2B-it-GGUF` |
 
-选型依据：
+## 为什么这样配
 
-- 手机端 4-bit，官方给出的移动端多模态内存约 1.1 GB；BF16（9.3 GB）和 Q8_0（5.0 GB）不适合手机。
-- `mmproj` 选 Q8_0 而不是 BF16，省 0.43 GB，编码器体积小、精度损失可忽略。
-- 不下载 `mtp-*`（多 token 预测草稿模型，投机解码用），当前未接入。
+**文本用 QAT**：Google 的量化感知训练权重在训练期就模拟量化误差，同 4-bit 宽度下精度高于事后量化。代价是文件从 2.84 GB 涨到 3.35 GB，解码速度按体积反比下降：
 
-下载与校验（可断点续传）：
+| 文本权重 | 解码（同热状态对照） |
+|---|---|
+| ggml-org Q4_0（2.84 GB） | 15.1–15.5 tok/s |
+| Google QAT Q4_0（3.35 GB） | 12.9–13.4 tok/s |
+
+慢约 14%，与体积比 1.18× 一致。
+
+**投影器不用官方 BF16**：官方仓库带的是 `gemma-4-E2B-it-mmproj.gguf`（BF16，986 MB）。BF16 在 CPU 上走不到 int8 点积内核，实测视觉预填充 **61.1 s**；换 Q8_0（557 MB）后 **8.7 s**，差 7 倍。投影器参数量小，Q8_0 的精度损失可忽略，因此只换投影器、保留 QAT 文本模型。
+
+两种投影器都可以直接配 QAT 文本模型，mtmd 只校验投影器类型（gemma4v / gemma4a）与张量形状，与文本权重来源无关。
+
+## 下载
 
 ```bash
-scripts/fetch_models.sh            # 默认从 ModelScope 镜像下载，失败回退 hf-mirror.com
+SRC=google scripts/fetch_models.sh      # 取 QAT 文本权重 + 官方 BF16 投影器
+# 投影器改用 ggml-org Q8_0：
+curl -fL -o models/mmproj-gemma-4-E2B-it-Q8_0.gguf \
+  https://www.modelscope.cn/models/ggml-org/gemma-4-E2B-it-GGUF/resolve/master/mmproj-gemma-4-E2B-it-Q8_0.gguf
 ```
 
-上设备：
+脚本按 20–24 段并行、逐段续传、整体 sha256 校验；已存在的截断文件会被切成前缀段复用。
 
-- 商用 HarmonyOS 设备：在应用里点「从镜像下载」，或点「从电脑传输」并先在电脑端运行 `scripts/serve_models.sh`。
-- OpenHarmony 设备、模拟器、已 root 的设备：`scripts/deploy_models.sh`（`hdc file send` 直写沙箱）。
+镜像：`google/` 仓库在 ModelScope 上是 302 跳转，跟随重定向后支持 Range，实测 2.5–6 MB/s；`hf-mirror` 同仓库限速明显，只作备用。
 
-许可：Gemma 模型权重受 Google Gemma Terms of Use 约束，使用前请确认条款。
+## 上设备
+
+- 商用 HarmonyOS 设备：应用内「下载模型」，文本走 Google 仓库、投影器走 ggml-org 仓库（下载器按文件配置来源）。
+- OpenHarmony / 模拟器 / 已 root：`scripts/deploy_models.sh`。
+
+换权重时应用会删掉不用的旧文件（旧 Q4_0 文本 + 官方 BF16 投影器，约 3.17 GB）。
+
+## 许可
+
+Gemma 权重受 Google Gemma Terms of Use 约束，使用前请确认条款。

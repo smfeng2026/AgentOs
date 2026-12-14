@@ -2,7 +2,7 @@
 import { abilityAccessCtrl, common, Permissions } from '@kit.AbilityKit';
 import { display, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { LoadConfig, MediaInput, TurnRequest, TurnStats } from 'libgemma.so';
+import { LoadConfig, MediaInput, ModelInfo, TurnRequest, TurnStats } from 'libgemma.so';
 import { AppIcon } from '../components/AppIcon';
 import { ChatMessage, Mode, Phase, VideoFrame, formatBytes, formatDuration, modeLabel } from '../model/ChatModels';
 import { GemmaEngine, GemmaError } from '../model/GemmaEngine';
@@ -24,9 +24,13 @@ const TRANSCRIBE_PROMPT: string = '请逐字转写这段语音，只输出转写
 const VOICE_ANSWER_PROMPT: string = '结合画面，回答用户刚才的语音提问。';
 
 const N_CTX: number = 4096;
-const N_THREADS: number = 4;
-const IMAGE_MAX_TOKENS: number = 280;
+const N_THREADS: number = 6;
+const IMAGE_MAX_TOKENS: number = 140;
 const MAX_VIDEO_FRAMES: number = 8;
+
+// GPU 后端：只有当 HAP 用 GEMMA_VULKAN=ON 构建、且设备 Vulkan 驱动可用时才会生效。
+// 加载失败会自动回退到 CPU。
+const USE_GPU: boolean = false;
 
 const TEXT_PROMPTS: string[] = ['介绍一下你自己', '用三句话解释什么是端侧大模型', '写一首关于海的短诗'];
 const AUDIO_PROMPTS: string[] = ['这段音频说了什么？', '总结一下这段音频', '音频里是什么声音？'];
@@ -284,6 +288,12 @@ struct Index {
       return;
     }
 
+    // 换用 QAT 权重后，旧版文件不再使用，顺手删掉释放空间
+    const freed = ModelFiles.removeLegacy(this.context);
+    if (freed > 0) {
+      hilog.info(DOMAIN, TAG, 'removed legacy weights: %{public}s', formatBytes(freed));
+    }
+
     this.modelMissing = false;
     this.errorText = '';
     this.phase = Phase.LOADING;
@@ -301,10 +311,22 @@ struct Index {
     };
     GemmaEngine.setSystemPrompt(SYSTEM_PROMPT);
     try {
-      const info = await GemmaEngine.load(config, (stage: string, value: number): void => {
-        this.loadStage = stage;
-        this.loadProgress = value;
-      });
+      let info: ModelInfo;
+      try {
+        config.useGpu = USE_GPU;
+        info = await GemmaEngine.load(config, (stage: string, value: number): void => {
+          this.loadStage = stage;
+          this.loadProgress = value;
+        });
+      } catch (gpuError) {
+        // GPU 初始化失败（驱动不支持/无权限）就退回 CPU，不让应用卡在错误页
+        this.errorText = `GPU 加载失败，已回退 CPU：${GemmaError.wrap(gpuError as Object).message}`;
+        config.useGpu = false;
+        info = await GemmaEngine.load(config, (stage: string, value: number): void => {
+          this.loadStage = stage;
+          this.loadProgress = value;
+        });
+      }
       const caps: string[] = [];
       if (info.vision) {
         caps.push('视觉');
@@ -312,7 +334,7 @@ struct Index {
       if (info.audio) {
         caps.push('音频');
       }
-      this.modelLine = `${info.desc} · ${formatBytes(info.sizeBytes)} · ${info.nCtx} ctx` +
+      this.modelLine = `${info.gpu ? 'GPU' : 'CPU'} · ${info.desc} · ${formatBytes(info.sizeBytes)} · ${info.nCtx} ctx` +
         (caps.length > 0 ? ` · ${caps.join(' / ')}` : '');
       this.phase = Phase.READY;
       this.statusText = this.mode === Mode.LIVE ? '正在观察' : '你可以继续提问';
@@ -334,8 +356,9 @@ struct Index {
     });
   }
 
+  // bases 为空数组表示用每个文件自己的镜像列表（文本在 Google 仓库，投影器在 ggml-org）
   private async startDownload(bases: string[]): Promise<void> {
-    if (this.downloading || bases.length === 0) {
+    if (this.downloading) {
       return;
     }
     this.downloading = true;
@@ -1890,7 +1913,7 @@ struct Index {
           .fontColor(Palette.TEXT_3)
           .margin({ top: 10 })
           .textAlign(TextAlign.Center)
-        Text('权重约 3.4 GB，下载到本机后才能推理。下载期间请保持应用在前台，中断后可以续传。')
+        Text(`权重共 ${formatBytes(MODEL_TOTAL_BYTES)}，下载到本机后才能推理。下载期间请保持应用在前台，中断后可以续传。`)
           .fontSize(13)
           .fontColor(Palette.TEXT_2)
           .lineHeight(20)
@@ -1918,7 +1941,7 @@ struct Index {
               .textAlign(TextAlign.Center)
           }
           this.OverlayButton('从镜像下载', true, (): void => {
-            this.startDownload(MIRROR_BASES);
+            this.startDownload([]);
           })
           this.OverlayButton(this.showCustomUrl ? '收起电脑传输' : '从电脑传输', false, (): void => {
             this.showCustomUrl = !this.showCustomUrl;

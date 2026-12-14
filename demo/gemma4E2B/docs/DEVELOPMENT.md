@@ -38,9 +38,23 @@ hvigor 的 debug 构建是 `CMAKE_BUILD_TYPE=Debug`（`-O0`）。`entry/src/main
 ## 3. 依赖与权重上设备
 
 ```bash
-scripts/fetch_llama_cpp.sh     # third_party/llama.cpp，固定 v1.1.1，不依赖 git
-scripts/fetch_models.sh        # 电脑端 models/ 下两个 gguf，sha256 校验，可断点续传
+scripts/fetch_llama_cpp.sh            # third_party/llama.cpp，固定 v1.1.1，不依赖 git
+SRC=google scripts/fetch_models.sh    # 当前使用：Google 官方 QAT 权重
+SRC=ggml-org scripts/fetch_models.sh  # 旧版事后量化，仅作对照
 ```
+
+权重清单（文本 QAT + 投影器 Q8_0 混合）：
+
+| 文件 | 字节 | sha256 | 来源 |
+|---|---|---|---|
+| `gemma-4-E2B_q4_0-it.gguf` | 3,349,516,256 | `fa401b55…63a` | `google/gemma-4-E2B-it-qat-q4_0-gguf` |
+| `mmproj-gemma-4-E2B-it-Q8_0.gguf` | 557,368,096 | `042cc256…429` | `ggml-org/gemma-4-E2B-it-GGUF` |
+
+文本用 Google 官方 QAT（同 4-bit 精度更高，体积 3.35 GB，解码约慢 14%）。投影器不用官方 BF16：BF16 在 CPU 上走不到 int8 点积，视觉预填充实测 61.1 s，Q8_0 只要 8.7 s。两种投影器都能配 QAT 文本模型（mtmd 只校验 projector 类型与张量形状）。
+
+应用内下载按文件分别取源：文本走 Google 仓库，投影器走 ggml-org 仓库。旧文件（2.84 GB Q4_0 + 986 MB BF16 投影器）在加载新权重时自动删除。
+
+镜像行为：`google/` 仓库在 ModelScope 上返回 302，但跟随重定向后仍支持 Range（206），24 段并行实测约 2.5–3.3 MB/s；`hf-mirror` 同仓库限速明显，只作备用。
 
 权重进设备有三条路：
 
@@ -99,12 +113,76 @@ scripts/fetch_models.sh        # 电脑端 models/ 下两个 gguf，sha256 校�
 - 换设备 SGT-AL10（HarmonyOS 7.1.0.18）：重装成功，重设计 UI + 全屏沉浸生效，摄像头预览铺满 `[0,0][1320,2848]`，无崩溃。
 - 推理编译已开 ARM `armv8.2-a+dotprod+fp16`（之前只编基线 NEON）。
 - 新设备权重下载完成并自动加载（`gemma4 E2B Q4_0 · 视觉/音频`）。
-- 文本推理实测：首字 0.8s，**16.4 tok/s**（基线 NEON 约 5 tok/s，dotprod/fp16 提速约 3.3×）。
-- 视觉推理实测：摄像头帧送入（264 媒体 token），能描述画面；视觉 prefill 约 17s（CPU 视觉编码器），解码 12 tok/s。
+- 文本推理实测：首字 0.8s；ggml-org Q4_0（2.84 GB）15.1–15.5 tok/s，Google QAT（3.35 GB）12.9–13.4 tok/s，dotprod/fp16 相对基线 NEON 约 3.3×。
+- 视觉推理实测：摄像头帧送入（140 预算 → 120 媒体 token），能描述画面。视觉预填充：Q8_0 投影器 6–8.7 s，官方 BF16 投影器 61.1 s。
 - 思考内容正确分离：模型输出的推理进 `thinking` 字段（暗色、最多 4 行截断），正文是干净答案，不会混入回答。思考开/关都如此。
 
 未做：
 
 - 音频模态在新设备上的实测（与视觉同走 mtmd 路径，未单独录音验证）。
-- 视觉 prefill 17s 偏慢，后续可考虑降低视觉 token 预算或 NPU/GPU 加速。
+- 视觉 prefill 仍可再降（当前 140 token 约 6s），可选 NPU/GPU 加速。
 - 本机 git 和 clang 被 Xcode license 拦住，主机侧冒烟测试跑不了。接受 license 后，可以用同一份 `gemma_engine.cpp` 编一个 macOS 版 CLI，用 `tools/mtmd/` 里的测试素材跑四种模态。
+
+## 8. 性能调参结论（SGT-AL10，2026-12-14）
+
+常量在 `entry/src/main/ets/pages/Index.ets`，当前取值 **`N_THREADS = 6`、`IMAGE_MAX_TOKENS = 140`**。
+
+线程数（同一热状态交错 A/B，长问题、干净上下文，各 2 次）：
+
+| N_THREADS | 解码 tok/s |
+|---|---|
+| 4 | 14.7 / 13.7 |
+| 6 | 15.8 / 15.3 |
+| 8 | 14.3 / 13.8（更早一组） |
+
+6 线程比 4 线程快约 10%；8 线程反而下降（14 核设备上过订阅）。设备是 2×2.75 GHz + 6×2.27 GHz，取 6 与物理大核规模对齐。
+
+视觉 token 预算（6 线程，同一场景，摄像头帧）：
+
+| IMAGE_MAX_TOKENS | 实际媒体 token | prefill | 质量 |
+|---|---|---|---|
+| 280 | 264 | 15.5 s（热态 22 s） | 细节最全（认出微波炉、地面开口、瓷砖地板） |
+| 140 | 120 | 6.0 s | 可用（认出黑色屏幕、瓷砖墙、厨房/客厅角落） |
+| 70 | 66 | 4.5 s | 明显失真（把画面认成浴室/淋浴间） |
+
+140 是折中点：prefill 从约 18 s 降到约 6 s（2.5×+），质量仍可接受。70 太粗。
+
+**热降频必须注意**：连续跑十几分钟后 `scaling_max_freq` 被系统压到 650 MHz（硬件上限 2.75 GHz），同样配置的解码速度会从 15.5 掉到 9 tok/s。做性能对比必须在同等热状态下交错测量，否则结论会反过来。
+
+## 9. Vulkan GPU 后端（已接好，但本机不划算）
+
+完整对比与原因分析见 [`gpu-vs-cpu.md`](gpu-vs-cpu.md)。
+
+设备支持 Vulkan 1.3（Maleoon 935，探测过：1 个物理设备，api 1.3.309，堆 15 GB + 0.8 GB）。后端已接好并跑通，但**实测比 CPU 慢很多**，所以默认关闭。
+
+同热状态（SoC 60 °C，上限 1.53 GHz）对照：
+
+| 后端 | 预填充 | 首字 | 解码 |
+|---|---|---|---|
+| GPU（Vulkan，全层上卡） | 50.9 s | 53.7 s | 3.1 tok/s |
+| CPU（6 线程） | 0.2 s | 0.8 s | 15.1 tok/s |
+
+解码慢 5×，预填充慢 250×。小 batch 的逐算子派发开销把收益吃光了，这不是热降频能解释的差距。
+
+### 怎么打开
+
+```bash
+brew install shaderc                 # 提供 glslc
+scripts/fetch_vulkan_headers.sh      # Vulkan-Hpp + SPIRV-Headers 到 third_party/vulkan
+# entry/build-profile.json5 里把 externalNativeOptions.arguments 改成 -DGEMMA_VULKAN=ON
+# entry/src/main/ets/pages/Index.ets 里 USE_GPU = true
+```
+
+构建期会为 1740 个 shader 跑 glslc，首编约 3.5 分钟；`libgemma.so` 41 MB → 52 MB，HAP 12 MB → 56 MB。
+
+### 实现要点（踩过的坑）
+
+- `find_package(Vulkan COMPONENTS glslc REQUIRED)` 会自动找到 NDK sysroot 的 `libvulkan.so`（报 1.4.309）和 Homebrew 的 glslc。
+- `find_package(SPIRV-Headers CONFIG REQUIRED)` 需要自备配置包；`scripts/fetch_vulkan_headers.sh` 生成一个最小 `SPIRV-HeadersConfig.cmake`。
+- 交叉编译时 OHOS 工具链把 `CMAKE_FIND_ROOT_PATH_MODE_PACKAGE` 设成 `ONLY`，宿主机上的 SPIRV-Headers 找不到，必须在项目里改成 `BOTH`。
+- 构建期要跑宿主机工具 `vulkan-shaders-gen`：`GGML_VULKAN_SHADERS_GEN_TOOLCHAIN` 指向生成的 host toolchain，且 **`CMAKE_MAKE_PROGRAM` 必须写成 `CACHE`**，否则子工程报 `Make command was: -v`。
+- NDK 的 vulkan 头没有 `vulkan.hpp` 和 `vk_video/`，两份都要从 Vulkan-Headers 取，且版本要与 NDK 的 `vulkan_core.h` 对齐（1.4.363）。
+
+### 运行时开关
+
+`LoadConfig.useGpu` 决定 `n_gpu_layers`（-1 全上卡）和 mtmd 的 `use_gpu`；加载失败会自动回退 CPU，界面模型行显示 `GPU` 或 `CPU`。同一份 HAP 可以随时切换，不用重编。

@@ -32,6 +32,7 @@ struct LoadConfig {
     int n_batch           = 512;
     int image_min_tokens  = 0;      // 0 表示用模型默认值
     int image_max_tokens  = 0;      // 0 表示用模型默认值
+    bool use_gpu          = false;  // 需要编译期开了 GEMMA_VULKAN
 };
 
 struct ModelInfo {
@@ -40,6 +41,7 @@ struct ModelInfo {
     uint64_t    size_bytes        = 0;
     int         n_ctx             = 0;
     int         n_ctx_train       = 0;
+    bool        gpu               = false; // 实际用上了 GPU 后端
     bool        vision            = false;
     bool        audio             = false;
     int         audio_sample_rate = -1;
