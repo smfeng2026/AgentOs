@@ -18,6 +18,16 @@ export class VideoInfo {
   hasAudio: boolean = false;
 }
 
+export class PickedAudio {
+  path: string = '';
+  name: string = '';
+
+  constructor(path: string, name: string) {
+    this.path = path;
+    this.name = name;
+  }
+}
+
 export class MediaService {
   // 系统相机拍照，返回归一后的 JPEG 路径；用户取消返回空串。
   static async takePhoto(context: common.Context): Promise<string> {
@@ -59,19 +69,20 @@ export class MediaService {
   }
 
   // 音频文件走文档选择器；libmtmd 端的 miniaudio 能解码 wav / mp3 / flac。
-  static async pickAudio(context: common.Context): Promise<string> {
+  static async pickAudio(context: common.Context): Promise<PickedAudio> {
     const options = new picker.DocumentSelectOptions();
     options.maxSelectNumber = 1;
     options.fileSuffixFilters = ['.wav', '.mp3', '.flac'];
     const documentPicker = new picker.DocumentViewPicker(context);
     const uris = await documentPicker.select(options);
     if (uris.length === 0) {
-      return '';
+      return new PickedAudio('', '');
     }
     const name = new fileUri.FileUri(uris[0]).name;
     const dot = name.lastIndexOf('.');
     const ext = dot >= 0 ? name.substring(dot + 1).toLowerCase() : 'wav';
-    return MediaService.copyUri(context, uris[0], 'audio', ext);
+    const path = MediaService.copyUri(context, uris[0], 'audio', ext);
+    return new PickedAudio(path, name);
   }
 
   static async videoInfo(path: string): Promise<VideoInfo> {

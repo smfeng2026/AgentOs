@@ -92,6 +92,15 @@ SRC=ggml-org scripts/fetch_models.sh  # 旧版事后量化，仅作对照
 - 语音活动检测是能量阈值，噪声环境下可能提前结束。
 - 语音转写多跑一次音频编码，会增加首字延迟；可在设置里关掉。
 
+### AVPlayer 播放（音频/视频回放）
+
+- **不能在设置 `fdSrc` 后同步紧跟 `prepare()`**：`fdSrc` 置位后状态是异步才变 `initialized`，同步 `prepare()` 会因状态仍是 `idle` 报「Prepare operation only supports initialized」，播放器卡在 `initialized`，点播放报「Play only supports prepared/paused/completed」。
+- 正确做法（`services/MediaPlayer.ets`）：在 `stateChange` 回调里，状态到 `initialized` 时才 `prepare()`；到 `prepared` 才置就绪。`load()`/`play()` 用就绪 Promise 等待（带 10s 超时兜底）。
+- `surfaceId`（视频渲染窗口）也必须在 `initialized` 状态设置，不能提前到 `idle`。
+- **视频比例**：默认 `VIDEO_SCALE_TYPE_FIT`(0) 名字带 FIT 但实际是**拉伸**（不保持比例）。要不变形用 `VIDEO_SCALE_TYPE_SCALED_ASPECT`(2)：按比例缩放、短边居中留黑边。在 `prepared` 状态对视频设置。固定 16:9 播放区 + 黑边，不改原视频比例。
+- **音频名称/时长**：导入的文件名由 `MediaService.pickAudio` 返回（`PickedAudio.name`）；真实时长靠 `onDuration` 回调（prepare 后上报），不靠传入的 0。面板显示 `名称 · 时长`。
+- **播放兜底**：`toggleAudio` 播放前若 `!isPrepared()` 或加载路径不符，先 `loadAudioPlayer()` 重载再播，避免导入后点播放没反应。
+
 ## 6.1 界面与全屏
 
 - 图标用系统 `SymbolGlyph`（`components/AppIcon.ets` 集中做名字到 `sys.symbol` 的映射），不再手绘 SVG 路径。

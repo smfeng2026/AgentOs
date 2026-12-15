@@ -10,7 +10,7 @@ import { MMPROJ_FILE, MODEL_FILE, ModelFiles } from '../model/ModelFiles';
 import { AudioRecorder, RecorderCallbacks } from '../services/AudioRecorder';
 import { CameraService } from '../services/CameraService';
 import { MediaPlayer } from '../services/MediaPlayer';
-import { MediaService } from '../services/MediaService';
+import { MediaService, PickedAudio } from '../services/MediaService';
 import { DownloadStatus, MIRROR_BASES, MODEL_TOTAL_BYTES, ModelDownloader } from '../services/ModelDownloader';
 import { SpeechService } from '../services/SpeechService';
 
@@ -171,6 +171,7 @@ struct Index {
   @State waveBars: number[] = new Array<number>(28).fill(0);
   // 音频
   @State audioPath: string = '';
+  @State audioName: string = '';
   @State audioDurationMs: number = 0;
   @State audioPlaying: boolean = false;
   // 图片 / 视频
@@ -229,6 +230,12 @@ struct Index {
     this.player.onPlayingChange = (playing: boolean): void => {
       this.audioPlaying = playing;
       this.videoPlaying = playing;
+    };
+    // prepare 后播放器上报真实时长（导入的音频事先不知道时长）
+    this.player.onDuration = (ms: number): void => {
+      if (this.mode === Mode.AUDIO && ms > 0) {
+        this.audioDurationMs = ms;
+      }
     };
     this.speech.setOnIdle((): void => {
       this.settle();
@@ -717,7 +724,7 @@ struct Index {
       return;
     }
     if (this.mode === Mode.AUDIO) {
-      await this.useAudio(path, duration);
+      await this.useAudio(path, duration, '录音');
       return;
     }
 
@@ -793,8 +800,9 @@ struct Index {
 
   // ---------- 音频 ----------
 
-  private async useAudio(path: string, durationMs: number): Promise<void> {
+  private async useAudio(path: string, durationMs: number, name: string): Promise<void> {
     this.audioPath = path;
+    this.audioName = name;
     this.audioDurationMs = durationMs;
     await this.loadAudioPlayer();
     const req: TurnRequest = {
@@ -825,6 +833,10 @@ struct Index {
     if (this.audioPlaying) {
       await this.player.pause();
     } else {
+      // 导入后若播放器未就绪（或加载的是别的文件），先重载再播，避免点了没反应
+      if (!this.player.isPrepared() || this.player.getLoadedPath() !== this.audioPath) {
+        await this.loadAudioPlayer();
+      }
       await this.player.play();
     }
   }
@@ -834,12 +846,12 @@ struct Index {
       return;
     }
     try {
-      const path = await MediaService.pickAudio(this.context);
-      if (path.length === 0) {
+      const picked: PickedAudio = await MediaService.pickAudio(this.context);
+      if (picked.path.length === 0) {
         return;
       }
       this.speech.stop();
-      await this.useAudio(path, 0);
+      await this.useAudio(picked.path, 0, picked.name);
     } catch (e) {
       this.toast(`选择音频失败：${(e as Error).message}`);
     }
@@ -1562,9 +1574,11 @@ struct Index {
       .justifyContent(FlexAlign.Center)
 
       Text(this.recording ? '正在录音…说完会自动结束' :
-        (this.audioPath.length > 0 ? `已载入音频 ${formatDuration(this.audioDurationMs)}` : '录一段话，或选择音频文件'))
+        (this.audioPath.length > 0 ? `${this.audioName} · ${formatDuration(this.audioDurationMs)}` : '录一段话，或选择音频文件'))
         .fontSize(13)
         .fontColor(Palette.TEXT_2)
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .margin({ top: 6 })
 
       Row() {

@@ -11,6 +11,11 @@ export class MediaPlayer {
   private player: media.AVPlayer | undefined = undefined;
   private file: fs.File | undefined = undefined;
   private loop: boolean = false;
+  private prepared: boolean = false;
+  private readyResolve: (() => void) | undefined = undefined;
+  private ready: Promise<void> = Promise.resolve();
+  private pendingSurfaceId: string = '';
+  private loadedPath: string = '';
 
   onPlayingChange: ((playing: boolean) => void) | undefined = undefined;
   onTime: ((ms: number) => void) | undefined = undefined;
@@ -20,8 +25,30 @@ export class MediaPlayer {
     this.loop = loop;
   }
 
+  isPrepared(): boolean {
+    return this.prepared && this.player !== undefined;
+  }
+
+  getLoadedPath(): string {
+    return this.loadedPath;
+  }
+
+  private markReady(): void {
+    if (this.readyResolve !== undefined) {
+      this.readyResolve();
+      this.readyResolve = undefined;
+    }
+  }
+
   async load(path: string, surfaceId: string): Promise<void> {
     await this.release();
+    this.prepared = false;
+    this.pendingSurfaceId = surfaceId;
+    this.loadedPath = path;
+    this.ready = new Promise<void>((resolve: () => void) => {
+      this.readyResolve = resolve;
+    });
+
     const stat = fs.statSync(path);
     const file = fs.openSync(path, fs.OpenMode.READ_ONLY);
     const player = await media.createAVPlayer();
@@ -29,6 +56,25 @@ export class MediaPlayer {
     this.player = player;
 
     player.on('stateChange', (state: media.AVPlayerState, reason: media.StateChangeReason): void => {
+      // fdSrc 设置后状态是异步变为 initialized 的，必须等到 initialized 再 prepare，
+      // 否则同步紧跟 prepare 会因状态仍是 idle 而失败，播放器卡在 initialized 无法播放。
+      if (state === 'initialized') {
+        // surfaceId 只能在 initialized 状态设置（视频渲染窗口），音频为空则跳过
+        if (this.pendingSurfaceId.length > 0) {
+          player.surfaceId = this.pendingSurfaceId;
+        }
+        player.prepare().catch((e: Error) => {
+          hilog.warn(DOMAIN, TAG, 'prepare failed: %{public}s', e.message);
+          this.markReady();
+        });
+      } else if (state === 'prepared') {
+        // 默认 VIDEO_SCALE_TYPE_FIT 会拉伸变形；SCALED_ASPECT 按比例缩放、短边居中（黑边），不改原视频比例
+        if (this.pendingSurfaceId.length > 0) {
+          player.videoScaleType = media.VideoScaleType.VIDEO_SCALE_TYPE_SCALED_ASPECT;
+        }
+        this.prepared = true;
+        this.markReady();
+      }
       this.handleState(state);
     });
     player.on('timeUpdate', (time: number): void => {
@@ -43,19 +89,32 @@ export class MediaPlayer {
     });
     player.on('error', (err: BusinessError): void => {
       hilog.error(DOMAIN, TAG, 'player error %{public}d %{public}s', err.code, err.message);
+      this.markReady();
     });
 
     const src: media.AVFileDescriptor = { fd: file.fd, offset: 0, length: stat.size };
     player.fdSrc = src;
-    if (surfaceId.length > 0) {
-      player.surfaceId = surfaceId;
-    }
-    await player.prepare();
+
+    // 等到 prepared（或出错/超时）再继续，避免阻塞调用方
+    const timeout = new Promise<void>((resolve: () => void) => {
+      setTimeout(resolve, 10000);
+    });
+    await Promise.race([this.ready, timeout]);
   }
 
   async play(): Promise<void> {
     const player = this.player;
     if (player === undefined) {
+      return;
+    }
+    // 可能用户在 prepared 之前就点了播放，先等就绪
+    const timeout = new Promise<void>((resolve: () => void) => {
+      setTimeout(resolve, 10000);
+    });
+    await Promise.race([this.ready, timeout]);
+    const state = player.state;
+    if (state !== 'prepared' && state !== 'paused' && state !== 'completed') {
+      hilog.warn(DOMAIN, TAG, 'play skipped: state=%{public}s', state);
       return;
     }
     try {
@@ -78,6 +137,10 @@ export class MediaPlayer {
   }
 
   async release(): Promise<void> {
+    this.prepared = false;
+    this.loadedPath = '';
+    this.markReady();
+    this.ready = Promise.resolve();
     const player = this.player;
     const file = this.file;
     this.player = undefined;
