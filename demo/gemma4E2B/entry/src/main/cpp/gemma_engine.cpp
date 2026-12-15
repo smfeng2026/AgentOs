@@ -259,6 +259,18 @@ std::string Engine::format_single(const std::vector<common_chat_msg> & past,
                                   bool                                 thinking) const {
     const llama_vocab * vocab = llama_model_get_vocab(model_);
 
+    // 历史只用来推导「新增一轮」的提示词，KV cache 并不重编码历史。
+    // Gemma 模板按「最后一条 user 的位置」决定是否渲染助手思考（thinking_gate）：
+    // 加入新 user 后，上一条助手的思考会被剥掉，使「历史+新消息」相对「历史」不是纯追加，
+    // 差值里会混入历史的媒体标记，导致文本轮报「媒体数量与标记数量不一致」。
+    // 渲染前清空思考即可让模板变成纯追加；不影响真实历史与已生成的 KV。
+    std::vector<common_chat_msg> past_clean = past;
+    for (auto & m : past_clean) {
+        m.reasoning_content.clear();
+    }
+    common_chat_msg msg_clean = msg;
+    msg_clean.reasoning_content.clear();
+
     common_chat_templates_inputs inputs;
     inputs.use_jinja = true;
     inputs.add_bos   = llama_vocab_get_add_bos(vocab);
@@ -268,19 +280,20 @@ std::string Engine::format_single(const std::vector<common_chat_msg> & past,
     }
 
     std::string fmt_past;
-    if (!past.empty()) {
-        inputs.messages              = past;
+    if (!past_clean.empty()) {
+        inputs.messages              = past_clean;
         inputs.add_generation_prompt = false;
         fmt_past = common_chat_templates_apply(tmpls_, inputs).prompt.str();
     }
 
-    inputs.messages.push_back(msg);
+    inputs.messages.push_back(msg_clean);
     inputs.add_generation_prompt = add_assistant;
     const std::string fmt_new = common_chat_templates_apply(tmpls_, inputs).prompt.str();
-    if (fmt_new.size() < fmt_past.size()) {
-        return fmt_new;
+    if (fmt_new.size() >= fmt_past.size()) {
+        return fmt_new.substr(fmt_past.size());
     }
-    return fmt_new.substr(fmt_past.size());
+    // 清空思考后理论上恒为纯追加；兜底宁可返回空，也绝不返回整段历史（那会带上历史媒体标记）。
+    return {};
 }
 
 // 图片在前、文本居中、音频在后（官方推荐顺序）

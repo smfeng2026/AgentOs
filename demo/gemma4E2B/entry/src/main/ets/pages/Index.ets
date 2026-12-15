@@ -95,22 +95,31 @@ function formatStats(stats: TurnStats | undefined): string {
   if (stats === undefined) {
     return '';
   }
-  const parts: string[] = [];
-  parts.push(`预填充 ${(stats.prefillMs / 1000).toFixed(1)}s`);
+  const lines: string[] = [];
+  // 预填充：速率 + 耗时 + token 数（promptTokens 为本轮新增提示词，不含已缓存历史）
+  const prefillTps = stats.promptTokens * 1000 / Math.max(1, stats.prefillMs);
+  lines.push(`预填充 ${prefillTps.toFixed(0)} tok/s · ${(stats.prefillMs / 1000).toFixed(2)}s · ${stats.promptTokens} tok`);
+  // 首字延迟：从发起到第一个生成 token
+  lines.push(`首字 ${(stats.firstTokenMs / 1000).toFixed(2)}s`);
+  // 解码：速率 + 耗时 + token 数
   if (stats.generatedTokens > 0) {
-    parts.push(`首字 ${(stats.firstTokenMs / 1000).toFixed(1)}s`);
-    parts.push(`${(stats.generatedTokens * 1000 / Math.max(1, stats.decodeMs)).toFixed(1)} tok/s`);
+    const decodeTps = stats.generatedTokens * 1000 / Math.max(1, stats.decodeMs);
+    lines.push(`解码 ${decodeTps.toFixed(1)} tok/s · ${(stats.decodeMs / 1000).toFixed(1)}s · ${stats.generatedTokens} tok`);
   }
+  const extra: string[] = [];
   if (stats.mediaTokens > 0) {
-    parts.push(`媒体 ${stats.mediaTokens} tok`);
+    extra.push(`媒体 ${stats.mediaTokens} tok`);
   }
   if (stats.turnsDropped > 0) {
-    parts.push(`已丢弃 ${stats.turnsDropped} 轮旧对话`);
+    extra.push(`丢弃 ${stats.turnsDropped} 轮旧对话`);
   }
   if (stats.cancelled) {
-    parts.push('已打断');
+    extra.push('已打断');
   }
-  return parts.join(' · ');
+  if (extra.length > 0) {
+    lines.push(extra.join(' · '));
+  }
+  return lines.join('\n');
 }
 
 // 语音播报前去掉 Markdown 记号
@@ -521,6 +530,12 @@ struct Index {
     if (target === 'answer') {
       this.phase = Phase.THINKING;
       this.statusText = this.mode === Mode.LIVE ? '正在理解画面' : '正在思考';
+      // 问题立刻上屏，回答随后在下方流式出现，而不是等回答完才一起显示
+      const q = this.pendingQuestion.length > 0 ? this.pendingQuestion : '（语音提问）';
+      const user = new ChatMessage(++this.msgSeq, 'user', q, this.pendingTag);
+      user.mediaPath = this.pendingThumb;
+      this.messages = this.messages.concat([user]);
+      this.scrollToBottom();
     }
 
     let text = '';
@@ -572,9 +587,7 @@ struct Index {
 
     if (target === 'answer') {
       this.flushTts();
-      const question = this.pendingQuestion.length > 0 ? this.pendingQuestion : '（语音提问）';
-      const user = new ChatMessage(++this.msgSeq, 'user', question, this.pendingTag);
-      user.mediaPath = this.pendingThumb;
+      // 问题已在开头加入，这里只补上回答
       const bot = new ChatMessage(++this.msgSeq, 'assistant', text, '');
       bot.thinking = thinking;
       bot.stats = formatStats(stats);
@@ -582,7 +595,7 @@ struct Index {
       if (error.length > 0 && text.length === 0) {
         bot.text = error;
       }
-      this.messages = this.messages.concat([user, bot]);
+      this.messages = this.messages.concat([bot]);
       this.lastStats = bot.stats;
       this.scrollToBottom();
       this.settle();
@@ -1275,14 +1288,19 @@ struct Index {
         .width('100%')
         .alignItems(VerticalAlign.Top)
       }
-      if (this.liveThinking.length > 0) {
-        Text(this.liveThinking)
-          .fontSize(13)
-          .fontColor(Palette.THINK)
-          .maxLines(3)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .width('100%')
-          .margin({ top: 6 })
+      if (this.liveThinking.length > 0 && this.liveAnswer.length === 0) {
+        Row() {
+          LoadingProgress()
+            .width(13)
+            .height(13)
+            .color(Palette.THINK)
+          Text('正在深度思考…')
+            .fontSize(13)
+            .fontColor(Palette.TEXT_2)
+            .margin({ left: 6 })
+        }
+        .width('100%')
+        .margin({ top: 6 })
       }
       if (this.liveAnswer.length > 0) {
         Text(this.liveAnswer)
@@ -1763,13 +1781,15 @@ struct Index {
             .borderRadius(10)
             .margin({ bottom: 6 })
         }
-        if (m.thinking.length > 0) {
-          Text(m.thinking)
-            .fontSize(13)
-            .fontColor(m.role === 'user' ? 'rgba(255,255,255,0.75)' : Palette.THINK)
-            .maxLines(4)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .margin({ bottom: 4 })
+        if (m.role === 'assistant' && m.thinking.length > 0) {
+          Row() {
+            AppIcon({ iconName: 'sparkle', iconSize: 12, color: Palette.TEXT_3 })
+            Text('已深度思考')
+              .fontSize(11)
+              .fontColor(Palette.TEXT_3)
+              .margin({ left: 4 })
+          }
+          .margin({ bottom: 6 })
         }
         if (m.text.length > 0) {
           Text(m.text)
@@ -1805,14 +1825,6 @@ struct Index {
   StreamBubble() {
     Row() {
       Column() {
-        if (this.liveThinking.length > 0) {
-          Text(this.liveThinking)
-            .fontSize(13)
-            .fontColor(Palette.THINK)
-            .maxLines(4)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .margin({ bottom: 4 })
-        }
         if (this.liveAnswer.length > 0) {
           Text(this.liveAnswer)
             .fontSize(16)
@@ -1824,7 +1836,8 @@ struct Index {
               .width(16)
               .height(16)
               .color(Palette.THINK)
-            Text(this.mode === Mode.LIVE ? '正在理解画面…' : '正在思考…')
+            Text(this.liveThinking.length > 0 ? '正在深度思考…' :
+              (this.mode === Mode.LIVE ? '正在理解画面…' : '正在思考…'))
               .fontSize(14)
               .fontColor(Palette.TEXT_2)
               .margin({ left: 8 })
