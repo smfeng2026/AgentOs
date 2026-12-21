@@ -298,10 +298,11 @@ export class WbLiveView {
       : stepText;
     let content: liveViewManager.RichText[];
     if (isDecision && decision) {
+      // 问题交给扩展区滚动行显示，固定区只留状态+风险，避免内容重复
       content = [
         { text: '待决策', textColor: DECISION_COLOR },
-        { text: ` · ${decision.prompt}` },
-        { text: `\n风险等级：${decision.risk} · 请选择` },
+        { text: ` · 风险 ${decision.risk}` },
+        { text: ' · 请选择' },
       ];
     } else {
       content = [
@@ -315,7 +316,7 @@ export class WbLiveView {
     let capsule: liveViewManager.TextCapsule | liveViewManager.ProgressCapsule;
     let extensionData: liveViewManager.ExtensionData | undefined = undefined;
     if (isDecision && decision) {
-      // 决策数据传给 WbCardExtension，由其 onRender 渲染 LvDecisionCard（自定义决策卡，无进度条）
+      // 自定义扩展区决策卡（无进度条）：WbCardExtension.onRender 渲染 LvDecisionCard
       const abilityParams: Record<string, string> = {
         'prompt': decision.prompt,
         'risk': decision.risk,

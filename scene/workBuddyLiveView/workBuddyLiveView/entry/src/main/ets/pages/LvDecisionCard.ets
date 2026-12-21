@@ -7,15 +7,27 @@ interface CardOption {
   action: string;
 }
 
+/** 按钮常态背景：半透明深 tint（非全白） */
+@Styles
+function btnNormalStyle() {
+  .backgroundColor('#1A000000')
+}
+
+/** 按压态背景：加深一档 */
+@Styles
+function btnPressedStyle() {
+  .backgroundColor('#33000000')
+}
+
 /**
  * 实况窗自定义扩展区决策卡页面：由 WbCardExtension.onRender 通过 CardInfo.storage 注入数据。
- * 数据经 UIContext.getSharedLocalStorage() 读取（@LocalStorageProp 在此 SDK 绑不上 CardInfo.storage）。
- * 紧凑布局（单行问题 + 并排按钮），避免超出扩展区高度被裁切；克制配色（炭黑主按钮 + 浅灰次按钮）。
+ * 数据经 UIContext.getSharedLocalStorage() 读取。紧凑布局：
+ * 头部「待决策 + 风险」；问题单行 Marquee 循环滚动；按钮矮高度 + 半透明背景 + 按压态。
  */
 @Entry
 @Component
 struct LvDecisionCard {
-  @State feedback: string = '';
+  @State selectedAction: string = '';
 
   private shared(): LocalStorage | undefined {
     return this.getUIContext().getSharedLocalStorage();
@@ -45,14 +57,14 @@ struct LvDecisionCard {
   }
 
   private choose(opt: CardOption): void {
-    this.feedback = `已选择「${opt.label}」`;
+    this.selectedAction = opt.action;
     hilog.info(0x0001, 'LvDecisionCard', 'choose action=%{public}s', opt.action);
     const params: Record<string, Object> = {
       'wbPage': 'decision',
       'wbAction': opt.action,
     };
     const action: Record<string, Object> = {
-      'action': 'router',
+      'action': 'call',
       'abilityName': 'EntryAbility',
       'params': params,
     };
@@ -60,39 +72,25 @@ struct LvDecisionCard {
   }
 
   build() {
-    Column({ space: 6 }) {
-      Row({ space: 6 }) {
-        Text(this.promptText())
-          .fontSize(13)
-          .fontColor('#FF333333')
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .layoutWeight(1)
-        Text(`风险 ${this.riskText()}`)
-          .fontSize(10)
-          .fontColor('#FF8A8A8E')
-      }
-      .width('100%')
+    Column({ space: 5 }) {
+      Marquee({ start: true, src: this.promptText(), loop: -1, fromStart: true, step: 6 })
+        .fontSize(12)
+        .fontColor('#FF333333')
+        .width('100%')
       Row({ space: 8 }) {
         ForEach(this.options(), (opt: CardOption) => {
           Button(opt.label)
-            .height(32)
-            .fontSize(12)
+            .height(26)
+            .fontSize(11)
             .layoutWeight(1)
-            .backgroundColor(opt.action === 'reject' ? '#FFF2F2F3' : '#FF2B2B2E')
-            .fontColor(opt.action === 'reject' ? '#FF444441' : Color.White)
+            .fontColor(this.selectedAction === opt.action ? '#FF1FBF9A' : '#FF333333')
+            .stateStyles({ normal: btnNormalStyle, pressed: btnPressedStyle })
             .onClick(() => this.choose(opt))
         }, (opt: CardOption) => opt.action)
       }
       .width('100%')
-      if (this.feedback.length > 0) {
-        Text(this.feedback)
-          .fontSize(10)
-          .fontColor('#FF5F5E5A')
-          .width('100%')
-      }
     }
-    .padding(10)
+    .padding(8)
     .width('100%')
     .alignItems(HorizontalAlign.Start)
   }

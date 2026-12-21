@@ -12,6 +12,22 @@ export default class EntryAbility extends UIAbility {
       hilog.error(DOMAIN, 'testTag', 'Failed to set colorMode. Cause: %{public}s', JSON.stringify(err));
     }
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+    this.handleDecisionWant(want);
+  }
+
+  onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onNewWant');
+    this.handleDecisionWant(want);
+  }
+
+  /** 接收实况窗决策卡按钮的后台投递（postCardAction call），记录选项供写回使用 */
+  private handleDecisionWant(want: Want): void {
+    const params = want.parameters;
+    if (params && params['wbPage'] === 'decision') {
+      const action = String(params['wbAction'] ?? '');
+      hilog.info(DOMAIN, 'testTag', 'decision received action=%{public}s', action);
+      AppStorage.setOrCreate('wbDecisionAction', action);
+    }
   }
 
   onDestroy(): void {
