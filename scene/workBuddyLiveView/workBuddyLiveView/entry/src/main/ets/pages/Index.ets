@@ -1,0 +1,423 @@
+import { TaskPhase, TaskState, isTerminal, phaseLabel, progressPercent, runningPercent } from '../model/TaskState';
+import { MockStatusSource } from '../source/MockStatusSource';
+import { StatusClient } from '../source/StatusClient';
+import { BackgroundKeepAlive } from '../source/BackgroundKeepAlive';
+import { LiveViewOp, WbLiveView } from '../liveview/WbLiveView';
+import { common } from '@kit.AbilityKit';
+import { notificationManager } from '@kit.NotificationKit';
+import { BusinessError } from '@kit.BasicServicesKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { preferences } from '@kit.ArkData';
+
+const DOMAIN = 0x0001;
+const TAG = 'WbIndex';
+const PREFS_NAME = 'wb_liveview';
+const PREF_KEY_URL = 'agent_url';
+/**
+ * 电脑侧 wb-live-agent 默认地址。三种连接方式：
+ *  1. 局域网：电脑与手机连同一 Wi-Fi，填 http://<电脑局域网 IP>:8787
+ *  2. USB：执行过 hdc rport tcp:8787 tcp:8787 时填 http://127.0.0.1:8787
+ *  3. 公网中转：电脑执行 ./agent/start-agent.sh --relay，手机填 http://<服务器公网IP>:8787/t/<密钥>
+ * 仓库不预置地址与密钥（不入库），首次使用请在输入框填写；填写后通过首选项持久化，下次启动自动带出。
+ * 公网中转密钥与电脑端 agent/relay.env 中的 RELAY_TOKEN 一致（配置方法见 README「公网中转」）。
+ */
+const DEFAULT_AGENT_URL = '';
+
+/** 阶段对应的主题色 */
+function phaseColor(phase: TaskPhase): string {
+  switch (phase) {
+    case TaskPhase.PLANNING:
+      return '#FF854F0B';
+    case TaskPhase.WORKING:
+      return '#FF185FA5';
+    case TaskPhase.PENDING:
+      return '#FFBA7517';
+    case TaskPhase.COMPLETED:
+      return '#FF3B6D11';
+    case TaskPhase.FAILED:
+      return '#FFA32D2D';
+    default:
+      return '#FF5F5E5A';
+  }
+}
+
+/** 数据来源模式 */
+enum SourceMode {
+  MOCK = 'mock',
+  REAL = 'real',
+}
+
+@Entry
+@Component
+struct Index {
+  @State taskTitle: string = '尚未开始';
+  @State phase: TaskPhase = TaskPhase.WORKING;
+  @State phaseText: string = '空闲';
+  @State hasTask: boolean = false;
+  @State currentTool: string = '';
+  @State detail: string = '选择数据来源后开始，实况窗会跟随任务进度实时更新';
+  @State done: number = 0;
+  @State total: number = 0;
+  @State percent: number = 0;
+  @State liveViewEnabled: boolean = false;
+  @State liveViewStatus: string = '检查中…';
+  @State running: boolean = false;
+  @State hasLiveView: boolean = false;
+  @State eventLog: string[] = [];
+  @State mode: SourceMode = SourceMode.REAL;
+  @State agentUrl: string = DEFAULT_AGENT_URL;
+  @State notificationGranted: boolean = false;
+  @State sourceStatus: string = '';
+  private liveView: WbLiveView | undefined = undefined;
+  private mockSource: MockStatusSource | undefined = undefined;
+  private realSource: StatusClient | undefined = undefined;
+  private keepAlive: BackgroundKeepAlive | undefined = undefined;
+  @State keepAliveStatus: string = '';
+  private context: common.UIAbilityContext | undefined = undefined;
+
+  async aboutToAppear(): Promise<void> {
+    this.context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    this.liveView = new WbLiveView(this.context);
+    this.keepAlive = new BackgroundKeepAlive(this.context, this.context.abilityInfo.bundleName,
+      this.context.abilityInfo.name);
+    this.mockSource = new MockStatusSource((state: TaskState) => {
+      this.onTaskState(state);
+    });
+    this.liveViewEnabled = await this.liveView.isEnabled();
+    this.liveViewStatus = this.liveViewEnabled
+      ? '实况窗已开启'
+      : '实况窗开关未打开（设置 > 通知和状态栏 > 实况窗）';
+    await this.ensureNotificationPermission();
+    await this.loadSavedUrl();
+  }
+
+  /** 读取上次使用的 agent 地址 */
+  private async loadSavedUrl(): Promise<void> {
+    if (!this.context) {
+      return;
+    }
+    try {
+      const store = await preferences.getPreferences(this.context, PREFS_NAME);
+      const saved = await store.get(PREF_KEY_URL, '') as string;
+      await store.flush();
+      // 历史版本可能存下拼接的脏地址（多段 http），遇到则回退到预置地址
+      if (typeof saved === 'string' && saved.length > 0) {
+        const segs = saved.match(/https?:\/\//g);
+        if (segs === null || segs.length <= 1) {
+          this.agentUrl = saved;
+        }
+      }
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, 'load url failed: %{public}s', JSON.stringify(err));
+    }
+  }
+
+  /** 记住本次使用的 agent 地址 */
+  private async saveUrl(url: string): Promise<void> {
+    if (!this.context) {
+      return;
+    }
+    try {
+      const store = await preferences.getPreferences(this.context, PREFS_NAME);
+      await store.put(PREF_KEY_URL, url);
+      await store.flush();
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, 'save url failed: %{public}s', JSON.stringify(err));
+    }
+  }
+
+  aboutToDisappear(): void {
+    this.keepAlive?.stop();
+    // 只停止数据源；实况窗保留，由终态或用户手动结束
+    this.mockSource?.stop();
+    this.realSource?.stop();
+  }
+
+  /**
+   * 申请通知权限。实况窗依赖通知能力，开关关闭时 startLiveView 会失败。
+   * 已授权时静默跳过；用户拒绝后系统不再弹窗，需要引导去设置里手动打开。
+   */
+  private async ensureNotificationPermission(): Promise<void> {
+    if (!this.context) {
+      return;
+    }
+    try {
+      const enabled = await notificationManager.isNotificationEnabled();
+      if (enabled) {
+        this.notificationGranted = true;
+        return;
+      }
+      await notificationManager.requestEnableNotification(this.context);
+      this.notificationGranted = true;
+    } catch (err) {
+      const e = err as BusinessError;
+      // 1600004：用户拒绝授权
+      this.notificationGranted = false;
+      hilog.warn(DOMAIN, TAG, 'notification permission: %{public}d %{public}s', e.code, e.message);
+    }
+  }
+
+  /** 当前是否已到终态 */
+  private isTerminalPhase(): boolean {
+    return this.phase === TaskPhase.COMPLETED || this.phase === TaskPhase.FAILED;
+  }
+
+  private async onTaskState(state: TaskState): Promise<void> {
+    this.taskTitle = state.title;
+    this.phase = state.phase;
+    this.phaseText = phaseLabel(state.phase);
+    this.hasTask = true;
+    this.currentTool = state.currentTool;
+    this.detail = state.detail;
+    this.done = state.steps.done;
+    this.total = state.steps.total;
+    // 运行中用渐近曲线（不到 100%），终态才是真正的 100%
+    this.percent = isTerminal(state.phase) ? progressPercent(state) : runningPercent(state);
+
+    const log = this.eventLog.slice(Math.max(0, this.eventLog.length - 5));
+    log.push(`${new Date().toLocaleTimeString()}  ${this.phaseText}  ${state.detail}`);
+    this.eventLog = log;
+
+    if (this.liveView) {
+      const op = await this.liveView.apply(state);
+      if (op === LiveViewOp.SKIPPED) {
+        this.liveViewStatus = this.liveViewEnabled
+          ? `实况窗未生效：${this.liveView?.lastErrorMessage() || '未知错误'}`
+          : '实况窗未生效：开关未打开';
+        this.hasLiveView = false;
+      } else {
+        this.hasLiveView = op !== LiveViewOp.STOPPED;
+        const label = op === LiveViewOp.STARTED ? '已创建' : op === LiveViewOp.UPDATED ? '已更新' : '已结束';
+        this.liveViewStatus = `实况窗：${label}`;
+      }
+      if (op === LiveViewOp.STOPPED) {
+        // 终态：模拟模式停止脚本；真实模式继续轮询等待下一个任务
+        if (this.mode === SourceMode.MOCK) {
+          this.running = false;
+        }
+      }
+    }
+  }
+
+  /** agent 报告没有会话时，收起实况窗 */
+  private async onAgentIdle(): Promise<void> {
+    await this.liveView?.close();
+    this.hasLiveView = false;
+    this.liveViewStatus = '实况窗：等待任务';
+    this.phaseText = '空闲';
+  }
+
+  private async start(): Promise<void> {
+    if (this.running) {
+      return;
+    }
+    this.running = true;
+    this.eventLog = [];
+    if (this.mode === SourceMode.MOCK) {
+      this.sourceStatus = '模拟数据';
+      this.mockSource?.start();
+      return;
+    }
+    const url = this.agentUrl.trim();
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      this.sourceStatus = '请先填写 agent 地址（局域网 http://IP:8787，或公网 http://<服务器公网IP>:8787/t/<密钥>）';
+      this.running = false;
+      return;
+    }
+    // 必须在前台申请长时任务，退到后台后无法补申请
+    const ok = await this.keepAlive?.start();
+    if (ok === false) {
+      this.sourceStatus = `后台保活申请失败：${this.keepAlive?.lastErrorMessage() || '未知错误'}`;
+      this.running = false;
+      return;
+    }
+    this.keepAliveStatus = '后台保活：已开启';
+    this.saveUrl(url);
+    this.realSource?.stop();
+    this.realSource = new StatusClient(url, (state: TaskState) => {
+      this.onTaskState(state);
+    }, () => {
+      this.onAgentIdle();
+    }, (message: string) => {
+      this.sourceStatus = message;
+    });
+    this.realSource.start();
+    this.sourceStatus = `正在连接 ${url}`;
+  }
+
+  private async stop(): Promise<void> {
+    await this.keepAlive?.stop();
+    this.keepAliveStatus = '';
+    this.mockSource?.stop();
+    this.realSource?.stop();
+    this.running = false;
+    await this.liveView?.close();
+    this.hasLiveView = false;
+    this.phaseText = '已停止';
+    this.liveViewStatus = '实况窗：已结束';
+    this.sourceStatus = '';
+  }
+
+  build() {
+    Column({ space: 14 }) {
+      Text('WorkBuddy 任务实况窗')
+        .fontSize(22)
+        .fontWeight(FontWeight.Bold)
+        .margin({ top: 24 })
+
+      Row({ space: 8 }) {
+        Circle({ width: 10, height: 10 })
+          .fill(this.liveViewEnabled ? '#FF3B6D11' : '#FFA32D2D')
+        Text(this.liveViewStatus)
+          .fontSize(13)
+          .fontColor('#FF5F5E5A')
+          .layoutWeight(1)
+        if (this.keepAliveStatus.length > 0) {
+          Text(this.keepAliveStatus)
+            .fontSize(12)
+            .fontColor('#FF3B6D11')
+        }
+        if (!this.notificationGranted) {
+          Text('通知权限未开启')
+            .fontSize(12)
+            .fontColor('#FFA32D2D')
+        }
+      }
+      .width('100%')
+
+      Column({ space: 10 }) {
+        Text(this.taskTitle)
+          .fontSize(17)
+          .fontWeight(FontWeight.Medium)
+          .width('100%')
+          .maxLines(2)
+        Row({ space: 8 }) {
+          Text(this.phaseText)
+            .fontSize(14)
+            .fontColor(phaseColor(this.phase))
+          if (this.currentTool.length > 0) {
+            Text(`工具：${this.currentTool}`)
+              .fontSize(13)
+              .fontColor('#FF5F5E5A')
+          }
+          Blank()
+          Text(this.sourceStatus)
+            .fontSize(12)
+            .fontColor('#FF888780')
+        }
+        .width('100%')
+        Text(this.detail)
+          .fontSize(14)
+          .fontColor('#FF444441')
+          .width('100%')
+          .maxLines(3)
+        // 真实完成度未知（agent 的 total 会边执行边增长），运行中不展示假百分比
+        Progress({ value: this.percent, total: 100, type: ProgressType.Linear })
+          .width('100%')
+          .color(phaseColor(this.phase))
+        Row() {
+          Text(this.hasTask && !this.isTerminalPhase() ? `已执行 ${this.done} 步` : `步骤 ${this.done}/${this.total}`)
+            .fontSize(13)
+            .fontColor('#FF5F5E5A')
+          Blank()
+          Text(`${this.percent}%`)
+            .fontSize(13)
+            .fontColor('#FF5F5E5A')
+        }
+        .width('100%')
+      }
+      .padding(16)
+      .width('100%')
+      .backgroundColor('#FFFFFFFF')
+      .borderRadius(12)
+
+      // 数据来源切换
+      Column({ space: 8 }) {
+        Row({ space: 8 }) {
+          Button('模拟数据')
+            .fontSize(13)
+            .height(34)
+            .backgroundColor(this.mode === SourceMode.MOCK ? '#FF317AF7' : '#FFE8E8E8')
+            .fontColor(this.mode === SourceMode.MOCK ? Color.White : '#FF444441')
+            .layoutWeight(1)
+            .onClick(() => {
+              if (!this.running) {
+                this.mode = SourceMode.MOCK;
+              }
+            })
+          Button('真实数据（电脑）')
+            .fontSize(13)
+            .height(34)
+            .backgroundColor(this.mode === SourceMode.REAL ? '#FF317AF7' : '#FFE8E8E8')
+            .fontColor(this.mode === SourceMode.REAL ? Color.White : '#FF444441')
+            .layoutWeight(1)
+            .onClick(() => {
+              if (!this.running) {
+                this.mode = SourceMode.REAL;
+              }
+            })
+        }
+        .width('100%')
+        if (this.mode === SourceMode.REAL) {
+          TextInput({ text: this.agentUrl, placeholder: 'http://<电脑 IP>:8787 或 http://<服务器公网IP>:8787/t/<密钥>' })
+            .fontSize(13)
+            .height(36)
+            .width('100%')
+            .enabled(!this.running)
+            .onChange((value: string) => {
+              this.agentUrl = value;
+            })
+          Text('电脑上运行 agent/start-agent.sh（加 --relay 走公网中转，手机无需与电脑同一 Wi-Fi）')
+            .fontSize(11)
+            .fontColor('#FF888780')
+            .width('100%')
+        }
+      }
+      .width('100%')
+
+      Row({ space: 12 }) {
+        Button(this.running ? '监听中…' : '开始监听')
+          .enabled(!this.running)
+          .layoutWeight(1)
+          .onClick(() => this.start())
+        Button('结束实况窗')
+          .backgroundColor('#FFA32D2D')
+          .enabled(this.hasLiveView || this.running)
+          .layoutWeight(1)
+          .onClick(() => {
+            this.stop();
+          })
+      }
+      .width('100%')
+
+      Column({ space: 6 }) {
+        Text('事件日志')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .width('100%')
+        if (this.eventLog.length === 0) {
+          Text('暂无事件')
+            .fontSize(12)
+            .fontColor('#FF888780')
+            .width('100%')
+        }
+        ForEach(this.eventLog, (item: string, index: number) => {
+          Text(item)
+            .fontSize(12)
+            .fontColor('#FF5F5E5A')
+            .width('100%')
+        }, (item: string, index: number) => `${index}-${item}`)
+      }
+      .padding(16)
+      .width('100%')
+      .backgroundColor('#FFF8F8F5')
+      .borderRadius(12)
+      .alignItems(HorizontalAlign.Start)
+    }
+    .padding({ left: 16, right: 16, bottom: 16 })
+    .width('100%')
+    .height('100%')
+    .backgroundColor('#FFF1EFE8')
+    .alignItems(HorizontalAlign.Center)
+  }
+}
