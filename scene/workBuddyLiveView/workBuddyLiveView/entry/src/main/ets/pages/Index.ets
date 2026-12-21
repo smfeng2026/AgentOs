@@ -1,4 +1,4 @@
-import { TaskPhase, TaskState, isTerminal, phaseLabel, progressPercent, runningPercent } from '../model/TaskState';
+import { TaskPhase, TaskState, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
 import { MockStatusSource } from '../source/MockStatusSource';
 import { StatusClient } from '../source/StatusClient';
 import { BackgroundKeepAlive } from '../source/BackgroundKeepAlive';
@@ -171,8 +171,8 @@ struct Index {
     this.detail = state.detail;
     this.done = state.steps.done;
     this.total = state.steps.total;
-    // 运行中用渐近曲线（不到 100%），终态才是真正的 100%
-    this.percent = isTerminal(state.phase) ? progressPercent(state) : runningPercent(state);
+    // 运行中用渐近曲线（不到 100%），终态固定 100%（与实况窗一致）
+    this.percent = isTerminal(state.phase) ? 100 : runningPercent(state);
 
     const log = this.eventLog.slice(Math.max(0, this.eventLog.length - 5));
     log.push(`${new Date().toLocaleTimeString()}  ${this.phaseText}  ${state.detail}`);
@@ -181,17 +181,19 @@ struct Index {
     if (this.liveView) {
       const op = await this.liveView.apply(state);
       if (op === LiveViewOp.SKIPPED) {
-        this.liveViewStatus = this.liveViewEnabled
-          ? `实况窗未生效：${this.liveView?.lastErrorMessage() || '未知错误'}`
-          : '实况窗未生效：开关未打开';
-        this.hasLiveView = false;
+        // hasLiveView 为 true 时的 SKIPPED 是内容指纹去重（状态未变），保持原状态提示
+        if (!this.hasLiveView) {
+          this.liveViewStatus = this.liveViewEnabled
+            ? `实况窗未生效：${this.liveView?.lastErrorMessage() || '未知错误'}`
+            : '实况窗未生效：开关未打开';
+        }
       } else {
-        this.hasLiveView = op !== LiveViewOp.STOPPED;
-        const label = op === LiveViewOp.STARTED ? '已创建' : op === LiveViewOp.UPDATED ? '已更新' : '已结束';
+        this.hasLiveView = true;
+        const label = op === LiveViewOp.STARTED ? '已创建' : '已更新';
         this.liveViewStatus = `实况窗：${label}`;
       }
-      if (op === LiveViewOp.STOPPED) {
-        // 终态：模拟模式停止脚本；真实模式继续轮询等待下一个任务
+      if (isTerminal(state.phase)) {
+        // 终态：实况窗保留完成态；模拟脚本已播完，真实模式继续轮询等待新任务
         if (this.mode === SourceMode.MOCK) {
           this.running = false;
         }
@@ -199,8 +201,12 @@ struct Index {
     }
   }
 
-  /** agent 报告没有会话时，收起实况窗 */
+  /** agent 报告没有会话：完成态保留不删，其余情况收起实况窗 */
   private async onAgentIdle(): Promise<void> {
+    if (this.liveView?.isLastTerminal()) {
+      this.liveViewStatus = '实况窗：已完成，等待新任务';
+      return;
+    }
     await this.liveView?.close();
     this.hasLiveView = false;
     this.liveViewStatus = '实况窗：等待任务';
@@ -314,7 +320,7 @@ struct Index {
         // 真实完成度未知（agent 的 total 会边执行边增长），运行中不展示假百分比
         Progress({ value: this.percent, total: 100, type: ProgressType.Linear })
           .width('100%')
-          .color(phaseColor(this.phase))
+          .color('#FF1FBF9A')
         Row() {
           Text(this.hasTask && !this.isTerminalPhase() ? `已执行 ${this.done} 步` : `步骤 ${this.done}/${this.total}`)
             .fontSize(13)

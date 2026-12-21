@@ -13,6 +13,22 @@ hvigorw assembleHap -p product=default --mode module -p buildMode=debug --no-dae
 hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
 ```
 
+## 本地签名（仓库不带 signingConfigs）
+
+按仓库约定 `build-profile.json5` 不含 `signingConfigs`，构建产物只有 `entry-default-unsigned.hap`，需用本机调试证书手工签名后再安装：
+
+```bash
+CERT=~/.ohos/config/default_workBuddyLiveView_u6rhqilM2k2WOsMm-llW1izcO675vR4D2eAoJJsUHeo=
+"$JAVA_HOME/bin/java" -jar "$DEVECO_SDK_HOME/default/openharmony/toolchains/lib/hap-sign-tool.jar" \
+  sign-app -mode localSign -keyAlias debugKey -keyPwd <密码> -keystorePwd <密码> \
+  -appCertFile "$CERT.cer" -profileFile "$CERT.p7b" -profileSigned 1 \
+  -keystoreFile "$CERT.p12" -inForm zip -compatibleVersion 22 -signAlg SHA256withECDSA \
+  -inFile entry/build/default/outputs/default/entry-default-unsigned.hap \
+  -outFile entry/build/default/outputs/default/entry-default-signed.hap
+```
+
+密码即 DevEco Studio 自动签名时设置的 keystore 密码（不入库）。忘记密码时可从 IDE 缓存解密找回：hvigor 的 `decipher-util.js` 用 `~/.ohos/config/material/fd/{0,1,2}` 三组件 XOR 常量后 PBKDF2（salt=`material/ac`，10000 轮，sha256）得 rootKey，AES-128-GCM 解 `material/ce` 得工作密钥，再解 `~/Library/Caches/Huawei/DevEcoStudio6.0/caches/content.dat` 中缓存的 build-profile 密文（前 4 字节大端 contentLen，末 16 字节 GCM tag）。
+
 # 使用步骤
 
 > 适用平台：**电脑** 可以是 macOS / Windows / Linux（agent 只依赖 Python 3 标准库）；**手机** 必须是 HarmonyOS（实况窗是鸿蒙系统能力）。
@@ -132,7 +148,7 @@ tail -f /tmp/wb-live-agent.log            # 查看日志
 | `GET /t/<token>/status` | 手机 App 读取最近一次推送的状态 |
 | `GET /health` | 存活检查（不需要 token） |
 
-> 数据只保存在服务器内存中，重启即清空；agent 超过 30 秒没有推送，接口自动返回 `{"phase":"idle"}`，手机实况窗收起。中转内容仅包含任务标题、当前工具名和进度，不包含文件内容。
+> 数据只保存在服务器内存中，重启即清空；agent 超过 30 秒没有推送，接口返回 `{"phase":"idle"}`。App 收到 idle 时：若实况窗正处于**完成态保留**则不收起（继续显示"已完成"），否则收起实况窗。中转内容仅包含任务标题、当前工具名和进度，不包含文件内容。
 
 ## 2. 手机上打开 App
 
@@ -146,7 +162,7 @@ tail -f /tmp/wb-live-agent.log            # 查看日志
 
 ## 3. 在电脑上随便发一个 WorkBuddy 任务
 
-任务运行期间，手机状态栏左上角会出现胶囊（WorkBuddy 图标 + 进度条 + 百分比），下拉通知中心可看到完整卡片：任务标题 / 当前阶段 / 当前工具 / 步骤进度。任务结束（WorkBuddy 给出最终回复）后实况窗自动收起。
+任务运行期间，手机状态栏左上角会出现胶囊（WorkBuddy 图标 + 进度 + "已执行 N 步"），下拉通知中心可看到完整卡片：任务标题 / 当前阶段 / 当前工具 / 步骤进度。**任务结束后实况窗不删除**：卡片与胶囊保留"已完成 · 步骤 N/N · 100%"，让用户知道任务完成了；下一个任务（新 sessionId）到来时自动复用刷新，进度回落重新开始。App 界面与实况窗展示同一份内容（同标题、同文案、同绿色进度条）。
 
 # 推荐用来测试的任务
 
@@ -181,7 +197,7 @@ tail -f /tmp/wb-live-agent.log            # 查看日志
 | steps | done = 已返回的工具调用数，total = 已发起的工具调用数。**注意 total 会边执行边增长，所以 done/total 恒接近 100%，不能当完成度用**；App 运行中改用渐近曲线（5%~90%，永不到 100%）并展示"已执行 N 步"，只有终态才显示 100% |
 | idle | 该会话超过 3 分钟没有新记录 |
 
-所有会话都空闲时接口返回 `{"phase":"idle"}`，App 收起实况窗。
+所有会话都空闲时接口返回 `{"phase":"idle"}`；若上一任务是完成态，实况窗保留显示"已完成"，否则收起。
 
 # 文件结构
 
@@ -206,6 +222,11 @@ workBuddyLiveView/entry/src/main/ets/
 
 - **实况窗权益**：当前为调试签名直装。正式上架或换设备前需在 AppGallery Connect 为 PROGRESS 场景申请权益，否则可能报 `1003500005`。
 - **前台不显示**：应用在前台时状态栏不显示胶囊、通知中心也无卡片，需退到桌面。
+- **静默更新**：只有创建实况窗时提醒一次（`isMute:false`），之后所有进度更新一律静默（`isMute:true`），不会每次刷新都震动/响铃。
+- **完成态保留**：终态不调用 `stopLiveView`，改为以 100% + "已完成"更新并常驻（胶囊 `status:1`）；`keepTime:3600` 仅在系统侧结束时生效。新 sessionId 到来时先 `close()` 再重建。
+- **content 段数限制**：`primary.content` 的 RichText **固定 3 段**（阶段 / 工具+步数 / 详情）。系统对段数与总长有隐式限制，4 段会报 `401 Parameter error`，且失败后实例可能被系统清理——`updateLiveView` 失败时会自动走 `startWithRetry` 重建兜底。
+- **胶囊 status 取值**：只有 `1`（显示）与 `-1`（结束）合法，终态传其他值报 401。
+- **分层图标规范**：`background.png` 必须满幅、无圆角、无透明留白（系统自行裁圆角）；`foreground.png` 只放主体并缩放到约 72% 安全区。把含留白的成品图直接塞进两层会产生灰边/透明边框。进度条节点图标（`lv_node_*.png`）需为实心圆，空心圆会让连接线从圆心穿出。
 - **后台保活（已实现）**：点击"开始监听"时申请 DATA_TRANSFER 长时任务，App 退到后台后轮询继续运行、实况窗持续更新（真机验证：后台期间推送新状态，状态栏胶囊从 98 变为 25）。需要注意：
   - 必须在前台点击"开始监听"，退到后台后无法补申请；
   - 申请成功后通知栏会出现一条"WorkBuddy 实况窗"常驻通知，这是系统强制要求；用户手动删除该通知会导致长时任务被终止；

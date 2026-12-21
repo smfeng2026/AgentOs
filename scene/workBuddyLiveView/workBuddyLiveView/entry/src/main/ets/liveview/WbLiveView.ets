@@ -4,7 +4,7 @@ import { WantAgent, wantAgent } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { TaskPhase, TaskState, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
+import { TaskState, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbLiveView';
@@ -49,6 +49,10 @@ export class WbLiveView {
   private activeSessionId: string = '';
   private started: boolean = false;
   private lastError: string = '';
+  /** 最近一次已成功应用的状态指纹，相同则跳过重复更新 */
+  private lastAppliedKey: string = '';
+  /** 最近一次应用的状态是否为终态（完成态保留期间不被 idle 清理） */
+  private lastTerminal: boolean = false;
 
   constructor(context: common.UIAbilityContext) {
     this.context = context;
@@ -78,6 +82,11 @@ export class WbLiveView {
   /** 当前实况窗对应的会话 ID */
   currentSessionId(): string {
     return this.activeSessionId;
+  }
+
+  /** 最近一次应用的状态是否为终态（完成态正在保留） */
+  isLastTerminal(): boolean {
+    return this.started && this.lastTerminal;
   }
 
   /** 手动结束实况窗（例如用户点击停止） */
@@ -143,6 +152,8 @@ export class WbLiveView {
     if (!await this.existsInSystem()) {
       this.started = false;
       this.activeSessionId = '';
+      this.lastAppliedKey = '';
+      this.lastTerminal = false;
       return;
     }
     try {
@@ -167,10 +178,12 @@ export class WbLiveView {
     }
     this.started = false;
     this.activeSessionId = '';
+    this.lastAppliedKey = '';
+    this.lastTerminal = false;
   }
 
   /**
-   * 应用任务状态：首次创建，之后更新，终态结束。
+   * 应用任务状态：首次创建，之后静默更新；终态不结束，保留完成态等待新任务。
    * @returns 实际执行的操作
    */
   async apply(state: TaskState): Promise<LiveViewOp> {
@@ -178,21 +191,15 @@ export class WbLiveView {
       return LiveViewOp.SKIPPED;
     }
     const terminal = isTerminal(state.phase);
-    const view = await this.build(state, terminal);
-    if (terminal) {
-      try {
-        await liveViewManager.stopLiveView(view);
-      } catch (err) {
-        const e = err as BusinessError;
-        this.lastError = `${e.code} ${e.message}`;
-        hilog.error(DOMAIN, TAG, 'stopLiveView failed: %{public}d %{public}s', e.code, e.message);
-        return LiveViewOp.SKIPPED;
-      }
-      this.started = false;
-      this.activeSessionId = '';
-      return LiveViewOp.STOPPED;
+    // 内容指纹去重：状态未变时不重复推送，避免无谓刷新
+    const key = `${state.sessionId}|${state.phase}|${state.title}|${state.detail}|` +
+      `${state.currentTool}|${state.steps.done}|${state.steps.total}`;
+    if (this.started && key === this.lastAppliedKey) {
+      return LiveViewOp.SKIPPED;
     }
-    // 任务切换：先结束旧任务的实况窗
+    const creating = !this.started;
+    const view = await this.build(state, terminal, creating);
+    // 任务切换：先结束旧任务的实况窗（含上一任务保留的完成态）
     if (this.started && this.activeSessionId !== state.sessionId) {
       await this.close();
     }
@@ -201,9 +208,22 @@ export class WbLiveView {
         await this.startWithRetry(view);
         this.started = true;
         this.activeSessionId = state.sessionId;
+        this.lastAppliedKey = key;
+        this.lastTerminal = terminal;
         return LiveViewOp.STARTED;
       }
-      await liveViewManager.updateLiveView(view);
+      try {
+        await liveViewManager.updateLiveView(view);
+      } catch (updateErr) {
+        const ue = updateErr as BusinessError;
+        // 实例可能已被系统清理（如超时/参数拒绝后），重新创建一次
+        hilog.warn(DOMAIN, TAG, 'update failed (%{public}d), recreate: %{public}s', ue.code, ue.message);
+        this.started = false;
+        await this.startWithRetry(view);
+        this.activeSessionId = state.sessionId;
+      }
+      this.lastAppliedKey = key;
+      this.lastTerminal = terminal;
       return LiveViewOp.UPDATED;
     } catch (err) {
       const e = err as BusinessError;
@@ -213,15 +233,22 @@ export class WbLiveView {
     }
   }
 
-  /** 构造实况窗对象 */
-  private async build(state: TaskState, terminal: boolean): Promise<liveViewManager.LiveView> {
-    const title = terminal ? phaseLabel(state.phase) : state.title;
-    const content: liveViewManager.RichText[] = terminal
-      ? [{ text: state.detail }]
-      : [
-          { text: phaseLabel(state.phase), textColor: PROGRESS_COLOR },
-          { text: `  ${state.steps.done > 0 ? `已执行 ${state.steps.done} 步` : state.currentTool}` },
-        ];
+  /** 构造实况窗对象；creating 决定是否发出提醒（更新一律静默） */
+  private async build(state: TaskState, terminal: boolean, creating: boolean): Promise<liveViewManager.LiveView> {
+    // 标题/正文与 App 内卡片保持一致：任务标题 + 阶段/工具/步数 + 详情
+    const title = state.title;
+    const stepText = terminal
+      ? `步骤 ${state.steps.done}/${state.steps.total}`
+      : `已执行 ${state.steps.done} 步`;
+    // 系统对 content 段数/总长有限制（4 段会报 401），固定 3 段：阶段 / 工具+步数 / 详情
+    const midText = state.currentTool.length > 0
+      ? `工具：${state.currentTool} · ${stepText}`
+      : stepText;
+    const content: liveViewManager.RichText[] = [
+      { text: phaseLabel(state.phase), textColor: PROGRESS_COLOR },
+      { text: ` · ${midText}` },
+      { text: `\n${state.detail}` },
+    ];
     // 运行中不展示假完成度：进度条固定在低位，配合“已执行 N 步”文案表达“进行中”
     const layout: liveViewManager.ProgressLayout = {
       layoutType: liveViewManager.LayoutType.LAYOUT_TYPE_PROGRESS,
@@ -240,7 +267,8 @@ export class WbLiveView {
     // 只有终态（已完成/失败）才显示 100%。
     const capsule: liveViewManager.ProgressCapsule = {
       type: liveViewManager.CapsuleType.CAPSULE_TYPE_PROGRESS,
-      status: terminal ? -1 : 1,
+      // 终态也保持胶囊显示（status=1），用户能看到“已完成”；新任务来时复用同一实况窗刷新
+      status: 1,
       icon: 'lv_capsule_icon.png',
       backgroundColor: PROGRESS_COLOR,
       // indeterminate 配合 content：胶囊显示自定义文字而不是百分比
@@ -252,13 +280,14 @@ export class WbLiveView {
     const view: liveViewManager.LiveView = {
       id: LIVE_VIEW_ID,
       event: EVENT_PROGRESS,
-      // 创建时发出提醒（横幅/提示音），便于用户感知实况窗已出现
-      isMute: false,
+      // 仅创建时提醒；进度更新一律静默，避免每次刷新都震动/响铃
+      isMute: !creating,
       liveViewData: {
         primary: {
           title: title,
           content: content,
-          keepTime: terminal ? 5 : 0,
+          // 不再主动结束实况窗，keepTime 仅在系统侧结束时生效；给足保留时间
+          keepTime: 3600,
           clickAction: await this.getClickAgent(),
           layoutData: layout,
         },
