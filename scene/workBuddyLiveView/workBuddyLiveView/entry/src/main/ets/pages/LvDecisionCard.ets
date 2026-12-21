@@ -72,7 +72,7 @@ struct LvDecisionCard {
   }
 
   build() {
-    Column({ space: 5 }) {
+    Column({ space: 10 }) {
       Marquee({ start: true, src: this.promptText(), loop: -1, fromStart: true, step: 6 })
         .fontSize(12)
         .fontColor('#FF333333')

@@ -218,7 +218,6 @@ export class WbLiveView {
         this.activeSessionId = state.sessionId;
         this.lastAppliedKey = key;
         this.lastTerminal = terminal;
-        this.maybeRecapture(state, terminal);
         return LiveViewOp.STARTED;
       }
       try {
@@ -233,7 +232,6 @@ export class WbLiveView {
       }
       this.lastAppliedKey = key;
       this.lastTerminal = terminal;
-      this.maybeRecapture(state, terminal);
       return LiveViewOp.UPDATED;
     } catch (err) {
       const e = err as BusinessError;
@@ -372,6 +370,16 @@ export class WbLiveView {
     };
     if (extensionData) {
       primary.extensionData = extensionData;
+    }
+    // 决策态：挂锁屏沉浸扩展（实时渲染，问题滚动 + 按钮就地可点）
+    if (isDecision && decision) {
+      primary.liveViewLockScreenAbilityName = 'WbLockScreenExtension';
+      const lockParams: Record<string, string> = {
+        'prompt': decision.prompt,
+        'risk': decision.risk,
+        'optionsJson': JSON.stringify(decision.options),
+      };
+      primary.liveViewLockScreenAbilityParameters = lockParams;
     }
     const view: liveViewManager.LiveView = {
       id: LIVE_VIEW_ID,
