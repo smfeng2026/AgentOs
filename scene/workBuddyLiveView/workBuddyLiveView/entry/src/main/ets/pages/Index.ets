@@ -1,4 +1,4 @@
-import { TaskPhase, TaskState, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
+import { TaskPhase, TaskState, Decision, DecisionOption, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
 import { MockStatusSource } from '../source/MockStatusSource';
 import { StatusClient } from '../source/StatusClient';
 import { BackgroundKeepAlive } from '../source/BackgroundKeepAlive';
@@ -68,6 +68,8 @@ struct Index {
   @State agentUrl: string = DEFAULT_AGENT_URL;
   @State notificationGranted: boolean = false;
   @State sourceStatus: string = '';
+  @State decision: Decision | undefined = undefined;
+  @State decisionFeedback: string = '';
   private liveView: WbLiveView | undefined = undefined;
   private mockSource: MockStatusSource | undefined = undefined;
   private realSource: StatusClient | undefined = undefined;
@@ -173,6 +175,10 @@ struct Index {
     this.total = state.steps.total;
     // 运行中用渐近曲线（不到 100%），终态固定 100%（与实况窗一致）
     this.percent = isTerminal(state.phase) ? 100 : runningPercent(state);
+    this.decision = state.decision;
+    if (state.decision === undefined) {
+      this.decisionFeedback = '';
+    }
 
     const log = this.eventLog.slice(Math.max(0, this.eventLog.length - 5));
     log.push(`${new Date().toLocaleTimeString()}  ${this.phaseText}  ${state.detail}`);
@@ -264,6 +270,36 @@ struct Index {
     this.sourceStatus = '';
   }
 
+  /** 注入一个模拟待决策状态，用于查看决策模板 UI（不依赖电脑侧任务） */
+  private mockDecision(): void {
+    const state: TaskState = {
+      sessionId: 'mock-decision-001',
+      title: '优化登录模块',
+      phase: TaskPhase.PENDING,
+      currentTool: 'AskUserQuestion',
+      detail: '等待确认',
+      steps: { done: 3, total: 5 },
+      lastEventAt: Date.now(),
+      decision: {
+        decisionId: 'decision_mock_001',
+        type: 'approve_reject',
+        prompt: '是否批准修改登录模块？WorkBuddy 准备修改 AuthService.ts 和 TokenManager.ts。',
+        risk: '中',
+        options: [
+          { label: '批准并继续', description: '继续执行本次修改', action: 'approve' },
+          { label: '拒绝本次修改', description: '停止本次修改', action: 'reject' },
+        ],
+      },
+    };
+    this.onTaskState(state);
+  }
+
+  /** 点击决策选项：当前仅记录反馈，写回通道待接入 */
+  private chooseOption(opt: DecisionOption): void {
+    this.decisionFeedback = `已选择「${opt.label}」· 写回通道待接入，尚未提交到桌面`;
+    hilog.info(DOMAIN, TAG, 'decision chosen: %{public}s', opt.action);
+  }
+
   build() {
     Column({ space: 14 }) {
       Text('WorkBuddy 任务实况窗')
@@ -337,6 +373,55 @@ struct Index {
       .backgroundColor('#FFFFFFFF')
       .borderRadius(12)
 
+      // 决策模板（模板 B）：pending 且带决策信息时显示
+      if (this.phase === TaskPhase.PENDING && this.decision) {
+        Column({ space: 12 }) {
+          Row({ space: 8 }) {
+            Text('需要你的决定')
+              .fontSize(16)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FF2B2B2E')
+            Blank()
+            Text(`风险 ${this.decision!.risk}`)
+              .fontSize(12)
+              .fontColor('#FF8A8A8E')
+          }
+          .width('100%')
+          Text(this.decision!.prompt)
+            .fontSize(14)
+            .fontColor('#FF333333')
+            .width('100%')
+          Row({ space: 10 }) {
+            ForEach(this.decision!.options, (opt: DecisionOption) => {
+              Button(opt.label)
+                .layoutWeight(1)
+                .height(42)
+                .fontSize(14)
+                .backgroundColor(opt.action === 'reject' ? '#FFF2F2F3' : '#FF2B2B2E')
+                .fontColor(opt.action === 'reject' ? '#FF444441' : Color.White)
+                .onClick(() => this.chooseOption(opt))
+            }, (opt: DecisionOption) => opt.action)
+          }
+          .width('100%')
+          if (this.decisionFeedback.length > 0) {
+            Text(this.decisionFeedback)
+              .fontSize(12)
+              .fontColor('#FF5F5E5A')
+              .width('100%')
+          }
+          Text('点击选项提交 · 写回通道待接入')
+            .fontSize(11)
+            .fontColor('#FF8A8A8E')
+            .width('100%')
+        }
+        .padding(16)
+        .width('100%')
+        .backgroundColor('#FFFFFFFF')
+        .borderRadius(12)
+        .border({ width: 1, color: '#FFE5E5E5' })
+        .alignItems(HorizontalAlign.Start)
+      }
+
       // 数据来源切换
       Column({ space: 8 }) {
         Row({ space: 8 }) {
@@ -380,6 +465,14 @@ struct Index {
         }
       }
       .width('100%')
+
+      Button('模拟决策（查看决策模板 UI）')
+        .fontSize(13)
+        .height(36)
+        .width('100%')
+        .backgroundColor('#FF2B2B2E')
+        .fontColor(Color.White)
+        .onClick(() => this.mockDecision())
 
       Row({ space: 12 }) {
         Button(this.running ? '监听中…' : '开始监听')

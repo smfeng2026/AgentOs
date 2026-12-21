@@ -4,7 +4,7 @@ import { WantAgent, wantAgent } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { TaskState, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
+import { TaskState, TaskPhase, DecisionOption, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbLiveView';
@@ -16,6 +16,8 @@ export const LIVE_VIEW_ID = 1001;
 /** 进度条主色（WorkBuddy 品牌绿） */
 const PROGRESS_COLOR = '#FF1FBF9A';
 const PROGRESS_BG_COLOR = '#FFE8F5F0';
+/** 决策态主题色（沿用品牌绿，单一强调色，图标/胶囊不灰） */
+const DECISION_COLOR = '#FF1FBF9A';
 
 /** 实况窗操作结果 */
 export enum LiveViewOp {
@@ -53,6 +55,8 @@ export class WbLiveView {
   private lastAppliedKey: string = '';
   /** 最近一次应用的状态是否为终态（完成态保留期间不被 idle 清理） */
   private lastTerminal: boolean = false;
+  /** 决策卡延迟重抓定时器：等扩展页渲染好按钮后再让系统重抓快照 */
+  private recaptureTimer: number = -1;
 
   constructor(context: common.UIAbilityContext) {
     this.context = context;
@@ -149,6 +153,10 @@ export class WbLiveView {
   }
 
   async close(): Promise<void> {
+    if (this.recaptureTimer !== -1) {
+      clearTimeout(this.recaptureTimer);
+      this.recaptureTimer = -1;
+    }
     if (!await this.existsInSystem()) {
       this.started = false;
       this.activeSessionId = '';
@@ -210,6 +218,7 @@ export class WbLiveView {
         this.activeSessionId = state.sessionId;
         this.lastAppliedKey = key;
         this.lastTerminal = terminal;
+        this.maybeRecapture(state, terminal);
         return LiveViewOp.STARTED;
       }
       try {
@@ -224,6 +233,7 @@ export class WbLiveView {
       }
       this.lastAppliedKey = key;
       this.lastTerminal = terminal;
+      this.maybeRecapture(state, terminal);
       return LiveViewOp.UPDATED;
     } catch (err) {
       const e = err as BusinessError;
@@ -233,10 +243,52 @@ export class WbLiveView {
     }
   }
 
+  /** 决策态：延迟强制重抓扩展区快照。创建瞬间系统抓快照早于页面状态赋值，按钮会漏抓。 */
+  private maybeRecapture(state: TaskState, terminal: boolean): void {
+    if (state.phase !== TaskPhase.PENDING || state.decision === undefined) {
+      return;
+    }
+    if (this.recaptureTimer !== -1) {
+      clearTimeout(this.recaptureTimer);
+    }
+    this.recaptureTimer = setTimeout(() => {
+      this.recaptureTimer = -1;
+      this.recapture(state, terminal);
+    }, 800);
+  }
+
+  /** 重建式重抓：updateLiveView 会触发权益校验报 1003500005，改用 close+start 强制扩展页全新渲染，
+   *  让系统抓到已渲染好选项按钮的扩展区快照。 */
+  private async recapture(state: TaskState, terminal: boolean): Promise<void> {
+    if (!this.started || !await this.isEnabled()) {
+      return;
+    }
+    try {
+      const view = await this.build(state, terminal, false);
+      await liveViewManager.updateLiveView(view);
+      hilog.info(DOMAIN, TAG, 'decision recapture updated');
+    } catch (err) {
+      const e = err as BusinessError;
+      hilog.warn(DOMAIN, TAG, 'recapture update failed (%{public}d), recreate', e.code);
+      try {
+        await this.close();
+        const view = await this.build(state, terminal, true);
+        await this.startWithRetry(view);
+        this.started = true;
+        this.activeSessionId = state.sessionId;
+      } catch (e2) {
+        hilog.warn(DOMAIN, TAG, 'recapture recreate failed');
+      }
+    }
+  }
+
   /** 构造实况窗对象；creating 决定是否发出提醒（更新一律静默） */
   private async build(state: TaskState, terminal: boolean, creating: boolean): Promise<liveViewManager.LiveView> {
-    // 标题/正文与 App 内卡片保持一致：任务标题 + 阶段/工具/步数 + 详情
-    const title = state.title;
+    // 决策态（pending 且带决策信息）切换为决策模板
+    const isDecision = state.phase === TaskPhase.PENDING && state.decision !== undefined;
+    const decision = state.decision;
+    // 标题：决策态用「需要你的决定」，其余与 App 内卡片一致
+    const title = isDecision ? '需要你的决定' : state.title;
     const stepText = terminal
       ? `步骤 ${state.steps.done}/${state.steps.total}`
       : `已执行 ${state.steps.done} 步`;
@@ -244,57 +296,114 @@ export class WbLiveView {
     const midText = state.currentTool.length > 0
       ? `工具：${state.currentTool} · ${stepText}`
       : stepText;
-    const content: liveViewManager.RichText[] = [
-      { text: phaseLabel(state.phase), textColor: PROGRESS_COLOR },
-      { text: ` · ${midText}` },
-      { text: `\n${state.detail}` },
-    ];
-    // 运行中不展示假完成度：进度条固定在低位，配合“已执行 N 步”文案表达“进行中”
-    const layout: liveViewManager.ProgressLayout = {
-      layoutType: liveViewManager.LayoutType.LAYOUT_TYPE_PROGRESS,
-      progress: terminal ? 100 : runningPercent(state),
-      color: PROGRESS_COLOR,
-      backgroundColor: PROGRESS_BG_COLOR,
-      lineType: liveViewManager.LineType.LINE_TYPE_NORMAL_SOLID_LINE,
-      indicatorType: liveViewManager.IndicatorType.INDICATOR_TYPE_UNDISPLAYED,
-      // 进度类型实况窗要求 nodeIcons 必填；三张图标依次对应起点、进行中、完成
-      nodeIcons: ['lv_node_start.png', 'lv_node_running.png', 'lv_node_done.png'],
+    let content: liveViewManager.RichText[];
+    if (isDecision && decision) {
+      content = [
+        { text: '待决策', textColor: DECISION_COLOR },
+        { text: ` · ${decision.prompt}` },
+        { text: `\n风险等级：${decision.risk} · 请选择` },
+      ];
+    } else {
+      content = [
+        { text: phaseLabel(state.phase), textColor: PROGRESS_COLOR },
+        { text: ` · ${midText}` },
+        { text: `\n${state.detail}` },
+      ];
+    }
+    // 决策态：自定义扩展区（CustomLayout）渲染决策卡；其余用 PROGRESS 进度布局
+    let layoutData: liveViewManager.ProgressLayout | liveViewManager.CustomLayout;
+    let capsule: liveViewManager.TextCapsule | liveViewManager.ProgressCapsule;
+    let extensionData: liveViewManager.ExtensionData | undefined = undefined;
+    if (isDecision && decision) {
+      // 决策数据传给 WbCardExtension，由其 onRender 渲染 LvDecisionCard（自定义决策卡，无进度条）
+      const abilityParams: Record<string, string> = {
+        'prompt': decision.prompt,
+        'risk': decision.risk,
+        'optionsJson': JSON.stringify(decision.options),
+        'nonce': String(Date.now()),
+      };
+      const customLayout: liveViewManager.CustomLayout = {
+        layoutType: liveViewManager.LayoutType.LAYOUT_TYPE_CUSTOM,
+        abilityName: 'WbCardExtension',
+        abilityParameters: abilityParams,
+      };
+      layoutData = customLayout;
+      const textCapsule: liveViewManager.TextCapsule = {
+        type: liveViewManager.CapsuleType.CAPSULE_TYPE_TEXT,
+        status: 1,
+        icon: 'lv_capsule_icon.png',
+        backgroundColor: DECISION_COLOR,
+        // 运行时 title 必填（d.ts 标可选），缺失会报 401
+        title: '待决策',
+        content: 'WorkBuddy',
+      };
+      capsule = textCapsule;
+    } else {
+      // 运行中不展示假完成度：进度条配合“已执行 N 步”表达进行中；终态才 100%
+      const layout: liveViewManager.ProgressLayout = {
+        layoutType: liveViewManager.LayoutType.LAYOUT_TYPE_PROGRESS,
+        progress: terminal ? 100 : runningPercent(state),
+        color: PROGRESS_COLOR,
+        backgroundColor: PROGRESS_BG_COLOR,
+        lineType: liveViewManager.LineType.LINE_TYPE_NORMAL_SOLID_LINE,
+        indicatorType: liveViewManager.IndicatorType.INDICATOR_TYPE_UNDISPLAYED,
+        nodeIcons: ['lv_node_start.png', 'lv_node_running.png', 'lv_node_done.png'],
+      };
+      layoutData = layout;
+      const progressCapsule: liveViewManager.ProgressCapsule = {
+        type: liveViewManager.CapsuleType.CAPSULE_TYPE_PROGRESS,
+        status: 1,
+        icon: 'lv_capsule_icon.png',
+        backgroundColor: PROGRESS_COLOR,
+        indeterminate: !terminal,
+        content: terminal ? phaseLabel(state.phase) : capsuleText(state),
+        max: 100,
+        progress: terminal ? 100 : runningPercent(state),
+      };
+      capsule = progressCapsule;
+    }
+    const primary: liveViewManager.PrimaryData = {
+      title: title,
+      content: content,
+      keepTime: 3600,
+      clickAction: await this.getClickAgent(),
+      layoutData: layoutData,
     };
-    // 胶囊在运行时要求 icon 与 backgroundColor 必填（类型声明中标为可选）
-    // status 只有两种合法值：1=胶囊显示，-1=胶囊结束显示；终态传其他值会报 401 取值范围错误
-    // agent 的 total 是“已发起的工具调用数”，会边执行边增长，done/total 恒接近 100%，
-    // 不能当作完成度。运行中用不确定态（indeterminate），系统会显示滚动动效而不是假百分比；
-    // 只有终态（已完成/失败）才显示 100%。
-    const capsule: liveViewManager.ProgressCapsule = {
-      type: liveViewManager.CapsuleType.CAPSULE_TYPE_PROGRESS,
-      // 终态也保持胶囊显示（status=1），用户能看到“已完成”；新任务来时复用同一实况窗刷新
-      status: 1,
-      icon: 'lv_capsule_icon.png',
-      backgroundColor: PROGRESS_COLOR,
-      // indeterminate 配合 content：胶囊显示自定义文字而不是百分比
-      indeterminate: !terminal,
-      content: terminal ? phaseLabel(state.phase) : capsuleText(state),
-      max: 100,
-      progress: terminal ? 100 : runningPercent(state),
-    };
+    if (extensionData) {
+      primary.extensionData = extensionData;
+    }
     const view: liveViewManager.LiveView = {
       id: LIVE_VIEW_ID,
       event: EVENT_PROGRESS,
-      // 仅创建时提醒；进度更新一律静默，避免每次刷新都震动/响铃
+      // 仅创建时提醒；更新一律静默
       isMute: !creating,
       liveViewData: {
-        primary: {
-          title: title,
-          content: content,
-          // 不再主动结束实况窗，keepTime 仅在系统侧结束时生效；给足保留时间
-          keepTime: 3600,
-          clickAction: await this.getClickAgent(),
-          layoutData: layout,
-        },
+        primary: primary,
         capsule: capsule,
       },
     };
     return view;
+  }
+
+  /** 决策选项按钮的 WantAgent：跳转 App 并携带选项参数 */
+  private async getOptionAgent(state: TaskState, option: DecisionOption): Promise<WantAgent> {
+    const params: Record<string, Object> = {
+      'wbPage': 'decision',
+      'wbAction': option.action,
+      'wbDecisionId': state.decision !== undefined ? state.decision.decisionId : '',
+    };
+    const want: Want = {
+      bundleName: this.context.abilityInfo.bundleName,
+      abilityName: this.context.abilityInfo.name,
+      parameters: params,
+    };
+    const agentInfo: wantAgent.WantAgentInfo = {
+      wants: [want],
+      actionType: wantAgent.OperationType.START_ABILITY,
+      requestCode: 0,
+      actionFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG],
+    };
+    return await wantAgent.getWantAgent(agentInfo);
   }
 
   /** 点击实况窗进入应用首页 */

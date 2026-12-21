@@ -48,6 +48,30 @@ export interface StepProgress {
   total: number;
 }
 
+/** 决策选项 */
+export interface DecisionOption {
+  /** 选项文案，如「批准并继续」 */
+  label: string;
+  /** 选项说明 */
+  description: string;
+  /** 语义动作，如 approve / reject */
+  action: string;
+}
+
+/** 待决策信息（pending 时由 agent 从 AskUserQuestion 提取） */
+export interface Decision {
+  /** 决策唯一 ID，用于幂等提交 */
+  decisionId: string;
+  /** approve_reject / choice */
+  type: string;
+  /** 问题文案 */
+  prompt: string;
+  /** 风险等级：低 / 中 / 高 */
+  risk: string;
+  /** 可选项 */
+  options: DecisionOption[];
+}
+
 /** 单个任务快照 */
 export interface TaskState {
   /** 会话 ID，作为实况窗与事件去重的键 */
@@ -64,6 +88,8 @@ export interface TaskState {
   steps: StepProgress;
   /** 最近事件时间（毫秒时间戳） */
   lastEventAt: number;
+  /** 待决策信息；仅 pending 且需要用户选择时存在 */
+  decision?: Decision;
 }
 
 /** 百分比 0-100；total 为 0 时返回 0 */
@@ -124,7 +150,46 @@ export function parseTaskState(raw: Record<string, Object>): TaskState | null {
       total: Number.isFinite(totalNum) ? totalNum : 0,
     },
     lastEventAt: typeof raw['lastEventAt'] === 'number' ? raw['lastEventAt'] : 0,
+    decision: parseDecision(raw['decision']),
   } as TaskState;
+}
+
+/** 从 JSON 解析决策信息；缺失或无问题时返回 undefined */
+function parseDecision(raw: Object | undefined): Decision | undefined {
+  if (typeof raw !== 'object' || raw === null) {
+    return undefined;
+  }
+  const d = raw as Record<string, Object>;
+  const prompt = typeof d['prompt'] === 'string' ? d['prompt'] as string : '';
+  if (prompt.length === 0) {
+    return undefined;
+  }
+  const options: DecisionOption[] = [];
+  const optsRaw = d['options'];
+  if (Array.isArray(optsRaw)) {
+    const arr = optsRaw as Object[];
+    for (let i = 0; i < arr.length; i++) {
+      const o = arr[i];
+      if (typeof o === 'object' && o !== null) {
+        const od = o as Record<string, Object>;
+        const label = typeof od['label'] === 'string' ? od['label'] as string : '';
+        if (label.length > 0) {
+          options.push({
+            label: label,
+            description: typeof od['description'] === 'string' ? od['description'] as string : '',
+            action: typeof od['action'] === 'string' ? od['action'] as string : label,
+          });
+        }
+      }
+    }
+  }
+  return {
+    decisionId: typeof d['decisionId'] === 'string' ? d['decisionId'] as string : '',
+    type: typeof d['type'] === 'string' ? d['type'] as string : 'choice',
+    prompt: prompt,
+    risk: typeof d['risk'] === 'string' ? d['risk'] as string : '中',
+    options: options,
+  };
 }
 
 function phaseFromValue(value: string): TaskPhase {

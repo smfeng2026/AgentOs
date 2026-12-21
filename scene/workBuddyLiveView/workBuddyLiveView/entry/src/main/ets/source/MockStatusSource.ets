@@ -1,4 +1,4 @@
-import { TaskPhase, TaskState } from '../model/TaskState';
+import { TaskPhase, TaskState, Decision } from '../model/TaskState';
 
 /** 单个模拟事件 */
 interface MockEvent {
@@ -9,6 +9,8 @@ interface MockEvent {
   doneDelta: number;
   /** 距上一事件的间隔（毫秒） */
   delayMs: number;
+  /** 待决策信息（pending 事件可选） */
+  decision?: Decision;
 }
 
 /**
@@ -32,7 +34,17 @@ export class MockStatusSource {
     { phase: TaskPhase.WORKING, currentTool: 'Read', detail: '读取 test/test.md', doneDelta: 0, delayMs: 2500 },
     { phase: TaskPhase.WORKING, currentTool: 'Bash', detail: '探测 Open API 端点连通性', doneDelta: 1, delayMs: 3000 },
     { phase: TaskPhase.WORKING, currentTool: 'Write', detail: '编写 Mock 测试服务', doneDelta: 1, delayMs: 3000 },
-    { phase: TaskPhase.PENDING, currentTool: 'AskUserQuestion', detail: '等待确认：是否继续执行真实授权测试？', doneDelta: 0, delayMs: 3500 },
+    {
+      phase: TaskPhase.PENDING, currentTool: 'AskUserQuestion', detail: '等待确认：是否继续执行真实授权测试？', doneDelta: 0, delayMs: 3500,
+      decision: {
+        decisionId: 'mock-decision-script', type: 'approve_reject',
+        prompt: '是否继续执行真实授权测试？将访问线上端点并消耗少量配额。', risk: '中',
+        options: [
+          { label: '批准并继续', description: '继续执行真实授权测试', action: 'approve' },
+          { label: '拒绝本次修改', description: '停止本次测试', action: 'reject' },
+        ],
+      },
+    },
     { phase: TaskPhase.WORKING, currentTool: 'Bash', detail: '运行 Mock 端到端测试', doneDelta: 1, delayMs: 4000 },
     { phase: TaskPhase.WORKING, currentTool: 'Edit', detail: '修补探针脚本并回归', doneDelta: 1, delayMs: 3000 },
     { phase: TaskPhase.WORKING, currentTool: 'present_files', detail: '整理测试报告', doneDelta: 1, delayMs: 3000 },
@@ -80,6 +92,7 @@ export class MockStatusSource {
         detail: event.detail,
         steps: { done: this.done, total: this.total },
         lastEventAt: Date.now(),
+        decision: event.decision,
       };
       this.callback(state);
       this.index++;

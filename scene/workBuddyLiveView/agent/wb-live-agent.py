@@ -101,6 +101,39 @@ def tool_display(rec: dict) -> str:
     return name or "处理中"
 
 
+def build_decision(rec: dict, session_id: str) -> dict:
+    """从 AskUserQuestion / ExitPlanMode 的 arguments 提取决策面板信息（问题/选项/风险）"""
+    args = rec.get("arguments")
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except Exception:
+            args = {}
+    if not isinstance(args, dict):
+        args = {}
+    name = rec.get("name") or ""
+    call_id = rec.get("id") or rec.get("call_id") or str(now_ms())
+    decision_id = f"{session_id}:{call_id}"
+    if name == "AskUserQuestion":
+        questions = args.get("questions") or []
+        q = questions[0] if isinstance(questions, list) and questions else {}
+        prompt = q.get("question") or "需要你的决定"
+        opts = []
+        for o in (q.get("options") or []):
+            if isinstance(o, dict) and o.get("label"):
+                opts.append({"label": o["label"], "description": o.get("description", ""), "action": o["label"]})
+        return {"decisionId": decision_id, "type": "choice", "prompt": prompt, "risk": "中", "options": opts}
+    if name == "ExitPlanMode":
+        plan = args.get("plan") or ""
+        prompt = first_line(plan, 80) or "是否批准执行该方案？"
+        return {"decisionId": decision_id, "type": "approve_reject", "prompt": prompt, "risk": "中",
+                "options": [{"label": "批准并继续", "description": "继续执行方案", "action": "approve"},
+                            {"label": "拒绝本次修改", "description": "停止执行", "action": "reject"}]}
+    return {"decisionId": decision_id, "type": "approve_reject", "prompt": "需要你的决定", "risk": "中",
+            "options": [{"label": "继续", "description": "", "action": "approve"},
+                        {"label": "停止", "description": "", "action": "reject"}]}
+
+
 class SessionState:
     """单个会话文件解析出的状态"""
 
@@ -117,6 +150,8 @@ class SessionState:
         self.user_text = ""
         self._pending_calls = 0
         self._inode = None
+        self.decision = None
+        self.pending_tool = ""
         self._offset = 0
         self._open_fd = None
 
@@ -169,6 +204,8 @@ class SessionState:
         self.last_event_at = 0
         self.user_text = ""
         self._pending_calls = 0
+        self.decision = None
+        self.pending_tool = ""
 
     # -- 状态机 -----------------------------------------------------------
     def _apply(self, rec: dict) -> bool:
@@ -211,9 +248,12 @@ class SessionState:
             if self.current_tool in PENDING_TOOLS:
                 self.phase = "pending"
                 self.detail = "等待用户确认"
+                self.pending_tool = self.current_tool
+                self.decision = build_decision(rec, self.session_id)
             else:
                 self.phase = "working"
                 self.detail = tool_display(rec)
+                self.decision = None
             return True
 
         if t == "function_call_result":
@@ -222,6 +262,11 @@ class SessionState:
             status = rec.get("status")
             if status and status != "completed":
                 self.detail = f"{rec.get('name', '工具')} {status}"
+            if self.phase == "pending" and rec.get("name") == self.pending_tool:
+                self.phase = "working"
+                self.decision = None
+                self.pending_tool = ""
+                self.detail = "已确认，继续执行"
             return True
 
         if t == "message" and rec.get("role") == "assistant":
@@ -249,7 +294,7 @@ class SessionState:
         return now_ms() - self.last_event_at > IDLE_TIMEOUT_SEC * 1000
 
     def to_json(self) -> dict:
-        return {
+        out = {
             "sessionId": self.session_id,
             "title": self.title or "WorkBuddy 任务",
             "phase": self.phase,
@@ -259,6 +304,9 @@ class SessionState:
             "lastEventAt": self.last_event_at,
             "idle": self.is_idle(),
         }
+        if self.phase == "pending" and self.decision:
+            out["decision"] = self.decision
+        return out
 
 
 class Agent:
