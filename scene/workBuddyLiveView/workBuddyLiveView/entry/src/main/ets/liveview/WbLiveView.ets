@@ -200,8 +200,9 @@ export class WbLiveView {
     }
     const terminal = isTerminal(state.phase);
     // 内容指纹去重：状态未变时不重复推送，避免无谓刷新
+    // 指纹含 decisionId：新决策到来时即使其余字段相同也要刷新，否则服务按钮停留在旧选项
     const key = `${state.sessionId}|${state.phase}|${state.title}|${state.detail}|` +
-      `${state.currentTool}|${state.steps.done}|${state.steps.total}`;
+      `${state.currentTool}|${state.steps.done}|${state.steps.total}|${state.decision?.decisionId ?? ''}`;
     if (this.started && key === this.lastAppliedKey) {
       return LiveViewOp.SKIPPED;
     }
@@ -315,8 +316,9 @@ export class WbLiveView {
     let extensionData: liveViewManager.ExtensionData | undefined = undefined;
     if (isDecision && decision) {
       // 保留 CustomLayout 自定义卡（显示问题），选项改用系统 serviceButtons（可点，非快照）
+      // 桌面侧 LiveNotificationOtherParser 最多显示 2 个服务按钮（Math.min(len,2)），这里严格截断前 2
       const buttons: liveViewManager.ServiceButton[] = [];
-      for (let i = 0; i < decision.options.length && i < 3; i++) {
+      for (let i = 0; i < decision.options.length && i < 2; i++) {
         const opt = decision.options[i];
         buttons.push({ name: opt.label, clickAction: await this.getOptionAgent(state, opt) });
       }
@@ -334,12 +336,7 @@ export class WbLiveView {
         isServiceButtonsDisplayed: true,
       };
       layoutData = customLayout;
-      // 官方约束：serviceButtons 需同时配辅助区 extensionData.clickAction 才渲染
-      extensionData = {
-        type: liveViewManager.ExtensionType.EXTENSION_TYPE_COMMON_TEXT,
-        text: '请选择',
-        clickAction: await this.getClickAgent(),
-      };
+      // extensionData 按落地规格暂留空：若真机按钮能出但「更新后」点击无响应，再补辅助区 clickAction
       const textCapsule: liveViewManager.TextCapsule = {
         type: liveViewManager.CapsuleType.CAPSULE_TYPE_TEXT,
         status: 1,
