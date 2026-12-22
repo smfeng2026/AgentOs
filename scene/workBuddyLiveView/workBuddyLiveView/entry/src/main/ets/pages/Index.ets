@@ -14,12 +14,10 @@ const TAG = 'WbIndex';
 const PREFS_NAME = 'wb_liveview';
 const PREF_KEY_URL = 'agent_url';
 /**
- * 电脑侧 wb-live-agent 默认地址。三种连接方式：
- *  1. 局域网：电脑与手机连同一 Wi-Fi，填 http://<电脑局域网 IP>:8787
- *  2. USB：执行过 hdc rport tcp:8787 tcp:8787 时填 http://127.0.0.1:8787
- *  3. 公网中转：电脑执行 ./agent/start-agent.sh --relay，手机填 http://<服务器公网IP>:8787/t/<密钥>
- * 仓库不预置地址与密钥（不入库），首次使用请在输入框填写；填写后通过首选项持久化，下次启动自动带出。
- * 公网中转密钥与电脑端 agent/relay.env 中的 RELAY_TOKEN 一致（配置方法见 README「公网中转」）。
+ * 电脑侧 wb-live-agent 地址。默认走公网中转：从 rawfile/relay_url.txt 读取（含密钥，不入库，
+ * 模板 relay_url.txt.example），电脑端执行 ./agent/start-agent.sh 即自动中转推送。
+ * 亦可在输入框手动改填局域网 http://<电脑IP>:8787 或 USB http://127.0.0.1:8787；
+ * 填写后通过首选项持久化，但 USB/本机地址会让位给中转默认。密钥须与 agent/relay.env 一致。
  */
 const DEFAULT_AGENT_URL = '';
 
@@ -93,21 +91,41 @@ struct Index {
     await this.loadSavedUrl();
   }
 
-  /** 读取上次使用的 agent 地址 */
+  /** 读取 agent 地址：默认走公网中转（rawfile/relay_url.txt，不入库），USB/本机地址让位给中转 */
   private async loadSavedUrl(): Promise<void> {
     if (!this.context) {
       return;
+    }
+    // 默认中转地址（含密钥，gitignored；模板 relay_url.txt.example）
+    let relayDefault = '';
+    try {
+      const bytes = this.context.resourceManager.getRawFileContentSync('relay_url.txt');
+      let text = '';
+      for (let i = 0; i < bytes.length; i++) {
+        text += String.fromCharCode(bytes[i]);
+      }
+      relayDefault = text.trim();
+    } catch (e) {
+      relayDefault = '';
     }
     try {
       const store = await preferences.getPreferences(this.context, PREFS_NAME);
       const saved = await store.get(PREF_KEY_URL, '') as string;
       await store.flush();
-      // 历史版本可能存下拼接的脏地址（多段 http），遇到则回退到预置地址
+      // 历史版本可能存下拼接的脏地址（多段 http），遇到则回退到中转默认
       if (typeof saved === 'string' && saved.length > 0) {
         const segs = saved.match(/https?:\/\//g);
         if (segs === null || segs.length <= 1) {
-          this.agentUrl = saved;
+          if ((saved.includes('127.0.0.1') || saved.includes('localhost')) && relayDefault.length > 0) {
+            this.agentUrl = relayDefault;
+          } else {
+            this.agentUrl = saved;
+          }
+          return;
         }
+      }
+      if (relayDefault.length > 0) {
+        this.agentUrl = relayDefault;
       }
     } catch (err) {
       hilog.warn(DOMAIN, TAG, 'load url failed: %{public}s', JSON.stringify(err));

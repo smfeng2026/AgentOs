@@ -314,7 +314,12 @@ export class WbLiveView {
     let capsule: liveViewManager.TextCapsule | liveViewManager.ProgressCapsule;
     let extensionData: liveViewManager.ExtensionData | undefined = undefined;
     if (isDecision && decision) {
-      // 自定义扩展区决策卡（无进度条）：WbCardExtension.onRender 渲染 LvDecisionCard
+      // 保留 CustomLayout 自定义卡（显示问题），选项改用系统 serviceButtons（可点，非快照）
+      const buttons: liveViewManager.ServiceButton[] = [];
+      for (let i = 0; i < decision.options.length && i < 3; i++) {
+        const opt = decision.options[i];
+        buttons.push({ name: opt.label, clickAction: await this.getOptionAgent(state, opt) });
+      }
       const abilityParams: Record<string, string> = {
         'prompt': decision.prompt,
         'risk': decision.risk,
@@ -325,8 +330,16 @@ export class WbLiveView {
         layoutType: liveViewManager.LayoutType.LAYOUT_TYPE_CUSTOM,
         abilityName: 'WbCardExtension',
         abilityParameters: abilityParams,
+        serviceButtons: buttons,
+        isServiceButtonsDisplayed: true,
       };
       layoutData = customLayout;
+      // 官方约束：serviceButtons 需同时配辅助区 extensionData.clickAction 才渲染
+      extensionData = {
+        type: liveViewManager.ExtensionType.EXTENSION_TYPE_COMMON_TEXT,
+        text: '请选择',
+        clickAction: await this.getClickAgent(),
+      };
       const textCapsule: liveViewManager.TextCapsule = {
         type: liveViewManager.CapsuleType.CAPSULE_TYPE_TEXT,
         status: 1,
