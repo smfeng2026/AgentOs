@@ -71,7 +71,7 @@ cd <项目目录>
 
 任务运行期间，手机状态栏出现胶囊，下拉通知中心可看到卡片：任务标题 / 当前阶段 / 当前工具 / 步骤进度。一轮结束后卡片保留「已完成」；提交新任务时自动刷新；CodeBuddy 退出后实况窗收起。
 
-遇到需要授权的操作时，手机显示「等待权限确认」，请在电脑上处理。
+遇到需要授权的操作时，手机显示授权卡片：要执行的操作、风险等级和可选项（允许 / 本次会话都允许 / 拒绝）。在手机上点选，或直接在电脑上批准或拒绝，效果相同。
 
 ## 查看手机收到的数据
 
@@ -90,6 +90,48 @@ hdc shell hilog -t app -G 4M
 
 日志里包含任务标题、命令摘要、回复摘要的片段。不需要时，把 `source/MacConnectionService.ets` 中的 `LOG_RAW_MESSAGES` 改为 `false`。
 
+### 排查权限请求和手机回控
+
+日志分两处：电脑上 Bridge 的终端输出，和手机上的系统日志。
+
+Bridge 终端里需要关注的行：
+
+| 日志内容 | 含义 |
+| --- | --- |
+| `已接入 CodeBuddy pid=…` | 发现了正在运行的 CodeBuddy。没有这行说明没发现进程 |
+| `task.update \| waiting \| permission \| …` | 电脑上出现了权限请求，并已推给手机 |
+| `手机选择 … → 已回传…，服务端返回 {…}` | 手机上的选择已交给 CodeBuddy。返回值里的 `resolved: false` 不代表失败，原因见 `docs/问题记录.md` |
+| `回传决定失败：…` | 回传时出错，后面是原因；这时需要在电脑上处理 |
+
+手机上点选后 Bridge 没有任何输出，说明消息没有到达 Bridge，通常是 Bridge 没有重启到新版本，或者手机没有连接上。
+
+手机日志只看权限请求和回控相关的部分：
+
+```bash
+hdc shell hilog -x -T WbMacRx | grep -E "permission|decision|发送|结果|连接"
+hdc shell hilog -T WbMacRx | grep --line-buffered -E "permission|decision|发送|结果|连接"   # 实时
+```
+
+| 标记 | 含义 |
+| --- | --- |
+| `[连接] 已连接` / `[连接] 已断开` | 手机与 Bridge 的连接状态 |
+| `[数据] … "stage": "permission"` | 收到权限请求。同一条里有 `"options"` 才说明带了问题和选项 |
+| `[发送] decision.response id=… option=…` | 手机已发出选择 |
+| `[发送] 失败` / `[发送] 未连接电脑` | 选择没有发出去 |
+| `[结果] ok=true …` / `[结果] ok=false …` | 电脑的处理结果，后面是原因 |
+
+一次正常的回控，手机日志里依次出现：
+
+```
+[连接] 已连接 …
+[数据] … "stage": "permission" … "options": [ … ]
+[发送] decision.response id=ir-call_xxx option=deny
+[数据] {"type": "decision.result", "decisionId": "ir-call_xxx", "ok": true, …}
+[数据] … "stage": "executing" …
+```
+
+同时 Bridge 终端输出 `手机选择 deny → 已接受`。
+
 ## 推荐用来测试的任务
 
 挑一个 **步骤多、耗时 30 秒以上** 的任务，实况窗才有足够时间展示多次更新。推荐：
@@ -98,8 +140,36 @@ hdc shell hilog -t app -G 4M
 | --- | --- |
 | “帮我统计 `~/Downloads` 里各类文件的占用空间，按类型排序输出一张表” | 会连续调用多次 Bash，持续 30~60 秒 |
 | “读取 `test/` 目录下所有 md 文件，总结成一份报告写到 `test/summary.md`” | 多次 Read + Write，阶段清晰（规划 → 执行 → 完成） |
+| “帮我看看当前目录占多少空间，用 du 命令统计一下” | 只执行一条命令，很快结束；用来测试权限确认（见下一节） |
 
-默认权限模式下，执行命令需要在电脑上确认；确认前手机显示「等待权限确认」。
+默认权限模式下，执行命令需要在电脑上确认；确认前手机显示授权卡片。
+
+## 验证权限请求同步到手机
+
+修改 Bridge 或 App 后，按下面的步骤确认权限请求的问题和选项能显示在手机上，并且可以在手机上处理。
+
+1. **重启 Bridge**：在工程目录下执行 `./agent/start-agent.sh`。Bridge 只在启动时加载代码，改完不重启不会生效。
+2. **安装新 App**：执行 `hdc install -r workBuddyLiveView/entry/build/default/outputs/default/entry-default-signed.hap`。
+3. **手机开始监听**：打开 App，点「开始监听」，显示「已连接电脑」后回到桌面。
+4. **在电脑上触发一次权限请求**：新开一个终端启动 CodeBuddy，发送「帮我看看当前目录占多少空间，用 du 命令统计一下」。电脑弹出确认框后先不要点。
+5. **查看手机**：App 首页应出现授权卡片，标题是「需要你的授权」，下方是这条命令的操作摘要和三个选项（允许 / 本次会话都允许 / 拒绝）。
+6. **在手机上点「拒绝」**：卡片下方显示「已回传，电脑继续执行」（绿色），卡片随即消失。电脑上的确认框关闭，CodeBuddy 提示操作被拒绝。
+7. **再触发一次，这次在手机上点「允许」**：电脑上的确认框关闭，命令开始执行，手机回到进度展示，最后显示「已完成」。
+
+也可以在电脑上直接看 Bridge 推给手机的内容：
+
+```bash
+hdc shell hilog -x -T WbMacRx | grep decision
+```
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 有输出，且含 `"options"` | Bridge 已推送权限请求 | 手机没显示卡片说明 App 是旧版本，回到第 2 步 |
+| 有 `task.update`，但 `stage` 为 `permission` 的那条里没有 `decision` | Bridge 仍是旧版本 | 回到第 1 步 |
+| 完全没有输出 | 手机没连上 Bridge | 回到第 3 步 |
+| 点选项后显示「这个请求已经失效」 | 手机上的卡片是旧的，电脑上已经不是这个请求 | 看手机上最新的卡片，或在电脑上处理 |
+| 点选项后显示「回传失败：…」 | Bridge 调用 CodeBuddy 接口时出错，后面是原因 | 在电脑上处理，并把 Bridge 终端的输出发给开发者 |
+| 点选项后一直显示「正在发给电脑…」 | Bridge 是旧版本，不认识手机发来的消息 | 回到第 1 步 |
 
 # 事件格式（Bridge → App）
 
@@ -119,6 +189,7 @@ Bridge 通过 WebSocket（`ws://<电脑地址>/ws`）推送三种事件，字段
   "currentTool": "Edit",
   "steps": { "done": 3, "total": 5 },
   "tasks": [],
+  "decision": null,
   "outcome": null,
   "updatedAt": 1797991232660
 }
@@ -131,7 +202,46 @@ Bridge 通过 WebSocket（`ws://<电脑地址>/ws`）推送三种事件，字段
 | stage | 阶段：`analysis`、`thinking`、`reading`、`editing`、`executing`、`responding`、`permission`、`turn_done` 等；`stageName` 是对应文案 |
 | steps | done 为已返回的工具调用数，total 为已发起的工具调用数。total 会边执行边增长，不能当完成度用；App 运行中显示「已执行 N 步」 |
 | tasks | Agent 建立的任务清单（如果有），每项含 id、content、status |
+| decision | 待处理的权限请求；仅在 `stage` 为 `permission` 且 Bridge 拿到请求内容时有值，其余为 null。字段见下方 |
 | outcome | 一轮结束的原因：`end_turn`、`cancelled`、`error`；执行中为 null |
+
+`decision` 的结构：
+
+```json
+{
+  "decisionId": "ir-call_71281ae12cdd4a71",
+  "type": "approve_reject",
+  "prompt": "CodeBuddy 请求执行以下操作，是否允许？",
+  "risk": "高",
+  "arguments": "Clean and rebuild the project",
+  "options": [
+    { "id": "allow", "label": "允许", "description": "" },
+    { "id": "allowAll", "label": "本次会话都允许", "description": "" },
+    { "id": "deny", "label": "拒绝", "description": "" }
+  ]
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| type | `approve_reject` 工具授权；`choice` CodeBuddy 向用户提问（AskUserQuestion），此时 prompt 是问题本身，options 是各个回答 |
+| risk | 低 / 高。只读类工具（Read、Glob、Grep、联网搜索）为低，其余为高 |
+| arguments | 操作摘要。Bash 取命令的说明文字，不发完整命令；其他工具为「工具名 路径或搜索词」；提问类为空 |
+| options | 可选项，id 用于回传，label 是显示文案，最多 8 项 |
+
+手机发给 Bridge 的消息（WebSocket 文本帧）：
+
+```json
+{ "type": "decision.response", "decisionId": "ir-call_71281ae12cdd4a71", "option": "allow" }
+```
+
+`option` 取所选选项的 `id`。Bridge 处理后只向这一台手机回复：
+
+```json
+{ "type": "decision.result", "decisionId": "ir-call_71281ae12cdd4a71", "ok": true, "message": "已回传，电脑继续执行" }
+```
+
+`ok` 为 false 时，`message` 说明原因（没有等待处理的请求、请求已失效、选项无效、回传失败等）。
 
 # 工作原理
 
@@ -174,7 +284,7 @@ workBuddyLiveView/entry/src/main/ets/
 - **content 段数限制**：`primary.content` 的 RichText **固定 3 段**（阶段 / 工具+步数 / 详情）。系统对段数与总长有隐式限制，4 段会报 `401 Parameter error`，且失败后实例可能被系统清理——`updateLiveView` 失败时会自动走 `startWithRetry` 重建兜底。
 - **胶囊 status 取值**：只有 `1`（显示）与 `-1`（结束）合法，终态传其他值报 401。
 - **分层图标规范**：`background.png` 必须满幅、无圆角、无透明留白（系统自行裁圆角）；`foreground.png` 只放主体并缩放到约 72% 安全区。把含留白的成品图直接塞进两层会产生灰边/透明边框。进度条节点图标（`lv_node_*.png`）需为实心圆，空心圆会让连接线从圆心穿出。
-- **权限确认在电脑上处理**：手机只展示「等待权限确认」，不能批准或拒绝。
+- **权限确认可以在手机上处理**：点授权卡片上的选项，决定会回传到电脑。Bridge 只处理电脑上当前挂起的那个请求，过期或不匹配的选择会被拒绝。Bridge 目前没有访问口令，同一网络内能连上 Bridge 的设备都可以批准电脑上的操作；在不熟悉的网络里使用时，建议用 USB 转发而不是局域网地址。
 - **同时运行多个 CodeBuddy**：手机显示最近一次提交任务的那个会话。
 - **后台保活**：点击“开始监听”时申请 DATA_TRANSFER 长时任务，App 退到后台后实时连接和实况窗更新依赖它。需要注意：
   - 必须在前台点击“开始监听”，退到后台后无法补申请；

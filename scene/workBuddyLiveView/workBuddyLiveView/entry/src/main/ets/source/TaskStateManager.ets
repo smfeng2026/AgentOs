@@ -78,6 +78,26 @@ function parseDecision(raw: Object | undefined): Decision | undefined {
   return decision;
 }
 
+/** Bridge 对手机决定的处理结果 */
+export interface DecisionResult {
+  ok: boolean;
+  message: string;
+}
+
+/** 解析 Bridge 返回的 decision.result；格式不符时返回 null */
+export function parseDecisionResult(text: string): DecisionResult | null {
+  let raw: Record<string, Object> | null = null;
+  try {
+    raw = asRecord(JSON.parse(text) as Object);
+  } catch (err) {
+    return null;
+  }
+  if (raw === null || str(raw, 'type') !== 'decision.result') {
+    return null;
+  }
+  return { ok: raw['ok'] === true, message: str(raw, 'message') };
+}
+
 /** 解析一条 Bridge 事件；格式不符时返回 null */
 export function parseTaskEvent(text: string): TaskEvent | null {
   let raw: Record<string, Object> | null = null;

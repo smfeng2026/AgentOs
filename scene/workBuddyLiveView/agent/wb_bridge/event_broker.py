@@ -84,8 +84,11 @@ class Client:
         self.send_frame(OP_TEXT, text.encode())
 
 
-def serve(handler, on_open, on_close):
-    """握手后阻塞读帧直到对端断开。返回是否完成了 WebSocket 握手。"""
+def serve(handler, on_open, on_close, on_message=None):
+    """握手后阻塞读帧直到对端断开。返回是否完成了 WebSocket 握手。
+
+    on_message(client, text)：收到客户端文本帧时的回调，用来接收手机发来的决定。
+    """
     if not handshake(handler):
         return False
     client = Client(handler)
@@ -98,6 +101,8 @@ def serve(handler, on_open, on_close):
                 break
             if opcode == OP_PING:
                 client.send_frame(OP_PONG, payload)
+            elif opcode == OP_TEXT and on_message:
+                on_message(client, payload.decode("utf-8", "ignore"))
     except (ConnectionError, OSError, ValueError):
         pass
     finally:

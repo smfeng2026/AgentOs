@@ -1,7 +1,7 @@
 import { webSocket } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { TaskEvent, parseTaskEvent } from './TaskStateManager';
+import { TaskEvent, DecisionResult, parseDecisionResult, parseTaskEvent } from './TaskStateManager';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbMacConnection';
@@ -19,6 +19,8 @@ const RECONNECT_MAX_MS = 15000;
 export type TaskEventHandler = (event: TaskEvent) => void;
 /** 连接状态变化时的回调 */
 export type ConnectionStateHandler = (connected: boolean, message: string) => void;
+/** Bridge 处理完手机发来的决定后的回调 */
+export type DecisionResultHandler = (result: DecisionResult) => void;
 
 /** 由用户填写的电脑地址得到 Bridge 的 WebSocket 地址 */
 export function webSocketUrl(baseUrl: string, token: string): string {
@@ -56,6 +58,7 @@ export class MacConnectionService {
   private readonly url: string;
   private readonly onEvent: TaskEventHandler;
   private readonly onState: ConnectionStateHandler;
+  private onDecisionResult: DecisionResultHandler | undefined = undefined;
   private socket: webSocket.WebSocket | undefined = undefined;
   private running: boolean = false;
   private reconnectTimer: number = -1;
@@ -65,6 +68,32 @@ export class MacConnectionService {
     this.url = webSocketUrl(baseUrl, token);
     this.onEvent = onEvent;
     this.onState = onState;
+  }
+
+  /** 设置决定处理结果的回调 */
+  setDecisionResultHandler(handler: DecisionResultHandler): void {
+    this.onDecisionResult = handler;
+  }
+
+  /**
+   * 把用户在手机上选择的选项发给电脑。
+   * @returns 是否已发出；未连接时返回 false
+   */
+  sendDecision(decisionId: string, option: string): boolean {
+    const socket = this.socket;
+    if (socket === undefined) {
+      hilog.warn(DOMAIN, RX_TAG, '[发送] 未连接电脑，决定没有发出');
+      return false;
+    }
+    const message = JSON.stringify({ type: 'decision.response', decisionId: decisionId, option: option });
+    hilog.info(DOMAIN, RX_TAG, '[发送] decision.response id=%{public}s option=%{public}s', decisionId, option);
+    socket.send(message, (err: BusinessError) => {
+      if (err) {
+        hilog.warn(DOMAIN, RX_TAG, '[发送] 失败 %{public}d %{public}s', err.code, err.message);
+        this.onDecisionResult?.({ ok: false, message: '发送失败，请检查与电脑的连接' });
+      }
+    });
+    return true;
   }
 
   start(): void {
@@ -105,6 +134,12 @@ export class MacConnectionService {
         return;
       }
       logReceived('[数据]', value);
+      const result = parseDecisionResult(value);
+      if (result !== null) {
+        hilog.info(DOMAIN, RX_TAG, '[结果] ok=%{public}s %{public}s', String(result.ok), result.message);
+        this.onDecisionResult?.(result);
+        return;
+      }
       const event = parseTaskEvent(value);
       if (event !== null) {
         this.onEvent(event);

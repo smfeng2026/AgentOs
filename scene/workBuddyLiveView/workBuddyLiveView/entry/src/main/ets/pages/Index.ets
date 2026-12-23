@@ -2,7 +2,7 @@ import { TaskPhase, TaskState, Decision, DecisionOption, isTerminal, phaseLabel,
 import { MockStatusSource } from '../source/MockStatusSource';
 import { BackgroundKeepAlive } from '../source/BackgroundKeepAlive';
 import { MacConnectionService } from '../source/MacConnectionService';
-import { TaskEvent, taskStateFromEvent } from '../source/TaskStateManager';
+import { TaskEvent, DecisionResult, taskStateFromEvent } from '../source/TaskStateManager';
 import { TaskRepository } from '../source/TaskRepository';
 import { LiveViewOp, WbLiveView } from '../liveview/WbLiveView';
 import { common } from '@kit.AbilityKit';
@@ -77,6 +77,10 @@ struct Index {
   @State sourceStatus: string = '';
   @State decision: Decision | undefined = undefined;
   @State decisionFeedback: string = '';
+  /** 是否正在等待电脑处理这次选择 */
+  @State decisionPending: boolean = false;
+  /** 最近一次选择是否被电脑接受 */
+  @State decisionOk: boolean = false;
   private liveView: WbLiveView | undefined = undefined;
   private mockSource: MockStatusSource | undefined = undefined;
   /** 与电脑侧 Bridge 的实时连接 */
@@ -190,6 +194,7 @@ struct Index {
     this.decision = state.decision;
     if (state.decision === undefined) {
       this.decisionFeedback = '';
+      this.decisionPending = false;
     }
 
     const log = this.eventLog.slice(Math.max(0, this.eventLog.length - 5));
@@ -265,6 +270,9 @@ struct Index {
     }, (connected: boolean, message: string) => {
       this.sourceStatus = connected ? '已连接电脑' : `连接中断：${message}，正在重试`;
     });
+    this.macConnection.setDecisionResultHandler((result: DecisionResult) => {
+      this.onDecisionResult(result);
+    });
     this.macConnection.start();
     this.sourceStatus = `正在连接 ${url}`;
   }
@@ -326,10 +334,31 @@ struct Index {
     this.onTaskState(state);
   }
 
-  /** 点击选项：手机目前只呈现权限请求，选择不会提交到电脑，需在电脑上确认 */
+  /** 点击选项：把选择发给电脑，由电脑上的 CodeBuddy 继续执行 */
   private chooseOption(opt: DecisionOption): void {
+    const decision = this.decision;
+    if (decision === undefined || this.decisionPending) {
+      return;
+    }
     hilog.info(DOMAIN, TAG, 'decision chosen: %{public}s', opt.action);
-    this.decisionFeedback = `已选择「${opt.label}」· 选择不会提交到电脑，请在电脑上确认`;
+    if (this.mode === SourceMode.MOCK) {
+      this.decisionFeedback = `已选择「${opt.label}」（模拟数据不会发到电脑）`;
+      return;
+    }
+    const sent = this.macConnection?.sendDecision(decision.decisionId, opt.action);
+    if (sent !== true) {
+      this.decisionFeedback = '还没有连接电脑，请先点「开始监听」';
+      return;
+    }
+    this.decisionPending = true;
+    this.decisionFeedback = `已选择「${opt.label}」，正在发给电脑…`;
+  }
+
+  /** 电脑对这次选择的处理结果 */
+  private onDecisionResult(result: DecisionResult): void {
+    this.decisionPending = false;
+    this.decisionFeedback = result.message;
+    this.decisionOk = result.ok;
   }
 
   /** 选项配色：拒绝类用红色，允许类用深色，问答选项用中性色 */
@@ -480,14 +509,22 @@ struct Index {
               .borderRadius(10)
               .border({ width: 1, color: this.optionStyle(opt).border })
               .alignItems(HorizontalAlign.Start)
+              .opacity(this.decisionPending ? 0.5 : 1)
               .onClick(() => this.chooseOption(opt))
             }, (opt: DecisionOption) => `${opt.action}-${opt.label}`)
           }
           .width('100%')
           if (this.decisionFeedback.length > 0) {
             Text(this.decisionFeedback)
-              .fontSize(12)
-              .fontColor('#FF5F5E5A')
+              .fontSize(13)
+              .fontColor(this.decisionPending ? '#FF5F5E5A'
+                : (this.decisionOk ? '#FF3B6D11' : '#FFA32D2D'))
+              .width('100%')
+          }
+          if (this.mode === SourceMode.REAL) {
+            Text(this.decisionPending ? '等待电脑处理…' : '也可以直接在电脑上处理')
+              .fontSize(11)
+              .fontColor('#FF8A8A8E')
               .width('100%')
           }
         }

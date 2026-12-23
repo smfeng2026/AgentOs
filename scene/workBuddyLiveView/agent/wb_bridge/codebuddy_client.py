@@ -94,6 +94,29 @@ class CodeBuddyClient:
             raise AcpError("initialize 未返回 result")
         return result
 
+    def request(self, method, params, timeout=30):
+        """发送一个 JSON-RPC 请求并返回 result；出错时抛 AcpError。"""
+        if not self.cid:
+            raise AcpError("尚未 connect")
+        self._next_id += 1
+        rid = self._next_id
+        body = {"jsonrpc": "2.0", "id": rid, "method": method, "params": params}
+        headers = {"acp-connection-id": self.cid}
+        with open_request("POST", self.base + "/api/v1/acp", body, headers, timeout) as resp:
+            for msg in iter_sse(resp):
+                if msg.get("id") == rid:
+                    if "error" in msg:
+                        raise AcpError("%s 失败: %s" % (method, json.dumps(msg["error"], ensure_ascii=False)))
+                    return msg.get("result")
+        raise AcpError("%s 未返回响应" % method)
+
+    def resolve_interruption(self, session_id, tool_call_id, decision, answers=None):
+        """回传对权限请求 / 用户提问的决定。返回服务端结果，如 {resolved: true}。"""
+        params = {"sessionId": session_id, "toolCallId": tool_call_id, "decision": decision}
+        if answers:
+            params["answers"] = answers
+        return self.request("_codebuddy.ai/resolveInterruption", params, 15)
+
     def events(self):
         """阻塞迭代服务端广播的通知；连接断开时抛异常或正常结束，由调用方重连。"""
         if not self.cid:

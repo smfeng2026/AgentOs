@@ -24,7 +24,8 @@ from urllib.parse import urlparse
 
 from .codebuddy_client import CodeBuddyClient
 from .event_broker import EventBroker, serve as serve_websocket
-from .task_state import STATUS_THINKING, STATUS_WORKING, TaskState, decision_of_session_info, first_line, text_of
+from .task_state import (STATUS_THINKING, STATUS_WORKING, TaskState, decision_of_session_info, first_line,
+                         question_of, text_of)
 from .worker_discovery import (DEFAULT_SESSIONS_DIR, WorkerRegistry, completed_turns, live_session,
                                replay, snapshot)
 
@@ -59,6 +60,13 @@ class Attach:
         self.stop.set()
         self.acp.close()
 
+    def resolve(self, session_id, tool_call_id, decision, answers=None):
+        """用这条已初始化的连接回传决定。"""
+        self.acp.request("_codebuddy.ai/resolveInterruption", {
+            "sessionId": session_id, "toolCallId": tool_call_id,
+            "decision": decision, **({"answers": answers} if answers else {}),
+        }, 15)
+
 
 class Bridge:
     """发现 CodeBuddy 进程，跟踪其中一个活动会话，并把状态变化广播出去。"""
@@ -79,6 +87,7 @@ class Bridge:
         self.names = {}            # (endpoint, sessionId) → 会话名
         self.permission_sid = None # 正在等待权限确认的会话
         self.permission_decision = None # 该权限请求的完整内容（发给手机展示）
+        self.permission_request = None # 该权限请求的原始数据（toolCallId / 问题文本，用于回传决定）
         self.shrink_since = None   # (会话 id, 首次发现回放变短的时刻)
         self.wake = threading.Event()
         self.stop = threading.Event()
@@ -240,10 +249,13 @@ class Bridge:
             meta = update.get("_meta") or {}
             if meta.get("codebuddy.ai/interruptionRequest"):
                 self.permission_sid = session_id
+                request = meta["codebuddy.ai/interruptionRequest"]
                 self.permission_decision = decision_of_session_info(meta)
+                self.permission_request = request
             elif meta.get("codebuddy.ai/permissionResolved") is True:
                 self.permission_sid = None
                 self.permission_decision = None
+                self.permission_request = None
             if state.apply(update):
                 events.append(state.to_event("task.update"))
         for event in events:
@@ -253,6 +265,70 @@ class Bridge:
     def _emit(self, event):
         self.log("%s | %s | %s | %s" % (event["type"], event["status"], event["stage"], event["detail"]))
         self.broker.broadcast(event)
+
+    # ---- 手机回控 ----
+    def handle_phone_message(self, text):
+        """处理手机发来的决定：只对电脑上当前挂起的权限请求生效。
+
+        手机消息：{"type": "decision.response", "decisionId": "...", "option": "allow"}
+        返回给手机：{"type": "decision.result", "decisionId": "...", "ok": true, "message": "..."}
+        """
+        try:
+            msg = json.loads(text)
+        except ValueError:
+            return {"type": "decision.result", "ok": False, "message": "消息格式不正确"}
+        if not isinstance(msg, dict) or msg.get("type") != "decision.response":
+            return {"type": "decision.result", "ok": False, "message": "不支持的消息类型"}
+        decision_id = str(msg.get("decisionId") or "")
+        option = str(msg.get("option") or "")
+        with self.lock:
+            pending = self.permission_decision
+            request = self.permission_request or {}
+            session_id = self.permission_sid
+            endpoint = self.active_endpoint
+            attach = self.attaches.get(endpoint)
+        if not pending:
+            return {"type": "decision.result", "decisionId": decision_id, "ok": False,
+                    "message": "电脑上没有等待处理的请求"}
+        if decision_id != pending["decisionId"]:
+            # 只处理手机上看到的那一个请求，过期或不匹配的一律拒绝
+            return {"type": "decision.result", "decisionId": decision_id, "ok": False,
+                    "message": "这个请求已经失效，请看电脑上的最新状态"}
+        if option not in [o["id"] for o in pending["options"]]:
+            return {"type": "decision.result", "decisionId": decision_id, "ok": False,
+                    "message": "选项无效"}
+        if not session_id or attach is None:
+            return {"type": "decision.result", "decisionId": decision_id, "ok": False,
+                    "message": "电脑上的 CodeBuddy 连接已断开"}
+        tool_call_id = str(request.get("toolCallId") or "")
+        try:
+            if pending["type"] == "choice":
+                # 问答：回答以「问题文本 → 选项文案」的形式提交
+                question = question_of(request)
+                label = next(o["label"] for o in pending["options"] if o["id"] == option)
+                result = attach.resolve(session_id, tool_call_id, "allow", {question: label})
+            else:
+                result = attach.resolve(session_id, tool_call_id, option)
+        except Exception as err:
+            self.log("回传决定失败：%s" % err)
+            return {"type": "decision.result", "decisionId": decision_id, "ok": False,
+                    "message": "回传失败：%s" % err}
+        # 接口正常返回即视为已回传。不能只看 result.resolved：Bridge 的连接不是终端会话的
+        # 所有者时，CodeBuddy 会把决定转交给管理该会话的组件处理，但仍返回 resolved:false，
+        # 这个 false 表示“不是由本连接直接处理”，并不代表失败。
+        result_note = ""
+        if isinstance(result, dict) and result.get("queued"):
+            result_note = "（已排队）"
+        self.log("手机选择 %s → 已回传%s，服务端返回 %s" % (option, result_note, json.dumps(result, ensure_ascii=False)))
+        # 请求已处理：立即清掉，避免在 CodeBuddy 发来「权限已解除」通知之前，
+        # 回放重算时又把这张旧卡片推给手机
+        with self.lock:
+            if self.permission_decision is pending:
+                self.permission_sid = None
+                self.permission_decision = None
+                self.permission_request = None
+        return {"type": "decision.result", "decisionId": decision_id, "ok": True,
+                "message": "已回传，电脑继续执行"}
 
     # ---- 对外快照 ----
     def snapshot_event(self):
@@ -271,7 +347,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/ws":
             if self.broker.authorize(url.query, self.headers) and serve_websocket(
-                    self, self._on_websocket_open, self.broker.remove):
+                    self, self._on_websocket_open, self.broker.remove, self._on_websocket_message):
                 return
             self._send(401 if self.broker.token else 400, {"error": "websocket required"})
             return
@@ -285,6 +361,14 @@ class Handler(BaseHTTPRequestHandler):
     def _on_websocket_open(self, client):
         self.broker.add(client)
         client.send_text(json.dumps(self.bridge.snapshot_event(), ensure_ascii=False))
+
+    def _on_websocket_message(self, client, text):
+        """手机发来决定：交给 Bridge 处理，并把处理结果只回给这一台手机。"""
+        try:
+            result = self.bridge.handle_phone_message(text)
+        except Exception as err:  # 处理出错也要回一条结果，否则手机会一直显示“提交中”
+            result = {"type": "decision.result", "ok": False, "message": "Bridge 处理出错：%s" % err}
+        client.send_text(json.dumps(result, ensure_ascii=False))
 
     def _send(self, code, obj):
         body = json.dumps(obj, ensure_ascii=False).encode()

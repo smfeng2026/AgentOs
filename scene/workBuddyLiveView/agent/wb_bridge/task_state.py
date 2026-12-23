@@ -179,6 +179,15 @@ def summarize_tool_input(tool, inputs):
     return clip("%s %s" % (tool, cmd), ARGUMENTS_LIMIT)
 
 
+def question_of(request):
+    """问答类权限请求的第一道问题文本（回传回答时作为键）。"""
+    inputs = (request or {}).get("toolInput")
+    questions = inputs.get("questions") if isinstance(inputs, dict) else None
+    if isinstance(questions, list) and questions and isinstance(questions[0], dict):
+        return str(questions[0].get("question") or "")
+    return ""
+
+
 def decision_of_session_info(meta):
     """由 _meta 直接构造 decision；meta 里没有权限请求时返回 None。"""
     if not isinstance(meta, dict):
