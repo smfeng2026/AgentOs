@@ -47,6 +47,13 @@ enum SourceMode {
   REAL = 'real',
 }
 
+/** 决策卡选项的配色 */
+interface OptionStyle {
+  background: string;
+  border: string;
+  font: string;
+}
+
 @Entry
 @Component
 struct Index {
@@ -309,6 +316,7 @@ struct Index {
         type: 'approve_reject',
         prompt: '是否批准修改登录模块？WorkBuddy 准备修改 AuthService.ts 和 TokenManager.ts。',
         risk: '中',
+        arguments: 'Edit AuthService.ts',
         options: [
           { label: '批准并继续', description: '继续执行本次修改', action: 'approve' },
           { label: '拒绝本次修改', description: '停止本次修改', action: 'reject' },
@@ -318,10 +326,21 @@ struct Index {
     this.onTaskState(state);
   }
 
-  /** 点击决策选项：手机只展示进度，选择不会提交到电脑（权限确认请在电脑上处理） */
+  /** 点击选项：手机目前只呈现权限请求，选择不会提交到电脑，需在电脑上确认 */
   private chooseOption(opt: DecisionOption): void {
     hilog.info(DOMAIN, TAG, 'decision chosen: %{public}s', opt.action);
-    this.decisionFeedback = `已选择「${opt.label}」· 当前只展示进度，选择不会提交到电脑`;
+    this.decisionFeedback = `已选择「${opt.label}」· 选择不会提交到电脑，请在电脑上确认`;
+  }
+
+  /** 选项配色：拒绝类用红色，允许类用深色，问答选项用中性色 */
+  private optionStyle(opt: DecisionOption): OptionStyle {
+    if (opt.action === 'deny' || opt.action === 'reject') {
+      return { background: '#FFFDECEC', border: '#FFF3B8B8', font: '#FFA32D2D' } as OptionStyle;
+    }
+    if (opt.action === 'allow' || opt.action === 'allowAll') {
+      return { background: '#FF2B2B2E', border: '#FF2B2B2E', font: '#FFFFFFFF' } as OptionStyle;
+    }
+    return { background: '#FFF4F4F5', border: '#FFE5E5E5', font: '#FF2B2B2E' } as OptionStyle;
   }
 
   /** 实况窗决策卡按钮（EntryAbility 写入 AppStorage）：与界面上的选项一样，只记录、不回传 */
@@ -408,34 +427,61 @@ struct Index {
       .backgroundColor('#FFFFFFFF')
       .borderRadius(12)
 
-      // 决策模板（模板 B）：pending 且带决策信息时显示
+      // 权限确认卡：pending 且 Bridge 带来了权限请求内容时显示
       if (this.phase === TaskPhase.PENDING && this.decision) {
         Column({ space: 12 }) {
           Row({ space: 8 }) {
-            Text('需要你的决定')
+            Text(this.decision!.type === 'choice' ? 'CodeBuddy 有一个问题' : '需要你的授权')
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
               .fontColor('#FF2B2B2E')
             Blank()
-            Text(`风险 ${this.decision!.risk}`)
-              .fontSize(12)
-              .fontColor('#FF8A8A8E')
+            if (this.decision!.risk.length > 0) {
+              Text(`风险 ${this.decision!.risk}`)
+                .fontSize(12)
+                .fontColor('#FF8A8A8E')
+            }
           }
           .width('100%')
           Text(this.decision!.prompt)
             .fontSize(14)
             .fontColor('#FF333333')
             .width('100%')
-          Row({ space: 10 }) {
+          if (this.decision!.arguments.length > 0) {
+            Text(this.decision!.arguments)
+              .fontSize(13)
+              .fontFamily('monospace')
+              .fontColor('#FF444441')
+              .width('100%')
+              .padding(10)
+              .backgroundColor('#FFF4F4F5')
+              .borderRadius(8)
+              .maxLines(6)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
+          Column({ space: 8 }) {
             ForEach(this.decision!.options, (opt: DecisionOption) => {
-              Button(opt.label)
-                .layoutWeight(1)
-                .height(42)
-                .fontSize(14)
-                .backgroundColor(opt.action === 'reject' ? '#FFF2F2F3' : '#FF2B2B2E')
-                .fontColor(opt.action === 'reject' ? '#FF444441' : Color.White)
-                .onClick(() => this.chooseOption(opt))
-            }, (opt: DecisionOption) => opt.action)
+              Column({ space: 3 }) {
+                Text(opt.label)
+                  .fontSize(15)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor(this.optionStyle(opt).font)
+                  .width('100%')
+                if (opt.description.length > 0) {
+                  Text(opt.description)
+                    .fontSize(12)
+                    .fontColor(this.optionStyle(opt).font)
+                    .width('100%')
+                }
+              }
+              .padding({ top: 10, bottom: 10, left: 14, right: 14 })
+              .width('100%')
+              .backgroundColor(this.optionStyle(opt).background)
+              .borderRadius(10)
+              .border({ width: 1, color: this.optionStyle(opt).border })
+              .alignItems(HorizontalAlign.Start)
+              .onClick(() => this.chooseOption(opt))
+            }, (opt: DecisionOption) => `${opt.action}-${opt.label}`)
           }
           .width('100%')
           if (this.decisionFeedback.length > 0) {
@@ -444,10 +490,6 @@ struct Index {
               .fontColor('#FF5F5E5A')
               .width('100%')
           }
-          Text('当前只展示进度，选择不会提交到电脑')
-            .fontSize(11)
-            .fontColor('#FF8A8A8E')
-            .width('100%')
         }
         .padding(16)
         .width('100%')
@@ -501,7 +543,7 @@ struct Index {
       }
       .width('100%')
 
-      Button('模拟决策（查看决策模板 UI）')
+      Button('模拟权限确认（查看卡片样式）')
         .fontSize(13)
         .height(36)
         .width('100%')

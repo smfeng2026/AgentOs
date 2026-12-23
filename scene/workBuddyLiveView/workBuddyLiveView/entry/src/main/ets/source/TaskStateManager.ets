@@ -1,4 +1,4 @@
-import { TaskState, TaskPhase, StepProgress } from '../model/TaskState';
+import { TaskState, TaskPhase, StepProgress, Decision, DecisionOption } from '../model/TaskState';
 
 /** Bridge 推送的任务事件：task.discovered / task.update / task.ended */
 export interface TaskEvent {
@@ -17,6 +17,8 @@ export interface TaskEvent {
   detail: string;
   currentTool: string;
   steps: StepProgress;
+  /** 待处理的权限请求；仅 waiting/permission 且 Bridge 拿到内容时有值 */
+  decision?: Decision;
   /** 一轮结束的原因：end_turn / cancelled / error；执行中没有 */
   outcome: string;
   /** 最近事件时间（毫秒时间戳） */
@@ -36,6 +38,44 @@ function str(rec: Record<string, Object> | null, key: string): string {
   }
   const value = rec[key];
   return typeof value === 'string' ? value as string : '';
+}
+
+/** 解析 Bridge 推送的 decision（权限请求）；缺失或无有效选项时返回 undefined */
+function parseDecision(raw: Object | undefined): Decision | undefined {
+  const rec = asRecord(raw);
+  if (rec === null) {
+    return undefined;
+  }
+  const prompt = str(rec, 'prompt');
+  const rawOptions = rec['options'];
+  if (prompt.length === 0 || !Array.isArray(rawOptions)) {
+    return undefined;
+  }
+  const options: DecisionOption[] = [];
+  const arr = rawOptions as Object[];
+  for (let i = 0; i < arr.length; i++) {
+    const opt = asRecord(arr[i]);
+    const label = str(opt, 'label');
+    if (opt !== null && label.length > 0) {
+      options.push({
+        label: label,
+        description: str(opt, 'description'),
+        action: str(opt, 'id').length > 0 ? str(opt, 'id') : label,
+      });
+    }
+  }
+  if (options.length === 0) {
+    return undefined;
+  }
+  const decision: Decision = {
+    decisionId: str(rec, 'decisionId'),
+    type: str(rec, 'type'),
+    prompt: prompt,
+    risk: str(rec, 'risk'),
+    arguments: str(rec, 'arguments'),
+    options: options,
+  };
+  return decision;
 }
 
 /** 解析一条 Bridge 事件；格式不符时返回 null */
@@ -73,6 +113,7 @@ export function parseTaskEvent(text: string): TaskEvent | null {
     detail: str(raw, 'detail'),
     currentTool: str(raw, 'currentTool'),
     steps: stepProgress,
+    decision: parseDecision(raw['decision']),
     outcome: str(raw, 'outcome'),
     updatedAt: typeof raw['updatedAt'] === 'number' ? raw['updatedAt'] as number : 0,
   };
@@ -112,6 +153,7 @@ export function taskStateFromEvent(event: TaskEvent): TaskState | null {
     detail: event.detail,
     steps: steps,
     lastEventAt: event.updatedAt,
+    decision: event.stage === 'permission' ? event.decision : undefined,
   };
   return state;
 }

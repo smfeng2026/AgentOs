@@ -24,7 +24,7 @@ from urllib.parse import urlparse
 
 from .codebuddy_client import CodeBuddyClient
 from .event_broker import EventBroker, serve as serve_websocket
-from .task_state import STATUS_THINKING, STATUS_WORKING, TaskState, first_line, text_of
+from .task_state import STATUS_THINKING, STATUS_WORKING, TaskState, decision_of_session_info, first_line, text_of
 from .worker_discovery import (DEFAULT_SESSIONS_DIR, WorkerRegistry, completed_turns, live_session,
                                replay, snapshot)
 
@@ -78,6 +78,7 @@ class Bridge:
         self.attaches = {}         # endpoint → Attach
         self.names = {}            # (endpoint, sessionId) → 会话名
         self.permission_sid = None # 正在等待权限确认的会话
+        self.permission_decision = None # 该权限请求的完整内容（发给手机展示）
         self.shrink_since = None   # (会话 id, 首次发现回放变短的时刻)
         self.wake = threading.Event()
         self.stop = threading.Event()
@@ -121,6 +122,7 @@ class Bridge:
             cwd = self.cwds.get(endpoint, "")
             name = self.names.get((endpoint, session_id), "")
             pending = self.permission_sid == session_id
+            decision = self.permission_decision if pending else None
         try:
             events = replay(endpoint, session_id)
             done = completed_turns(endpoint, session_id)
@@ -128,6 +130,7 @@ class Bridge:
             return  # CodeBuddy 接口暂时无响应：下个周期再试
         fresh = TaskState(session_id, cwd)
         fresh.restore(name, events, done, pending)
+        fresh.decision = decision
         fresh.snapshot_ok = True
         fresh.replay_len = len(events)
         with self.lock:
@@ -205,6 +208,8 @@ class Bridge:
         state.snapshot_ok = snap["ok"]
         state.replay_len = len(snap["events"])
         state.restore(snap["name"], snap["events"], snap["completed"], self.permission_sid == session_id)
+        if self.permission_sid == session_id:
+            state.decision = self.permission_decision
         self.state = state
         self.active_endpoint = endpoint
         return state
@@ -235,8 +240,10 @@ class Bridge:
             meta = update.get("_meta") or {}
             if meta.get("codebuddy.ai/interruptionRequest"):
                 self.permission_sid = session_id
+                self.permission_decision = decision_of_session_info(meta)
             elif meta.get("codebuddy.ai/permissionResolved") is True:
                 self.permission_sid = None
+                self.permission_decision = None
             if state.apply(update):
                 events.append(state.to_event("task.update"))
         for event in events:

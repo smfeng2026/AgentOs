@@ -28,13 +28,14 @@ export class TaskRepository {
     this.current = undefined;
   }
 
-  /** 是否为同一状态：会话、阶段、描述、步骤都相同 */
+  /** 是否为同一状态：会话、阶段、描述、工具、步骤、待处理请求都相同 */
   private isSame(a: TaskState, b: TaskState): boolean {
     return a.sessionId === b.sessionId
       && a.phase === b.phase
       && a.detail === b.detail
       && a.currentTool === b.currentTool
       && a.steps.done === b.steps.done
-      && a.steps.total === b.steps.total;
+      && a.steps.total === b.steps.total
+      && (a.decision?.decisionId ?? '') === (b.decision?.decisionId ?? '');
   }
 }

@@ -32,7 +32,7 @@ STAGE_NAMES = {
     "planning_tasks": "正在整理任务",
     "responding": "正在回复",
     "other_tool": "正在执行工具",
-    "permission": "等待权限确认（请在电脑上处理）",
+    "permission": "等待权限确认",
     "turn_done": "本轮执行完成，等待下一步",
     "turn_interrupted": "本轮已中断",
     "turn_error": "本轮执行出错",
@@ -98,6 +98,97 @@ def short_title(tool, title):
     return clip(title or tool or "操作", 80)
 
 
+# 需要授权的只读类工具，风险等级低一些
+RISK_LOW_TOOLS = {"Read", "Glob", "Grep", "WebFetch", "WebSearch", "Skill"}
+# 权限请求里的选项文案
+PERMISSION_LABELS = {
+    "allow": "允许",
+    "allowAll": "本次会话都允许",
+    "deny": "拒绝",
+    "rejectAndExitPlan": "拒绝并退出计划模式",
+}
+# 发给手机的参数摘要长度上限
+ARGUMENTS_LIMIT = 400
+
+
+def risk_of(request):
+    """权限请求的风险等级：低 / 中 / 高。"""
+    meta = request.get("toolRiskMetadata") or {}
+    if not isinstance(meta, dict):
+        meta = {}
+    level = str(meta.get("riskLevel") or meta.get("level") or "").lower()
+    if level in ("low", "medium", "high"):
+        return {"low": "低", "medium": "中", "high": "高"}[level]
+    return "低" if request.get("toolName") in RISK_LOW_TOOLS else "高"
+
+
+def decision_of(request):
+    """interruptionRequest → 发给手机的 decision 对象；无法识别时返回 None。"""
+    if not isinstance(request, dict):
+        return None
+    tool = str(request.get("toolName") or "")
+    inputs = request.get("toolInput")
+    if not tool or not isinstance(inputs, dict):
+        return None
+    decision_id = str(request.get("interruptionId") or "ir-" + str(request.get("toolCallId") or ""))
+    if tool == "AskUserQuestion":
+        questions = inputs.get("questions")
+        if not isinstance(questions, list):
+            return None
+        questions = [q for q in questions if isinstance(q, dict)]
+        if not questions:
+            return None
+        first = questions[0]
+        options = [{"id": str(o.get("label") or ""), "label": str(o.get("label") or ""),
+                    "description": str(o.get("description") or "")}
+                   for o in (first.get("options") or []) if isinstance(o, dict) and o.get("label")]
+        prompt = str(first.get("question") or "")
+        if not prompt or not options:
+            return None
+        return {
+            "decisionId": decision_id,
+            "type": "choice",
+            "prompt": clip(prompt, 300),
+            "risk": "低",
+            "arguments": "",
+            "options": options[:8],
+        }
+    options = [{"id": str(o), "label": PERMISSION_LABELS.get(o, str(o)), "description": ""}
+               for o in (request.get("options") or [])]
+    if not options:
+        return None
+    # 只发摘要，不发完整命令：手机屏幕小，也避免把敏感内容推到手机
+    summary = summarize_tool_input(tool, inputs)
+    return {
+        "decisionId": decision_id,
+        "type": "approve_reject",
+        "prompt": "CodeBuddy 请求执行以下操作，是否允许？",
+        "risk": risk_of(request),
+        "arguments": clip(summary, ARGUMENTS_LIMIT),
+        "options": options[:8],
+    }
+
+
+def summarize_tool_input(tool, inputs):
+    """工具入参 → 一行可读摘要。"""
+    if tool == "Bash":
+        desc = str(inputs.get("description") or "")
+        if desc:
+            return desc
+    cmd = inputs.get("command") or inputs.get("file_path") or inputs.get("pattern") or ""
+    return clip("%s %s" % (tool, cmd), ARGUMENTS_LIMIT)
+
+
+def decision_of_session_info(meta):
+    """由 _meta 直接构造 decision；meta 里没有权限请求时返回 None。"""
+    if not isinstance(meta, dict):
+        return None
+    request = meta.get("codebuddy.ai/interruptionRequest")
+    if not request:
+        return None
+    return decision_of(request)
+
+
 class TaskState:
     """一个 CodeBuddy 会话的任务状态。"""
 
@@ -116,6 +207,7 @@ class TaskState:
         self.turns_started = 0       # 本会话里用户提交的任务数（不含斜杠命令）
         self.last_event_ms = 0       # 最近一个事件的时间（取自事件的 _meta.timestamp）
         self.tasks = []              # Agent 建立的任务清单 [{id, content, status}]
+        self.decision = None         # 待用户处理的权限请求（waiting/permission 时有值）
         self.snapshot_ok = False     # 是否已成功用只读快照还原
         self.replay_len = 0          # 最近一次回放的事件数（用于识别不完整的回放）
         self._tools = {}             # toolCallId → (工具名, 展示标题)
@@ -170,6 +262,7 @@ class TaskState:
         self.steps_done = 0
         self.steps_total = 0
         self.current_tool = ""
+        self.decision = None
         self.title = clip(first_line(text), 40) or self.title
         self._set(STATUS_THINKING, "analysis", outcome=None)
 
@@ -209,8 +302,10 @@ class TaskState:
 
     def _on_session_info(self, meta):
         if meta.get("codebuddy.ai/interruptionRequest"):
+            self.decision = decision_of_session_info(meta)
             self._set(STATUS_WAITING, "permission")
         elif meta.get("codebuddy.ai/permissionResolved") is True and self.stage == "permission":
+            self.decision = None
             self._set(STATUS_WORKING, "executing", "已授权，继续执行")
 
     def _on_session_end(self, update):
@@ -236,6 +331,7 @@ class TaskState:
         """用于判断状态是否发生变化。"""
         return (self.status, self.stage, self.detail, self.title,
                 self.steps_done, self.steps_total, self.outcome, self.current_tool,
+                self.decision["decisionId"] if self.decision else None,
                 tuple((t["id"], t["status"]) for t in self.tasks))
 
     def _note_event_time(self, meta):
@@ -301,6 +397,7 @@ class TaskState:
             "currentTool": self.current_tool,
             "steps": {"done": self.steps_done, "total": self.steps_total},
             "tasks": self.tasks,
+            "decision": self.decision,
             "outcome": self.outcome,
             "updatedAt": self.updated_at_ms,
         }

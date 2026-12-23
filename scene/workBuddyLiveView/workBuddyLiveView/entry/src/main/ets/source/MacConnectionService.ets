@@ -5,6 +5,12 @@ import { TaskEvent, parseTaskEvent } from './TaskStateManager';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbMacConnection';
+/** 接收日志的标记，只看这些日志：hdc shell hilog -T WbMacRx */
+const RX_TAG = 'WbMacRx';
+/** hilog 单条日志有长度上限，过长的消息分段输出 */
+const LOG_CHUNK_CHARS = 3000;
+/** 是否把电脑推送的原始内容写入系统日志（含任务标题、命令等摘要）；不需要时改为 false */
+const LOG_RAW_MESSAGES = true;
 /** 重连间隔：从 1 秒开始逐次翻倍，最长 15 秒 */
 const RECONNECT_MIN_MS = 1000;
 const RECONNECT_MAX_MS = 15000;
@@ -25,6 +31,19 @@ export function webSocketUrl(baseUrl: string, token: string): string {
   const host = url.replace(/^https?:\/\//, '');
   const target = `${secure ? 'wss' : 'ws'}://${host}/ws`;
   return token.length > 0 ? `${target}?token=${encodeURIComponent(token)}` : target;
+}
+
+/** 把电脑推送的原始内容写入系统日志；超过单条上限时分段，保证内容完整 */
+function logReceived(prefix: string, text: string): void {
+  if (!LOG_RAW_MESSAGES) {
+    return;
+  }
+  const total = Math.max(1, Math.ceil(text.length / LOG_CHUNK_CHARS));
+  for (let i = 0; i < total; i++) {
+    const part = text.substring(i * LOG_CHUNK_CHARS, (i + 1) * LOG_CHUNK_CHARS);
+    const head = total > 1 ? `${prefix}[第 ${i + 1}/${total} 段] ` : `${prefix} `;
+    hilog.info(DOMAIN, RX_TAG, '%{public}s%{public}s', head, part);
+  }
 }
 
 /**
@@ -78,26 +97,29 @@ export class MacConnectionService {
         return;
       }
       this.reconnectDelay = RECONNECT_MIN_MS;
+      hilog.info(DOMAIN, RX_TAG, '[连接] 已连接 %{public}s', this.url);
       this.onState(true, '已连接');
     });
     socket.on('message', (err: BusinessError, value: string | ArrayBuffer) => {
       if (err || typeof value !== 'string' || this.socket !== socket) {
         return;
       }
+      logReceived('[数据]', value);
       const event = parseTaskEvent(value);
       if (event !== null) {
         this.onEvent(event);
       }
     });
     socket.on('close', (err: BusinessError, value: webSocket.CloseResult) => {
+      hilog.info(DOMAIN, RX_TAG, '[连接] 已断开，代码 %{public}d', value.code);
       this.handleDisconnect(socket, '连接已断开');
     });
     socket.on('error', (err: BusinessError) => {
-      hilog.warn(DOMAIN, TAG, 'websocket error: %{public}d %{public}s', err.code, err.message);
+      hilog.warn(DOMAIN, RX_TAG, '[连接] 出错 %{public}d %{public}s', err.code, err.message);
     });
     socket.connect(this.url, (err: BusinessError, value: boolean) => {
       if (err) {
-        hilog.warn(DOMAIN, TAG, 'connect failed: %{public}d %{public}s', err.code, err.message);
+        hilog.warn(DOMAIN, RX_TAG, '[连接] 连接失败 %{public}d %{public}s', err.code, err.message);
         this.handleDisconnect(socket, '连不上实时通道');
       }
     });

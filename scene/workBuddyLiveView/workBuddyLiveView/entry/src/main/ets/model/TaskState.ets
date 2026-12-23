@@ -58,16 +58,18 @@ export interface DecisionOption {
   action: string;
 }
 
-/** 待决策信息（pending 时由 agent 从 AskUserQuestion 提取） */
+/** 待决策信息（pending 时由 Bridge 从权限请求中提取） */
 export interface Decision {
   /** 决策唯一 ID，用于幂等提交 */
   decisionId: string;
-  /** approve_reject / choice */
+  /** approve_reject（工具授权）/ choice（AskUserQuestion 问答） */
   type: string;
   /** 问题文案 */
   prompt: string;
   /** 风险等级：低 / 中 / 高 */
   risk: string;
+  /** 操作摘要，如命令说明或文件路径；问答类为空 */
+  arguments: string;
   /** 可选项 */
   options: DecisionOption[];
 }
@@ -188,6 +190,7 @@ function parseDecision(raw: Object | undefined): Decision | undefined {
     type: typeof d['type'] === 'string' ? d['type'] as string : 'choice',
     prompt: prompt,
     risk: typeof d['risk'] === 'string' ? d['risk'] as string : '中',
+    arguments: typeof d['arguments'] === 'string' ? d['arguments'] as string : '',
     options: options,
   };
 }
