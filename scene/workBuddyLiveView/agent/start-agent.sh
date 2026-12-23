@@ -1,32 +1,13 @@
 #!/bin/zsh
-# 启动电脑侧 wb-live-agent（macOS / Linux）。
+# 启动电脑侧 ACP Bridge：把终端里正在运行的 CodeBuddy 任务进度同步到手机。
 # Windows 请直接在 PowerShell 执行：
-#   python agent\wb-live-agent.py --port 8787
+#   python agent\wb-acp-bridge.py --port 8787
 #
-# 用法：./agent/start-agent.sh [--lan] [--relay]
-#   默认：检测到 USB 连接的鸿蒙手机时自动建立端口转发，同时保留局域网访问
-#   --lan：跳过 USB 转发
-#   --relay：同时把状态推送到公网中转服务器（手机不需要与电脑同一 Wi-Fi）
+# 用法：./agent/start-agent.sh [--lan] [其他参数原样传给 wb-acp-bridge.py]
+#   检测到 USB 连接的鸿蒙手机时自动建立端口转发，手机 App 填 http://127.0.0.1:8787
+#   --lan：跳过 USB 转发（手机与电脑同一 Wi-Fi 时用电脑的局域网地址）
+# 先后在终端启动 codebuddy 均可，Bridge 会自动发现。
 cd "$(dirname "$0")/.."
-
-# 公网中转配置：优先取环境变量，其次读取 agent/relay.env（不入库，模板见 relay.env.example）。
-# 密钥不要写进脚本，配置方法见 workBuddyLiveView/README.md「公网中转」。
-RELAY_URL="${RELAY_URL:-}"
-RELAY_TOKEN="${RELAY_TOKEN:-}"
-if [[ -z "$RELAY_URL" || -z "$RELAY_TOKEN" ]] && [[ -f agent/relay.env ]]; then
-  RELAY_URL=$(sed -n 's/^RELAY_URL="\(.*\)"$/\1/p' agent/relay.env)
-  RELAY_TOKEN=$(sed -n 's/^RELAY_TOKEN="\(.*\)"$/\1/p' agent/relay.env)
-fi
-
-RELAY_ARGS=()
-if [[ " $* " == *" --relay "* ]]; then
-  if [[ -z "$RELAY_URL" || -z "$RELAY_TOKEN" || "$RELAY_TOKEN" == "__TOKEN__" || "$RELAY_TOKEN" == *"<"* ]]; then
-    echo "✗ 缺少中转配置：请复制 agent/relay.env.example 为 agent/relay.env 并填写 RELAY_URL / RELAY_TOKEN，或设置同名环境变量"
-    exit 1
-  fi
-  RELAY_ARGS=(--relay "$RELAY_URL" --token "$RELAY_TOKEN")
-  echo "✓ 将通过公网中转推送状态，手机 App 填：${RELAY_URL}/t/${RELAY_TOKEN}"
-fi
 
 if [[ "$1" != "--lan" ]]; then
   HDC=""
@@ -36,19 +17,18 @@ if [[ "$1" != "--lan" ]]; then
   if [[ -n "$HDC" ]] && "$HDC" list targets 2>/dev/null | grep -qv '^\[Empty\]'; then
     "$HDC" fport ls 2>/dev/null | grep -q "tcp:8787 tcp:8787" || "$HDC" rport tcp:8787 tcp:8787 >/dev/null 2>&1 || true
     if "$HDC" fport ls 2>/dev/null | grep -q "tcp:8787 tcp:8787"; then
-      echo "✓ USB 转发已建立：手机 App 填 http://127.0.0.1:8787（不需要同一 Wi-Fi）"
+      echo "✓ USB 转发已建立：手机 App 填 http://127.0.0.1:8787"
     else
       echo "✗ 检测到手机但 USB 转发建立失败，可改用局域网地址"
     fi
   fi
 fi
 
-# 把 --lan / --relay 从参数列表里剔除，其余参数原样透传给 agent
 ARGS=()
 for a in "$@"; do
-  [[ "$a" == "--lan" || "$a" == "--relay" ]] && continue
+  [[ "$a" == "--lan" ]] && continue
   ARGS+=("$a")
 done
 
-echo "启动 agent（Ctrl+C 停止）"
-exec python3 agent/wb-live-agent.py --port 8787 "${RELAY_ARGS[@]}" "${ARGS[@]}"
+echo "启动 ACP Bridge（Ctrl+C 停止）"
+exec python3 agent/wb-acp-bridge.py --port 8787 "${ARGS[@]}"

@@ -1,7 +1,9 @@
 import { TaskPhase, TaskState, Decision, DecisionOption, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
 import { MockStatusSource } from '../source/MockStatusSource';
-import { StatusClient } from '../source/StatusClient';
 import { BackgroundKeepAlive } from '../source/BackgroundKeepAlive';
+import { MacConnectionService } from '../source/MacConnectionService';
+import { TaskEvent, taskStateFromEvent } from '../source/TaskStateManager';
+import { TaskRepository } from '../source/TaskRepository';
 import { LiveViewOp, WbLiveView } from '../liveview/WbLiveView';
 import { common } from '@kit.AbilityKit';
 import { notificationManager } from '@kit.NotificationKit';
@@ -14,12 +16,9 @@ const TAG = 'WbIndex';
 const PREFS_NAME = 'wb_liveview';
 const PREF_KEY_URL = 'agent_url';
 /**
- * 电脑侧 wb-live-agent 默认地址。三种连接方式：
- *  1. 局域网：电脑与手机连同一 Wi-Fi，填 http://<电脑局域网 IP>:8787
- *  2. USB：执行过 hdc rport tcp:8787 tcp:8787 时填 http://127.0.0.1:8787
- *  3. 公网中转：电脑执行 ./agent/start-agent.sh --relay，手机填 http://<服务器公网IP>:8787/t/<密钥>
- * 仓库不预置地址与密钥（不入库），首次使用请在输入框填写；填写后通过首选项持久化，下次启动自动带出。
- * 公网中转密钥与电脑端 agent/relay.env 中的 RELAY_TOKEN 一致（配置方法见 README「公网中转」）。
+ * 电脑侧 Bridge（agent/start-agent.sh）的地址。仓库不预置，首次使用在输入框填写后记住：
+ *  1. USB：执行过 hdc rport tcp:8787 tcp:8787 时填 http://127.0.0.1:8787
+ *  2. 局域网：电脑与手机连同一 Wi-Fi，填 http://<电脑局域网 IP>:8787
  */
 const DEFAULT_AGENT_URL = '';
 
@@ -44,6 +43,7 @@ function phaseColor(phase: TaskPhase): string {
 /** 数据来源模式 */
 enum SourceMode {
   MOCK = 'mock',
+  /** 经电脑侧 Bridge 同步终端里 CodeBuddy 的任务进度 */
   REAL = 'real',
 }
 
@@ -72,10 +72,15 @@ struct Index {
   @State decisionFeedback: string = '';
   private liveView: WbLiveView | undefined = undefined;
   private mockSource: MockStatusSource | undefined = undefined;
-  private realSource: StatusClient | undefined = undefined;
+  /** 与电脑侧 Bridge 的实时连接 */
+  private macConnection: MacConnectionService | undefined = undefined;
+  /** 状态缓存：内容相同的状态只刷新一次 */
+  private taskRepo: TaskRepository = new TaskRepository();
   private keepAlive: BackgroundKeepAlive | undefined = undefined;
   @State keepAliveStatus: string = '';
   private context: common.UIAbilityContext | undefined = undefined;
+  /** 实况窗决策卡按钮选中的选项（由 EntryAbility 写入） */
+  @StorageLink('wbDecisionAction') @Watch('onCardDecision') cardDecision: string = '';
 
   async aboutToAppear(): Promise<void> {
     this.context = this.getUIContext().getHostContext() as common.UIAbilityContext;
@@ -132,7 +137,7 @@ struct Index {
     this.keepAlive?.stop();
     // 只停止数据源；实况窗保留，由终态或用户手动结束
     this.mockSource?.stop();
-    this.realSource?.stop();
+    this.macConnection?.stop();
   }
 
   /**
@@ -199,7 +204,7 @@ struct Index {
         this.liveViewStatus = `实况窗：${label}`;
       }
       if (isTerminal(state.phase)) {
-        // 终态：实况窗保留完成态；模拟脚本已播完，真实模式继续轮询等待新任务
+        // 终态：实况窗保留完成态；模拟脚本已播完，真实模式继续等待新任务
         if (this.mode === SourceMode.MOCK) {
           this.running = false;
         }
@@ -232,7 +237,7 @@ struct Index {
     }
     const url = this.agentUrl.trim();
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      this.sourceStatus = '请先填写 agent 地址（局域网 http://IP:8787，或公网 http://<服务器公网IP>:8787/t/<密钥>）';
+      this.sourceStatus = '请先填写电脑地址（USB 填 http://127.0.0.1:8787，局域网填 http://<电脑IP>:8787）';
       this.running = false;
       return;
     }
@@ -245,23 +250,42 @@ struct Index {
     }
     this.keepAliveStatus = '后台保活：已开启';
     this.saveUrl(url);
-    this.realSource?.stop();
-    this.realSource = new StatusClient(url, (state: TaskState) => {
-      this.onTaskState(state);
-    }, () => {
-      this.onAgentIdle();
-    }, (message: string) => {
-      this.sourceStatus = message;
+    this.taskRepo = new TaskRepository();
+    // Bridge 一有变化就推送过来；断线时自动重连
+    this.macConnection?.stop();
+    this.macConnection = new MacConnectionService(url, '', (event: TaskEvent) => {
+      this.onBridgeEvent(event);
+    }, (connected: boolean, message: string) => {
+      this.sourceStatus = connected ? '已连接电脑' : `连接中断：${message}，正在重试`;
     });
-    this.realSource.start();
+    this.macConnection.start();
     this.sourceStatus = `正在连接 ${url}`;
+  }
+
+  /** 实时推送送来的状态先经缓存去重，再刷新界面与实况窗 */
+  private acceptState(state: TaskState): void {
+    if (this.taskRepo.accept(state)) {
+      this.onTaskState(state);
+    }
+  }
+
+  /** 收到 Bridge 推送的事件：有任务时刷新状态，没有任务或会话结束时按空闲处理 */
+  private onBridgeEvent(event: TaskEvent): void {
+    const state = taskStateFromEvent(event);
+    if (state === null) {
+      this.taskRepo.clear();
+      this.onAgentIdle();
+      return;
+    }
+    this.acceptState(state);
   }
 
   private async stop(): Promise<void> {
     await this.keepAlive?.stop();
     this.keepAliveStatus = '';
     this.mockSource?.stop();
-    this.realSource?.stop();
+    this.macConnection?.stop();
+    this.macConnection = undefined;
     this.running = false;
     await this.liveView?.close();
     this.hasLiveView = false;
@@ -294,10 +318,21 @@ struct Index {
     this.onTaskState(state);
   }
 
-  /** 点击决策选项：当前仅记录反馈，写回通道待接入 */
+  /** 点击决策选项：手机只展示进度，选择不会提交到电脑（权限确认请在电脑上处理） */
   private chooseOption(opt: DecisionOption): void {
-    this.decisionFeedback = `已选择「${opt.label}」· 写回通道待接入，尚未提交到桌面`;
     hilog.info(DOMAIN, TAG, 'decision chosen: %{public}s', opt.action);
+    this.decisionFeedback = `已选择「${opt.label}」· 当前只展示进度，选择不会提交到电脑`;
+  }
+
+  /** 实况窗决策卡按钮（EntryAbility 写入 AppStorage）：与界面上的选项一样，只记录、不回传 */
+  private onCardDecision(): void {
+    const action = this.cardDecision;
+    if (action.length === 0) {
+      return;
+    }
+    // 清空后，下次点同一个选项也能再次触发
+    AppStorage.setOrCreate('wbDecisionAction', '');
+    this.decisionFeedback = '当前只展示进度，选择不会提交到电脑';
   }
 
   build() {
@@ -409,7 +444,7 @@ struct Index {
               .fontColor('#FF5F5E5A')
               .width('100%')
           }
-          Text('点击选项提交 · 写回通道待接入')
+          Text('当前只展示进度，选择不会提交到电脑')
             .fontSize(11)
             .fontColor('#FF8A8A8E')
             .width('100%')
@@ -436,7 +471,7 @@ struct Index {
                 this.mode = SourceMode.MOCK;
               }
             })
-          Button('真实数据（电脑）')
+          Button('同步 CodeBuddy')
             .fontSize(13)
             .height(34)
             .backgroundColor(this.mode === SourceMode.REAL ? '#FF317AF7' : '#FFE8E8E8')
@@ -450,7 +485,7 @@ struct Index {
         }
         .width('100%')
         if (this.mode === SourceMode.REAL) {
-          TextInput({ text: this.agentUrl, placeholder: 'http://<电脑 IP>:8787 或 http://<服务器公网IP>:8787/t/<密钥>' })
+          TextInput({ text: this.agentUrl, placeholder: 'http://127.0.0.1:8787（USB）或 http://<电脑 IP>:8787（局域网）' })
             .fontSize(13)
             .height(36)
             .width('100%')
@@ -458,7 +493,7 @@ struct Index {
             .onChange((value: string) => {
               this.agentUrl = value;
             })
-          Text('电脑上运行 agent/start-agent.sh（加 --relay 走公网中转，手机无需与电脑同一 Wi-Fi）')
+          Text('电脑上运行 agent/start-agent.sh，并照常在终端使用 CodeBuddy：手机自动同步它正在执行的任务')
             .fontSize(11)
             .fontColor('#FF888780')
             .width('100%')

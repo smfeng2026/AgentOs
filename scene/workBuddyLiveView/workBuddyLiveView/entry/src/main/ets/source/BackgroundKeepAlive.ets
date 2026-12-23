@@ -7,7 +7,7 @@ const DOMAIN = 0x0001;
 const TAG = 'WbKeepAlive';
 
 /**
- * 后台保活：申请 DATA_TRANSFER 长时任务，让状态轮询在应用退到后台后继续运行。
+ * 后台保活：申请 DATA_TRANSFER 长时任务，让状态同步在应用退到后台后继续运行。
  * 约束：必须在前台申请；申请成功后通知栏会出现常驻通知；任务结束后应立即释放。
  */
 export class BackgroundKeepAlive {

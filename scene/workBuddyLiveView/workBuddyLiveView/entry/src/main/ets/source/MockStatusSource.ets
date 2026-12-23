@@ -15,7 +15,7 @@ interface MockEvent {
 
 /**
  * 模拟状态源：按脚本定时推进一个虚构任务，用于不依赖 Mac 侧服务验证实况窗。
- * 接入真实数据后，由 StatusClient 替换。
+ * 接入真实数据后，由 MacConnectionService 替换。
  */
 export class MockStatusSource {
   private readonly callback: (state: TaskState) => void;

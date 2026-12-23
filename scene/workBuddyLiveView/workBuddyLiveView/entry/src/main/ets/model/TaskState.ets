@@ -1,6 +1,6 @@
 /**
  * 任务统一状态模型。
- * 与数据来源无关：后续接入 Mac 侧 wb-live-agent 推送的 JSON 时，反序列化到同一结构即可。
+ * 与数据来源无关：电脑侧 Bridge 推送的事件经 TaskStateManager 转成同一结构。
  */
 
 /** 任务阶段（与 WorkBuddy 云端任务 status 枚举对齐） */

@@ -1,0 +1,306 @@
+"""状态机：把一个 CodeBuddy 会话的事件归一成统一任务状态。
+
+状态（status）：
+  started  CodeBuddy 已启动，还没有任务
+  thinking 正在分析任务 / 思考
+  working  执行工具、读写文件、回复
+  waiting  一轮结束等待下一步，或等待权限确认
+  ended    会话结束
+
+输入有两路：ACP 订阅实时推送的通知，以及只读回放接口返回的事件列表（两者的事件结构相同）。
+只提取进度信息：不读取工具的输入输出和思考内容，回复文本只取最后一行作为「最近动态」。
+"""
+import calendar
+import os
+import re
+import time
+
+STATUS_STARTED = "started"
+STATUS_THINKING = "thinking"
+STATUS_WORKING = "working"
+STATUS_WAITING = "waiting"
+STATUS_ENDED = "ended"
+
+# 阶段 → 展示名
+STAGE_NAMES = {
+    "idle": "CodeBuddy 已启动，等待任务",
+    "analysis": "正在分析任务",
+    "thinking": "正在思考",
+    "reading": "正在阅读代码",
+    "editing": "正在修改代码",
+    "executing": "正在执行命令",
+    "planning_tasks": "正在整理任务",
+    "responding": "正在回复",
+    "other_tool": "正在执行工具",
+    "permission": "等待权限确认（请在电脑上处理）",
+    "turn_done": "本轮执行完成，等待下一步",
+    "turn_interrupted": "本轮已中断",
+    "turn_error": "本轮执行出错",
+    "ended": "会话结束",
+}
+
+# 工具名关键字 → 阶段（按顺序匹配）
+TOOL_STAGES = (
+    ("read", "reading"), ("grep", "reading"), ("glob", "reading"), ("search", "reading"),
+    ("edit", "editing"), ("write", "editing"),
+    ("bash", "executing"), ("shell", "executing"), ("terminal", "executing"),
+    ("task", "planning_tasks"), ("todo", "planning_tasks"),
+)
+
+
+def now_ms():
+    return int(time.time() * 1000)
+
+
+def project_name(cwd):
+    cwd = (cwd or "").rstrip("/")
+    return os.path.basename(cwd) if cwd else ""
+
+
+def text_of(content):
+    """ACP 内容块（字符串 / {type,text} / 数组）→ 纯文本。"""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, dict):
+        return str(content.get("text") or "")
+    if isinstance(content, list):
+        return "".join(text_of(c) for c in content)
+    return ""
+
+
+def clip(text, limit):
+    text = re.sub(r"\s+", " ", str(text or "")).strip()
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
+def first_line(text):
+    for line in str(text or "").splitlines():
+        line = line.strip()
+        if line:
+            return line
+    return ""
+
+
+def stage_for_tool(tool):
+    tool = (tool or "").lower()
+    for key, stage in TOOL_STAGES:
+        if key in tool:
+            return stage
+    return "other_tool"
+
+
+def short_title(tool, title):
+    """'Read /a/b/c.py' → 'Read c.py'；其余原样截断。"""
+    title = str(title or "").strip()
+    if tool and title.startswith(tool + " "):
+        path = title[len(tool) + 1:].strip()
+        return "%s %s" % (tool, os.path.basename(path)) if path else tool
+    return clip(title or tool or "操作", 80)
+
+
+class TaskState:
+    """一个 CodeBuddy 会话的任务状态。"""
+
+    def __init__(self, session_id="", cwd=""):
+        self.session_id = session_id
+        self.project = project_name(cwd)
+        self.title = ""
+        self.status = STATUS_STARTED
+        self.stage = "idle"
+        self.detail = STAGE_NAMES["idle"]
+        self.current_tool = ""
+        self.steps_done = 0
+        self.steps_total = 0
+        self.outcome = None          # 一轮结束原因：end_turn / cancelled / error / refusal
+        self.updated_at_ms = 0
+        self.turns_started = 0       # 本会话里用户提交的任务数（不含斜杠命令）
+        self.last_event_ms = 0       # 最近一个事件的时间（取自事件的 _meta.timestamp）
+        self.tasks = []              # Agent 建立的任务清单 [{id, content, status}]
+        self.snapshot_ok = False     # 是否已成功用只读快照还原
+        self.replay_len = 0          # 最近一次回放的事件数（用于识别不完整的回放）
+        self._tools = {}             # toolCallId → (工具名, 展示标题)
+        self._reply = ""             # 本轮回复文本缓冲
+        self._last_kind = None       # 最近处理的事件类型
+
+    # ---- 事件处理 ----
+    def apply(self, update):
+        """处理一条 session/update，返回状态是否发生变化。"""
+        kind = update.get("sessionUpdate")
+        before = self.key()
+        self._last_kind = kind
+        self._note_event_time(update.get("_meta") or {})
+        if kind == "user_message_chunk":
+            self._on_user_prompt(text_of(update.get("content")))
+        elif kind == "agent_thought_chunk":
+            if self.status not in (STATUS_WAITING, STATUS_STARTED):
+                self._set(STATUS_THINKING, "thinking")
+        elif kind == "tool_call":
+            self._on_tool_call(update)
+        elif kind == "tool_call_update":
+            self._on_tool_update(update)
+        elif kind == "agent_message_chunk":
+            self._on_agent_text(text_of(update.get("content")))
+        elif kind == "interruption_request":
+            self._set(STATUS_WAITING, "permission")
+        elif kind == "session_info_update":
+            self._on_session_info(update.get("_meta") or {})
+        elif kind == "session_end":
+            self._on_session_end(update)
+        return before != self.key()
+
+    def apply_ext(self, event):
+        """处理回放里的 extNotification（不是 session/update 的事件），返回状态是否变化。"""
+        before = self.key()
+        params = event.get("params") or {}
+        method = event.get("method") or params.get("method")
+        artifact = params.get("artifact") or {}
+        if method == "_codebuddy.ai/artifact" and artifact.get("type") == "tasks" \
+                and isinstance(artifact.get("tasks"), list):
+            self.tasks = [{"id": t.get("id"), "content": clip(t.get("content"), 80), "status": t.get("status")}
+                          for t in artifact["tasks"] if isinstance(t, dict)][:50]
+        return before != self.key()
+
+    def _on_user_prompt(self, text):
+        text = (text or "").strip()
+        if not text or text.startswith("/"):
+            return  # 斜杠命令（如 /model）不是任务
+        self.turns_started += 1
+        self._tools = {}
+        self._reply = ""
+        self.steps_done = 0
+        self.steps_total = 0
+        self.current_tool = ""
+        self.title = clip(first_line(text), 40) or self.title
+        self._set(STATUS_THINKING, "analysis", outcome=None)
+
+    def _on_tool_call(self, update):
+        meta = update.get("_meta") or {}
+        raw_title = str(update.get("title") or "")
+        tool = meta.get("codebuddy.ai/toolName") or raw_title.split(" ", 1)[0] or "tool"
+        title = short_title(tool, raw_title)
+        call_id = update.get("toolCallId")
+        if call_id:
+            self._tools[call_id] = (tool, title)
+        self.steps_total += 1
+        self.current_tool = tool
+        self._set(STATUS_WORKING, stage_for_tool(tool), title)
+
+    def _on_tool_update(self, update):
+        status = update.get("status")
+        call_id = update.get("toolCallId")
+        tool, title = self._tools.get(call_id, ("", str(update.get("title") or "操作")))
+        if status == "completed":
+            self.steps_done += 1
+            self._set(STATUS_WORKING, stage_for_tool(tool), "已完成 " + title)
+        elif status == "failed":
+            self.steps_done += 1
+            self._set(STATUS_WORKING, stage_for_tool(tool), "执行失败 " + title)
+        elif status in ("in_progress", "running") and self.status == STATUS_WAITING:
+            self._set(STATUS_WORKING, stage_for_tool(tool), title)
+
+    def _on_agent_text(self, text):
+        if self.status in (STATUS_WAITING, STATUS_STARTED):
+            return  # 一轮已结束或还没有任务：命令回执（如切换模型）不算任务进度
+        self._reply += text or ""
+        lines = [line.strip(" `") for line in self._reply.splitlines()]
+        lines = [line for line in lines if line]
+        if lines:
+            self._set(STATUS_WORKING, "responding", clip(lines[-1], 90))
+
+    def _on_session_info(self, meta):
+        if meta.get("codebuddy.ai/interruptionRequest"):
+            self._set(STATUS_WAITING, "permission")
+        elif meta.get("codebuddy.ai/permissionResolved") is True and self.stage == "permission":
+            self._set(STATUS_WORKING, "executing", "已授权，继续执行")
+
+    def _on_session_end(self, update):
+        reason = update.get("stopReason")
+        if reason == "end_turn":
+            self._set(STATUS_WAITING, "turn_done", outcome="end_turn")
+        elif reason == "cancelled":
+            self._set(STATUS_WAITING, "turn_interrupted", outcome="cancelled")
+        else:
+            self._set(STATUS_WAITING, "turn_error", outcome=reason or "error")
+
+    def mark_ended(self):
+        self._set(STATUS_ENDED, "ended")
+
+    def _set(self, status, stage, detail=None, outcome=None):
+        self.status = status
+        self.stage = stage
+        self.outcome = outcome
+        self.detail = clip(detail if detail is not None else STAGE_NAMES.get(stage, stage), 90)
+        self.updated_at_ms = now_ms()
+
+    def key(self):
+        """用于判断状态是否发生变化。"""
+        return (self.status, self.stage, self.detail, self.title,
+                self.steps_done, self.steps_total, self.outcome, self.current_tool,
+                tuple((t["id"], t["status"]) for t in self.tasks))
+
+    def _note_event_time(self, meta):
+        stamp = meta.get("timestamp")
+        if not stamp:
+            return
+        try:
+            parsed = time.strptime(str(stamp)[:19], "%Y-%m-%dT%H:%M:%S")
+            self.last_event_ms = calendar.timegm(parsed) * 1000
+        except (ValueError, OverflowError):
+            pass
+
+    # ---- 快照还原 ----
+    def restore(self, name, events, completed_turns=None, permission_pending=False):
+        """按只读快照还原：用会话名和事件回放重放出当前状态。
+
+        回放里没有「一轮结束」事件。是否仍有任务在执行，用「已提交的任务数」和
+        「会话摘要里已有最终回复的轮次数」比较来判断（completed_turns 取不到时为 None）。
+        """
+        name = str(name or "").strip()
+        if name and not name.startswith("/"):
+            self.title = clip(name, 40)
+        for event in events or []:
+            if not isinstance(event, dict):
+                continue
+            if event.get("type") == "extNotification":
+                self.apply_ext(event)
+                continue
+            update = event.get("update")
+            if isinstance(update, dict):
+                self.apply(update)
+        if not self.title:
+            self._set(STATUS_STARTED, "idle")  # 会话里还没有真实任务
+        elif self.status in (STATUS_THINKING, STATUS_WORKING):
+            if permission_pending:
+                self._set(STATUS_WAITING, "permission")
+            elif completed_turns is None:
+                # 摘要取不到：最后一个事件是最终回复且之后 6 秒没有新事件，视为结束
+                if self._last_kind == "agent_message_chunk" and now_ms() - self.last_event_ms > 6000:
+                    self._set(STATUS_WAITING, "turn_done", outcome="end_turn")
+            elif self.turns_started > completed_turns:
+                # 还有任务没产出最终回复：保持「分析中 / 执行中」
+                if self._last_kind != "tool_call" and now_ms() - self.last_event_ms > 90_000:
+                    self._set(STATUS_WAITING, "turn_interrupted", outcome="cancelled")
+            else:
+                self._set(STATUS_WAITING, "turn_done", outcome="end_turn")
+        # 时间以最后一个事件为准：没有新事件时保持不变，手机端据此判断状态是否变化
+        self.updated_at_ms = self.last_event_ms if self.last_event_ms > 0 else now_ms()
+
+    # ---- 输出 ----
+    def to_event(self, event_type):
+        """发给手机的统一事件：task.discovered / task.update / task.ended。"""
+        return {
+            "type": event_type,
+            "taskId": self.session_id,
+            "sessionId": self.session_id,
+            "project": self.project,
+            "title": self.title or "CodeBuddy 任务",
+            "status": self.status,
+            "stage": self.stage,
+            "stageName": STAGE_NAMES.get(self.stage, self.stage),
+            "detail": self.detail,
+            "currentTool": self.current_tool,
+            "steps": {"done": self.steps_done, "total": self.steps_total},
+            "tasks": self.tasks,
+            "outcome": self.outcome,
+            "updatedAt": self.updated_at_ms,
+        }
