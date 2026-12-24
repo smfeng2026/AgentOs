@@ -13,9 +13,21 @@ hvigorw assembleHap -p product=default --mode module -p buildMode=debug --no-dae
 hdc install -r entry/build/default/outputs/default/entry-default-signed.hap
 ```
 
-## 本地签名（仓库不带 signingConfigs）
+## 系统签名（构建后自动执行）
 
-按仓库约定 `build-profile.json5` 不含 `signingConfigs`，构建产物只有 `entry-default-unsigned.hap`，需用本机调试证书手工签名后再安装：
+构建完成后，`hw_sign/sign.js` 会自动用 OpenHarmony 公开示例签名材料为 HAP 签名，产物仍是 `entry-default-signed.hap`。
+
+- **作用**：让应用以系统应用身份运行。普通签名时系统不显示实况窗的服务按钮，系统签名后可以显示并单独点击（当前代码的决策卡片没有使用服务按钮）。
+- **前置条件**：环境变量 `DEVECO_SDK_HOME` 指向 DevEco 的 sdk 目录（签名工具使用 SDK 自带的 `hap-sign-tool.jar`），`JAVA_HOME` 指向 JDK。上面的构建命令已包含。
+- **适用范围**：仅限本机调试，不能用于上架发布。已在 HUAWEI SGT-AL10（API 26）上验证，其他机型或系统版本是否接受这种签名未验证。
+- **更换签名后先卸载旧版本**：签名变化后直接安装会失败，先执行 `hdc uninstall com.example.workbuddyliveview`，应用内保存的电脑地址会随之清空。
+- **配置位置**：证书与别名在 `hw_sign/sign-config.json5`，Profile 在 `hw_sign/profile-template.json`（包名、权限级别 `system_core`）。
+
+DevEco Studio 的自动签名仍会在构建时执行，随后被系统签名的结果覆盖。
+
+### 附：用 IDE 调试证书手动签名
+
+`build-profile.json5` 里的自动签名配置不在仓库中。没有该配置时，构建产物只有 `entry-default-unsigned.hap`，可以用本机调试证书手工签名：
 
 ```bash
 CERT=~/.ohos/config/default_workBuddyLiveView_u6rhqilM2k2WOsMm-llW1izcO675vR4D2eAoJJsUHeo=
