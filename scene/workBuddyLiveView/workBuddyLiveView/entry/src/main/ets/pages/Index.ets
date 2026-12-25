@@ -5,6 +5,7 @@ import { MacConnectionService } from '../source/MacConnectionService';
 import { TaskEvent, DecisionResult, taskStateFromEvent } from '../source/TaskStateManager';
 import { TaskRepository } from '../source/TaskRepository';
 import { LiveViewOp, WbLiveView } from '../liveview/WbLiveView';
+import { UiPreviewPanel } from '../components/UiPreviewPanel';
 import { common } from '@kit.AbilityKit';
 import { notificationManager } from '@kit.NotificationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -45,6 +46,8 @@ enum SourceMode {
   MOCK = 'mock',
   /** 经电脑侧 Bridge 同步终端里 CodeBuddy 的任务进度 */
   REAL = 'real',
+  /** 本地 UI 预览：调试进度 / 决策 / 完成三种卡片样式，不连接电脑 */
+  PREVIEW = 'preview',
 }
 
 /** 决策卡选项的配色 */
@@ -410,6 +413,12 @@ struct Index {
       }
       .width('100%')
 
+      // UI 预览模式：只展示预览面板，不连接电脑
+      if (this.mode === SourceMode.PREVIEW) {
+        UiPreviewPanel()
+      }
+
+      if (this.mode !== SourceMode.PREVIEW) {
       Column({ space: 10 }) {
         Text(this.taskTitle)
           .fontSize(17)
@@ -455,9 +464,10 @@ struct Index {
       .width('100%')
       .backgroundColor('#FFFFFFFF')
       .borderRadius(12)
+      }
 
       // 权限确认卡：pending 且 Bridge 带来了权限请求内容时显示
-      if (this.phase === TaskPhase.PENDING && this.decision) {
+      if (this.mode !== SourceMode.PREVIEW && this.phase === TaskPhase.PENDING && this.decision) {
         Column({ space: 12 }) {
           Row({ space: 8 }) {
             Text(this.decision!.type === 'choice' ? 'CodeBuddy 有一个问题' : '需要你的授权')
@@ -561,6 +571,17 @@ struct Index {
                 this.mode = SourceMode.REAL;
               }
             })
+          Button('UI 预览')
+            .fontSize(13)
+            .height(34)
+            .backgroundColor(this.mode === SourceMode.PREVIEW ? '#FF317AF7' : '#FFE8E8E8')
+            .fontColor(this.mode === SourceMode.PREVIEW ? Color.White : '#FF444441')
+            .layoutWeight(1)
+            .onClick(() => {
+              if (!this.running) {
+                this.mode = SourceMode.PREVIEW;
+              }
+            })
         }
         .width('100%')
         if (this.mode === SourceMode.REAL) {
@@ -580,6 +601,7 @@ struct Index {
       }
       .width('100%')
 
+      if (this.mode !== SourceMode.PREVIEW) {
       Button('模拟权限确认（查看卡片样式）')
         .fontSize(13)
         .height(36)
@@ -626,6 +648,7 @@ struct Index {
       .backgroundColor('#FFF8F8F5')
       .borderRadius(12)
       .alignItems(HorizontalAlign.Start)
+      }
     }
     .padding({ left: 16, right: 16, bottom: 16 })
     .width('100%')

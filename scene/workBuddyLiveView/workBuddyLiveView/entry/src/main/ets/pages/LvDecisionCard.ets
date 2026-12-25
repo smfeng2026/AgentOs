@@ -22,7 +22,7 @@ function btnPressedStyle() {
 /**
  * 实况窗自定义扩展区决策卡页面：由 WbCardExtension.onRender 通过 CardInfo.storage 注入数据。
  * 数据经 UIContext.getSharedLocalStorage() 读取。紧凑布局：
- * 头部「待决策 + 风险」；问题单行 Marquee 循环滚动；按钮矮高度 + 半透明背景 + 按压态。
+ * 头部「待决策 + 风险」；问题正常换行显示（实况窗扩展区是静态快照，不支持 Marquee 滚动）。
  */
 @Entry
 @Component
@@ -73,10 +73,12 @@ struct LvDecisionCard {
 
   build() {
     Column({ space: 10 }) {
-      Marquee({ start: true, src: this.promptText(), loop: -1, fromStart: true, step: 6 })
-        .fontSize(12)
+      Text(this.promptText())
+        .fontSize(13)
         .fontColor('#FF333333')
         .width('100%')
+        .maxLines(4)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
       Row({ space: 8 }) {
         ForEach(this.options(), (opt: CardOption) => {
           Button(opt.label)
