@@ -4,7 +4,7 @@ import { WantAgent, wantAgent } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { TaskState, TaskPhase, DecisionOption, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
+import { TaskState, TaskPhase, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbLiveView';
@@ -18,6 +18,25 @@ const PROGRESS_COLOR = '#FF1FBF9A';
 const PROGRESS_BG_COLOR = '#FFE8F5F0';
 /** 决策态主题色（沿用品牌绿，单一强调色，图标/胶囊不灰） */
 const DECISION_COLOR = '#FF1FBF9A';
+/** 决策按钮点击的公共事件名：静默投递到应用进程，不拉起界面 */
+export const DECISION_EVENT = 'com.workbuddy.action.DECISION';
+/** 决策按钮样式：1 主按钮 2 次按钮 3 危险按钮（与桌面侧 LiveDecisionButtonStyle 对齐） */
+const BUTTON_STYLE_PRIMARY = 1;
+const BUTTON_STYLE_SECONDARY = 2;
+const BUTTON_STYLE_DANGER = 3;
+
+/**
+ * 决策按钮定义：序列化进 CustomLayout.abilityParameters.optionsJson，
+ * 由桌面侧解析并渲染成可点击按钮；点击后桌面侧通过 TriggerInfo.extraInfos.decisionButtonId 回传 id。
+ */
+export interface DecisionButtonDef {
+  /** 按钮标识，点击时原样回传 */
+  id: string;
+  /** 按钮文案 */
+  title: string;
+  /** 按钮样式：1 主 2 次 3 危险 */
+  style: number;
+}
 
 /** 实况窗操作结果 */
 export enum LiveViewOp {
@@ -55,8 +74,14 @@ export class WbLiveView {
   private lastAppliedKey: string = '';
   /** 最近一次应用的状态是否为终态（完成态保留期间不被 idle 清理） */
   private lastTerminal: boolean = false;
-  /** 决策卡延迟重抓定时器：等扩展页渲染好按钮后再让系统重抓快照 */
+  /** 决策卡延迟重抓定时器：等扩展页渲染好问题文案后再让系统重抓快照 */
   private recaptureTimer: number = -1;
+  /** 已选择的决策项文案；非空时决策卡显示「已选择」并撤下选项按钮 */
+  private chosenLabel: string = '';
+  /** 已选择项所属的决策 ID；决策切换时用它清掉上一次的选择 */
+  private chosenDecisionId: string = '';
+  /** 最近一次应用的任务状态，用于用户点选后原地刷新决策卡 */
+  private lastState: TaskState | undefined = undefined;
 
   constructor(context: common.UIAbilityContext) {
     this.context = context;
@@ -198,6 +223,11 @@ export class WbLiveView {
     if (!await this.isEnabled()) {
       return LiveViewOp.SKIPPED;
     }
+    this.lastState = state;
+    // 换决策或换任务时，清掉上一次的选择，避免新决策卡直接显示成「已选择」
+    if (state.decision === undefined || state.decision.decisionId !== this.chosenDecisionId) {
+      this.chosenLabel = '';
+    }
     const terminal = isTerminal(state.phase);
     // 内容指纹去重：状态未变时不重复推送，避免无谓刷新
     const key = `${state.sessionId}|${state.phase}|${state.title}|${state.detail}|` +
@@ -241,7 +271,29 @@ export class WbLiveView {
     }
   }
 
-  /** 决策态：延迟强制重抓扩展区快照。创建瞬间系统抓快照早于页面状态赋值，按钮会漏抓。 */
+  /**
+   * 记录用户已选择的决策项（来自决策按钮的静默回传），把决策卡原地刷成「已选择」并撤下按钮。
+   * @param label 选项文案，如「批准」
+   */
+  async applyChoice(label: string): Promise<void> {
+    if (label.length === 0 || label === this.chosenLabel) {
+      return;
+    }
+    const state = this.lastState;
+    if (state === undefined) {
+      return;
+    }
+    this.chosenLabel = label;
+    this.chosenDecisionId = state.decision !== undefined ? state.decision.decisionId : '';
+    if (!this.started) {
+      return;
+    }
+    // 清掉内容指纹，强制走一次刷新（否则 apply 会因指纹相同直接跳过）
+    this.lastAppliedKey = '';
+    await this.apply(state);
+  }
+
+  /** 决策态：延迟强制重抓扩展区快照。创建瞬间系统抓快照早于页面状态赋值，问题文案会漏抓。 */
   private maybeRecapture(state: TaskState, terminal: boolean): void {
     if (state.phase !== TaskPhase.PENDING || state.decision === undefined) {
       return;
@@ -256,7 +308,7 @@ export class WbLiveView {
   }
 
   /** 重建式重抓：updateLiveView 会触发权益校验报 1003500005，改用 close+start 强制扩展页全新渲染，
-   *  让系统抓到已渲染好选项按钮的扩展区快照。 */
+   *  让系统抓到已渲染好问题文案的扩展区快照。 */
   private async recapture(state: TaskState, terminal: boolean): Promise<void> {
     if (!this.started || !await this.isEnabled()) {
       return;
@@ -296,12 +348,18 @@ export class WbLiveView {
       : stepText;
     let content: liveViewManager.RichText[];
     if (isDecision && decision) {
-      // 问题交给扩展区滚动行显示，固定区只留状态+风险，避免内容重复
-      content = [
-        { text: '待决策', textColor: DECISION_COLOR },
-        { text: ` · 风险 ${decision.risk}` },
-        { text: ' · 请选择' },
-      ];
+      // 问题交给扩展区滚动行显示，固定区只留状态+风险，避免内容重复；
+      // 用户点选后固定区改成「已选择 · <选项>」，选项按钮随之撤下
+      content = this.chosenLabel.length > 0
+        ? [
+          { text: '已选择', textColor: DECISION_COLOR },
+          { text: ` · ${this.chosenLabel}` },
+        ]
+        : [
+          { text: '待决策', textColor: DECISION_COLOR },
+          { text: ` · 风险 ${decision.risk}` },
+          { text: ' · 请选择' },
+        ];
     } else {
       content = [
         { text: phaseLabel(state.phase), textColor: PROGRESS_COLOR },
@@ -315,10 +373,25 @@ export class WbLiveView {
     let extensionData: liveViewManager.ExtensionData | undefined = undefined;
     if (isDecision && decision) {
       // 自定义扩展区决策卡（无进度条）：WbCardExtension.onRender 渲染 LvDecisionCard
+      // 决策按钮定义放进 abilityParameters.optionsJson，桌面侧解析后渲染成可点击按钮；
+      // 用户已选择后下发空数组，桌面侧就不再渲染按钮行。
+      const buttonDefs: DecisionButtonDef[] = [];
+      if (this.chosenLabel.length === 0) {
+        for (let i = 0; i < decision.options.length; i++) {
+          const opt = decision.options[i];
+          buttonDefs.push({
+            id: opt.action,
+            title: opt.label,
+            style: opt.action === 'reject' || opt.action === 'deny'
+              ? BUTTON_STYLE_DANGER
+              : (i === 0 ? BUTTON_STYLE_PRIMARY : BUTTON_STYLE_SECONDARY),
+          });
+        }
+      }
       const abilityParams: Record<string, string> = {
         'prompt': decision.prompt,
         'risk': decision.risk,
-        'optionsJson': JSON.stringify(decision.options),
+        'optionsJson': JSON.stringify(buttonDefs),
         'nonce': String(Date.now()),
       };
       const customLayout: liveViewManager.CustomLayout = {
@@ -333,7 +406,7 @@ export class WbLiveView {
         icon: 'lv_capsule_icon.png',
         backgroundColor: DECISION_COLOR,
         // 运行时 title 必填（d.ts 标可选），缺失会报 401
-        title: '待决策',
+        title: this.chosenLabel.length > 0 ? '已选择' : '待决策',
         content: 'WorkBuddy',
       };
       capsule = textCapsule;
@@ -394,40 +467,32 @@ export class WbLiveView {
     return view;
   }
 
-  /** 决策选项按钮的 WantAgent：跳转 App 并携带选项参数 */
-  private async getOptionAgent(state: TaskState, option: DecisionOption): Promise<WantAgent> {
-    const params: Record<string, Object> = {
-      'wbPage': 'decision',
-      'wbAction': option.action,
-      'wbDecisionId': state.decision !== undefined ? state.decision.decisionId : '',
-    };
-    const want: Want = {
-      bundleName: this.context.abilityInfo.bundleName,
-      abilityName: this.context.abilityInfo.name,
-      parameters: params,
-    };
-    const agentInfo: wantAgent.WantAgentInfo = {
-      wants: [want],
-      actionType: wantAgent.OperationType.START_ABILITY,
-      requestCode: 0,
-      actionFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG],
-    };
-    return await wantAgent.getWantAgent(agentInfo);
-  }
-
-  /** 点击实况窗进入应用首页 */
+  /**
+   * 实况窗整卡点击与决策按钮回调共用的 WantAgent：静默投递公共事件到应用进程。
+   *
+   * - 整卡点击：桌面侧只触发 WantAgent（不带 extraInfos），应用在回调里自行打开首页；
+   * - 决策按钮点击：桌面侧用 TriggerInfo.extraInfos 追加 decisionButtonId / decisionButtonIndex，
+   *   应用在回调里读 parameters['decisionButtonId'] 区分是哪个按钮。
+   *
+   * 关键：actionType 用 SEND_COMMON_EVENT，且 want 里不设 bundleName / parameters.startBundleName，
+   * 否则桌面侧会按「拉起应用」处理（播一镜到底动效、锁屏还要求先解锁）。
+   */
   private async getClickAgent(): Promise<WantAgent> {
     if (this.clickAgent) {
       return this.clickAgent;
     }
     try {
+      const params: Record<string, Object> = {
+        'wbPage': 'card',
+        'wbAction': 'open',
+      };
       const want: Want = {
-        bundleName: this.context.abilityInfo.bundleName,
-        abilityName: this.context.abilityInfo.name,
+        action: DECISION_EVENT,
+        parameters: params,
       };
       const agentInfo: wantAgent.WantAgentInfo = {
         wants: [want],
-        actionType: wantAgent.OperationType.START_ABILITY,
+        actionType: wantAgent.OperationType.SEND_COMMON_EVENT,
         requestCode: 0,
         actionFlags: [wantAgent.WantAgentFlags.UPDATE_PRESENT_FLAG],
       };

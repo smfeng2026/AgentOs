@@ -16,6 +16,11 @@ export class TaskRepository {
   /** 收到一条状态；内容有变化时更新缓存并返回 true */
   accept(state: TaskState): boolean {
     const last = this.current;
+    // 乱序保护：Bridge 会重放/乱序推送旧快照（updatedAt 倒退），
+    // 旧快照会把刚发布的决策态/完成态刷回进度态，必须丢弃
+    if (last !== undefined && state.lastEventAt < last.lastEventAt) {
+      return false;
+    }
     if (last !== undefined && this.isSame(last, state)) {
       return false;
     }

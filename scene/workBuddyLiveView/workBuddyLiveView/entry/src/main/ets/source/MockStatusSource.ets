@@ -40,9 +40,10 @@ export class MockStatusSource {
         decisionId: 'mock-decision-script', type: 'approve_reject',
         prompt: '是否继续执行真实授权测试？将访问线上端点并消耗少量配额。', risk: '中',
         arguments: 'curl -sS https://example.com/openapi/v2/localassistant/online',
+        // 实况窗选项按钮由系统渲染：等宽、单行、超长省略，文案建议 ≤4 字
         options: [
-          { label: '批准并继续', description: '继续执行真实授权测试', action: 'approve' },
-          { label: '拒绝本次修改', description: '停止本次测试', action: 'reject' },
+          { label: '批准', description: '继续执行真实授权测试', action: 'approve' },
+          { label: '拒绝', description: '停止本次测试', action: 'reject' },
         ],
       },
     },

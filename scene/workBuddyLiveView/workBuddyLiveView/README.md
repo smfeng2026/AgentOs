@@ -68,6 +68,22 @@ cd <项目目录>
 - **局域网**：手机与电脑连同一个允许设备互访的 Wi-Fi，手机 App 填「局域网」一行打印的地址。
 - Bridge 会自动发现终端里运行的 CodeBuddy，与 Bridge 的启动先后无关；之后启动或退出的 CodeBuddy 也会自动接入、移除。
 
+### 重启 Bridge
+
+Bridge 在启动时加载代码，修改代码后需要重启才会生效。直接再执行一次 `./agent/start-agent.sh` 会报 `OSError: [Errno 48] Address already in use`，因为旧进程仍占用 8787 端口。重启（或换手机后重新连接）先停掉旧进程再启动：
+
+```bash
+pkill -f wb-acp-bridge.py         # 停掉旧 Bridge
+sleep 1
+./agent/start-agent.sh            # 重新启动
+```
+
+一行写法：
+
+```bash
+pkill -f wb-acp-bridge.py; sleep 1; ./agent/start-agent.sh
+```
+
 ## 2. 手机上打开 App
 
 1. 首次启动会弹窗申请通知权限，点“允许”（实况窗依赖通知能力）。
@@ -160,7 +176,7 @@ hdc shell hilog -T WbMacRx | grep --line-buffered -E "permission|decision|发送
 
 修改 Bridge 或 App 后，按下面的步骤确认权限请求的问题和选项能显示在手机上，并且可以在手机上处理。
 
-1. **重启 Bridge**：在工程目录下执行 `./agent/start-agent.sh`。Bridge 只在启动时加载代码，改完不重启不会生效。
+1. **重启 Bridge**：按上文「重启 Bridge」先停旧进程再启动。Bridge 只在启动时加载代码，改完不重启不会生效。
 2. **安装新 App**：执行 `hdc install -r workBuddyLiveView/entry/build/default/outputs/default/entry-default-signed.hap`。
 3. **手机开始监听**：打开 App，点「开始监听」，显示「已连接电脑」后回到桌面。
 4. **在电脑上触发一次权限请求**：新开一个终端启动 CodeBuddy，发送「帮我看看当前目录占多少空间，用 du 命令统计一下」。电脑弹出确认框后先不要点。

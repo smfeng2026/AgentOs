@@ -4,8 +4,8 @@ import { BackgroundKeepAlive } from '../source/BackgroundKeepAlive';
 import { MacConnectionService } from '../source/MacConnectionService';
 import { TaskEvent, DecisionResult, taskStateFromEvent } from '../source/TaskStateManager';
 import { TaskRepository } from '../source/TaskRepository';
-import { LiveViewOp, WbLiveView } from '../liveview/WbLiveView';
 import { UiPreviewPanel } from '../components/UiPreviewPanel';
+import { WbLiveCard } from '../liveview/WbLiveCard';
 import { common } from '@kit.AbilityKit';
 import { notificationManager } from '@kit.NotificationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -84,7 +84,8 @@ struct Index {
   @State decisionPending: boolean = false;
   /** 最近一次选择是否被电脑接受 */
   @State decisionOk: boolean = false;
-  private liveView: WbLiveView | undefined = undefined;
+  /** 统一实况窗直发器：同一通知承载进度/决策/完成三模式，按 layoutType 切换模板 */
+  private liveCard: WbLiveCard | undefined = undefined;
   private mockSource: MockStatusSource | undefined = undefined;
   /** 与电脑侧 Bridge 的实时连接 */
   private macConnection: MacConnectionService | undefined = undefined;
@@ -95,16 +96,18 @@ struct Index {
   private context: common.UIAbilityContext | undefined = undefined;
   /** 实况窗决策卡按钮选中的选项（由 EntryAbility 写入） */
   @StorageLink('wbDecisionAction') @Watch('onCardDecision') cardDecision: string = '';
+  /** 选中选项的文案（与 wbDecisionAction 一起由 EntryAbility 写入） */
+  @StorageLink('wbDecisionLabel') cardDecisionLabel: string = '';
 
   async aboutToAppear(): Promise<void> {
     this.context = this.getUIContext().getHostContext() as common.UIAbilityContext;
-    this.liveView = new WbLiveView(this.context);
+    this.liveCard = new WbLiveCard(this.context);
     this.keepAlive = new BackgroundKeepAlive(this.context, this.context.abilityInfo.bundleName,
       this.context.abilityInfo.name);
     this.mockSource = new MockStatusSource((state: TaskState) => {
       this.onTaskState(state);
     });
-    this.liveViewEnabled = await this.liveView.isEnabled();
+    this.liveViewEnabled = await this.liveCard.isEnabled();
     this.liveViewStatus = this.liveViewEnabled
       ? '实况窗已开启'
       : '实况窗开关未打开（设置 > 通知和状态栏 > 实况窗）';
@@ -204,36 +207,37 @@ struct Index {
     log.push(`${new Date().toLocaleTimeString()}  ${this.phaseText}  ${state.detail}`);
     this.eventLog = log;
 
-    if (this.liveView) {
-      const op = await this.liveView.apply(state);
-      if (op === LiveViewOp.SKIPPED) {
-        // hasLiveView 为 true 时的 SKIPPED 是内容指纹去重（状态未变），保持原状态提示
-        if (!this.hasLiveView) {
-          this.liveViewStatus = this.liveViewEnabled
-            ? `实况窗未生效：${this.liveView?.lastErrorMessage() || '未知错误'}`
-            : '实况窗未生效：开关未打开';
-        }
-      } else {
-        this.hasLiveView = true;
-        const label = op === LiveViewOp.STARTED ? '已创建' : '已更新';
-        this.liveViewStatus = `实况窗：${label}`;
-      }
-      if (isTerminal(state.phase)) {
-        // 终态：实况窗保留完成态；模拟脚本已播完，真实模式继续等待新任务
-        if (this.mode === SourceMode.MOCK) {
-          this.running = false;
-        }
-      }
+    // 统一实况窗：同一通知按状态切换模板（进度 PROGRESS=3 / 决策 DECISION=101 / 终态 100%）
+    // 指纹去重由 WbLiveCard 内部处理，重复推送不会重发通知
+    this.publishLiveCard(state);
+
+    if (isTerminal(state.phase) && this.mode === SourceMode.MOCK) {
+      // 终态：实况窗保留完成态；模拟脚本已播完，真实模式继续等待新任务
+      this.running = false;
     }
+  }
+
+  /** 发布统一实况窗，发布结果显示在实况窗状态行 */
+  private publishLiveCard(state: TaskState): void {
+    this.liveCard?.publish(state).then(() => {
+      this.hasLiveView = true;
+      const mode = state.phase === TaskPhase.PENDING && state.decision !== undefined
+        ? '决策（DECISION 模板）'
+        : (isTerminal(state.phase) ? '完成态（PROGRESS 100%）' : '进度（PROGRESS 模板）');
+      this.liveViewStatus = `实况窗：已发布 · ${mode}`;
+    }).catch(() => {
+      this.liveViewStatus =
+        `实况窗未生效：${this.liveCard?.lastErrorMessage() || '发布失败，检查应用是否具备实况通知权限'}`;
+    });
   }
 
   /** agent 报告没有会话：完成态保留不删，其余情况收起实况窗 */
   private async onAgentIdle(): Promise<void> {
-    if (this.liveView?.isLastTerminal()) {
+    if (this.isTerminalPhase()) {
       this.liveViewStatus = '实况窗：已完成，等待新任务';
       return;
     }
-    await this.liveView?.close();
+    await this.liveCard?.close();
     this.hasLiveView = false;
     this.liveViewStatus = '实况窗：等待任务';
     this.phaseText = '空闲';
@@ -305,7 +309,7 @@ struct Index {
     this.macConnection?.stop();
     this.macConnection = undefined;
     this.running = false;
-    await this.liveView?.close();
+    await this.liveCard?.close();
     this.hasLiveView = false;
     this.phaseText = '已停止';
     this.liveViewStatus = '实况窗：已结束';
@@ -328,33 +332,45 @@ struct Index {
         prompt: '是否批准修改登录模块？WorkBuddy 准备修改 AuthService.ts 和 TokenManager.ts。',
         risk: '中',
         arguments: 'Edit AuthService.ts',
+        // 实况窗选项按钮由系统渲染在卡片底部：等宽、单行、超长省略，文案建议 ≤4 字
         options: [
-          { label: '批准并继续', description: '继续执行本次修改', action: 'approve' },
-          { label: '拒绝本次修改', description: '停止本次修改', action: 'reject' },
+          { label: '批准', description: '继续执行本次修改', action: 'approve' },
+          { label: '拒绝', description: '停止本次修改', action: 'reject' },
         ],
       },
     };
+    // 只刷新页面状态；实况窗统一走 onTaskState（决策态自动切 DECISION 模板）
     this.onTaskState(state);
   }
 
   /** 点击选项：把选择发给电脑，由电脑上的 CodeBuddy 继续执行 */
   private chooseOption(opt: DecisionOption): void {
+    this.submitDecision(opt.action, opt.label);
+  }
+
+  /**
+   * 把一次选择发给电脑。App 内的选项按钮与实况窗卡片上的按钮共用这条路径，
+   * 电脑的处理结果由 onDecisionResult 回填到界面反馈。
+   * @param action 选项标识（approve/reject/allow/deny…），原样发给电脑
+   * @param label 选项文案，仅用于界面反馈
+   */
+  private submitDecision(action: string, label: string): void {
     const decision = this.decision;
     if (decision === undefined || this.decisionPending) {
       return;
     }
-    hilog.info(DOMAIN, TAG, 'decision chosen: %{public}s', opt.action);
+    hilog.info(DOMAIN, TAG, 'decision submit: %{public}s', action);
     if (this.mode === SourceMode.MOCK) {
-      this.decisionFeedback = `已选择「${opt.label}」（模拟数据不会发到电脑）`;
+      this.decisionFeedback = `已选择「${label}」（模拟数据不会发到电脑）`;
       return;
     }
-    const sent = this.macConnection?.sendDecision(decision.decisionId, opt.action);
+    const sent = this.macConnection?.sendDecision(decision.decisionId, action);
     if (sent !== true) {
-      this.decisionFeedback = '还没有连接电脑，请先点「开始监听」';
+      this.decisionFeedback = `已选择「${label}」，但还没有连接电脑，请先点「开始监听」`;
       return;
     }
     this.decisionPending = true;
-    this.decisionFeedback = `已选择「${opt.label}」，正在发给电脑…`;
+    this.decisionFeedback = `已选择「${label}」，正在发给电脑…`;
   }
 
   /** 电脑对这次选择的处理结果 */
@@ -375,19 +391,40 @@ struct Index {
     return { background: '#FFF4F4F5', border: '#FFE5E5E5', font: '#FF2B2B2E' } as OptionStyle;
   }
 
-  /** 实况窗决策卡按钮（EntryAbility 写入 AppStorage）：与界面上的选项一样，只记录、不回传 */
+  /**
+   * 实况窗决策卡按钮点击（EntryAbility 通过公共事件静默回传后写入 AppStorage）。
+   * 桌面侧回传的是按钮 id（approve/reject），文案在决策选项里按 id 反查。
+   * 这里做两件事：把实况窗刷成「已选择」并撤下选项按钮，再把选择发给电脑。
+   */
   private onCardDecision(): void {
     const action = this.cardDecision;
     if (action.length === 0) {
       return;
     }
+    let label = this.cardDecisionLabel;
+    if (label.length === 0 && this.decision !== undefined) {
+      for (let i = 0; i < this.decision.options.length; i++) {
+        if (this.decision.options[i].action === action) {
+          label = this.decision.options[i].label;
+          break;
+        }
+      }
+    }
+    if (label.length === 0) {
+      label = action;
+    }
     // 清空后，下次点同一个选项也能再次触发
     AppStorage.setOrCreate('wbDecisionAction', '');
-    this.decisionFeedback = '当前只展示进度，选择不会提交到电脑';
+    AppStorage.setOrCreate('wbDecisionLabel', '');
+    // 把统一实况窗原地刷成「已选择」态（DecisionLayout.status 置为已批准/已拒绝，按钮撤下）
+    this.liveCard?.applyChoice(action, label);
+    this.submitDecision(action, label);
   }
 
   build() {
-    Column({ space: 14 }) {
+    // 外层 Scroll 负责滚动与占满屏幕；内层 Column 高度自适应，内容超出时可上下滚动
+    Scroll() {
+      Column({ space: 14 }) {
       Text('WorkBuddy 任务实况窗')
         .fontSize(22)
         .fontWeight(FontWeight.Bold)
@@ -652,8 +689,13 @@ struct Index {
     }
     .padding({ left: 16, right: 16, bottom: 16 })
     .width('100%')
-    .height('100%')
-    .backgroundColor('#FFF1EFE8')
     .alignItems(HorizontalAlign.Center)
+    }
+    .height('100%')
+    .width('100%')
+    .backgroundColor('#FFF1EFE8')
+    .align(Alignment.Top)
+    .edgeEffect(EdgeEffect.Spring)
+    .scrollBar(BarState.Auto)
   }
 }
