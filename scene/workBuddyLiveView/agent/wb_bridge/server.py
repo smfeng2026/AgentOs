@@ -11,6 +11,7 @@
 对手机提供：
   GET /health   存活检查
   GET /ws       WebSocket，推送 task.discovered / task.update / task.ended
+  POST /evidence  USB 模式下接收截图并回复当前问答
 """
 import argparse
 import json
@@ -23,6 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 from .codebuddy_client import CodeBuddyClient
+from .evidence import EvidenceError, MAX_REQUEST_BYTES, decode_reply, new_evidence_directory, save_reply
 from .event_broker import EventBroker, serve as serve_websocket
 from .task_state import (STATUS_THINKING, STATUS_WORKING, TaskState, decision_of_session_info, first_line,
                          question_of, text_of)
@@ -62,10 +64,7 @@ class Attach:
 
     def resolve(self, session_id, tool_call_id, decision, answers=None):
         """用这条已初始化的连接回传决定。"""
-        self.acp.request("_codebuddy.ai/resolveInterruption", {
-            "sessionId": session_id, "toolCallId": tool_call_id,
-            "decision": decision, **({"answers": answers} if answers else {}),
-        }, 15)
+        return self.acp.resolve_interruption(session_id, tool_call_id, decision, answers)
 
 
 class Bridge:
@@ -88,6 +87,8 @@ class Bridge:
         self.permission_sid = None # 正在等待权限确认的会话
         self.permission_decision = None # 该权限请求的完整内容（发给手机展示）
         self.permission_request = None # 该权限请求的原始数据（toolCallId / 问题文本，用于回传决定）
+        self.reply_lock = threading.Lock()
+        self.evidence_receipts = {}
         self.shrink_since = None   # (会话 id, 首次发现回放变短的时刻)
         self.wake = threading.Event()
         self.stop = threading.Event()
@@ -268,6 +269,10 @@ class Bridge:
 
     # ---- 手机回控 ----
     def handle_phone_message(self, text):
+        with self.reply_lock:
+            return self._handle_phone_message(text)
+
+    def _handle_phone_message(self, text):
         """处理手机发来的决定：只对电脑上当前挂起的权限请求生效。
 
         手机消息：{"type": "decision.response", "decisionId": "...", "option": "allow"}
@@ -330,6 +335,48 @@ class Bridge:
         return {"type": "decision.result", "decisionId": decision_id, "ok": True,
                 "message": "已回传，电脑继续执行"}
 
+    def submit_evidence(self, payload):
+        key, note, images = decode_reply(payload)
+        session_id, decision_id = key
+        with self.reply_lock:
+            if key in self.evidence_receipts:
+                return self.evidence_receipts[key][0]
+            with self.lock:
+                self._check_evidence_target(session_id, decision_id)
+            directory = new_evidence_directory()
+            try:
+                answer = save_reply(directory.name, note, images)
+                with self.lock:
+                    request, attach = self._check_evidence_target(session_id, decision_id)
+                result = attach.resolve(session_id, request["toolCallId"], "allow", {question_of(request): answer})
+                if not isinstance(result, dict) or not (result.get("resolved") is True or result.get("queued") is True):
+                    raise EvidenceError("CodeBuddy 未确认接收，请检查电脑上的问答状态")
+            except Exception:
+                directory.cleanup()
+                raise
+            with self.lock:
+                if self.permission_request is request:
+                    self.permission_sid = self.permission_decision = self.permission_request = None
+            receipt = {"ok": True, "message": "电脑已收到截图"}
+            self.evidence_receipts[key] = (receipt, directory)
+            self.log("已回传微信截图（%d 张），等待原会话继续" % len(images))
+            self.wake.set()
+            return receipt
+
+    def _check_evidence_target(self, session_id, decision_id):
+        pending = self.permission_decision
+        request = self.permission_request or {}
+        attach = self.attaches.get(self.active_endpoint)
+        inputs = request.get("toolInput") or {}
+        questions = inputs.get("questions") or []
+        if (self.state is None or self.state.session_id != session_id or self.permission_sid != session_id
+                or not pending or pending["decisionId"] != decision_id or pending["type"] != "choice"
+                or request.get("toolName") != "AskUserQuestion" or not request.get("toolCallId") or attach is None):
+            raise EvidenceError("这个问题已失效，请查看手机上的最新任务")
+        if len(questions) != 1 or not question_of(request) or questions[0].get("multiSelect"):
+            raise EvidenceError("截图回复只支持一次回答一个问题")
+        return request, attach
+
     # ---- 对外快照 ----
     def snapshot_event(self):
         """手机刚连上（或断线重连）时下发的当前快照。"""
@@ -342,6 +389,36 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     bridge = None
     broker = None
+    usb_only = False
+
+    def do_POST(self):
+        url = urlparse(self.path)
+        if url.path != "/evidence" or not self.usb_only:
+            self._send(404, {"ok": False, "message": "请启动 USB 专用 Bridge"})
+            return
+        if (not self.broker.authorize(url.query, self.headers) or self.headers.get("X-WB-Evidence") != "1"
+                or self.headers.get_content_type() != "application/json"):
+            self._send(403, {"ok": False, "message": "截图上传请求未获授权"})
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            size = 0
+        if not 0 < size <= MAX_REQUEST_BYTES:
+            self.close_connection = True
+            self._send(413, {"ok": False, "message": "截图请求为空或过大"})
+            return
+        try:
+            self.connection.settimeout(10)
+            payload = json.loads(self.rfile.read(size))
+            self._send(200, self.bridge.submit_evidence(payload))
+        except EvidenceError as err:
+            self._send(422, {"ok": False, "message": str(err)})
+        except (ValueError, OSError):
+            self.close_connection = True
+            self._send(400, {"ok": False, "message": "无法读取或保存截图"})
+        except Exception:
+            self._send(502, {"ok": False, "message": "CodeBuddy 未确认接收，请检查电脑会话"})
 
     def do_GET(self):
         url = urlparse(self.path)
@@ -416,6 +493,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         description="把终端里运行的 CodeBuddy CLI 任务进度同步到手机（只读，不发起任务）。")
     ap.add_argument("--port", type=int, default=8787, help="手机连接端口（USB 转发 / 局域网），默认 8787")
+    ap.add_argument("--usb-only", action="store_true", help="只监听本机，启用 USB 截图回传")
     ap.add_argument("--sessions-dir", default=DEFAULT_SESSIONS_DIR, help="CodeBuddy 会话登记目录")
     ap.add_argument("--token", default=os.environ.get("WB_BRIDGE_TOKEN"),
                     help="访问口令（可选）。注意：手机 App 目前没有填写口令的入口，开启后将无法连接")
@@ -429,15 +507,18 @@ def main(argv=None):
     bridge = Bridge(WorkerRegistry(args.sessions_dir), broker, args.poll, log)
     Handler.bridge = bridge
     Handler.broker = broker
+    Handler.usb_only = args.usb_only
     threading.Thread(target=bridge.run, daemon=True).start()
 
-    server = ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1" if args.usb_only else "0.0.0.0", args.port), Handler)
     log("Bridge 已启动，手机 App 填写电脑地址：")
     log("  USB 转发  http://127.0.0.1:%d" % args.port)
-    for ip in lan_addresses():
+    for ip in ([] if args.usb_only else lan_addresses()):
         log("  局域网    http://%s:%d" % (ip, args.port))
     if args.token:
         log("已启用访问口令")
+    elif args.usb_only:
+        log("只监听本机，已启用 USB 截图回传")
     else:
         log("未启用访问校验：同一网络内的设备都能读取进度")
     try:

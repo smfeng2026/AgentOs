@@ -6,6 +6,7 @@ export interface TaskEvent {
   type: string;
   /** 会话 ID，作为实况窗与去重的键 */
   sessionId: string;
+  turn?: number;
   project: string;
   title: string;
   /** started / thinking / working / waiting / ended */
@@ -125,6 +126,7 @@ export function parseTaskEvent(text: string): TaskEvent | null {
   const event: TaskEvent = {
     type: type,
     sessionId: sessionId,
+    turn: typeof raw['turn'] === 'number' ? raw['turn'] as number : undefined,
     project: str(raw, 'project'),
     title: str(raw, 'title'),
     status: str(raw, 'status'),
@@ -167,6 +169,7 @@ export function taskStateFromEvent(event: TaskEvent): TaskState | null {
   const steps: StepProgress = { done: event.steps.done, total: event.steps.total };
   const state: TaskState = {
     sessionId: event.sessionId,
+    turn: event.turn,
     title: event.title,
     phase: phase,
     currentTool: event.currentTool,

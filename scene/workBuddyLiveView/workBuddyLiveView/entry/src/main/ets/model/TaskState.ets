@@ -78,6 +78,8 @@ export interface Decision {
 export interface TaskState {
   /** 会话 ID，作为实况窗与事件去重的键 */
   sessionId: string;
+  /** 同一 CodeBuddy 会话里，当前是第几轮任务。旧来源可能没有该字段。 */
+  turn?: number;
   /** 任务标题 */
   title: string;
   /** 当前阶段 */

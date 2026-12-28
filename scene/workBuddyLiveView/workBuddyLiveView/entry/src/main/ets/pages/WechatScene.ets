@@ -1,57 +1,150 @@
-import { router, window } from '@kit.ArkUI';
+import { window } from '@kit.ArkUI';
 import { webview } from '@kit.ArkWeb';
+import { TaskState } from '../model/TaskState';
+import { WechatEvidenceContext, sendWechatEvidence } from '../source/WechatEvidence';
 
-/** 供 HTML 页内返回箭头调用的桥 */
-class WbBridge {
+class SceneBridge {
+  private goBack: () => void;
+  private send: (draft: string) => void;
+  private display: (state: string) => void;
+
+  constructor(goBack: () => void, send: (draft: string) => void, display: (state: string) => void) {
+    this.goBack = goBack;
+    this.send = send;
+    this.display = display;
+  }
+
   exit(): void {
-    router.back();
+    this.goBack();
+  }
+
+  submitEvidence(draft: string): void {
+    this.send(draft);
+  }
+
+  updateIsland(state: string): void {
+    this.display(state);
   }
 }
 
-/**
- * 全屏微信场景页：用 Web 组件渲染 rawfile/wechat_chat.html（SVG 图标与 UX 稿同源），
- * 铺满整屏（隐藏系统状态栏与底部导航条，HTML 自绘状态栏）。返回退出并恢复系统栏。
- */
 @Entry
 @Component
 struct WechatScene {
-  private win: window.Window | undefined = undefined;
+  private sceneWindow: window.Window | undefined;
+  private active: boolean = false;
+  private configureWindow: Promise<void> | undefined;
   private controller: webview.WebviewController = new webview.WebviewController();
-  private bridge: WbBridge = new WbBridge();
+  private evidenceContext: WechatEvidenceContext | undefined;
+  private submitting: boolean = false;
+  private composerActive: boolean = false;
+  @StorageProp('wbDemoLiveTask') @Watch('onDemoTaskChanged') demoTask: TaskState | null = null;
+  private bridge: SceneBridge = new SceneBridge(() => this.getUIContext().getRouter().back(),
+    (draft: string) => { this.submitEvidence(draft); },
+    (state: string) => { this.updateDemoIsland(state); });
 
   aboutToAppear(): void {
-    window.getLastWindow(this.getUIContext().getHostContext()).then((w: window.Window) => {
-      this.win = w;
-      w.setWindowLayoutFullScreen(true);
-      w.setSpecificSystemBarEnabled('status', false);
-      w.setSpecificSystemBarEnabled('navigationIndicator', false);
-    }).catch(() => {
-      // 设置失败时仍按普通页面展示
+    this.active = true;
+    this.evidenceContext = this.getUIContext().getRouter().getParams() as WechatEvidenceContext | undefined;
+    if (this.evidenceContext?.demoLive) {
+      this.setComposerActive(true);
+    }
+    this.configureWindow = new Promise<void>((resolve: () => void) => {
+      window.getLastWindow(this.getUIContext().getHostContext()).then((sceneWindow: window.Window) => {
+        if (!this.active) {
+          resolve();
+          return;
+        }
+        this.sceneWindow = sceneWindow;
+        sceneWindow.setWindowLayoutFullScreen(true)
+          .then(() => sceneWindow.setSpecificSystemBarEnabled('status', false))
+          .then(() => sceneWindow.setSpecificSystemBarEnabled('navigationIndicator', false))
+          .then(() => resolve())
+          .catch(() => resolve());
+      }).catch(() => resolve());
     });
   }
 
-  aboutToDisappear(): void {
-    const w = this.win;
-    if (w) {
-      w.setSpecificSystemBarEnabled('status', true);
-      w.setSpecificSystemBarEnabled('navigationIndicator', true);
-      w.setWindowLayoutFullScreen(false);
+  async aboutToDisappear(): Promise<void> {
+    this.active = false;
+    this.setComposerActive(false);
+    await this.configureWindow;
+    const sceneWindow = this.sceneWindow;
+    if (sceneWindow) {
+      await Promise.allSettled([
+        sceneWindow.setSpecificSystemBarEnabled('status', true),
+        sceneWindow.setSpecificSystemBarEnabled('navigationIndicator', true),
+        sceneWindow.setWindowLayoutFullScreen(false)
+      ]);
     }
   }
 
-  onBackPress(): boolean {
-    router.back();
-    return true;
+  private setComposerActive(active: boolean): void {
+    if (this.composerActive !== active) {
+      this.composerActive = active;
+      AppStorage.setOrCreate('wbDemoComposerActive', active);
+    }
+  }
+
+  private onDemoTaskChanged(): void {
+    if (!this.active || !this.composerActive || this.submitting ||
+        this.demoTask?.decision?.decisionId === this.evidenceContext?.decisionId) {
+      return;
+    }
+    this.controller.runJavaScript('hideSceneIsland()').then(() => {
+      this.setComposerActive(false);
+    }).catch(() => {});
+  }
+
+  private updateDemoIsland(state: string): void {
+    if (!this.active || !this.composerActive) {
+      return;
+    }
+    if (state === 'dismissed') {
+      const request = AppStorage.get<number>('wbDemoDismissRequest') ?? 0;
+      AppStorage.setOrCreate('wbDemoDismissRequest', request + 1);
+      this.setComposerActive(false);
+    } else {
+      AppStorage.setOrCreate('wbDemoLiveExpanded', state === 'expanded');
+    }
+  }
+
+  private async submitEvidence(draft: string): Promise<void> {
+    const context = this.evidenceContext;
+    if (!this.active || this.submitting || !context?.decisionId) {
+      return;
+    }
+    this.submitting = true;
+    try {
+      const result = await sendWechatEvidence(context, draft);
+      if (this.active) {
+        await this.controller.runJavaScript(`finishEvidence(${result.ok}, ${JSON.stringify(result.message)})`);
+      }
+    } finally {
+      this.submitting = false;
+      this.onDemoTaskChanged();
+    }
   }
 
   build() {
     Column() {
       Web({ src: $rawfile('wechat_chat.html'), controller: this.controller })
+        .javaScriptAccess(true)
+        .blockNetwork(true)
         .javaScriptProxy({
           object: this.bridge,
           name: 'wbBridge',
-          methodList: ['exit'],
-          controller: this.controller,
+          methodList: ['exit', 'submitEvidence', 'updateIsland'],
+          controller: this.controller
+        })
+        .onPageEnd(() => {
+          if (this.evidenceContext?.decisionId) {
+            const expanded = !this.composerActive || AppStorage.get<boolean>('wbDemoLiveExpanded') === true;
+            this.controller.runJavaScript(
+              `linkEvidenceQuestion(${JSON.stringify(this.evidenceContext.prompt)}, ${this.composerActive}, ${expanded})`)
+              .catch(() => {});
+          } else if (AppStorage.get<boolean>('wbDemoLiveEnabled') === true) {
+            this.controller.runJavaScript('hideSceneIsland()').catch(() => {});
+          }
         })
         .width('100%')
         .height('100%')

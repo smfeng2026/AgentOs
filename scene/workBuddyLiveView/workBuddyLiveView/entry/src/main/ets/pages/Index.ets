@@ -6,12 +6,13 @@ import { TaskEvent, DecisionResult, taskStateFromEvent } from '../source/TaskSta
 import { TaskRepository } from '../source/TaskRepository';
 import { UiPreviewPanel } from '../components/UiPreviewPanel';
 import { WbLiveCard } from '../liveview/WbLiveCard';
+import { DemoLiveOverlay } from '../liveview/DemoLiveOverlay';
+import { EVIDENCE_ACTION, isUsbBridge, WechatEvidenceContext } from '../source/WechatEvidence';
 import { common } from '@kit.AbilityKit';
 import { notificationManager } from '@kit.NotificationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { preferences } from '@kit.ArkData';
-import { router } from '@kit.ArkUI';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbIndex';
@@ -76,6 +77,7 @@ struct Index {
   @State total: number = 0;
   @State percent: number = 0;
   @State liveViewEnabled: boolean = false;
+  @State demoLiveEnabled: boolean = false;
   @State liveViewStatus: string = '检查中…';
   @State running: boolean = false;
   @State hasLiveView: boolean = false;
@@ -92,9 +94,12 @@ struct Index {
   @State decisionOk: boolean = false;
   /** 统一实况窗直发器：同一通知承载进度/决策/完成三模式，按 layoutType 切换模板 */
   private liveCard: WbLiveCard | undefined = undefined;
+  private systemPublication: Promise<void> = Promise.resolve();
+  private demoLive: DemoLiveOverlay | undefined = undefined;
   private mockSource: MockStatusSource | undefined = undefined;
   /** 与电脑侧 Bridge 的实时连接 */
   private macConnection: MacConnectionService | undefined = undefined;
+  private bridgeSessionId: string = '';
   /** 状态缓存：内容相同的状态只刷新一次 */
   private taskRepo: TaskRepository = new TaskRepository();
   private keepAlive: BackgroundKeepAlive | undefined = undefined;
@@ -104,10 +109,18 @@ struct Index {
   @StorageLink('wbDecisionAction') @Watch('onCardDecision') cardDecision: string = '';
   /** 选中选项的文案（与 wbDecisionAction 一起由 EntryAbility 写入） */
   @StorageLink('wbDecisionLabel') cardDecisionLabel: string = '';
+  @StorageLink('wbDemoDismissRequest') @Watch('dismissDemoLive') demoDismissRequest: number = 0;
 
   async aboutToAppear(): Promise<void> {
     this.context = this.getUIContext().getHostContext() as common.UIAbilityContext;
     this.liveCard = new WbLiveCard(this.context);
+    this.demoLive = new DemoLiveOverlay(this.getUIContext(), {
+      dismiss: () => this.dismissDemoLive(),
+      choose: (decisionId: string, option: DecisionOption) => {
+        if (this.decision?.decisionId === decisionId) this.chooseOption(option);
+      },
+      openEvidence: (decisionId: string) => this.openWechatEvidence(decisionId)
+    });
     this.keepAlive = new BackgroundKeepAlive(this.context, this.context.abilityInfo.bundleName,
       this.context.abilityInfo.name);
     this.mockSource = new MockStatusSource((state: TaskState) => {
@@ -157,6 +170,7 @@ struct Index {
   }
 
   aboutToDisappear(): void {
+    this.demoLive?.clear();
     this.keepAlive?.stop();
     // 只停止数据源；实况窗保留，由终态或用户手动结束
     this.mockSource?.stop();
@@ -193,6 +207,11 @@ struct Index {
   }
 
   private async onTaskState(state: TaskState): Promise<void> {
+    if (this.decision?.decisionId !== state.decision?.decisionId) {
+      this.decisionFeedback = '';
+      this.decisionPending = false;
+      this.refreshDemoFeedback();
+    }
     this.taskTitle = state.title;
     this.phase = state.phase;
     this.phaseText = phaseLabel(state.phase);
@@ -215,7 +234,13 @@ struct Index {
 
     // 统一实况窗：同一通知按状态切换模板（进度 PROGRESS=3 / 决策 DECISION=101 / 终态 100%）
     // 指纹去重由 WbLiveCard 内部处理，重复推送不会重发通知
-    this.publishLiveCard(state);
+    if (this.demoLiveEnabled) {
+      this.hasLiveView = this.demoLive?.show(state, this.mode === SourceMode.REAL) === true;
+      this.liveViewStatus = this.hasLiveView ? '应用内实况窗已显示' :
+        this.demoLive?.isDismissed() ? '本轮实况窗已隐藏，继续监听' : '应用内自绘 · 等待电脑提问';
+    } else {
+      this.publishLiveCard(state);
+    }
 
     if (isTerminal(state.phase) && this.mode === SourceMode.MOCK) {
       // 终态：实况窗保留完成态；模拟脚本已播完，真实模式继续等待新任务
@@ -223,27 +248,68 @@ struct Index {
     }
   }
 
+  private refreshDemoFeedback(): void {
+    AppStorage.setOrCreate('wbDemoLiveBusy', this.decisionPending);
+    AppStorage.setOrCreate('wbDemoLiveFeedback', this.decisionFeedback);
+  }
+
+  private dismissDemoLive(): void {
+    if (this.demoLiveEnabled) {
+      this.demoLive?.dismiss();
+      this.hasLiveView = false;
+      this.liveViewStatus = '本轮实况窗已隐藏，继续监听';
+    }
+  }
+
+  private setDemoLiveEnabled(enabled: boolean): void {
+    this.demoLiveEnabled = enabled;
+    AppStorage.setOrCreate('wbDemoLiveEnabled', enabled);
+    if (enabled) {
+      this.closeSystemLiveCard(true);
+      this.liveViewStatus = '应用内自绘 · 等待电脑提问';
+    } else {
+      this.demoLive?.clear();
+      this.liveViewStatus = this.liveViewEnabled ? '实况窗已开启' : '系统实况窗开关未打开';
+    }
+    this.hasLiveView = false;
+  }
+
   /** 发布统一实况窗，发布结果显示在实况窗状态行 */
   private publishLiveCard(state: TaskState): void {
-    this.liveCard?.publish(state).then(() => {
+    this.systemPublication = this.systemPublication.then(async () => {
+      if (this.demoLiveEnabled) return;
+      await this.liveCard?.publish(state);
+      if (this.demoLiveEnabled) return;
       this.hasLiveView = true;
       const mode = state.phase === TaskPhase.PENDING && state.decision !== undefined
         ? '决策（DECISION 模板）'
         : (isTerminal(state.phase) ? '完成态（PROGRESS 100%）' : '进度（PROGRESS 模板）');
       this.liveViewStatus = `实况窗：已发布 · ${mode}`;
     }).catch(() => {
-      this.liveViewStatus =
-        `实况窗未生效：${this.liveCard?.lastErrorMessage() || '发布失败，检查应用是否具备实况通知权限'}`;
+      if (!this.demoLiveEnabled) {
+        this.liveViewStatus =
+          `实况窗未生效：${this.liveCard?.lastErrorMessage() || '发布失败，检查应用是否具备实况通知权限'}`;
+      }
     });
+  }
+
+  private closeSystemLiveCard(force: boolean = false): Promise<void> {
+    this.systemPublication = this.systemPublication.then(async () => { await this.liveCard?.close(force); });
+    return this.systemPublication;
   }
 
   /** agent 报告没有会话：完成态保留不删，其余情况收起实况窗 */
   private async onAgentIdle(): Promise<void> {
-    if (this.isTerminalPhase()) {
+    this.bridgeSessionId = '';
+    if (!this.demoLiveEnabled && this.isTerminalPhase()) {
       this.liveViewStatus = '实况窗：已完成，等待新任务';
       return;
     }
-    await this.liveCard?.close();
+    if (this.demoLiveEnabled) {
+      this.demoLive?.clear();
+    } else {
+      await this.closeSystemLiveCard();
+    }
     this.hasLiveView = false;
     this.liveViewStatus = '实况窗：等待任务';
     this.phaseText = '空闲';
@@ -255,6 +321,12 @@ struct Index {
     }
     this.running = true;
     this.eventLog = [];
+    if (this.demoLiveEnabled) {
+      this.demoLive?.clear();
+      this.hasLiveView = false;
+      this.liveViewStatus = '应用内自绘 · 等待电脑提问';
+      await this.closeSystemLiveCard(true);
+    }
     if (this.mode === SourceMode.MOCK) {
       this.sourceStatus = '模拟数据';
       this.mockSource?.start();
@@ -305,17 +377,20 @@ struct Index {
       this.onAgentIdle();
       return;
     }
+    this.bridgeSessionId = event.sessionId;
     this.acceptState(state);
   }
 
   private async stop(): Promise<void> {
+    this.bridgeSessionId = '';
     await this.keepAlive?.stop();
     this.keepAliveStatus = '';
     this.mockSource?.stop();
     this.macConnection?.stop();
     this.macConnection = undefined;
     this.running = false;
-    await this.liveCard?.close();
+    this.demoLive?.clear();
+    await this.closeSystemLiveCard();
     this.hasLiveView = false;
     this.phaseText = '已停止';
     this.liveViewStatus = '实况窗：已结束';
@@ -368,15 +443,18 @@ struct Index {
     hilog.info(DOMAIN, TAG, 'decision submit: %{public}s', action);
     if (this.mode === SourceMode.MOCK) {
       this.decisionFeedback = `已选择「${label}」（模拟数据不会发到电脑）`;
+      this.refreshDemoFeedback();
       return;
     }
     const sent = this.macConnection?.sendDecision(decision.decisionId, action);
     if (sent !== true) {
       this.decisionFeedback = `已选择「${label}」，但还没有连接电脑，请先点「开始监听」`;
+      this.refreshDemoFeedback();
       return;
     }
     this.decisionPending = true;
     this.decisionFeedback = `已选择「${label}」，正在发给电脑…`;
+    this.refreshDemoFeedback();
   }
 
   /** 电脑对这次选择的处理结果 */
@@ -384,6 +462,7 @@ struct Index {
     this.decisionPending = false;
     this.decisionFeedback = result.message;
     this.decisionOk = result.ok;
+    this.refreshDemoFeedback();
   }
 
   /** 选项配色：黑白灰。允许类近黑实心，拒绝类白底描边，问答类浅灰 */
@@ -407,6 +486,11 @@ struct Index {
     if (action.length === 0) {
       return;
     }
+    if (action.startsWith(EVIDENCE_ACTION)) {
+      AppStorage.setOrCreate('wbDecisionAction', '');
+      this.openWechatEvidence(action.substring(EVIDENCE_ACTION.length));
+      return;
+    }
     let label = this.cardDecisionLabel;
     if (label.length === 0 && this.decision !== undefined) {
       for (let i = 0; i < this.decision.options.length; i++) {
@@ -423,8 +507,46 @@ struct Index {
     AppStorage.setOrCreate('wbDecisionAction', '');
     AppStorage.setOrCreate('wbDecisionLabel', '');
     // 把统一实况窗原地刷成「已选择」态（DecisionLayout.status 置为已批准/已拒绝，按钮撤下）
-    this.liveCard?.applyChoice(action, label);
+    if (!this.demoLiveEnabled) this.liveCard?.applyChoice(action, label);
     this.submitDecision(action, label);
+  }
+
+  private openWechatEvidence(decisionId: string): void {
+    const decision = this.decision;
+    const bridgeUrl = this.agentUrl.trim();
+    if (decision === undefined || decision.type !== 'choice' || decision.decisionId !== decisionId ||
+        this.mode !== SourceMode.REAL || this.bridgeSessionId.length === 0) {
+      return;
+    }
+    if (!isUsbBridge(bridgeUrl)) {
+      this.decisionFeedback = '截图回传需要 USB 专用 Bridge';
+      this.decisionOk = false;
+      this.refreshDemoFeedback();
+      return;
+    }
+    const params: WechatEvidenceContext = {
+      bridgeUrl: bridgeUrl, sessionId: this.bridgeSessionId, decisionId: decisionId, prompt: decision.prompt,
+      demoLive: this.demoLiveEnabled
+    };
+    this.openWechatScene(params);
+  }
+
+  private openWechatDemo(): void {
+    const decision = this.decision;
+    if (this.demoLiveEnabled && this.mode === SourceMode.REAL && this.hasLiveView &&
+        isUsbBridge(this.agentUrl.trim()) && decision?.type === 'choice') {
+      this.openWechatEvidence(decision.decisionId);
+      return;
+    }
+    this.openWechatScene();
+  }
+
+  private openWechatScene(params?: WechatEvidenceContext): void {
+    this.getUIContext().getRouter().pushUrl({ url: 'pages/WechatScene', params: params }).catch(() => {
+      this.decisionFeedback = '无法打开微信场景，请重试';
+      this.decisionOk = false;
+      this.refreshDemoFeedback();
+    });
   }
 
   build() {
@@ -436,9 +558,17 @@ struct Index {
         .fontWeight(FontWeight.Bold)
         .margin({ top: 24 })
 
+      Button('微信场景演示')
+        .fontSize(14)
+        .height(44)
+        .width('100%')
+        .backgroundColor(INK)
+        .fontColor(Color.White)
+        .onClick(() => this.openWechatDemo())
+
       Row({ space: 8 }) {
         Circle({ width: 10, height: 10 })
-          .fill(this.liveViewEnabled ? '#FF3B6D11' : '#FFA32D2D')
+          .fill(this.demoLiveEnabled || this.liveViewEnabled ? '#FF3B6D11' : '#FFA32D2D')
         Text(this.liveViewStatus)
           .fontSize(13)
           .fontColor('#FF5F5E5A')
@@ -448,7 +578,7 @@ struct Index {
             .fontSize(12)
             .fontColor('#FF3B6D11')
         }
-        if (!this.notificationGranted) {
+        if (!this.demoLiveEnabled && !this.notificationGranted) {
           Text('通知权限未开启')
             .fontSize(12)
             .fontColor('#FFA32D2D')
@@ -462,6 +592,20 @@ struct Index {
       }
 
       if (this.mode !== SourceMode.PREVIEW) {
+      Row({ space: 12 }) {
+        Column({ space: 4 }) {
+          Text('应用内自绘实况窗').fontSize(15).fontColor(INK).fontWeight(FontWeight.Medium).width('100%')
+          Text(this.running ? '结束监听后可切换' : '开启后，在 App 内显示 Demo 胶囊和卡片')
+            .fontSize(12).fontColor(INK_SOFT).width('100%')
+        }
+        .layoutWeight(1)
+        Toggle({ type: ToggleType.Switch, isOn: this.demoLiveEnabled })
+          .enabled(!this.running)
+          .accessibilityText('应用内自绘实况窗')
+          .onChange((enabled: boolean) => this.setDemoLiveEnabled(enabled))
+      }
+      .width('100%').padding(12).backgroundColor(Color.White).borderRadius(12)
+
       Column({ space: 10 }) {
         Text(this.taskTitle)
           .fontSize(17)
@@ -567,6 +711,13 @@ struct Index {
             }, (opt: DecisionOption) => `${opt.action}-${opt.label}`)
           }
           .width('100%')
+          if (this.decision!.type === 'choice' && this.mode === SourceMode.REAL) {
+            Button('补充微信截图')
+              .width('100%')
+              .backgroundColor(INK)
+              .enabled(!this.decisionPending)
+              .onClick(() => this.openWechatEvidence(this.decision!.decisionId))
+          }
           if (this.decisionFeedback.length > 0) {
             Text(this.decisionFeedback)
               .fontSize(13)
@@ -643,17 +794,6 @@ struct Index {
         }
       }
       .width('100%')
-
-      // 全屏微信场景入口：独立页面，铺满整屏（含顶/底导航）
-      Button('进入微信场景（全屏）')
-        .fontSize(13)
-        .height(36)
-        .width('100%')
-        .backgroundColor(INK)
-        .fontColor(Color.White)
-        .onClick(() => {
-          router.pushUrl({ url: 'pages/WechatScene' });
-        })
 
       if (this.mode !== SourceMode.PREVIEW) {
       Button('模拟权限确认（查看卡片样式）')

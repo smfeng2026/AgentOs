@@ -338,7 +338,7 @@ class TaskState:
 
     def key(self):
         """用于判断状态是否发生变化。"""
-        return (self.status, self.stage, self.detail, self.title,
+        return (self.status, self.stage, self.detail, self.title, self.turns_started,
                 self.steps_done, self.steps_total, self.outcome, self.current_tool,
                 self.decision["decisionId"] if self.decision else None,
                 tuple((t["id"], t["status"]) for t in self.tasks))
@@ -397,6 +397,7 @@ class TaskState:
             "type": event_type,
             "taskId": self.session_id,
             "sessionId": self.session_id,
+            "turn": self.turns_started,
             "project": self.project,
             "title": self.title or "CodeBuddy 任务",
             "status": self.status,

@@ -5,6 +5,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { TaskState, TaskPhase, Decision, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
 import { DECISION_EVENT } from './WbLiveView';
+import { EVIDENCE_ACTION } from '../source/WechatEvidence';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbLiveCard';
@@ -214,6 +215,10 @@ export class WbLiveCard {
   private fillDecisionExtra(extraInfo: Record<string, Object>, state: TaskState, decision: Decision): void {
     const buttons: DecisionButtonJson[] = [];
     if (this.chosenLabel.length === 0) {
+      if (decision.type === 'choice') {
+        buttons.push({ id: EVIDENCE_ACTION + decision.decisionId,
+          title: '补充微信截图', style: BUTTON_STYLE_PRIMARY });
+      }
       for (let i = 0; i < decision.options.length; i++) {
         const opt = decision.options[i];
         buttons.push({
@@ -221,7 +226,7 @@ export class WbLiveCard {
           title: opt.label,
           style: opt.action === 'reject' || opt.action === 'deny'
             ? BUTTON_STYLE_DANGEROUS
-            : (i === 0 ? BUTTON_STYLE_PRIMARY : BUTTON_STYLE_SECONDARY),
+            : (i === 0 && decision.type !== 'choice' ? BUTTON_STYLE_PRIMARY : BUTTON_STYLE_SECONDARY),
         });
       }
     }
@@ -317,11 +322,11 @@ export class WbLiveCard {
   }
 
   /** 结束实况窗（删除通知）；未发布过时仅重置内存状态 */
-  async close(): Promise<void> {
+  async close(force: boolean = false): Promise<void> {
     this.chosenLabel = '';
     this.lastDecision = undefined;
     this.lastKey = '';
-    if (!this.hasPublished) {
+    if (!this.hasPublished && !force) {
       return;
     }
     this.hasPublished = false;

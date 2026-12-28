@@ -3,6 +3,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { BusinessError, commonEventManager } from '@kit.BasicServicesKit';
 import { DECISION_EVENT } from '../liveview/WbLiveView';
+import { EVIDENCE_ACTION } from '../source/WechatEvidence';
 
 const DOMAIN = 0x0000;
 const TAG = 'testTag';
@@ -74,6 +75,16 @@ export default class EntryAbility extends UIAbility {
     }
     const buttonId: Object | undefined = params['decisionButtonId'];
     if (typeof buttonId === 'string' && buttonId.length > 0) {
+      if (buttonId.startsWith(EVIDENCE_ACTION)) {
+        this.context.startAbility({
+          bundleName: this.context.abilityInfo.bundleName,
+          abilityName: this.context.abilityInfo.name,
+          parameters: { wbPage: 'decision', wbAction: buttonId }
+        }).catch((err: BusinessError) => {
+          hilog.warn(DOMAIN, TAG, 'open evidence scene failed: %{public}d', err.code);
+        });
+        return;
+      }
       hilog.info(DOMAIN, TAG, 'decision button received id=%{public}s', buttonId);
       // 先写 label 再写 action：Index 页面 @Watch('onCardDecision') 监听的是 action
       AppStorage.setOrCreate('wbDecisionLabel', '');

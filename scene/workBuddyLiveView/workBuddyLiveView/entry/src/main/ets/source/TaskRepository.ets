@@ -36,6 +36,7 @@ export class TaskRepository {
   /** 是否为同一状态：会话、阶段、描述、工具、步骤、待处理请求都相同 */
   private isSame(a: TaskState, b: TaskState): boolean {
     return a.sessionId === b.sessionId
+      && a.turn === b.turn
       && a.phase === b.phase
       && a.detail === b.detail
       && a.currentTool === b.currentTool
