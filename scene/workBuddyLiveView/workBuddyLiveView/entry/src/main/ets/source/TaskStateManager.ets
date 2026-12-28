@@ -7,6 +7,7 @@ export interface TaskEvent {
   /** 会话 ID，作为实况窗与去重的键 */
   sessionId: string;
   turn?: number;
+  snapshot?: boolean;
   project: string;
   title: string;
   /** started / thinking / working / waiting / ended */
@@ -20,6 +21,7 @@ export interface TaskEvent {
   steps: StepProgress;
   /** 待处理的权限请求；仅 waiting/permission 且 Bridge 拿到内容时有值 */
   decision?: Decision;
+  billingFollowup?: Decision;
   /** 一轮结束的原因：end_turn / cancelled / error；执行中没有 */
   outcome: string;
   /** 最近事件时间（毫秒时间戳） */
@@ -65,7 +67,7 @@ function parseDecision(raw: Object | undefined): Decision | undefined {
       });
     }
   }
-  if (options.length === 0) {
+  if (options.length === 0 && str(rec, 'type') !== 'billing_reply') {
     return undefined;
   }
   const decision: Decision = {
@@ -127,6 +129,7 @@ export function parseTaskEvent(text: string): TaskEvent | null {
     type: type,
     sessionId: sessionId,
     turn: typeof raw['turn'] === 'number' ? raw['turn'] as number : undefined,
+    snapshot: raw['snapshot'] === true,
     project: str(raw, 'project'),
     title: str(raw, 'title'),
     status: str(raw, 'status'),
@@ -136,6 +139,7 @@ export function parseTaskEvent(text: string): TaskEvent | null {
     currentTool: str(raw, 'currentTool'),
     steps: stepProgress,
     decision: parseDecision(raw['decision']),
+    billingFollowup: parseDecision(raw['billingFollowup']),
     outcome: str(raw, 'outcome'),
     updatedAt: typeof raw['updatedAt'] === 'number' ? raw['updatedAt'] as number : 0,
   };

@@ -66,6 +66,9 @@ class Attach:
         """用这条已初始化的连接回传决定。"""
         return self.acp.resolve_interruption(session_id, tool_call_id, decision, answers)
 
+    def reply(self, session_id, text):
+        return self.acp.reply(session_id, text)
+
 
 class Bridge:
     """发现 CodeBuddy 进程，跟踪其中一个活动会话，并把状态变化广播出去。"""
@@ -89,6 +92,7 @@ class Bridge:
         self.permission_request = None # 该权限请求的原始数据（toolCallId / 问题文本，用于回传决定）
         self.reply_lock = threading.Lock()
         self.evidence_receipts = {}
+        self.evidence_in_flight = set()
         self.shrink_since = None   # (会话 id, 首次发现回放变短的时刻)
         self.wake = threading.Event()
         self.stop = threading.Event()
@@ -131,26 +135,36 @@ class Bridge:
             session_id = state.session_id
             cwd = self.cwds.get(endpoint, "")
             name = self.names.get((endpoint, session_id), "")
-            pending = self.permission_sid == session_id
-            decision = self.permission_decision if pending else None
         try:
             events = replay(endpoint, session_id)
             done = completed_turns(endpoint, session_id)
         except Exception:
             return  # CodeBuddy 接口暂时无响应：下个周期再试
-        fresh = TaskState(session_id, cwd)
-        fresh.restore(name, events, done, pending)
-        fresh.decision = decision
-        fresh.snapshot_ok = True
-        fresh.replay_len = len(events)
         with self.lock:
             if self.state is None or self.active_endpoint != endpoint \
                     or self.state.session_id != session_id:
                 return  # 刷新期间活动会话已切换
-            if self._replay_is_behind(fresh, len(events)) and self._shrink_is_transient(session_id):
-                return  # 回放不完整或尚未写入最新任务：丢弃这次结果，下个周期重试
+            pending = self.permission_sid == session_id
+            fresh = TaskState(session_id, cwd)
+            fresh.restore(name, events, done, pending)
+            fresh.decision = self.permission_decision if pending else None
+            fresh.snapshot_ok = True
+            fresh.replay_len = len(events)
+            previous_followup = self.state.billing_followup()
+            if self._replay_is_behind(fresh, len(events)):
+                if self._shrink_is_transient(session_id):
+                    return  # 会话可能压缩或回滚，等回放稳定后再接受
+            elif fresh.turns_started == self.state.turns_started:
+                # 同一轮的回放可能还在写入，尤其是实时回复的增量文本。
+                if fresh.last_event_ms < self.state.last_event_ms:
+                    if not self.state.recover_billing_reply(fresh):
+                        return
+                    fresh = self.state
+                if previous_followup and not fresh.billing_followup():
+                    return  # 保留已经发给手机的同轮问答目标
             self.shrink_since = None
-            changed = self.state.key() != fresh.key()
+            changed = (self.state.key(), previous_followup) != (
+                fresh.key(), fresh.billing_followup())
             self.state = fresh
         if changed:
             self._emit(fresh.to_event("task.update"))
@@ -341,36 +355,64 @@ class Bridge:
         with self.reply_lock:
             if key in self.evidence_receipts:
                 return self.evidence_receipts[key][0]
+            if key in self.evidence_in_flight:
+                raise EvidenceError("电脑正在处理这条回复，请稍后查看回执")
             with self.lock:
-                self._check_evidence_target(session_id, decision_id)
-            directory = new_evidence_directory()
-            try:
-                answer = save_reply(directory.name, note, images)
+                request, attach = self._check_evidence_target(session_id, decision_id)
+            self.evidence_in_flight.add(key)
+        directory = None
+        try:
+            if images:
+                directory = new_evidence_directory()
+            answer = save_reply(directory.name, note, images) if directory else note
+            if request is None:
                 with self.lock:
-                    request, attach = self._check_evidence_target(session_id, decision_id)
-                result = attach.resolve(session_id, request["toolCallId"], "allow", {question_of(request): answer})
-                if not isinstance(result, dict) or not (result.get("resolved") is True or result.get("queued") is True):
-                    raise EvidenceError("CodeBuddy 未确认接收，请检查电脑上的问答状态")
-            except Exception:
-                directory.cleanup()
-                raise
-            with self.lock:
-                if self.permission_request is request:
-                    self.permission_sid = self.permission_decision = self.permission_request = None
-            receipt = {"ok": True, "message": "电脑已收到截图"}
-            self.evidence_receipts[key] = (receipt, directory)
-            self.log("已回传微信截图（%d 张），等待原会话继续" % len(images))
+                    self._check_evidence_target(session_id, decision_id)
+                if not attach.reply(session_id, answer):
+                    raise EvidenceError("CodeBuddy 未确认接收这条回复")
+                with self.reply_lock:
+                    receipt = self._remember_evidence(key, directory, images)
+            else:
+                with self.reply_lock:
+                    with self.lock:
+                        request, attach = self._check_evidence_target(session_id, decision_id)
+                    result = attach.resolve(session_id, request["toolCallId"], "allow", {question_of(request): answer})
+                    if not isinstance(result, dict) or not (result.get("resolved") is True or result.get("queued") is True):
+                        raise EvidenceError("CodeBuddy 未确认接收，请检查电脑上的问答状态")
+                    with self.lock:
+                        if self.permission_request is request:
+                            self.permission_sid = self.permission_decision = self.permission_request = None
+                    receipt = self._remember_evidence(key, directory, images)
             self.wake.set()
             return receipt
+        except Exception:
+            if directory:
+                directory.cleanup()
+            raise
+        finally:
+            with self.reply_lock:
+                self.evidence_in_flight.discard(key)
+
+    def _remember_evidence(self, key, directory, images):
+        receipt = {"ok": True, "message": "电脑已收到回复"}
+        self.evidence_receipts[key] = (receipt, directory)
+        self.log("已回传手机回复（%d 张截图）" % len(images))
+        return receipt
 
     def _check_evidence_target(self, session_id, decision_id):
         pending = self.permission_decision
         request = self.permission_request or {}
         attach = self.attaches.get(self.active_endpoint)
+        if self.state is None or self.state.session_id != session_id or attach is None:
+            raise EvidenceError("这个问题已失效，请查看手机上的最新任务")
+        if pending is None:
+            followup = self.state.billing_followup()
+            if followup and followup["decisionId"] == decision_id:
+                return None, attach
         inputs = request.get("toolInput") or {}
         questions = inputs.get("questions") or []
-        if (self.state is None or self.state.session_id != session_id or self.permission_sid != session_id
-                or not pending or pending["decisionId"] != decision_id or pending["type"] != "choice"
+        if (self.permission_sid != session_id or not pending
+                or pending["decisionId"] != decision_id or pending["type"] != "choice"
                 or request.get("toolName") != "AskUserQuestion" or not request.get("toolCallId") or attach is None):
             raise EvidenceError("这个问题已失效，请查看手机上的最新任务")
         if len(questions) != 1 or not question_of(request) or questions[0].get("multiSelect"):
@@ -394,6 +436,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         url = urlparse(self.path)
         if url.path != "/evidence" or not self.usb_only:
+            self.close_connection = True
             self._send(404, {"ok": False, "message": "请启动 USB 专用 Bridge"})
             return
         if (not self.broker.authorize(url.query, self.headers) or self.headers.get("X-WB-Evidence") != "1"
@@ -437,7 +480,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _on_websocket_open(self, client):
         self.broker.add(client)
-        client.send_text(json.dumps(self.bridge.snapshot_event(), ensure_ascii=False))
+        client.send_text(json.dumps({**self.bridge.snapshot_event(), "snapshot": True}, ensure_ascii=False))
 
     def _on_websocket_message(self, client, text):
         """手机发来决定：交给 Bridge 处理，并把处理结果只回给这一台手机。"""

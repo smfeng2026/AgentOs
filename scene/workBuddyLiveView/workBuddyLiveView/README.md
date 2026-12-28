@@ -49,7 +49,7 @@ CERT=~/.ohos/config/default_workBuddyLiveView_u6rhqilM2k2WOsMm-llW1izcO675vR4D2e
 
 ```bash
 cd <项目目录>
-./agent/start-agent.sh            # 加 --lan 跳过 USB 转发
+./agent/start-agent.sh            # 默认 USB；加 --lan 使用局域网
 ```
 
 启动后输出示例：
@@ -103,19 +103,18 @@ pkill -f wb-acp-bridge.py; sleep 1; ./agent/start-agent.sh
 
 ### 用模拟微信截图回答 CodeBuddy 的问题
 
-在 `scene/workBuddyLiveView` 目录启动只监听本机的 Bridge。这里用 8788，现有 8787 服务可以继续运行。
+在 `scene/workBuddyLiveView` 目录运行 USB Bridge。如果 8787 已被旧 Bridge 使用，先在它的终端按 Ctrl+C 再启动。
 
 ```bash
-hdc rport tcp:8788 tcp:8788
-python3 agent/wb-acp-bridge.py --usb-only --port 8788
+./agent/start-agent.sh
 ```
 
-1. 手机上选「同步 CodeBuddy」，填 `http://127.0.0.1:8788` 后开始监听；此前已监听时先结束再切换地址。退到桌面可以观察系统实况窗。
-2. 在普通终端启动 CodeBuddy，使用可以正常对话且支持读取图片的模型。请它用 `AskUserQuestion` 单独问「这笔退款算在哪个月？」并等待，同时要求它收到答复后用 `Read` 查看返回的 JPEG 路径，按截图约定继续对账。
-3. 在实况窗或 App 首页问答卡点「补充微信截图」。进入模拟聊天后可翻聊天、截图、裁剪并添加说明，再点发送箭头。电脑确认接收后手机才显示「已收到」。失败时可保留草稿重试。
-4. 在原终端里看 CodeBuddy 是否读取了截图并继续该轮任务。Bridge 把图片保存在本机临时目录，联调期间保持 Bridge 运行。
+1. 手机上选「同步 CodeBuddy」，填 `http://127.0.0.1:8787`，开启「应用内自绘实况窗」并开始监听，再进入「微信场景演示」。自绘卡片只在模拟微信页显示。
+2. 在普通终端启动 CodeBuddy，输入「进行月度账单核实」。手机收到新任务后显示卡片，可以先准备草稿。当电脑通过普通回复或 `AskUserQuestion` 要求补充资料后，即可发送。
+3. 用键盘、麦克风转写或微信截图准备草稿，再点发送箭头。语音在设备上转为普通话文字，可在发送前编辑。电脑确认接收后手机才显示「已收到」。失败时保留草稿。
+4. 在原终端确认回复是否出现。截图会保存为本机 JPEG，并把路径交给原会话。读图需要所用模型支持图片，联调期间保持 Bridge 运行。
 
-首页的「微信场景演示」仍可独立体验。截图回传请从待回答问题的「补充微信截图」进入。
+使用 `--lan` 启动时，截图提交会返回 HTTP 404。遇到这个提示，请重启为默认 USB 模式。
 
 ## 查看手机收到的数据
 

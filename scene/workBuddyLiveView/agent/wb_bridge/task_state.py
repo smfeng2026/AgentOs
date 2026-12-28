@@ -10,7 +10,7 @@
 输入有两路：ACP 订阅实时推送的通知，以及只读回放接口返回的事件列表（两者的事件结构相同）。
 只提取进度信息：不读取工具的输入输出和思考内容，回复文本只取最后一行作为「最近动态」。
 """
-import calendar
+from datetime import datetime, timezone
 import os
 import re
 import time
@@ -348,8 +348,10 @@ class TaskState:
         if not stamp:
             return
         try:
-            parsed = time.strptime(str(stamp)[:19], "%Y-%m-%dT%H:%M:%S")
-            self.last_event_ms = calendar.timegm(parsed) * 1000
+            parsed = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=timezone.utc)
+            self.last_event_ms = max(self.last_event_ms, int(parsed.timestamp() * 1000))
         except (ValueError, OverflowError):
             pass
 
@@ -390,6 +392,44 @@ class TaskState:
         # 时间以最后一个事件为准：没有新事件时保持不变，手机端据此判断状态是否变化
         self.updated_at_ms = self.last_event_ms if self.last_event_ms > 0 else now_ms()
 
+    def billing_followup(self):
+        """把账单任务结束时的自然语言补充请求投给自绘实况窗。"""
+        if self.stage != "turn_done" or self.turns_started < 1 or self.decision:
+            return None
+        if not re.search(r"月度.*(?:账单|对账|账务)|(?:monthly|month.end).*(?:billing|reconcil)", self.title, re.I):
+            return None
+        lines = [line.strip() for line in self._reply.splitlines() if line.strip()]
+        requests = [line for line in lines if re.search(
+            r"请.{0,16}(?:提供|告知|确认|补充)|(?:需要|能否|可以).{0,12}(?:提供|告知|确认|补充)|"
+            r"提供.{0,40}(?:后[，,]|我可以)|[？?]$|(?:please|could you) (?:provide|confirm|share)",
+            line, re.I)]
+        for index, line in enumerate(lines):
+            if not re.search(r"补充(?:账单|对账)?(?:资料|材料)(?:的)?请求[：:]$", line):
+                continue
+            items = []
+            for item in lines[index + 1:]:
+                match = re.match(r"^(?:[-*•]|\d+[.)、])\s+(.+)$", item)
+                if not match:
+                    break
+                items.append(match[1].strip("*"))
+                if len(items) == 6:
+                    break
+            if items and re.search(r"账单|对[账帐]|核实月份|比对依据|退款|凭证", " ".join(items)):
+                requests.append("请补充：" + "、".join(items))
+        if not requests:
+            return None
+        return {"decisionId": "billing-reply-%d" % self.turns_started,
+                "prompt": clip("\n".join(requests[-4:]), 500), "type": "billing_reply",
+                "options": []}
+
+    def recover_billing_reply(self, replayed):
+        """回放补齐同一轮已经结束的回复，保留实时状态和时间戳。"""
+        if (self.stage != "turn_done" or self.title != replayed.title or self.decision
+                or self.billing_followup() or not replayed.billing_followup()):
+            return False
+        self._reply = replayed._reply
+        return True
+
     # ---- 输出 ----
     def to_event(self, event_type):
         """发给手机的统一事件：task.discovered / task.update / task.ended。"""
@@ -408,6 +448,7 @@ class TaskState:
             "steps": {"done": self.steps_done, "total": self.steps_total},
             "tasks": self.tasks,
             "decision": self.decision,
+            "billingFollowup": self.billing_followup(),
             "outcome": self.outcome,
             "updatedAt": self.updated_at_ms,
         }

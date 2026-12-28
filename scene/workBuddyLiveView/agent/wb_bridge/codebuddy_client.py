@@ -12,6 +12,7 @@
 import json
 import urllib.error
 import urllib.request
+from urllib.parse import quote
 
 HDR = {
     "x-codebuddy-request": "1",
@@ -116,6 +117,16 @@ class CodeBuddyClient:
         if answers:
             params["answers"] = answers
         return self.request("_codebuddy.ai/resolveInterruption", params, 15)
+
+    def reply(self, session_id, text):
+        """通过 CodeBuddy 的会话回复 API 投递到当前终端会话。"""
+        url = self.base + "/api/v1/sessions/" + quote(session_id, safe="") + "/reply"
+        with open_request("POST", url, {"text": text}, timeout=90) as response:
+            result = json.load(response)
+        if not isinstance(result, dict):
+            return False
+        data = result.get("data", result)
+        return isinstance(data, dict) and data.get("delivered") is True
 
     def events(self):
         """阻塞迭代服务端广播的通知；连接断开时抛异常或正常结束，由调用方重连。"""

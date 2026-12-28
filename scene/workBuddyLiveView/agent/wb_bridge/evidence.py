@@ -19,13 +19,15 @@ def decode_reply(payload):
     session_id = payload.get("sessionId")
     decision_id = payload.get("decisionId")
     note = payload.get("text", "")
-    screenshots = payload.get("screenshots")
+    screenshots = payload.get("screenshots", [])
     if not all(isinstance(value, str) and 0 < len(value) <= 256 for value in (session_id, decision_id)):
         raise EvidenceError("会话或问题 ID 无效")
     if not isinstance(note, str) or len(note) > 260:
         raise EvidenceError("说明不能超过 260 个字符")
-    if not isinstance(screenshots, list) or not 1 <= len(screenshots) <= 3:
-        raise EvidenceError("请附上 1 到 3 张微信截图")
+    if not isinstance(screenshots, list) or len(screenshots) > 3:
+        raise EvidenceError("最多可发送 3 张微信截图")
+    if not note.strip() and not screenshots:
+        raise EvidenceError("请填写回复或附上微信截图")
     images = []
     for encoded in screenshots:
         if not isinstance(encoded, str) or len(encoded) > (MAX_IMAGE_BYTES + 2) // 3 * 4:

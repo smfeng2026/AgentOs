@@ -1,15 +1,25 @@
 #!/bin/zsh
 # 启动电脑侧 ACP Bridge：把终端里正在运行的 CodeBuddy 任务进度同步到手机。
 # Windows 请直接在 PowerShell 执行：
-#   python agent\wb-acp-bridge.py --port 8787
+#   python agent\wb-acp-bridge.py --usb-only --port 8787
 #
 # 用法：./agent/start-agent.sh [--lan] [其他参数原样传给 wb-acp-bridge.py]
 #   检测到 USB 连接的鸿蒙手机时自动建立端口转发，手机 App 填 http://127.0.0.1:8787
-#   --lan：跳过 USB 转发（手机与电脑同一 Wi-Fi 时用电脑的局域网地址）
+#   --lan：使用局域网连接，不开放截图上传
 # 先后在终端启动 codebuddy 均可，Bridge 会自动发现。
 cd "$(dirname "$0")/.."
 
-if [[ "$1" != "--lan" ]]; then
+MODE=usb
+ARGS=()
+for a in "$@"; do
+  case "$a" in
+    --lan) MODE=lan ;;
+    --usb-only) MODE=usb ;;
+    *) ARGS+=("$a") ;;
+  esac
+done
+
+if [[ "$MODE" == "usb" ]]; then
   HDC=""
   for c in "$(command -v hdc 2>/dev/null)" /Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc; do
     [[ -n "$c" && -x "$c" ]] && HDC="$c" && break
@@ -19,16 +29,11 @@ if [[ "$1" != "--lan" ]]; then
     if "$HDC" fport ls 2>/dev/null | grep -q "tcp:8787 tcp:8787"; then
       echo "✓ USB 转发已建立：手机 App 填 http://127.0.0.1:8787"
     else
-      echo "✗ 检测到手机但 USB 转发建立失败，可改用局域网地址"
+      echo "✗ 检测到手机但 USB 转发建立失败，请检查 USB 调试连接"
     fi
   fi
+  ARGS+=(--usb-only)
 fi
-
-ARGS=()
-for a in "$@"; do
-  [[ "$a" == "--lan" ]] && continue
-  ARGS+=("$a")
-done
 
 echo "启动 ACP Bridge（Ctrl+C 停止）"
 exec python3 agent/wb-acp-bridge.py --port 8787 "${ARGS[@]}"
