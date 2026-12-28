@@ -11,9 +11,15 @@ import { notificationManager } from '@kit.NotificationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { preferences } from '@kit.ArkData';
+import { router } from '@kit.ArkUI';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbIndex';
+/** 专业黑白灰主色：近黑主色 / 次级文字 / 未选中浅灰底 / 描边 */
+const INK = '#FF2B2B2E';
+const INK_SOFT = '#FF5F5E5A';
+const PAPER = '#FFF2F2F3';
+const LINE = '#FFE3E3E4';
 const PREFS_NAME = 'wb_liveview';
 const PREF_KEY_URL = 'agent_url';
 /**
@@ -380,15 +386,15 @@ struct Index {
     this.decisionOk = result.ok;
   }
 
-  /** 选项配色：拒绝类用红色，允许类用深色，问答选项用中性色 */
+  /** 选项配色：黑白灰。允许类近黑实心，拒绝类白底描边，问答类浅灰 */
   private optionStyle(opt: DecisionOption): OptionStyle {
     if (opt.action === 'deny' || opt.action === 'reject') {
-      return { background: '#FFFDECEC', border: '#FFF3B8B8', font: '#FFA32D2D' } as OptionStyle;
+      return { background: '#FFFFFFFF', border: LINE, font: INK_SOFT } as OptionStyle;
     }
     if (opt.action === 'allow' || opt.action === 'allowAll') {
-      return { background: '#FF2B2B2E', border: '#FF2B2B2E', font: '#FFFFFFFF' } as OptionStyle;
+      return { background: INK, border: INK, font: '#FFFFFFFF' } as OptionStyle;
     }
-    return { background: '#FFF4F4F5', border: '#FFE5E5E5', font: '#FF2B2B2E' } as OptionStyle;
+    return { background: PAPER, border: LINE, font: INK } as OptionStyle;
   }
 
   /**
@@ -485,7 +491,7 @@ struct Index {
         // 真实完成度未知（agent 的 total 会边执行边增长），运行中不展示假百分比
         Progress({ value: this.percent, total: 100, type: ProgressType.Linear })
           .width('100%')
-          .color('#FF1FBF9A')
+          .color(INK)
         Row() {
           Text(this.hasTask && !this.isTerminalPhase() ? `已执行 ${this.done} 步` : `步骤 ${this.done}/${this.total}`)
             .fontSize(13)
@@ -589,8 +595,8 @@ struct Index {
           Button('模拟数据')
             .fontSize(13)
             .height(34)
-            .backgroundColor(this.mode === SourceMode.MOCK ? '#FF317AF7' : '#FFE8E8E8')
-            .fontColor(this.mode === SourceMode.MOCK ? Color.White : '#FF444441')
+            .backgroundColor(this.mode === SourceMode.MOCK ? INK : PAPER)
+            .fontColor(this.mode === SourceMode.MOCK ? Color.White : INK_SOFT)
             .layoutWeight(1)
             .onClick(() => {
               if (!this.running) {
@@ -600,8 +606,8 @@ struct Index {
           Button('同步 CodeBuddy')
             .fontSize(13)
             .height(34)
-            .backgroundColor(this.mode === SourceMode.REAL ? '#FF317AF7' : '#FFE8E8E8')
-            .fontColor(this.mode === SourceMode.REAL ? Color.White : '#FF444441')
+            .backgroundColor(this.mode === SourceMode.REAL ? INK : PAPER)
+            .fontColor(this.mode === SourceMode.REAL ? Color.White : INK_SOFT)
             .layoutWeight(1)
             .onClick(() => {
               if (!this.running) {
@@ -611,8 +617,8 @@ struct Index {
           Button('UI 预览')
             .fontSize(13)
             .height(34)
-            .backgroundColor(this.mode === SourceMode.PREVIEW ? '#FF317AF7' : '#FFE8E8E8')
-            .fontColor(this.mode === SourceMode.PREVIEW ? Color.White : '#FF444441')
+            .backgroundColor(this.mode === SourceMode.PREVIEW ? INK : PAPER)
+            .fontColor(this.mode === SourceMode.PREVIEW ? Color.White : INK_SOFT)
             .layoutWeight(1)
             .onClick(() => {
               if (!this.running) {
@@ -638,22 +644,37 @@ struct Index {
       }
       .width('100%')
 
+      // 全屏微信场景入口：独立页面，铺满整屏（含顶/底导航）
+      Button('进入微信场景（全屏）')
+        .fontSize(13)
+        .height(36)
+        .width('100%')
+        .backgroundColor(INK)
+        .fontColor(Color.White)
+        .onClick(() => {
+          router.pushUrl({ url: 'pages/WechatScene' });
+        })
+
       if (this.mode !== SourceMode.PREVIEW) {
       Button('模拟权限确认（查看卡片样式）')
         .fontSize(13)
         .height(36)
         .width('100%')
-        .backgroundColor('#FF2B2B2E')
+        .backgroundColor(INK)
         .fontColor(Color.White)
         .onClick(() => this.mockDecision())
 
       Row({ space: 12 }) {
         Button(this.running ? '监听中…' : '开始监听')
           .enabled(!this.running)
+          .backgroundColor(INK)
+          .fontColor(Color.White)
           .layoutWeight(1)
           .onClick(() => this.start())
         Button('结束实况窗')
-          .backgroundColor('#FFA32D2D')
+          .backgroundColor('#FFFFFFFF')
+          .fontColor(INK_SOFT)
+          .border({ width: 1, color: LINE })
           .enabled(this.hasLiveView || this.running)
           .layoutWeight(1)
           .onClick(() => {
@@ -693,7 +714,7 @@ struct Index {
     }
     .height('100%')
     .width('100%')
-    .backgroundColor('#FFF1EFE8')
+    .backgroundColor('#FFF7F7F8')
     .align(Alignment.Top)
     .edgeEffect(EdgeEffect.Spring)
     .scrollBar(BarState.Auto)
