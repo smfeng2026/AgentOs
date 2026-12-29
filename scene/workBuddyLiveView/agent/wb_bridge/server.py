@@ -14,6 +14,7 @@
   POST /evidence  USB 模式下接收截图并回复当前问答
 """
 import argparse
+import hashlib
 import json
 import os
 import socket
@@ -73,6 +74,7 @@ class Attach:
 class Bridge:
     """发现 CodeBuddy 进程，跟踪其中一个活动会话，并把状态变化广播出去。"""
 
+    DECISION_ACK_SEC = 4.0
     REFRESH_ACTIVE_SEC = 1.5  # 任务执行期间的回放刷新间隔
     REFRESH_IDLE_SEC = 5.0    # 空闲时的刷新间隔（兜底；任务开始由订阅通知即时触发）
 
@@ -91,8 +93,10 @@ class Bridge:
         self.permission_decision = None # 该权限请求的完整内容（发给手机展示）
         self.permission_request = None # 该权限请求的原始数据（toolCallId / 问题文本，用于回传决定）
         self.reply_lock = threading.Lock()
+        self.pending_decision_ack = None
         self.evidence_receipts = {}
         self.evidence_in_flight = set()
+        self.unconfirmed_evidence = []
         self.shrink_since = None   # (会话 id, 首次发现回放变短的时刻)
         self.wake = threading.Event()
         self.stop = threading.Event()
@@ -268,6 +272,13 @@ class Bridge:
                 self.permission_decision = decision_of_session_info(meta)
                 self.permission_request = request
             elif meta.get("codebuddy.ai/permissionResolved") is True:
+                resolved_call = str(meta.get("codebuddy.ai/toolCallId") or "")
+                pending_call = str((self.permission_request or {}).get("toolCallId") or "")
+                if resolved_call and pending_call and resolved_call != pending_call:
+                    return
+                ack = self.pending_decision_ack
+                if ack and ack[:4] == (endpoint, session_id, resolved_call, meta.get("codebuddy.ai/decision")):
+                    ack[4].set()
                 self.permission_sid = None
                 self.permission_decision = None
                 self.permission_request = None
@@ -316,10 +327,16 @@ class Bridge:
         if option not in [o["id"] for o in pending["options"]]:
             return {"type": "decision.result", "decisionId": decision_id, "ok": False,
                     "message": "选项无效"}
-        if not session_id or attach is None:
-            return {"type": "decision.result", "decisionId": decision_id, "ok": False,
-                    "message": "电脑上的 CodeBuddy 连接已断开"}
         tool_call_id = str(request.get("toolCallId") or "")
+        with self.lock:
+            if (not tool_call_id or attach is None or self.state is None or
+                    self.state.session_id != session_id or self.active_endpoint != endpoint or
+                    self.permission_decision is not pending):
+                return {"type": "decision.result", "decisionId": decision_id, "ok": False,
+                        "message": "电脑上的决策已变更，请查看最新请求"}
+            expected = "allow" if pending["type"] == "choice" else option
+            acknowledged = threading.Event()
+            self.pending_decision_ack = (endpoint, session_id, tool_call_id, expected, acknowledged)
         try:
             if pending["type"] == "choice":
                 # 问答：回答以「问题文本 → 选项文案」的形式提交
@@ -328,33 +345,50 @@ class Bridge:
                 result = attach.resolve(session_id, tool_call_id, "allow", {question: label})
             else:
                 result = attach.resolve(session_id, tool_call_id, option)
+            # 当前 CLI 可能经另一连接转交请求。等待匹配的权限解除事件确认转交是否生效。
+            resolved = isinstance(result, dict) and result.get("resolved") is True
+            if not resolved and not acknowledged.wait(self.DECISION_ACK_SEC):
+                self.log("CodeBuddy 未确认手机选择 %s，返回 %r" % (option, result))
+                return {"type": "decision.result", "decisionId": decision_id, "ok": False,
+                        "message": "原 CodeBuddy 会话没有确认这次选择，请检查电脑提示"}
         except Exception as err:
             self.log("回传决定失败：%s" % err)
             return {"type": "decision.result", "decisionId": decision_id, "ok": False,
                     "message": "回传失败：%s" % err}
-        # 接口正常返回即视为已回传。不能只看 result.resolved：Bridge 的连接不是终端会话的
-        # 所有者时，CodeBuddy 会把决定转交给管理该会话的组件处理，但仍返回 resolved:false，
-        # 这个 false 表示“不是由本连接直接处理”，并不代表失败。
-        result_note = ""
-        if isinstance(result, dict) and result.get("queued"):
-            result_note = "（已排队）"
-        self.log("手机选择 %s → 已回传%s，服务端返回 %s" % (option, result_note, json.dumps(result, ensure_ascii=False)))
-        # 请求已处理：立即清掉，避免在 CodeBuddy 发来「权限已解除」通知之前，
-        # 回放重算时又把这张旧卡片推给手机
+        finally:
+            with self.lock:
+                self.pending_decision_ack = None
+
+        event = None
         with self.lock:
             if self.permission_decision is pending:
                 self.permission_sid = None
                 self.permission_decision = None
                 self.permission_request = None
+                if self.state and self.state.session_id == session_id and self.active_endpoint == endpoint:
+                    self.state.apply({"sessionUpdate": "session_info_update",
+                                      "_meta": {"codebuddy.ai/permissionResolved": True}})
+                    event = self.state.to_event("task.update")
+        if event:
+            self._emit(event)
+        self.wake.set()
+        self.log("CodeBuddy 已处理手机选择 %s" % option)
         return {"type": "decision.result", "decisionId": decision_id, "ok": True,
-                "message": "已回传，电脑继续执行"}
+                "message": "电脑已确认选择"}
 
     def submit_evidence(self, payload):
         key, note, images = decode_reply(payload)
         session_id, decision_id = key
+        fingerprint = note, tuple(hashlib.sha256(image).digest() for image in images)
+        # A running turn can accept supplemental replies. An answered question cannot.
+        receipt_key = (*key, fingerprint) if decision_id.startswith("progress-reply-") else key
         with self.reply_lock:
-            if key in self.evidence_receipts:
-                return self.evidence_receipts[key][0]
+            previous = self.evidence_receipts.get(receipt_key)
+            if previous:
+                receipt, _, submitted = previous
+                if submitted != fingerprint:
+                    raise EvidenceError("该问题已收到上一条回复，这次内容未发送")
+                return receipt
             if key in self.evidence_in_flight:
                 raise EvidenceError("电脑正在处理这条回复，请稍后查看回执")
             with self.lock:
@@ -367,25 +401,27 @@ class Bridge:
             answer = save_reply(directory.name, note, images) if directory else note
             if request is None:
                 with self.lock:
-                    self._check_evidence_target(session_id, decision_id)
+                    current_request, current_attach = self._check_evidence_target(session_id, decision_id)
+                    if current_request is not None or current_attach is not attach:
+                        raise EvidenceError("电脑上的回复目标已变更，请查看最新任务")
                 if not attach.reply(session_id, answer):
                     raise EvidenceError("CodeBuddy 未确认接收这条回复")
-                with self.reply_lock:
-                    receipt = self._remember_evidence(key, directory, images)
             else:
                 with self.reply_lock:
-                    with self.lock:
-                        request, attach = self._check_evidence_target(session_id, decision_id)
-                    result = attach.resolve(session_id, request["toolCallId"], "allow", {question_of(request): answer})
-                    if not isinstance(result, dict) or not (result.get("resolved") is True or result.get("queued") is True):
-                        raise EvidenceError("CodeBuddy 未确认接收，请检查电脑上的问答状态")
-                    with self.lock:
-                        if self.permission_request is request:
-                            self.permission_sid = self.permission_decision = self.permission_request = None
-                    receipt = self._remember_evidence(key, directory, images)
+                    if not self._resolve_evidence_question(session_id, decision_id, answer):
+                        if directory:
+                            # A queued answer can arrive later. Keep its paths readable.
+                            self.unconfirmed_evidence.append(directory)
+                            directory = None
+                        raise EvidenceError("回复已交给 CodeBuddy 排队，原会话尚未确认，请查看电脑状态")
+            receipt = {"ok": True, "message": "电脑已收到回复"}
+            with self.reply_lock:
+                self.evidence_receipts[receipt_key] = (receipt, directory, fingerprint)
+            self.log("已回传手机回复（%d 张截图）" % len(images))
             self.wake.set()
             return receipt
-        except Exception:
+        except Exception as err:
+            self.log("手机回复未确认（%d 张截图）：%s" % (len(images), type(err).__name__))
             if directory:
                 directory.cleanup()
             raise
@@ -393,11 +429,28 @@ class Bridge:
             with self.reply_lock:
                 self.evidence_in_flight.discard(key)
 
-    def _remember_evidence(self, key, directory, images):
-        receipt = {"ok": True, "message": "电脑已收到回复"}
-        self.evidence_receipts[key] = (receipt, directory)
-        self.log("已回传手机回复（%d 张截图）" % len(images))
-        return receipt
+    def _resolve_evidence_question(self, session_id, decision_id, answer):
+        with self.lock:
+            request, attach = self._check_evidence_target(session_id, decision_id)
+            if request is None:
+                raise EvidenceError("电脑上的回复目标已变更，请查看最新任务")
+            tool_call_id = str(request["toolCallId"])
+            acknowledged = threading.Event()
+            self.pending_decision_ack = (self.active_endpoint, session_id, tool_call_id, "allow", acknowledged)
+        try:
+            result = attach.resolve(session_id, tool_call_id, "allow", {question_of(request): answer})
+            if not acknowledged.is_set() and not (isinstance(result, dict) and result.get("resolved") is True):
+                if not isinstance(result, dict) or result.get("queued") is not True:
+                    raise EvidenceError("CodeBuddy 未接收回复，请检查电脑上的问答状态")
+                if not acknowledged.wait(self.DECISION_ACK_SEC):
+                    return False
+        finally:
+            with self.lock:
+                self.pending_decision_ack = None
+        with self.lock:
+            if self.permission_request is request:
+                self.permission_sid = self.permission_decision = self.permission_request = None
+        return True
 
     def _check_evidence_target(self, session_id, decision_id):
         pending = self.permission_decision
@@ -406,6 +459,10 @@ class Bridge:
         if self.state is None or self.state.session_id != session_id or attach is None:
             raise EvidenceError("这个问题已失效，请查看手机上的最新任务")
         if pending is None:
+            if (decision_id == "progress-reply-%s" % self.state.turns_started
+                    and self.state.turns_started > 0 and self.state.is_billing_task()
+                    and self.state.status in (STATUS_THINKING, STATUS_WORKING)):
+                return None, attach
             followup = self.state.billing_followup()
             if followup and followup["decisionId"] == decision_id:
                 return None, attach
@@ -441,7 +498,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         if (not self.broker.authorize(url.query, self.headers) or self.headers.get("X-WB-Evidence") != "1"
                 or self.headers.get_content_type() != "application/json"):
-            self._send(403, {"ok": False, "message": "截图上传请求未获授权"})
+            self.close_connection = True
+            self._send(403, {"ok": False, "message": "请求未获授权"})
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
@@ -449,7 +507,7 @@ class Handler(BaseHTTPRequestHandler):
             size = 0
         if not 0 < size <= MAX_REQUEST_BYTES:
             self.close_connection = True
-            self._send(413, {"ok": False, "message": "截图请求为空或过大"})
+            self._send(413, {"ok": False, "message": "请求为空或过大"})
             return
         try:
             self.connection.settimeout(10)

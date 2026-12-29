@@ -1,4 +1,5 @@
 import base64
+import json
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import TestCase
@@ -9,7 +10,78 @@ from wb_bridge.server import Bridge
 from wb_bridge.task_state import TaskState
 
 
+class DecisionTest(TestCase):
+    def setUp(self):
+        self.bridge = Bridge(None, Mock())
+        self.bridge.state = TaskState('s')
+        self.bridge.active_endpoint = 'local'
+        self.attach = self.bridge.attaches['local'] = Mock()
+        self.notify({'codebuddy.ai/interruptionRequest': {
+            'toolName':'Read', 'toolInput': {'file_path':'ledger.csv'},
+            'toolCallId':'read-1','interruptionId':'ir-1','options':['allow','allowAll','deny']
+        }})
+        self.payload = json.dumps({'type':'decision.response','decisionId':'ir-1','option':'allowAll'})
+
+    def notify(self, meta, endpoint='local'):
+        self.bridge._on_notification(endpoint, {'method':'session/update', 'params': {
+            'sessionId':'s','update':{'sessionUpdate':'session_info_update','_meta':meta}
+        }})
+
+    def test_false_rpc_result_leaves_question_pending(self):
+        self.attach.resolve.return_value = {'resolved':False,'queued':False}
+        with patch.object(Bridge,'DECISION_ACK_SEC',0,create=True):
+            self.assertFalse(self.bridge.handle_phone_message(self.payload)['ok'])
+        self.assertEqual(self.bridge.permission_decision['decisionId'],'ir-1')
+
+    def test_matching_resolved_event_acknowledges_original_session_choice(self):
+        def queued(*args):
+            self.notify({'codebuddy.ai/permissionResolved':True,
+                         'codebuddy.ai/toolCallId':'read-1','codebuddy.ai/decision':'allowAll'})
+            return {'resolved':False,'queued':True}
+        self.attach.resolve.side_effect=queued
+        self.assertTrue(self.bridge.handle_phone_message(self.payload)['ok'])
+        self.attach.resolve.assert_called_once_with('s','read-1','allowAll')
+        self.assertIsNone(self.bridge.permission_decision)
+
+    def test_unrelated_resolved_event_does_not_acknowledge_choice(self):
+        def queued(*args):
+            self.notify({'codebuddy.ai/permissionResolved':True,
+                         'codebuddy.ai/toolCallId':'read-0','codebuddy.ai/decision':'allowAll'})
+            return {'resolved':False,'queued':True}
+        self.attach.resolve.side_effect=queued
+        with patch.object(Bridge,'DECISION_ACK_SEC',0,create=True):
+            self.assertFalse(self.bridge.handle_phone_message(self.payload)['ok'])
+        self.assertEqual(self.bridge.permission_decision['decisionId'],'ir-1')
+
 class BillingFollowupTest(TestCase):
+    def test_multiline_request_keeps_short_title_and_recognizes_billing(self):
+        state = TaskState("bill")
+        state.apply({"sessionUpdate": "user_message_chunk", "content":
+                     "帮我把星河数字服务 2026\n年 1 到 12 月的账单和回款核对一遍。"})
+        active = state.to_event("task.update")
+        self.assertEqual(active["title"], "帮我把星河数字服务 2026")
+        self.assertTrue(active.get("billingTask"))
+        self.assertIn("1 到 12 月的账单", active["billingPrompt"])
+        state.apply({"sessionUpdate": "agent_message_chunk", "content": "这笔跨月退款应计入哪个月？"})
+        state.apply({"sessionUpdate": "session_end", "stopReason": "end_turn"})
+        self.assertIn("跨月退款", state.billing_followup()["prompt"])
+        self.assertEqual(state.to_event("task.update")["billingPrompt"], active["billingPrompt"])
+
+    def test_switching_to_session_does_not_count_prompt_already_in_snapshot(self):
+        bridge = Bridge(None, Mock())
+        prompt = {"sessionUpdate": "user_message_chunk", "content": "核对 2026 年全年账单",
+                  "_meta": {"timestamp": "2026-12-29T11:45:38.217Z"}}
+        snapshot = {"name": "", "ok": True, "events": [{"update": prompt}], "completed": 0}
+        with patch("wb_bridge.server.snapshot", return_value=snapshot):
+            bridge._on_notification("local", {"method": "session/update", "params": {
+                "sessionId": "bill", "update": prompt,
+            }})
+        self.assertEqual(bridge.snapshot_event()["turn"], 1)
+        bridge.broker.broadcast.assert_called_once()
+        repeated = {**prompt, "_meta": {"timestamp": "2026-12-29T11:46:38.217Z"}}
+        bridge.state.apply(repeated)
+        self.assertEqual(bridge.snapshot_event()["turn"], 2)
+
     def test_completed_billing_reply_requests_details_in_same_session(self):
         state = TaskState("bill")
         state.apply({"sessionUpdate": "user_message_chunk", "content": {"type": "text", "text": "进行月度账单核实"}})
@@ -67,7 +139,7 @@ class BillingFollowupTest(TestCase):
         payload = {"sessionId": "bill", "decisionId": followup["decisionId"],
                    "screenshots": [base64.b64encode(image).decode()]}
         self.assertTrue(bridge.submit_evidence(payload)["ok"])
-        receipt, directory = bridge.evidence_receipts[("bill", followup["decisionId"])]
+        receipt, directory, _ = bridge.evidence_receipts[("bill", followup["decisionId"])]
         self.addCleanup(directory.cleanup)
         screenshot = Path(directory.name) / "wechat-1.jpg"
         self.assertEqual(screenshot.read_bytes(), image)
@@ -132,7 +204,7 @@ class EvidenceTest(TestCase):
             "toolInput": {"questions": [{"question": "退款算在哪个月？"}]},
         }
         self.attach = Mock()
-        self.attach.resolve.return_value = {"queued": True}
+        self.attach.resolve.return_value = {"resolved": True}
         self.bridge.attaches["local"] = self.attach
         self.image = b"\xff\xd8\xff\xe0jpeg-test\xff\xd9"
         self.payload = {"sessionId": "session", "decisionId": "decision", "text": "请查看约定。",
@@ -140,9 +212,11 @@ class EvidenceTest(TestCase):
         self.addCleanup(self.cleanup_evidence)
 
     def cleanup_evidence(self):
-        for _, directory in self.bridge.evidence_receipts.values():
+        for _, directory, _ in self.bridge.evidence_receipts.values():
             if directory:
                 directory.cleanup()
+        for directory in self.bridge.unconfirmed_evidence:
+            directory.cleanup()
 
     def test_current_session_receives_saved_screenshot_once(self):
         self.assertTrue(self.bridge.submit_evidence(self.payload)["ok"])
@@ -153,6 +227,49 @@ class EvidenceTest(TestCase):
         self.assertEqual(Path(path).read_bytes(), self.image)
         self.assertTrue(self.bridge.submit_evidence(self.payload)["ok"])
         self.attach.resolve.assert_called_once()
+
+    def test_different_screenshot_cannot_reuse_completed_questions_receipt(self):
+        self.assertTrue(self.bridge.submit_evidence(self.payload)["ok"])
+        second = b"\xff\xd8\xff\xe0different-jpeg\xff\xd9"
+        with self.assertRaisesRegex(EvidenceError, "这次内容未发送"):
+            self.bridge.submit_evidence({**self.payload, "screenshots": [base64.b64encode(second).decode()]})
+        self.attach.resolve.assert_called_once()
+
+    def test_queued_reply_without_ack_is_not_reported_as_delivered(self):
+        self.bridge.DECISION_ACK_SEC = 0
+        self.attach.resolve.return_value = {"queued": True}
+        with self.assertRaisesRegex(EvidenceError, "尚未确认"):
+            self.bridge.submit_evidence(self.payload)
+        self.assertFalse(self.bridge.evidence_receipts)
+
+    def test_matching_resolution_confirms_queued_screenshot(self):
+        self.bridge.broker = Mock()
+        self.bridge.state = TaskState("session")
+
+        def acknowledge(*args):
+            self.bridge._on_notification("local", {"method": "session/update", "params": {
+                "sessionId": "session", "update": {"sessionUpdate": "session_info_update", "_meta": {
+                    "codebuddy.ai/permissionResolved": True, "codebuddy.ai/toolCallId": "call-1",
+                    "codebuddy.ai/decision": "allow",
+                }}
+            }})
+            return {"queued": True}
+
+        self.attach.resolve.side_effect = acknowledge
+        self.assertTrue(self.bridge.submit_evidence(self.payload)["ok"])
+
+    def test_running_turn_can_receive_a_different_supplement(self):
+        state = TaskState("session")
+        state.apply({"sessionUpdate": "user_message_chunk", "content": {"type": "text", "text": "月度账单核对"}})
+        self.bridge.state = state
+        self.bridge.permission_sid = self.bridge.permission_decision = self.bridge.permission_request = None
+        self.attach.reply.return_value = True
+        first = {**self.payload, "decisionId": "progress-reply-1"}
+        second = {**first, "text": "请看补充的账单。"}
+        self.assertTrue(self.bridge.submit_evidence(first)["ok"])
+        self.assertTrue(self.bridge.submit_evidence(second)["ok"])
+        self.assertTrue(self.bridge.submit_evidence(first)["ok"])
+        self.assertEqual(self.attach.reply.call_count, 2)
 
     def test_rejects_unknown_session_and_bad_images(self):
         for overrides in ({"sessionId": "another"}, {"decisionId": "old"}, {"screenshots": ["ZGF0YQ=="]}):

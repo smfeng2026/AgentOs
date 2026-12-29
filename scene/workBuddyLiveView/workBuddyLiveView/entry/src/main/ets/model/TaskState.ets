@@ -82,6 +82,9 @@ export interface TaskState {
   turn?: number;
   /** 任务标题 */
   title: string;
+  /** Bridge 根据完整任务请求判断是否属于对账场景。 */
+  billingTask?: boolean;
+  billingPrompt?: string;
   /** 当前阶段 */
   phase: TaskPhase;
   /** 当前正在执行的工具名，如 Edit / Bash；无则为空 */

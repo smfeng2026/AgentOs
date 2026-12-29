@@ -97,6 +97,7 @@ struct Index {
   private systemPublication: Promise<void> = Promise.resolve();
   private demoLive: DemoLiveOverlay = new DemoLiveOverlay();
   private demoBillingKey: string = '';
+  private demoChoiceId: string = '';
   private demoBaselineKey: string = '';
   private firstBridgeEvent: boolean = true;
   private mockSource: MockStatusSource | undefined = undefined;
@@ -112,6 +113,7 @@ struct Index {
   @StorageLink('wbDecisionAction') @Watch('onCardDecision') cardDecision: string = '';
   /** 选中选项的文案（与 wbDecisionAction 一起由 EntryAbility 写入） */
   @StorageLink('wbDecisionLabel') cardDecisionLabel: string = '';
+  @StorageLink('wbDemoChoiceRequest') @Watch('onDemoChoice') demoChoiceRequest: string = '';
   @StorageLink('wbDemoDismissRequest') @Watch('dismissDemoLive') demoDismissRequest: number = 0;
 
   async aboutToAppear(): Promise<void> {
@@ -376,19 +378,19 @@ struct Index {
       return;
     }
     this.bridgeSessionId = event.sessionId;
-    const monthlyBilling = this.isMonthlyBilling(state.title);
+    const monthlyBilling = this.isMonthlyBilling(state);
     const taskKey = `${state.sessionId}:${state.turn ?? state.title}`;
     if (this.demoLiveEnabled && monthlyBilling && !state.decision && event.billingFollowup?.type === 'billing_reply') {
       state.phase = TaskPhase.PENDING;
       state.decision = event.billingFollowup;
     }
-    const canReply = monthlyBilling && this.hasWechatQuestion(state);
+    const canReply = monthlyBilling && state.phase === TaskPhase.PENDING && !!state.decision?.decisionId;
     if (initial && snapshot && (canReply || isTerminal(state.phase))) this.demoBaselineKey = taskKey;
     if (this.demoLiveEnabled && monthlyBilling && !snapshot && taskKey !== this.demoBaselineKey &&
         (canReply || !isTerminal(state.phase))) {
       this.demoBillingKey = taskKey;
     }
-    this.acceptState(state, this.demoLiveEnabled && canReply && this.demoBillingKey === taskKey);
+    this.acceptState(state, this.demoLiveEnabled && monthlyBilling && this.demoBillingKey === taskKey);
   }
 
   private async stop(): Promise<void> {
@@ -464,8 +466,36 @@ struct Index {
     this.decisionFeedback = `已选择「${label}」，正在发给电脑…`;
   }
 
+  private onDemoChoice(): void {
+    const raw = this.demoChoiceRequest;
+    if (!raw) return;
+    AppStorage.setOrCreate('wbDemoChoiceRequest', '');
+    const choice = JSON.parse(raw) as Record<string, string>;
+    const decision = this.decision;
+    const decisionId = choice['decisionId'];
+    if (!this.demoLiveEnabled || choice['sessionId'] !== this.bridgeSessionId ||
+        !decision || decision.decisionId !== decisionId ||
+        !decision.options.some(option => option.action === choice['action'])) {
+      AppStorage.setOrCreate('wbDemoChoiceResult', JSON.stringify({
+        decisionId, ok: false, message: '这条决策已失效'
+      }));
+      return;
+    }
+    this.demoChoiceId = decisionId;
+    if (this.macConnection?.sendDecision(decisionId, choice['action']) !== true) {
+      this.demoChoiceId = '';
+      AppStorage.setOrCreate('wbDemoChoiceResult', JSON.stringify({
+        decisionId, ok: false, message: '未连接电脑，请重试'
+      }));
+    }
+  }
+
   /** 电脑对这次选择的处理结果 */
   private onDecisionResult(result: DecisionResult): void {
+    if (this.demoChoiceId && result.decisionId === this.demoChoiceId) {
+      this.demoChoiceId = '';
+      AppStorage.setOrCreate('wbDemoChoiceResult', JSON.stringify(result));
+    }
     this.decisionPending = false;
     this.decisionFeedback = result.message;
     this.decisionOk = result.ok;
@@ -537,20 +567,14 @@ struct Index {
     this.openWechatScene(params);
   }
 
-  private isMonthlyBilling(title: string): boolean {
-    return /月[度结].*(账单|对[账帐]|账务)|月度对[账帐]|(?:monthly|month.end).*(?:billing|reconcil)/i.test(title);
-  }
-
-  private hasWechatQuestion(task: TaskState): boolean {
-    const decision = task.decision;
-    return task.phase === TaskPhase.PENDING && !!decision?.decisionId &&
-      (decision.type === 'choice' || decision.type === 'billing_reply');
+  private isMonthlyBilling(task: TaskState): boolean {
+    return task.billingTask ?? /(?:月[度结]|全年|年度|今年|20\d{2}\s*年).*(?:账单|对[账帐]|账务|核对)|核对.*(?:账单|回款)|(?:monthly|month.end|annual|year.end).*(?:billing|reconcil)/i.test(task.title);
   }
 
   private openWechatDemo(): void {
     if (this.demoLiveEnabled && this.mode === SourceMode.REAL) {
       const pending = this.taskRepo.latest();
-      if (pending && this.isMonthlyBilling(pending.title) && this.hasWechatQuestion(pending)) {
+      if (pending && this.isMonthlyBilling(pending) && !isTerminal(pending.phase)) {
         this.demoBillingKey = `${pending.sessionId}:${pending.turn ?? pending.title}`;
         this.hasLiveView = this.demoLive.show(pending, true);
       }
@@ -612,7 +636,9 @@ struct Index {
 
       // UI 预览模式：只展示预览面板，不连接电脑
       if (this.mode === SourceMode.PREVIEW) {
-        UiPreviewPanel()
+        UiPreviewPanel({ onTemplatePreview: (template: string) => {
+          this.openWechatScene({ bridgeUrl: '', sessionId: '', decisionId: '', prompt: '', previewTemplate: template });
+        } })
       }
 
       if (this.mode !== SourceMode.PREVIEW) {

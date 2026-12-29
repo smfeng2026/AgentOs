@@ -18,6 +18,7 @@ export struct UiPreviewPanel {
   @State scene: Scene = 'progress';
   @State selectedAction: string = '';
   @State selectedLabel: string = '';
+  onTemplatePreview: (template: string) => void = () => {};
 
   private readonly mockTitle: string = '实现登录功能';
   private readonly mockPrompt: string = 'CodeBuddy 请求执行以下操作，是否允许？：Print phone-allow to stdout';
@@ -93,7 +94,16 @@ export struct UiPreviewPanel {
         })
       }
 
-      Text('仅 UI 预览，不会发送到电脑；样式与实况窗紧凑卡片一致，后期可直接移植。')
+      if (this.scene !== 'done') {
+        Button('在微信场景预览实况窗')
+          .fontSize(13)
+          .height(36)
+          .width('100%')
+          .backgroundColor(INK)
+          .onClick(() => this.onTemplatePreview(this.scene))
+      }
+
+      Text('预览使用演示数据。')
         .fontSize(11)
         .fontColor('#FF8A8A8E')
         .width('100%')

@@ -3,6 +3,7 @@ import { HvigorPlugin, HvigorNode, Task } from 'hvigor';
 import * as path from 'path';
 import * as fs from 'fs';
 import { execFileSync } from 'child_process';
+import { parseEnv } from 'util';
 
 /**
  * 构建完成后执行系统签名（见 hw_sign/sign.js）。
@@ -16,6 +17,23 @@ function runSystemSign(): void {
   }
   execFileSync(process.execPath, [signScript], { stdio: 'inherit' });
 }
+
+const cardModelConfigPlugin: HvigorPlugin = {
+  pluginId: 'CardModelConfigPlugin',
+  apply: () => {
+    const project = process.cwd();
+    const env = path.join(project, '.env');
+    const settings = fs.existsSync(env) ? parseEnv(fs.readFileSync(env, 'utf8')) : {};
+    const config = JSON.stringify({
+      apiKey: (settings.WB_CARD_MODEL_API_KEY ?? '').trim(),
+      model: (settings.WB_CARD_MODEL ?? '').trim() || 'volcengine/deepseek-v4.1-flash'
+    });
+    const output = path.join(project, 'entry/src/main/resources/rawfile/wb_card_model.json');
+    if (!fs.existsSync(output) || fs.readFileSync(output, 'utf8') !== config) {
+      fs.writeFileSync(output, config, { mode: 0o600 });
+    }
+  }
+};
 
 const systemSignPlugin: HvigorPlugin = {
   pluginId: 'SystemSignPlugin',
@@ -36,5 +54,5 @@ const systemSignPlugin: HvigorPlugin = {
 
 export default {
   system: appTasks, /* Built-in plugin of Hvigor. It cannot be modified. */
-  plugins: [systemSignPlugin] /* Custom plugin to extend the functionality of Hvigor. */
+  plugins: [cardModelConfigPlugin, systemSignPlugin] /* Custom plugin to extend the functionality of Hvigor. */
 }

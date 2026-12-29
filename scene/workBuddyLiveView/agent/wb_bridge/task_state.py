@@ -21,6 +21,10 @@ STATUS_WORKING = "working"
 STATUS_WAITING = "waiting"
 STATUS_ENDED = "ended"
 
+BILLING_TASK = re.compile(
+    r"(?:月[度结]|全年|年度|今年|20\d{2}\s*年).*(?:账单|对[账帐]|账务|核对)|核对.*(?:账单|回款)|"
+    r"(?:monthly|month.end|annual|year.end).*(?:billing|reconcil)", re.I)
+
 # 阶段 → 展示名
 STAGE_NAMES = {
     "idle": "CodeBuddy 已启动，等待任务",
@@ -103,7 +107,7 @@ RISK_LOW_TOOLS = {"Read", "Glob", "Grep", "WebFetch", "WebSearch", "Skill"}
 # 权限请求里的选项文案
 PERMISSION_LABELS = {
     "allow": "允许",
-    "allowAll": "本次会话都允许",
+    "allowAll": "本会话内允许",
     "deny": "拒绝",
     "rejectAndExitPlan": "拒绝并退出计划模式",
 }
@@ -221,17 +225,28 @@ class TaskState:
         self.replay_len = 0          # 最近一次回放的事件数（用于识别不完整的回放）
         self._tools = {}             # toolCallId → (工具名, 展示标题)
         self._reply = ""             # 本轮回复文本缓冲
+        self._billing_task = False
+        self._billing_prompt = ''
+        self._last_user_event = None
         self._last_kind = None       # 最近处理的事件类型
 
     # ---- 事件处理 ----
     def apply(self, update):
         """处理一条 session/update，返回状态是否发生变化。"""
         kind = update.get("sessionUpdate")
+        meta = update.get("_meta") or {}
+        if kind == "user_message_chunk":
+            prompt = text_of(update.get("content"))
+            stamp = meta.get("timestamp")
+            # The discovery snapshot can already include this live notification.
+            if stamp and self._last_user_event == (stamp, prompt):
+                return False
+            self._last_user_event = (stamp, prompt)
         before = self.key()
         self._last_kind = kind
-        self._note_event_time(update.get("_meta") or {})
+        self._note_event_time(meta)
         if kind == "user_message_chunk":
-            self._on_user_prompt(text_of(update.get("content")))
+            self._on_user_prompt(prompt)
         elif kind == "agent_thought_chunk":
             if self.status not in (STATUS_WAITING, STATUS_STARTED):
                 self._set(STATUS_THINKING, "thinking")
@@ -273,6 +288,8 @@ class TaskState:
         self.current_tool = ""
         self.decision = None
         self.title = clip(first_line(text), 40) or self.title
+        self._billing_task = bool(BILLING_TASK.search(" ".join(text.split())))
+        self._billing_prompt = clip(text, 600) if self._billing_task else ""
         self._set(STATUS_THINKING, "analysis", outcome=None)
 
     def _on_tool_call(self, update):
@@ -338,7 +355,7 @@ class TaskState:
 
     def key(self):
         """用于判断状态是否发生变化。"""
-        return (self.status, self.stage, self.detail, self.title, self.turns_started,
+        return (self.status, self.stage, self.detail, self.title, self.turns_started, self._billing_task,
                 self.steps_done, self.steps_total, self.outcome, self.current_tool,
                 self.decision["decisionId"] if self.decision else None,
                 tuple((t["id"], t["status"]) for t in self.tasks))
@@ -365,6 +382,7 @@ class TaskState:
         name = str(name or "").strip()
         if name and not name.startswith("/"):
             self.title = clip(name, 40)
+            self._billing_task = bool(BILLING_TASK.search(" ".join(name.split())))
         for event in events or []:
             if not isinstance(event, dict):
                 continue
@@ -392,11 +410,14 @@ class TaskState:
         # 时间以最后一个事件为准：没有新事件时保持不变，手机端据此判断状态是否变化
         self.updated_at_ms = self.last_event_ms if self.last_event_ms > 0 else now_ms()
 
+    def is_billing_task(self):
+        return self._billing_task
+
     def billing_followup(self):
         """把账单任务结束时的自然语言补充请求投给自绘实况窗。"""
         if self.stage != "turn_done" or self.turns_started < 1 or self.decision:
             return None
-        if not re.search(r"月度.*(?:账单|对账|账务)|(?:monthly|month.end).*(?:billing|reconcil)", self.title, re.I):
+        if not self.is_billing_task():
             return None
         lines = [line.strip() for line in self._reply.splitlines() if line.strip()]
         requests = [line for line in lines if re.search(
@@ -440,6 +461,8 @@ class TaskState:
             "turn": self.turns_started,
             "project": self.project,
             "title": self.title or "CodeBuddy 任务",
+            "billingTask": self.is_billing_task(),
+            "billingPrompt": self._billing_prompt or None,
             "status": self.status,
             "stage": self.stage,
             "stageName": STAGE_NAMES.get(self.stage, self.stage),

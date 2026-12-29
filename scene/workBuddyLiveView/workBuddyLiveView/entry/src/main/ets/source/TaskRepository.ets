@@ -37,6 +37,8 @@ export class TaskRepository {
   private isSame(a: TaskState, b: TaskState): boolean {
     return a.sessionId === b.sessionId
       && a.turn === b.turn
+      && a.billingTask === b.billingTask
+      && a.billingPrompt === b.billingPrompt
       && a.phase === b.phase
       && a.detail === b.detail
       && a.currentTool === b.currentTool

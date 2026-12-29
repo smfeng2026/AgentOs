@@ -10,11 +10,16 @@ export class DemoLiveOverlay {
     const previous = this.current;
     const newTurn = !previous || previous.sessionId !== task.sessionId || this.nextTurn(previous, task);
     if (newTurn) this.dismissed = false;
+    const decisionId = task.decision?.decisionId;
+    const newDecision = !!decisionId && (newTurn || previous?.decision?.decisionId !== decisionId);
+    if (!newTurn && newDecision) {
+      AppStorage.setOrCreate('wbDemoLiveReceiptKey', '');
+    }
     this.current = task;
     const wasVisible = AppStorage.get<boolean>('wbDemoLiveVisible') === true;
     const visible = !this.dismissed;
-    if (visible && (newTurn || !wasVisible)) {
-      AppStorage.setOrCreate('wbDemoLiveExpanded', true);
+    if (visible && (newTurn || !wasVisible || newDecision)) {
+      AppStorage.setOrCreate('wbDemoLiveExpanded', newDecision);
     }
     if (!visible) AppStorage.setOrCreate('wbDemoLiveVisible', false);
     AppStorage.setOrCreate('wbDemoLiveSettled', isTerminal(task.phase));

@@ -10,6 +10,7 @@ export interface WechatEvidenceContext {
   decisionId: string;
   prompt: string;
   demoLive?: boolean;
+  previewTemplate?: string;
 }
 
 interface WechatDraft {

@@ -10,6 +10,8 @@ export interface TaskEvent {
   snapshot?: boolean;
   project: string;
   title: string;
+  billingTask?: boolean;
+  billingPrompt?: string;
   /** started / thinking / working / waiting / ended */
   status: string;
   /** 阶段标识，如 analysis、editing、permission、turn_done */
@@ -83,6 +85,7 @@ function parseDecision(raw: Object | undefined): Decision | undefined {
 
 /** Bridge 对手机决定的处理结果 */
 export interface DecisionResult {
+  decisionId?: string;
   ok: boolean;
   message: string;
 }
@@ -98,7 +101,7 @@ export function parseDecisionResult(text: string): DecisionResult | null {
   if (raw === null || str(raw, 'type') !== 'decision.result') {
     return null;
   }
-  return { ok: raw['ok'] === true, message: str(raw, 'message') };
+  return { decisionId: str(raw, 'decisionId'), ok: raw['ok'] === true, message: str(raw, 'message') };
 }
 
 /** 解析一条 Bridge 事件；格式不符时返回 null */
@@ -132,6 +135,8 @@ export function parseTaskEvent(text: string): TaskEvent | null {
     snapshot: raw['snapshot'] === true,
     project: str(raw, 'project'),
     title: str(raw, 'title'),
+    billingTask: typeof raw['billingTask'] === 'boolean' ? raw['billingTask'] as boolean : undefined,
+    billingPrompt: str(raw, 'billingPrompt'),
     status: str(raw, 'status'),
     stage: str(raw, 'stage'),
     stageName: str(raw, 'stageName'),
@@ -175,6 +180,8 @@ export function taskStateFromEvent(event: TaskEvent): TaskState | null {
     sessionId: event.sessionId,
     turn: event.turn,
     title: event.title,
+    billingTask: event.billingTask,
+    billingPrompt: event.billingPrompt,
     phase: phase,
     currentTool: event.currentTool,
     detail: event.detail,

@@ -90,7 +90,7 @@ export class MacConnectionService {
     socket.send(message, (err: BusinessError) => {
       if (err) {
         hilog.warn(DOMAIN, RX_TAG, '[发送] 失败 %{public}d %{public}s', err.code, err.message);
-        this.onDecisionResult?.({ ok: false, message: '发送失败，请检查与电脑的连接' });
+        this.onDecisionResult?.({ decisionId, ok: false, message: '发送失败，请检查与电脑的连接' });
       }
     });
     return true;
@@ -133,7 +133,8 @@ export class MacConnectionService {
       if (err || typeof value !== 'string' || this.socket !== socket) {
         return;
       }
-      logReceived('[数据]', value);
+      const logged = value.replace(/("billingPrompt"\s*:\s*)"(?:[^"\\]|\\.)*"/, '$1"<摘要输入已省略>"');
+      logReceived('[数据]', logged);
       const result = parseDecisionResult(value);
       if (result !== null) {
         hilog.info(DOMAIN, RX_TAG, '[结果] ok=%{public}s %{public}s', String(result.ok), result.message);

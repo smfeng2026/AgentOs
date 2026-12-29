@@ -101,6 +101,14 @@ pkill -f wb-acp-bridge.py; sleep 1; ./agent/start-agent.sh
 
 遇到需要授权的操作时，手机显示授权卡片：要执行的操作、风险等级和可选项（允许 / 本次会话都允许 / 拒绝）。在手机上点选，或直接在电脑上批准或拒绝，效果相同。
 
+### 使用 DeepSeek 精简实况窗文案
+
+在 DevEco Studio 打开的 App 工程根目录 `scene/workBuddyLiveView/workBuddyLiveView/` 下，填写 `.env` 中的 `WB_CARD_MODEL_API_KEY`，然后正常编译并安装 HAP。应用内自绘卡片展开时，手机 Demo 直接请求模型，生成一行标题和一行摘要。
+
+网关路径为 `/v1/chat/completions`，DeepSeek v4.1 flash 对应的模型 ID 为 `volcengine/deepseek-v4.1-flash`。进度卡首次展开时总结原始任务，同一轮保留该标题和摘要，执行过程中只更新进度条。配置和生成资源均已加入 Git 忽略规则；含 Key 的 HAP 仅用于本地联调。
+
+用 `hdc shell hilog -T WbCardCopy` 实时观察模型日志，或用 `hdc shell hilog -x -T WbCardCopy` 查看已有日志。`[请求]` 含阶段和模型 ID，`[成功]` 含实际标题与摘要，`[回退]` 含失败原因。Key 为空或请求失败时，卡片显示本地文案。
+
 ### 用模拟微信截图回答 CodeBuddy 的问题
 
 在 `scene/workBuddyLiveView` 目录运行 USB Bridge。如果 8787 已被旧 Bridge 使用，先在它的终端按 Ctrl+C 再启动。
@@ -112,7 +120,7 @@ pkill -f wb-acp-bridge.py; sleep 1; ./agent/start-agent.sh
 1. 手机上选「同步 CodeBuddy」，填 `http://127.0.0.1:8787`，开启「应用内自绘实况窗」并开始监听，再进入「微信场景演示」。自绘卡片只在模拟微信页显示。
 2. 在普通终端启动 CodeBuddy，输入「进行月度账单核实」。手机收到新任务后显示卡片，可以先准备草稿。当电脑通过普通回复或 `AskUserQuestion` 要求补充资料后，即可发送。
 3. 用键盘、麦克风转写或微信截图准备草稿，再点发送箭头。语音在设备上转为普通话文字，可在发送前编辑。电脑确认接收后手机才显示「已收到」。失败时保留草稿。
-4. 在原终端确认回复是否出现。截图会保存为本机 JPEG，并把路径交给原会话。读图需要所用模型支持图片，联调期间保持 Bridge 运行。
+4. 在原终端确认回复是否出现。截图会保存为本机 JPEG，原会话收到路径并通过 `ViewImage` 读取。CLI 回复接口只接收文本，因此终端显示的是路径。联调期间保持 Bridge 运行。
 
 使用 `--lan` 启动时，截图提交会返回 HTTP 404。遇到这个提示，请重启为默认 USB 模式。
 

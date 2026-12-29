@@ -50,7 +50,7 @@ def save_reply(directory, note, images):
         path.write_bytes(image)
         paths.append(str(path))
     attachment_text = "\n".join(paths)
-    return ("手机提交了模拟微信截图。请先用 Read 读取下面的 JPEG 凭证，"
+    return ("手机提交了模拟微信截图。请先用 ViewImage 查看下面的 JPEG 凭证，"
             "以截图中的约定为准继续当前对账。\n"
             "截图路径：\n%s%s" % (attachment_text, "\n用户说明：" + note if note else ""))
 
