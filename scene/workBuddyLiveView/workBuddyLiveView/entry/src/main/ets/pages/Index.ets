@@ -233,8 +233,11 @@ struct Index {
     // 指纹去重由 WbLiveCard 内部处理，重复推送不会重发通知
     if (this.demoLiveEnabled) {
       this.hasLiveView = this.demoLive.show(state, showBillingDemo);
-      this.liveViewStatus = this.hasLiveView ? '微信场景有账单实况窗' :
-        this.demoLive.isDismissed() ? '本轮实况窗已隐藏，继续监听' : '应用内自绘 · 等待月度账单任务';
+      // 非账单任务带待处理决策（如电脑端的权限确认）时，自绘卡片同样切到决策态
+      const waitingDecision = state.phase === TaskPhase.PENDING && state.decision !== undefined;
+      this.liveViewStatus = this.hasLiveView ?
+        (waitingDecision ? '微信场景实况窗：待你决策' : '微信场景有账单实况窗') :
+        (this.demoLive.isDismissed() ? '本轮实况窗已隐藏，继续监听' : '应用内自绘 · 等待月度账单任务');
     } else {
       this.publishLiveCard(state);
     }

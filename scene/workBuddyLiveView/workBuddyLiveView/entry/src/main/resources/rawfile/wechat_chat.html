@@ -483,7 +483,7 @@ function render(next){
   const quick=!liveTemplate||liveTemplate.kind==='evidence'
   $('capsule').innerHTML='<button id="open">'+icon(hasDraft()?'file':'task',17)+'<span>'+
    esc(hasDraft()?'回复草稿':title)+'</span>'+
-   (liveTemplate?.kind==='progress'&&!hasDraft()?'<span class="pc">'+esc(liveTemplate.running?'进行中':liveTemplate.status)+'</span>':'')+'</button>'+
+   ((liveTemplate?.kind==='progress'||liveTemplate?.kind==='done')&&!hasDraft()?'<span class="pc">'+esc(liveTemplate.running?'进行中':liveTemplate.status)+'</span>':'')+'</button>'+
    (quick?'<button class="capShot" id="quick" aria-label="截取当前页">'+icon('shot',20)+'</button>':'')
   $('open').onclick=()=>edit()
   if(quick)$('quick').onclick=shot
@@ -764,6 +764,8 @@ function updateTemplateContent(){
   const isDecision=template.kind==='decision'
   const modelCopy=isDecision||template.progressKey?[template.headline,'']:undefined
   setIslandQuestion(template.headline,template.detail,isDecision?'需要你确认':template.status,modelCopy,template.progressKey)
+ }else if(template?.kind==='done'){
+  setIslandQuestion(template.headline,template.detail,'本轮已结束')
  }else if(evidenceQuestion){
   const detail=evidenceReady?'可回复文字、语音或截图':evidenceSettled?'这条请求已结束':'等待电脑提问'
   setIslandQuestion(evidencePrompt,detail,'需要补充资料',evidenceReady?[evidencePrompt,detail]:undefined)
@@ -772,11 +774,12 @@ function updateTemplateContent(){
 }
 function updateTemplateControls(){
  const template=liveTemplate
- const summary=mode==='idle'&&template&&template.kind!=='evidence'
+ const done=template?.kind==='done'
+ const summary=mode==='idle'&&template&&!done&&template.kind!=='evidence'
  $('island').classList.toggle('summary',!!summary)
  $('island').classList.toggle('decision',!!summary&&template.kind==='decision')
  $('task').textContent='· '+(template?.title||'月度对账')
- $('label').textContent=summary?template.status:
+ $('label').textContent=summary||(done&&mode==='idle')?template.status:
   mode==='voice'?(held?'松开结束 · 上滑取消':'正在听'):mode==='edit'?'待发送':mode==='receipt'?'已收到':'补充说明'
  $('summaryActions').hidden=!summary
  if(!summary){$('rail').hidden=mode==='receipt';return}
@@ -879,6 +882,9 @@ function previewLiveTemplate(kind){
    {label:'按订单日',description:'计入 6 月',action:'order'},
    {label:'按退款日',description:'计入 7 月',action:'refund'}
   ]
+ }:kind==='done'?{
+  kind:'done',title:'全年对账',headline:'全年对账已完成',
+  detail:'12 个月账单已核对，2,800 元退款待确认。',status:'已完成'
  }:{
   kind:'progress',title:'全年对账',headline:'全年对账已核完 8 个月',
   detail:'12 笔回款与订单金额不符，6 月有跨月退款。',status:'正在核对 9 月',

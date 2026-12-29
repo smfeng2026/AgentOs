@@ -172,15 +172,23 @@ struct WechatScene {
       demoLive: true
     };
     const hasOptions = (decision?.options.length ?? 0) > 0;
-    const kind = hasOptions ? 'decision' : isProgress || isTerminal(task.phase) ? 'progress' : 'evidence';
+    // 完成态（任务已结束，或被保留的旧卡片）与补充资料共用同一套布局，底部保留语音条
+    const done = this.demoSettled;
+    const kind = done ? 'done' : hasOptions ? 'decision' : isProgress || isTerminal(task.phase) ? 'progress' : 'evidence';
     const taskPrompt = task.billingPrompt || task.title;
-    const category = /全年|年度|今年|20\d{2}\s*年|annual|year.end/i.test(taskPrompt) ? '全年对账' : '账单核对';
+    // 账单类目标题只用于账单任务；非账单任务（如电脑端的权限确认）用中性标题
+    let category = '账单核对';
+    if (task.billingTask === false) {
+      category = '电脑任务';
+    } else if (/全年|年度|今年|20\d{2}\s*年|annual|year.end/i.test(taskPrompt)) {
+      category = '全年对账';
+    }
     const template: LiveTemplate = {
       kind: kind,
       title: category,
       headline: hasOptions ? prompt : category,
       detail: hasOptions ? decision?.arguments ?? '' : task.title,
-      status: hasOptions ? '待选择' : isProgress ? '进行中' : phaseLabel(task.phase),
+      status: hasOptions ? '待选择' : isProgress ? '进行中' : done && !isTerminal(task.phase) ? '已结束' : phaseLabel(task.phase),
       done: task.steps.done,
       total: task.steps.total,
       options: decision?.options ?? [],
