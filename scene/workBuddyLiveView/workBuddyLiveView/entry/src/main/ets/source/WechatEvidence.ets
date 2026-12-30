@@ -23,14 +23,7 @@ interface EvidenceResult {
   message: string;
 }
 
-export function isUsbBridge(url: string): boolean {
-  return /^http:\/\/127\.0\.0\.1:[0-9]{1,5}$/.test(url);
-}
-
 export async function sendWechatEvidence(context: WechatEvidenceContext, draftJson: string): Promise<EvidenceResult> {
-  if (!isUsbBridge(context.bridgeUrl)) {
-    return { ok: false, message: '回复需要 USB 连接，请使用电脑 Bridge 打印的本机地址' };
-  }
   if (draftJson.length > 2106000) {
     return { ok: false, message: '截图过大，请裁剪截图或减少张数后重试' };
   }

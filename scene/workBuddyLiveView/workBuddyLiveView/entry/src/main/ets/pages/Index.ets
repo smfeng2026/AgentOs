@@ -6,7 +6,7 @@ import { TaskEvent, DecisionResult, taskStateFromEvent } from '../source/TaskSta
 import { TaskRepository } from '../source/TaskRepository';
 import { WbLiveCard } from '../liveview/WbLiveCard';
 import { DemoLiveOverlay } from '../liveview/DemoLiveOverlay';
-import { EVIDENCE_ACTION, isUsbBridge, WechatEvidenceContext } from '../source/WechatEvidence';
+import { EVIDENCE_ACTION, WechatEvidenceContext } from '../source/WechatEvidence';
 import { common } from '@kit.AbilityKit';
 import { notificationManager } from '@kit.NotificationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -473,10 +473,6 @@ struct Index {
         this.mode !== SourceMode.REAL || this.bridgeSessionId.length === 0) {
       return;
     }
-    if (!isUsbBridge(bridgeUrl)) {
-      this.toast('截图回传需要 USB 专用 Bridge');
-      return;
-    }
     const params: WechatEvidenceContext = {
       bridgeUrl: bridgeUrl, sessionId: this.bridgeSessionId, decisionId: decisionId, prompt: decision.prompt,
       demoLive: this.demoLiveEnabled
@@ -529,6 +525,19 @@ struct Index {
         .backgroundColor(INK)
         .fontColor(Color.White)
         .onClick(() => this.openWechatDemo())
+
+      Button('实况窗模板')
+        .fontSize(14)
+        .height(44)
+        .width('100%')
+        .backgroundColor(Color.White)
+        .fontColor(INK)
+        .border({ width: 1, color: LINE })
+        .onClick(() => {
+          this.getUIContext().getRouter().pushUrl({ url: 'pages/LiveTemplateGallery' }).catch(() => {
+            this.toast('无法打开实况窗模板，请重试');
+          });
+        })
 
       Row({ space: 8 }) {
         Circle({ width: 10, height: 10 })

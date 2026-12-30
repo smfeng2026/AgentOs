@@ -5,7 +5,7 @@
 #
 # 用法：./agent/start-agent.sh [--lan] [其他参数原样传给 wb-acp-bridge.py]
 #   检测到 USB 连接的鸿蒙手机时自动建立端口转发，手机 App 填 http://127.0.0.1:8787
-#   --lan：使用局域网连接，不开放截图上传
+#   --lan：使用局域网连接（如手机热点），手机 App 填启动时打印的局域网地址
 # 先后在终端启动 codebuddy 均可，Bridge 会自动发现。
 cd "$(dirname "$0")/.."
 

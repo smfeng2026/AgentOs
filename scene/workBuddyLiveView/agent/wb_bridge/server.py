@@ -11,7 +11,7 @@
 对手机提供：
   GET /health   存活检查
   GET /ws       WebSocket，推送 task.discovered / task.update / task.ended
-  POST /evidence  USB 模式下接收截图并回复当前问答
+  POST /evidence  接收手机截图并回复当前问答（USB 与局域网模式均可用）
 """
 import argparse
 import hashlib
@@ -492,9 +492,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         url = urlparse(self.path)
-        if url.path != "/evidence" or not self.usb_only:
+        if url.path != "/evidence":
             self.close_connection = True
-            self._send(404, {"ok": False, "message": "请启动 USB 专用 Bridge"})
+            self._send(404, {"ok": False, "message": "接口不存在"})
             return
         if (not self.broker.authorize(url.query, self.headers) or self.headers.get("X-WB-Evidence") != "1"
                 or self.headers.get_content_type() != "application/json"):
@@ -594,7 +594,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         description="把终端里运行的 CodeBuddy CLI 任务进度同步到手机（只读，不发起任务）。")
     ap.add_argument("--port", type=int, default=8787, help="手机连接端口（USB 转发 / 局域网），默认 8787")
-    ap.add_argument("--usb-only", action="store_true", help="只监听本机，启用 USB 截图回传")
+    ap.add_argument("--usb-only", action="store_true", help="只监听本机（供 USB 转发使用）")
     ap.add_argument("--sessions-dir", default=DEFAULT_SESSIONS_DIR, help="CodeBuddy 会话登记目录")
     ap.add_argument("--token", default=os.environ.get("WB_BRIDGE_TOKEN"),
                     help="访问口令（可选）。注意：手机 App 目前没有填写口令的入口，开启后将无法连接")
@@ -619,9 +619,9 @@ def main(argv=None):
     if args.token:
         log("已启用访问口令")
     elif args.usb_only:
-        log("只监听本机，已启用 USB 截图回传")
+        log("只监听本机")
     else:
-        log("未启用访问校验：同一网络内的设备都能读取进度")
+        log("未启用访问校验：同一网络内的设备都能读取进度并提交截图回传")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
