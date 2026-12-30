@@ -69,11 +69,11 @@ class SceneBridge {
 @Entry
 @Component
 struct WechatScene {
-  private sceneWindow: window.Window | undefined;
+  private sceneWindow: window.Window | undefined = undefined;
   private active: boolean = false;
-  private configureWindow: Promise<void> | undefined;
+  private configureWindow: Promise<void> | undefined = undefined;
   private controller: webview.WebviewController = new webview.WebviewController();
-  private evidenceContext: WechatEvidenceContext | undefined;
+  private evidenceContext: WechatEvidenceContext | undefined = undefined;
   private submitting: boolean = false;
   private loaded: boolean = false;
   private linkedKey: string = '';

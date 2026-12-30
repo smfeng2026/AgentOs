@@ -449,7 +449,8 @@ function render(next){
  $('speakPhoto').hidden=!files.length
  
  bar.className=(mode==='tray'?'choosing':mode==='voice'?'live':'')+(files.length?' withfile':'')
- for(const [id,ok] of [['base',mode==='idle'],['editfield',expandedDraft()||keyKept],['listen',mode==='voice'],['tray',mode==='tray']]){
+ bar.inert=mode==='receipt'
+ for(const [id,ok] of [['base',mode==='idle'||mode==='receipt'],['editfield',expandedDraft()||keyKept],['listen',mode==='voice'],['tray',mode==='tray']]){
   $(id).hidden=!ok
  }
  $('editfield').classList.toggle('parked',keyKept)
@@ -782,8 +783,8 @@ function updateTemplateControls(){
  $('label').textContent=summary||(done&&mode==='idle')?template.status:
   mode==='voice'?(held?'松开结束 · 上滑取消':'正在听'):mode==='edit'?'待发送':mode==='receipt'?'已收到':'补充说明'
  $('summaryActions').hidden=!summary
- if(!summary){$('rail').hidden=mode==='receipt';return}
- $('rail').hidden=true
+ $('rail').hidden=!!summary
+ if(!summary)return
  const progress=template.kind==='progress'
  $('taskSteps').hidden=!progress
  $('decisionOptions').hidden=progress

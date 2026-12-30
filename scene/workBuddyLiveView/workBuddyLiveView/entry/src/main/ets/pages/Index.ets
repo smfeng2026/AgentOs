@@ -1,10 +1,9 @@
-import { TaskPhase, TaskState, Decision, DecisionOption, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
+import { TaskPhase, TaskState, Decision, isTerminal, phaseLabel } from '../model/TaskState';
 import { MockStatusSource } from '../source/MockStatusSource';
 import { BackgroundKeepAlive } from '../source/BackgroundKeepAlive';
 import { MacConnectionService } from '../source/MacConnectionService';
 import { TaskEvent, DecisionResult, taskStateFromEvent } from '../source/TaskStateManager';
 import { TaskRepository } from '../source/TaskRepository';
-import { UiPreviewPanel } from '../components/UiPreviewPanel';
 import { WbLiveCard } from '../liveview/WbLiveCard';
 import { DemoLiveOverlay } from '../liveview/DemoLiveOverlay';
 import { EVIDENCE_ACTION, isUsbBridge, WechatEvidenceContext } from '../source/WechatEvidence';
@@ -30,52 +29,18 @@ const PREF_KEY_URL = 'agent_url';
  */
 const DEFAULT_AGENT_URL = '';
 
-/** 阶段对应的主题色 */
-function phaseColor(phase: TaskPhase): string {
-  switch (phase) {
-    case TaskPhase.PLANNING:
-      return '#FF854F0B';
-    case TaskPhase.WORKING:
-      return '#FF185FA5';
-    case TaskPhase.PENDING:
-      return '#FFBA7517';
-    case TaskPhase.COMPLETED:
-      return '#FF3B6D11';
-    case TaskPhase.FAILED:
-      return '#FFA32D2D';
-    default:
-      return '#FF5F5E5A';
-  }
-}
-
 /** 数据来源模式 */
 enum SourceMode {
   MOCK = 'mock',
   /** 经电脑侧 Bridge 同步终端里 CodeBuddy 的任务进度 */
   REAL = 'real',
-  /** 本地 UI 预览：调试进度 / 决策 / 完成三种卡片样式，不连接电脑 */
-  PREVIEW = 'preview',
-}
-
-/** 决策卡选项的配色 */
-interface OptionStyle {
-  background: string;
-  border: string;
-  font: string;
 }
 
 @Entry
 @Component
 struct Index {
-  @State taskTitle: string = '尚未开始';
   @State phase: TaskPhase = TaskPhase.WORKING;
   @State phaseText: string = '空闲';
-  @State hasTask: boolean = false;
-  @State currentTool: string = '';
-  @State detail: string = '选择数据来源后开始，实况窗会跟随任务进度实时更新';
-  @State done: number = 0;
-  @State total: number = 0;
-  @State percent: number = 0;
   @State liveViewEnabled: boolean = false;
   @State demoLiveEnabled: boolean = false;
   @State liveViewStatus: string = '检查中…';
@@ -87,11 +52,8 @@ struct Index {
   @State notificationGranted: boolean = false;
   @State sourceStatus: string = '';
   @State decision: Decision | undefined = undefined;
-  @State decisionFeedback: string = '';
   /** 是否正在等待电脑处理这次选择 */
   @State decisionPending: boolean = false;
-  /** 最近一次选择是否被电脑接受 */
-  @State decisionOk: boolean = false;
   /** 统一实况窗直发器：同一通知承载进度/决策/完成三模式，按 layoutType 切换模板 */
   private liveCard: WbLiveCard | undefined = undefined;
   private systemPublication: Promise<void> = Promise.resolve();
@@ -204,24 +166,23 @@ struct Index {
     return this.phase === TaskPhase.COMPLETED || this.phase === TaskPhase.FAILED;
   }
 
+  /** 首页不再展示决策卡，选择与跳转相关的提示改用轻提示 */
+  private toast(message: string): void {
+    try {
+      this.getUIContext().getPromptAction().showToast({ message: message });
+    } catch (err) {
+      hilog.warn(DOMAIN, TAG, 'toast failed: %{public}s', JSON.stringify(err));
+    }
+  }
+
   private async onTaskState(state: TaskState, showBillingDemo: boolean = false): Promise<void> {
     if (this.decision?.decisionId !== state.decision?.decisionId) {
-      this.decisionFeedback = '';
       this.decisionPending = false;
     }
-    this.taskTitle = state.title;
     this.phase = state.phase;
     this.phaseText = phaseLabel(state.phase);
-    this.hasTask = true;
-    this.currentTool = state.currentTool;
-    this.detail = state.detail;
-    this.done = state.steps.done;
-    this.total = state.steps.total;
-    // 运行中用渐近曲线（不到 100%），终态固定 100%（与实况窗一致）
-    this.percent = isTerminal(state.phase) ? 100 : runningPercent(state);
     this.decision = state.decision;
     if (state.decision === undefined) {
-      this.decisionFeedback = '';
       this.decisionPending = false;
     }
 
@@ -412,43 +373,11 @@ struct Index {
     this.sourceStatus = '';
   }
 
-  /** 注入一个模拟待决策状态，用于查看决策模板 UI（不依赖电脑侧任务） */
-  private mockDecision(): void {
-    const state: TaskState = {
-      sessionId: 'mock-decision-001',
-      title: '优化登录模块',
-      phase: TaskPhase.PENDING,
-      currentTool: 'AskUserQuestion',
-      detail: '等待确认',
-      steps: { done: 3, total: 5 },
-      lastEventAt: Date.now(),
-      decision: {
-        decisionId: 'decision_mock_001',
-        type: 'approve_reject',
-        prompt: '是否批准修改登录模块？WorkBuddy 准备修改 AuthService.ts 和 TokenManager.ts。',
-        risk: '中',
-        arguments: 'Edit AuthService.ts',
-        // 实况窗选项按钮由系统渲染在卡片底部：等宽、单行、超长省略，文案建议 ≤4 字
-        options: [
-          { label: '批准', description: '继续执行本次修改', action: 'approve' },
-          { label: '拒绝', description: '停止本次修改', action: 'reject' },
-        ],
-      },
-    };
-    // 只刷新页面状态；实况窗统一走 onTaskState（决策态自动切 DECISION 模板）
-    this.onTaskState(state);
-  }
-
-  /** 点击选项：把选择发给电脑，由电脑上的 CodeBuddy 继续执行 */
-  private chooseOption(opt: DecisionOption): void {
-    this.submitDecision(opt.action, opt.label);
-  }
-
   /**
-   * 把一次选择发给电脑。App 内的选项按钮与实况窗卡片上的按钮共用这条路径，
-   * 电脑的处理结果由 onDecisionResult 回填到界面反馈。
+   * 把一次选择发给电脑。实况窗卡片与应用内自绘卡片上的按钮共用这条路径，
+   * 电脑的处理结果由 onDecisionResult 处理。
    * @param action 选项标识（approve/reject/allow/deny…），原样发给电脑
-   * @param label 选项文案，仅用于界面反馈
+   * @param label 选项文案，仅用于提示
    */
   private submitDecision(action: string, label: string): void {
     const decision = this.decision;
@@ -457,16 +386,15 @@ struct Index {
     }
     hilog.info(DOMAIN, TAG, 'decision submit: %{public}s', action);
     if (this.mode === SourceMode.MOCK) {
-      this.decisionFeedback = `已选择「${label}」（模拟数据不会发到电脑）`;
+      this.toast(`已选择「${label}」（模拟数据不会发到电脑）`);
       return;
     }
     const sent = this.macConnection?.sendDecision(decision.decisionId, action);
     if (sent !== true) {
-      this.decisionFeedback = `已选择「${label}」，但还没有连接电脑，请先点「开始监听」`;
+      this.toast(`已选择「${label}」，但还没有连接电脑，请先点「开始监听」`);
       return;
     }
     this.decisionPending = true;
-    this.decisionFeedback = `已选择「${label}」，正在发给电脑…`;
   }
 
   private onDemoChoice(): void {
@@ -500,19 +428,6 @@ struct Index {
       AppStorage.setOrCreate('wbDemoChoiceResult', JSON.stringify(result));
     }
     this.decisionPending = false;
-    this.decisionFeedback = result.message;
-    this.decisionOk = result.ok;
-  }
-
-  /** 选项配色：黑白灰。允许类近黑实心，拒绝类白底描边，问答类浅灰 */
-  private optionStyle(opt: DecisionOption): OptionStyle {
-    if (opt.action === 'deny' || opt.action === 'reject') {
-      return { background: '#FFFFFFFF', border: LINE, font: INK_SOFT } as OptionStyle;
-    }
-    if (opt.action === 'allow' || opt.action === 'allowAll') {
-      return { background: INK, border: INK, font: '#FFFFFFFF' } as OptionStyle;
-    }
-    return { background: PAPER, border: LINE, font: INK } as OptionStyle;
   }
 
   /**
@@ -559,8 +474,7 @@ struct Index {
       return;
     }
     if (!isUsbBridge(bridgeUrl)) {
-      this.decisionFeedback = '截图回传需要 USB 专用 Bridge';
-      this.decisionOk = false;
+      this.toast('截图回传需要 USB 专用 Bridge');
       return;
     }
     const params: WechatEvidenceContext = {
@@ -595,8 +509,7 @@ struct Index {
 
   private openWechatScene(params?: WechatEvidenceContext): void {
     this.getUIContext().getRouter().pushUrl({ url: 'pages/WechatScene', params: params }).catch(() => {
-      this.decisionFeedback = '无法打开微信场景，请重试';
-      this.decisionOk = false;
+      this.toast('无法打开微信场景，请重试');
     });
   }
 
@@ -637,14 +550,6 @@ struct Index {
       }
       .width('100%')
 
-      // UI 预览模式：只展示预览面板，不连接电脑
-      if (this.mode === SourceMode.PREVIEW) {
-        UiPreviewPanel({ onTemplatePreview: (template: string) => {
-          this.openWechatScene({ bridgeUrl: '', sessionId: '', decisionId: '', prompt: '', previewTemplate: template });
-        } })
-      }
-
-      if (this.mode !== SourceMode.PREVIEW) {
       Row({ space: 12 }) {
         Column({ space: 4 }) {
           Text('应用内自绘实况窗').fontSize(15).fontColor(INK).fontWeight(FontWeight.Medium).width('100%')
@@ -658,141 +563,6 @@ struct Index {
           .onChange((enabled: boolean) => this.setDemoLiveEnabled(enabled))
       }
       .width('100%').padding(12).backgroundColor(Color.White).borderRadius(12)
-
-      Column({ space: 10 }) {
-        Text(this.taskTitle)
-          .fontSize(17)
-          .fontWeight(FontWeight.Medium)
-          .width('100%')
-          .maxLines(2)
-        Row({ space: 8 }) {
-          Text(this.phaseText)
-            .fontSize(14)
-            .fontColor(phaseColor(this.phase))
-          if (this.currentTool.length > 0) {
-            Text(`工具：${this.currentTool}`)
-              .fontSize(13)
-              .fontColor('#FF5F5E5A')
-          }
-          Blank()
-          Text(this.sourceStatus)
-            .fontSize(12)
-            .fontColor('#FF888780')
-        }
-        .width('100%')
-        Text(this.detail)
-          .fontSize(14)
-          .fontColor('#FF444441')
-          .width('100%')
-          .maxLines(3)
-        // 真实完成度未知（agent 的 total 会边执行边增长），运行中不展示假百分比
-        Progress({ value: this.percent, total: 100, type: ProgressType.Linear })
-          .width('100%')
-          .color(INK)
-        Row() {
-          Text(this.hasTask && !this.isTerminalPhase() ? `已执行 ${this.done} 步` : `步骤 ${this.done}/${this.total}`)
-            .fontSize(13)
-            .fontColor('#FF5F5E5A')
-          Blank()
-          Text(`${this.percent}%`)
-            .fontSize(13)
-            .fontColor('#FF5F5E5A')
-        }
-        .width('100%')
-      }
-      .padding(16)
-      .width('100%')
-      .backgroundColor('#FFFFFFFF')
-      .borderRadius(12)
-      }
-
-      // 权限确认卡：pending 且 Bridge 带来了权限请求内容时显示
-      if (!this.demoLiveEnabled && this.mode !== SourceMode.PREVIEW &&
-          this.phase === TaskPhase.PENDING && this.decision) {
-        Column({ space: 12 }) {
-          Row({ space: 8 }) {
-            Text(this.decision!.type === 'approve_reject' ? '需要你的授权' : 'CodeBuddy 有一个问题')
-              .fontSize(16)
-              .fontWeight(FontWeight.Bold)
-              .fontColor('#FF2B2B2E')
-            Blank()
-            if (this.decision!.risk.length > 0) {
-              Text(`风险 ${this.decision!.risk}`)
-                .fontSize(12)
-                .fontColor('#FF8A8A8E')
-            }
-          }
-          .width('100%')
-          Text(this.decision!.prompt)
-            .fontSize(14)
-            .fontColor('#FF333333')
-            .width('100%')
-          if (this.decision!.arguments.length > 0) {
-            Text(this.decision!.arguments)
-              .fontSize(13)
-              .fontFamily('monospace')
-              .fontColor('#FF444441')
-              .width('100%')
-              .padding(10)
-              .backgroundColor('#FFF4F4F5')
-              .borderRadius(8)
-              .maxLines(6)
-              .textOverflow({ overflow: TextOverflow.Ellipsis })
-          }
-          Column({ space: 8 }) {
-            ForEach(this.decision!.options, (opt: DecisionOption) => {
-              Column({ space: 3 }) {
-                Text(opt.label)
-                  .fontSize(15)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(this.optionStyle(opt).font)
-                  .width('100%')
-                if (opt.description.length > 0) {
-                  Text(opt.description)
-                    .fontSize(12)
-                    .fontColor(this.optionStyle(opt).font)
-                    .width('100%')
-                }
-              }
-              .padding({ top: 10, bottom: 10, left: 14, right: 14 })
-              .width('100%')
-              .backgroundColor(this.optionStyle(opt).background)
-              .borderRadius(10)
-              .border({ width: 1, color: this.optionStyle(opt).border })
-              .alignItems(HorizontalAlign.Start)
-              .opacity(this.decisionPending ? 0.5 : 1)
-              .onClick(() => this.chooseOption(opt))
-            }, (opt: DecisionOption) => `${opt.action}-${opt.label}`)
-          }
-          .width('100%')
-          if (this.decision!.type !== 'approve_reject' && this.mode === SourceMode.REAL) {
-            Button('回复或补充截图')
-              .width('100%')
-              .backgroundColor(INK)
-              .enabled(!this.decisionPending)
-              .onClick(() => this.openWechatEvidence(this.decision!.decisionId))
-          }
-          if (this.decisionFeedback.length > 0) {
-            Text(this.decisionFeedback)
-              .fontSize(13)
-              .fontColor(this.decisionPending ? '#FF5F5E5A'
-                : (this.decisionOk ? '#FF3B6D11' : '#FFA32D2D'))
-              .width('100%')
-          }
-          if (this.mode === SourceMode.REAL) {
-            Text(this.decisionPending ? '等待电脑处理…' : '也可以直接在电脑上处理')
-              .fontSize(11)
-              .fontColor('#FF8A8A8E')
-              .width('100%')
-          }
-        }
-        .padding(16)
-        .width('100%')
-        .backgroundColor('#FFFFFFFF')
-        .borderRadius(12)
-        .border({ width: 1, color: '#FFE5E5E5' })
-        .alignItems(HorizontalAlign.Start)
-      }
 
       // 数据来源切换
       Column({ space: 8 }) {
@@ -819,17 +589,6 @@ struct Index {
                 this.mode = SourceMode.REAL;
               }
             })
-          Button('UI 预览')
-            .fontSize(13)
-            .height(34)
-            .backgroundColor(this.mode === SourceMode.PREVIEW ? INK : PAPER)
-            .fontColor(this.mode === SourceMode.PREVIEW ? Color.White : INK_SOFT)
-            .layoutWeight(1)
-            .onClick(() => {
-              if (!this.running) {
-                this.mode = SourceMode.PREVIEW;
-              }
-            })
         }
         .width('100%')
         if (this.mode === SourceMode.REAL) {
@@ -846,17 +605,14 @@ struct Index {
             .fontColor('#FF888780')
             .width('100%')
         }
+        if (this.sourceStatus.length > 0) {
+          Text(this.sourceStatus)
+            .fontSize(12)
+            .fontColor(INK_SOFT)
+            .width('100%')
+        }
       }
       .width('100%')
-
-      if (this.mode !== SourceMode.PREVIEW) {
-      Button('模拟权限确认（查看卡片样式）')
-        .fontSize(13)
-        .height(36)
-        .width('100%')
-        .backgroundColor(INK)
-        .fontColor(Color.White)
-        .onClick(() => this.mockDecision())
 
       Row({ space: 12 }) {
         Button(this.running ? '监听中…' : '开始监听')
@@ -900,7 +656,6 @@ struct Index {
       .backgroundColor('#FFF8F8F5')
       .borderRadius(12)
       .alignItems(HorizontalAlign.Start)
-      }
     }
     .padding({ left: 16, right: 16, bottom: 16 })
     .width('100%')
