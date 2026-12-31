@@ -1,8 +1,9 @@
-import { TaskPhase, TaskState, Decision, isTerminal, phaseLabel } from '../model/TaskState';
+import { TaskPhase, TaskState, Decision, isTerminal, phaseLabel, taskKeyOf } from '../model/TaskState';
 import { MockStatusSource } from '../data/MockStatusSource';
 import { BackgroundKeepAlive } from '../data/BackgroundKeepAlive';
 import { MacConnectionService } from '../data/MacConnectionService';
-import { TaskEvent, DecisionResult, taskStateFromEvent } from '../data/TaskStateManager';
+import { TaskEvent, DecisionResult } from '../data/TaskStateManager';
+import { BridgeEventGate } from '../data/BridgeEventGate';
 import { TaskRepository } from '../data/TaskRepository';
 import { floatingLiveWindow } from '../liveview/window/FloatingLiveWindow';
 import { DemoLiveOverlay } from '../liveview/DemoLiveOverlay';
@@ -50,10 +51,8 @@ struct Index {
   @State sourceStatus: string = '';
   @State decision: Decision | undefined = undefined;
   private demoLive: DemoLiveOverlay = new DemoLiveOverlay();
-  private demoTaskKey: string = '';
   private demoChoiceId: string = '';
-  private demoBaselineKey: string = '';
-  private firstBridgeEvent: boolean = true;
+  private eventGate: BridgeEventGate = new BridgeEventGate();
   private mockSource: MockStatusSource | undefined = undefined;
   /** 与电脑侧 Bridge 的实时连接 */
   private macConnection: MacConnectionService | undefined = undefined;
@@ -166,8 +165,7 @@ struct Index {
 
   private onAgentIdle(): void {
     this.bridgeSessionId = '';
-    this.demoTaskKey = '';
-    this.demoBaselineKey = '';
+    this.eventGate.clearKeys();
     this.hasLiveView = this.demoLive.settle();
     this.liveViewStatus = this.hasLiveView ? '电脑会话已结束，实况窗已保留' : '实况窗 · 等待任务';
     this.phaseText = '空闲';
@@ -179,9 +177,7 @@ struct Index {
     }
     this.running = true;
     this.eventLog = [];
-    this.demoTaskKey = '';
-    this.demoBaselineKey = '';
-    this.firstBridgeEvent = true;
+    this.eventGate.reset();
     this.demoLive.clear();
     this.hasLiveView = false;
     const url = this.agentUrl.trim();
@@ -243,32 +239,16 @@ struct Index {
 
   /** 收到 Bridge 推送的事件：有任务时刷新状态，没有任务或会话结束时按空闲处理 */
   private onBridgeEvent(event: TaskEvent): void {
-    const initial = this.firstBridgeEvent;
-    const snapshot = event.snapshot || (initial && event.type === 'task.update');
-    this.firstBridgeEvent = false;
-    const state = taskStateFromEvent(event);
-    if (state === null) {
+    const result = this.eventGate.decide(event,
+      { demoLiveEnabled: this.demoLiveEnabled, hasLiveView: this.hasLiveView });
+    if (result.state === null) {
       this.taskRepo.clear();
       this.onAgentIdle();
       return;
     }
     this.bridgeSessionId = event.sessionId;
-    const monthlyBilling = this.isMonthlyBilling(state);
-    const taskKey = `${state.sessionId}:${state.turn ?? state.title}`;
-    if (monthlyBilling && !state.decision && event.billingFollowup?.type === 'billing_reply') {
-      state.phase = TaskPhase.PENDING;
-      state.decision = event.billingFollowup;
-    }
-    const canReply = state.phase === TaskPhase.PENDING && !!state.decision?.decisionId;
-    if (initial && snapshot && (canReply || isTerminal(state.phase))) this.demoBaselineKey = taskKey;
-    // 自绘卡片对所有 CodeBuddy 任务显示；baseline 只用于跳过刚连上时已结束的轮次
-    if (!snapshot && taskKey !== this.demoBaselineKey &&
-        (canReply || !isTerminal(state.phase))) {
-      this.demoTaskKey = taskKey;
-    }
-    // 连接时的快照只用于建立基线，等当前连接收到新任务或新决策再显示。
-    if (snapshot && !this.demoLiveEnabled && !this.hasLiveView) return;
-    this.acceptState(state, this.demoTaskKey === taskKey);
+    if (result.suppressed) return;
+    this.acceptState(result.state, result.eligible);
   }
 
   private async stop(): Promise<void> {
@@ -327,15 +307,11 @@ struct Index {
     }
   }
 
-  private isMonthlyBilling(task: TaskState): boolean {
-    return task.billingTask ?? /(?:月[度结]|全年|年度|今年|20\d{2}\s*年).*(?:账单|对[账帐]|账务|核对)|(?:核对|核实|比对|对一遍|对一下|对一对).*(?:账单|回款|应收|实收|账务)|(?:账单|对[账帐]|账务|回款|应收|实收).*(?:核对|核实|比对|对一遍|对一下|对一对|重新计算|按月)|按月.*(?:账单|对[账帐]|回款|应收|实收|核对)|(?:monthly|month.end|annual|year.end).*(?:billing|reconcil)/i.test(task.title);
-  }
-
   private openWechatDemo(): void {
     if (this.demoLiveEnabled && this.mode === SourceMode.REAL) {
       const pending = this.taskRepo.latest();
       if (pending && !isTerminal(pending.phase)) {
-        this.demoTaskKey = `${pending.sessionId}:${pending.turn ?? pending.title}`;
+        this.eventGate.arm(taskKeyOf(pending));
         this.hasLiveView = this.demoLive.show(pending, true);
       }
       this.openWechatScene({

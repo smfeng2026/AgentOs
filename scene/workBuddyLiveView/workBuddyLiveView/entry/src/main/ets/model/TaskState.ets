@@ -99,6 +99,11 @@ export interface TaskState {
   decision?: Decision;
 }
 
+/** 本轮任务标识：会话 + 轮次（无轮次时退回标题）。判定与模板映射共用同一口径 */
+export function taskKeyOf(state: TaskState): string {
+  return `${state.sessionId}:${state.turn ?? state.title}`;
+}
+
 /** 百分比 0-100；total 为 0 时返回 0 */
 export function progressPercent(state: TaskState): number {
   if (state.steps.total <= 0) {

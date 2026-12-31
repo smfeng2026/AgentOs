@@ -1,32 +1,19 @@
-import { screenshot, window } from '@kit.ArkUI';
+import { window } from '@kit.ArkUI';
 import { webview } from '@kit.ArkWeb';
-import { abilityAccessCtrl, common } from '@kit.AbilityKit';
+import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
 import { image } from '@kit.ImageKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { pickEvidenceDocument, pickEvidencePhoto, takeEvidencePhoto } from '../capability/FloatingAttachments';
 import { floatingLiveWindow } from '../liveview/window/FloatingLiveWindow';
-import { DecisionOption, isTerminal, phaseLabel, TaskPhase, TaskState } from '../model/TaskState';
+import { TaskState, taskKeyOf } from '../model/TaskState';
+import { mapSceneTemplate } from '../liveview/template/TemplateMapper';
+import { captureFullScreen, ensureScreenCapturePermission } from '../capability/ScreenCapture';
 import { DecisionResult } from '../data/TaskStateManager';
 import { WechatEvidenceContext, sendWechatEvidence } from '../data/WechatEvidence';
 import { CardCopyResult, summarizeWechatCard, summarizeWechatProgress } from '../capability/WechatCardCopy';
 import { ReplySpeech } from '../capability/ReplySpeech';
-
-interface LiveTemplate {
-  kind: string;
-  title: string;
-  headline: string;
-  detail: string;
-  status: string;
-  done: number;
-  total: number;
-  options: DecisionOption[];
-  voice: boolean;
-  running: boolean;
-  decisionId: string;
-  progressKey?: string;
-}
 
 class SceneBridge {
   private goBack: () => void;
@@ -179,52 +166,22 @@ export struct LiveIslandScene {
       this.controller.runJavaScript('hideSceneIsland()').catch(() => {});
       return;
     }
-    const key = `${task.sessionId}:${task.turn ?? task.title}`;
-    const decision = !this.demoSettled ? task.decision : undefined;
-    const isProgress = !this.demoSettled && (task.phase === TaskPhase.PLANNING || task.phase === TaskPhase.WORKING);
-    const ready = decision?.type === 'choice' || decision?.type === 'billing_reply';
-    const canSupplement = isProgress && task.turn !== undefined && task.turn > 0;
-    const prompt = decision?.prompt ?? task.title;
+    const key = taskKeyOf(task);
+    const mapped = mapSceneTemplate(task, this.demoSettled, key);
     this.evidenceContext = {
       bridgeUrl: params.bridgeUrl,
       sessionId: task.sessionId,
-      decisionId: ready ? decision?.decisionId ?? '' : canSupplement ? `progress-reply-${task.turn}` : '',
-      prompt: prompt,
+      decisionId: mapped.decisionId,
+      prompt: mapped.prompt,
       demoLive: true
-    };
-    const hasOptions = (decision?.options.length ?? 0) > 0;
-    // 完成态（任务已结束，或被保留的旧卡片）与补充资料共用同一套布局，底部保留语音条
-    const done = this.demoSettled;
-    const kind = done ? 'done' : hasOptions ? 'decision' : isProgress || isTerminal(task.phase) ? 'progress' : 'evidence';
-    const taskPrompt = task.billingPrompt || task.title;
-    // 账单类目标题只用于账单任务；非账单任务（如电脑端的权限确认）用中性标题
-    let category = '账单核对';
-    if (task.billingTask === false) {
-      category = '电脑任务';
-    } else if (/全年|年度|今年|20\d{2}\s*年|annual|year.end/i.test(taskPrompt)) {
-      category = '全年对账';
-    }
-    const template: LiveTemplate = {
-      kind: kind,
-      title: category,
-      headline: hasOptions ? prompt : category,
-      detail: hasOptions ? decision?.arguments ?? '' : task.title,
-      status: hasOptions ? '待选择' : isProgress ? '进行中' : done && !isTerminal(task.phase) ? '已结束' : phaseLabel(task.phase),
-      done: task.steps.done,
-      total: task.steps.total,
-      options: decision?.options ?? [],
-      voice: canSupplement || ready,
-      running: isProgress,
-      decisionId: decision?.decisionId ?? '',
-      progressKey: kind === 'progress' ? key : undefined
     };
     const newTask = key !== this.linkedKey;
     this.linkedKey = key;
     const expanded = AppStorage.get<boolean>('wbDemoLiveExpanded') === true;
     const received = this.demoReceiptKey === key;
     const target = this.replyTarget(this.evidenceContext);
-    this.controller.runJavaScript(`syncLiveTemplate(${JSON.stringify(template)}, ${JSON.stringify(prompt)},
-      ${ready || canSupplement}, ${this.demoSettled}, ${newTask}, ${expanded}, ${received}, ${JSON.stringify(target)})`).catch(() => {});
+    this.controller.runJavaScript(`syncLiveTemplate(${JSON.stringify(mapped.template)}, ${JSON.stringify(mapped.prompt)},
+      ${mapped.ready || mapped.canSupplement}, ${this.demoSettled}, ${newTask}, ${expanded}, ${received}, ${JSON.stringify(target)})`).catch(() => {});
   }
 
   private async requestCardCopy(id: number, headline: string, detail: string, progressKey: string): Promise<void> {
@@ -315,11 +272,9 @@ export struct LiveIslandScene {
     let packer: image.ImagePacker | undefined;
     try {
       if (source === 'screen') {
-        // 选区截图（screenshot.pick）在部分机型不支持，改用全屏截图；该权限为 normal 级用户授权
-        const auth = await abilityAccessCtrl.createAtManager().requestPermissionsFromUser(context,
-          ['ohos.permission.CUSTOM_SCREEN_CAPTURE']);
+        const granted = await ensureScreenCapturePermission(context);
         if (!this.canAddAttachment(target)) return;
-        if (auth.authResults[0] !== 0) {
+        if (!granted) {
           await this.controller.runJavaScript("note('请允许屏幕截图权限，或先用系统截图再从相册选择')");
           return;
         }
@@ -337,7 +292,7 @@ export struct LiveIslandScene {
         }
         return;
       }
-      pixels = source === 'screen' ? await screenshot.capture() :
+      pixels = source === 'screen' ? await captureFullScreen() :
         source === 'cam' ? await takeEvidencePhoto(context) : await pickEvidencePhoto();
       if (!pixels || !this.canAddAttachment(target)) return;
       const dimensions = (await pixels.getImageInfo()).size;
