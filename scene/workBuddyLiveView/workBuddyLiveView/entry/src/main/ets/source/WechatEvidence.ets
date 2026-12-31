@@ -1,6 +1,7 @@
 import { http } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { EvidenceDocument } from './FloatingAttachments';
 
 export const EVIDENCE_ACTION = 'wb.evidence:';
 
@@ -16,6 +17,7 @@ export interface WechatEvidenceContext {
 interface WechatDraft {
   text: string;
   screenshots: string[];
+  documents?: EvidenceDocument[];
 }
 
 interface EvidenceResult {
@@ -24,22 +26,25 @@ interface EvidenceResult {
 }
 
 export async function sendWechatEvidence(context: WechatEvidenceContext, draftJson: string): Promise<EvidenceResult> {
-  if (draftJson.length > 2106000) {
-    return { ok: false, message: '截图过大，请裁剪截图或减少张数后重试' };
+  if (draftJson.length > 8396800) {
+    return { ok: false, message: '附件过大，请减少附件后重试' };
   }
   const request = http.createHttp();
   try {
     const draft = JSON.parse(draftJson) as WechatDraft;
-    hilog.info(0x0001, 'WbEvidence', 'sending screenshots=%{public}d draft chars=%{public}d',
-      draft.screenshots.length, draftJson.length);
-    const response = await request.request(context.bridgeUrl + '/evidence', {
+    const documents = draft.documents ?? [];
+    const path = documents.length > 0 ? '/evidence/files' : '/evidence';
+    hilog.info(0x0001, 'WbEvidence', 'sending screenshots=%{public}d documents=%{public}d',
+      draft.screenshots.length, documents.length);
+    const response = await request.request(context.bridgeUrl + path, {
       method: http.RequestMethod.POST,
       header: { 'Content-Type': 'application/json', 'X-WB-Evidence': '1' },
       extraData: JSON.stringify({
         sessionId: context.sessionId,
         decisionId: context.decisionId,
         text: draft.text,
-        screenshots: draft.screenshots
+        screenshots: draft.screenshots,
+        documents: documents
       }),
       expectDataType: http.HttpDataType.STRING,
       connectTimeout: 5000,
@@ -47,7 +52,8 @@ export async function sendWechatEvidence(context: WechatEvidenceContext, draftJs
     });
     hilog.info(0x0001, 'WbEvidence', 'reply HTTP status=%{public}d', response.responseCode);
     if (response.responseCode === 404) {
-      return { ok: false, message: '电脑 Bridge 未开启回传。请停掉旧 Bridge，再运行 ./agent/start-agent.sh（USB）' };
+      return { ok: false, message: documents.length > 0 ? '请在电脑重启新版 Bridge 后再发送文件' :
+        '电脑 Bridge 未开启回传，请重新运行 ./agent/start-agent.sh' };
     }
     const result = JSON.parse(response.result as string) as EvidenceResult;
     return { ok: response.responseCode === 200 && result.ok === true,

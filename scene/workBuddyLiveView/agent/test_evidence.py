@@ -271,6 +271,26 @@ class EvidenceTest(TestCase):
         self.assertTrue(self.bridge.submit_evidence(first)["ok"])
         self.assertEqual(self.attach.reply.call_count, 2)
 
+    def test_selected_document_is_saved_and_replied_to_original_question(self):
+        contents = b"month,refund\n11,20\n"
+        attachment = {"name": "账单.csv", "base64": base64.b64encode(contents).decode()}
+        payload = {**self.payload, "text": "", "screenshots": [], "documents": [attachment]}
+        self.assertTrue(self.bridge.submit_evidence(payload)["ok"])
+        reply = self.attach.resolve.call_args.args[3]["退款算在哪个月？"]
+        path = next(line for line in reply.splitlines() if line.endswith("1-账单.csv"))
+        self.assertEqual(Path(path).read_bytes(), contents)
+        self.assertTrue(self.bridge.submit_evidence(payload)["ok"])
+        self.attach.resolve.assert_called_once()
+        changed = {"name": attachment["name"], "base64": "YWJj"}
+        with self.assertRaisesRegex(EvidenceError, "这次内容未发送"):
+            self.bridge.submit_evidence({**payload, "documents": [changed]})
+
+    def test_rejects_unsafe_document_names(self):
+        for name in ("../../账单.csv", "恶意\n文件", "目录\\账单.csv"):
+            with self.subTest(name=name), self.assertRaises(EvidenceError):
+                self.bridge.submit_evidence({**self.payload, "documents": [{"name": name, "base64": "YQ=="}]})
+        self.attach.resolve.assert_not_called()
+
     def test_rejects_unknown_session_and_bad_images(self):
         for overrides in ({"sessionId": "another"}, {"decisionId": "old"}, {"screenshots": ["ZGF0YQ=="]}):
             with self.subTest(overrides=overrides), self.assertRaises(EvidenceError):

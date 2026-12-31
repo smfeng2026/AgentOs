@@ -5,9 +5,9 @@ export class DemoLiveOverlay {
   private dismissed: boolean = false;
 
   show(task: TaskState, eligible: boolean): boolean {
-    // 待决策状态一律上卡片：除月度账单任务外，电脑端的权限确认等决策也在这里让用户选择。
+    // 待决策状态一律上卡片：电脑端的权限确认等决策也在这里让用户选择。
     const hasDecision = task.phase === TaskPhase.PENDING && task.decision !== undefined;
-    // 其余非账单任务（继续处理截图、切换到其他 CLI 任务）保留原卡片，等待用户关闭。
+    // 未武装的任务（如刚连上时已结束的轮次）保留原卡片，等待用户关闭。
     if (!eligible && !hasDecision) return this.settle();
     const previous = this.current;
     const newTurn = !previous || previous.sessionId !== task.sessionId || this.nextTurn(previous, task);
