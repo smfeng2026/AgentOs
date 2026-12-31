@@ -25,7 +25,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 from .codebuddy_client import CodeBuddyClient
-from .evidence import EvidenceError, MAX_REQUEST_BYTES, decode_reply, new_evidence_directory, save_reply
+from .evidence import (EvidenceError, MAX_FILE_REQUEST_BYTES, MAX_REQUEST_BYTES, decode_reply,
+                       new_evidence_directory, save_reply)
 from .event_broker import EventBroker, serve as serve_websocket
 from .task_state import (STATUS_THINKING, STATUS_WORKING, TaskState, decision_of_session_info, first_line,
                          question_of, text_of)
@@ -377,9 +378,10 @@ class Bridge:
                 "message": "电脑已确认选择"}
 
     def submit_evidence(self, payload):
-        key, note, images = decode_reply(payload)
+        key, note, images, documents = decode_reply(payload)
         session_id, decision_id = key
-        fingerprint = note, tuple(hashlib.sha256(image).digest() for image in images)
+        fingerprint = (note, tuple(hashlib.sha256(image).digest() for image in images),
+                       tuple((name, hashlib.sha256(data).digest()) for name, data in documents))
         # A running turn can accept supplemental replies. An answered question cannot.
         receipt_key = (*key, fingerprint) if decision_id.startswith("progress-reply-") else key
         with self.reply_lock:
@@ -396,9 +398,9 @@ class Bridge:
             self.evidence_in_flight.add(key)
         directory = None
         try:
-            if images:
+            if images or documents:
                 directory = new_evidence_directory()
-            answer = save_reply(directory.name, note, images) if directory else note
+            answer = save_reply(directory.name, note, images, documents) if directory else note
             if request is None:
                 with self.lock:
                     current_request, current_attach = self._check_evidence_target(session_id, decision_id)
@@ -417,11 +419,11 @@ class Bridge:
             receipt = {"ok": True, "message": "电脑已收到回复"}
             with self.reply_lock:
                 self.evidence_receipts[receipt_key] = (receipt, directory, fingerprint)
-            self.log("已回传手机回复（%d 张截图）" % len(images))
+            self.log("已回传手机回复（%d 张图片，%d 份文件）" % (len(images), len(documents)))
             self.wake.set()
             return receipt
         except Exception as err:
-            self.log("手机回复未确认（%d 张截图）：%s" % (len(images), type(err).__name__))
+            self.log("手机回复未确认（%d 份附件）：%s" % (len(images) + len(documents), type(err).__name__))
             if directory:
                 directory.cleanup()
             raise
@@ -492,7 +494,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         url = urlparse(self.path)
-        if url.path != "/evidence":
+        if url.path not in ("/evidence", "/evidence/files"):
             self.close_connection = True
             self._send(404, {"ok": False, "message": "接口不存在"})
             return
@@ -505,7 +507,8 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "0"))
         except ValueError:
             size = 0
-        if not 0 < size <= MAX_REQUEST_BYTES:
+        limit = MAX_FILE_REQUEST_BYTES if url.path == '/evidence/files' else MAX_REQUEST_BYTES
+        if not 0 < size <= limit:
             self.close_connection = True
             self._send(413, {"ok": False, "message": "请求为空或过大"})
             return
@@ -517,7 +520,7 @@ class Handler(BaseHTTPRequestHandler):
             self._send(422, {"ok": False, "message": str(err)})
         except (ValueError, OSError):
             self.close_connection = True
-            self._send(400, {"ok": False, "message": "无法读取或保存截图"})
+            self._send(400, {"ok": False, "message": "无法读取或保存附件"})
         except Exception:
             self._send(502, {"ok": False, "message": "CodeBuddy 未确认接收，请检查电脑会话"})
 

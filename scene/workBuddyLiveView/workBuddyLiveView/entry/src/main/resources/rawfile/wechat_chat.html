@@ -207,6 +207,21 @@ main>aside{display:none}
 #wbar #wechatTalk.cancelling{background:#fbe0dc;color:#a43732}
 #wbar #wechatSend{width:auto;padding:0 12px;border-radius:7px;background:#07a864;color:white;font-size:14px;font-weight:600}
 .bub{overflow-wrap:anywhere}
+
+body.floating-live,body.floating-live main{background:transparent!important;min-height:0;margin:0;padding:0;overflow:hidden}
+.floating-live main{display:block}
+.floating-live #device,.floating-live #phone{padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+.floating-live #chat,.floating-live aside,.floating-live #home{display:none!important}
+.floating-live #island,.floating-live #island.mini,.floating-live #island.mini.wide{
+ left:0;top:0;transition:none;background-color:#ecfafa;box-shadow:none
+}
+.floating-live #island.mini{width:100%;height:39px}
+.floating-live #island.mini.wide{width:100%}
+.floating-live #picker{top:0;bottom:auto;max-height:100%;overflow:auto;border-radius:25px;padding-bottom:17px}
+.floating-live #picker .fullCardCopy{max-height:300px}
+.floating-live #preview{top:0;bottom:0;overflow:auto;padding:11px 0 8px;border-radius:23px}
+.floating-live #shotArea{height:290px}
+.floating-live #toast{z-index:12;bottom:1px}
 </style>
 </head>
 <body>
@@ -315,11 +330,43 @@ function captureSimulatedChat(){
 }
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const hide=id=>$(id).hidden=true
+let floatingScene=false
+let floatingLayout=''
+function enableFloatingScene(){
+ floatingScene=true
+ document.body.classList.add('floating-live')
+ hideSceneIsland()
+ fit()
+ const observer=new MutationObserver(reportFloatingLayout)
+ observer.observe($('picker'),{attributes:true,attributeFilter:['hidden']})
+ observer.observe($('preview'),{attributes:true,attributeFilter:['hidden']})
+}
+function reportFloatingLayout(){
+ if(!floatingScene||$('island').hidden)return
+ const slim=['mini','sending','done'].includes(mode)
+ const panel=!$('picker').hidden||!$('preview').hidden
+ const layout=panel?'panel':slim?'collapsed':mode==='keyboard'?'keyboard':'expanded'
+ if(layout!==floatingLayout){
+  floatingLayout=layout
+  globalThis.wbBridge?.updateIsland(layout)
+ }
+}
+function receiveFloatingShot(base64,title){
+ if(!floatingScene||$('island').hidden||!evidenceReady||mode==='sending')return
+ addFile({kind:'shot',title,a:0,b:1,original:'data:image/jpeg;base64,'+base64})
+}
+function receiveFloatingDocument(document){
+ if(!floatingScene||$('island').hidden||!evidenceReady||mode==='sending')return
+ addFile({kind:'folder',title:document.name,document})
+}
 function fit(){
- const sc=Math.min(innerWidth/396,innerHeight/680)
- $('place').style.cssText='width:'+396*sc+'px;height:'+innerHeight+'px'
+ const slim=floatingScene&&['mini','done','sending'].includes(mode)
+ const width=floatingScene?(slim?188:370):396
+ const sc=floatingScene?Math.min(1,innerWidth/width):Math.min(innerWidth/396,innerHeight/680)
+ $('place').style.cssText='width:'+width*sc+'px;height:'+innerHeight+'px'
  $('device').style.transform='scale('+sc+')'
  $('phone').style.height=innerHeight/sc+'px'
+ if(floatingScene)$('phone').style.width=width+'px'
 }
 fit();addEventListener('resize',()=>{if(document.activeElement?.tagName!=='INPUT')fit()})
 $('sceneBack').onclick=()=>globalThis.wbBridge?.exit()
@@ -437,7 +484,7 @@ function render(next){
  if(mode!=='keyboard'&&!keyKept){hide('keyboard');if(document.activeElement===tbox)tbox.blur()}
  if(!expandedDraft()&&!keyKept)tbox.blur()
  let slim=['mini','done','sending'].includes(mode)
- if(sharedDemoIsland&&!$('island').hidden)globalThis.wbBridge?.updateIsland(slim?'collapsed':'expanded')
+ if(!floatingScene&&sharedDemoIsland&&!$('island').hidden)globalThis.wbBridge?.updateIsland(slim?'collapsed':'expanded')
  $('island').className=slim?'mini'+(hasDraft()&&mode==='mini'?' wide':''):''
  $('island').classList.toggle('received',mode==='done')
  $('island').classList.toggle('holding',mode==='voice'&&held)
@@ -503,6 +550,7 @@ function render(next){
   else advise('正在发回原任务','等 WorkBuddy 确认接收后，再显示任务进度。')
  }
  resize()
+ if(floatingScene){fit();reportFloatingLayout()}
 }
 function beginKeys(){
  if(mode==='keyboard')return
@@ -643,6 +691,7 @@ function send(){
 }
 let evidenceQuestion=false,sharedDemoIsland=false
 function hideSceneIsland(){
+ floatingLayout=''
  if(mode==='voice'&&evidenceQuestion)endVoice(true)
  $('island').hidden=true
  tbox.blur()
@@ -931,7 +980,8 @@ function cancelSwipeClick(e){
 async function submitEvidence(){
  if(!evidenceReady){note(evidenceSettled?'这条任务已结束，草稿仍在本页。':'草稿已保留，等电脑请求补充资料后再发送');return}
  const shots=files.filter(file=>file.kind==='shot')
- if(!shots.length&&!text.trim()){note('请填写回复或附上微信截图');return}
+ const documents=files.filter(file=>file.document).map(file=>file.document)
+ if(!shots.length&&!documents.length&&!text.trim()){note('请填写回复或添加附件');return}
  const target=evidenceTarget
  const reply=text
  sendStartedAt=performance.now()
@@ -940,7 +990,7 @@ async function submitEvidence(){
   const screenshots=await Promise.all(shots.map(encodeEvidenceScreenshot))
   if(mode!=='sending')return
   if(target!==evidenceTarget){finishEvidence(false,'电脑上的回复目标已变更，草稿已保留');return}
-  globalThis.wbBridge.submitEvidence(JSON.stringify({text:reply,screenshots}),target)
+  globalThis.wbBridge.submitEvidence(JSON.stringify({text:reply,screenshots,documents}),target)
  }catch(_){finishEvidence(false,'无法发送回复，请重试')}
 }
 async function encodeEvidenceScreenshot(file){
@@ -953,7 +1003,9 @@ async function encodeEvidenceScreenshot(file){
  canvas.height=Math.max(1,Math.round(cropHeight*canvas.width/original.width))
  canvas.getContext('2d').drawImage(original,0,Math.round(original.height*file.a),original.width,cropHeight,
   0,0,canvas.width,canvas.height)
- return canvas.toDataURL('image/jpeg',.82).split(',')[1]
+ let encoded=canvas.toDataURL('image/jpeg',.82).split(',')[1]
+ if(encoded.length>699052)encoded=canvas.toDataURL('image/jpeg',.58).split(',')[1]
+ return encoded
 }
 function finishEvidence(ok,message){
  if(mode!=='sending')return
@@ -973,7 +1025,7 @@ function reset(){
 }
 $('reset').onclick=reset
 function thumb(f){
- return f.kind==='shot'?'<img alt="微信截图" src="'+(f.thumb||f.original||shotImg)+'">':icon(f.kind,20,1.6)
+ return f.kind==='shot'?'<img alt="附件图片" src="'+(f.thumb||f.original||shotImg)+'">':icon(f.kind,20,1.6)
 }
 function trayFiles(){
  let one=files[0],n=files.length
@@ -983,12 +1035,12 @@ function showFiles(){
  if(files.length===1&&files[0].kind==='shot'){inspect(0);return}
  tbox.blur();hide('keyboard')
  let p=$('picker');p.hidden=false
- p.innerHTML='<h3>已添加 '+files.length+' 项<button id="closepick">完成</button></h3>'+files.map((f,i)=>'<div class="row editFile"><button class="peek" onclick="openFile('+i+')">'+thumb(f)+'<span>'+esc(f.title)+(f.kind==='shot'?'<small>预览与裁剪</small>':'<small>模拟附件</small>')+'</span></button><button class="erase" onclick="removeFile('+i+')">移除</button></div>').join('')
+ p.innerHTML='<h3>已添加 '+files.length+' 项<button id="closepick">完成</button></h3>'+files.map((f,i)=>'<div class="row editFile"><button class="peek" onclick="openFile('+i+')">'+thumb(f)+'<span>'+esc(f.title)+(f.kind==='shot'?'<small>预览与裁剪</small>':f.document?'':'<small>模拟附件</small>')+'</span></button><button class="erase" onclick="removeFile('+i+')">移除</button></div>').join('')
  $('closepick').onclick=()=>edit()
 }
 function openFile(i){
  if(files[i].kind==='shot'){hide('picker');inspect(i)}
- else note(files[i].title+' · 模拟附件')
+ else note(files[i].title+(files[i].document?'':' · 模拟附件'))
 }
 let drop=document.createElement('button')
 drop.id='removePhoto';drop.textContent='移除';drop.onclick=()=>removeFile(cropI)
@@ -997,10 +1049,21 @@ function removeFile(i){if(mode==='voice')return;files.splice(i,1);edit()}
 function addFile(obj){if(files.length>=3){note('样机最多展示 3 份附件');return}files.push(obj);render('edit')}
 function shot(){
  if(files.length>=3){note('样机最多展示 3 份附件');return}
+ if(floatingScene){
+  if(evidenceReady)globalThis.wbBridge?.selectAttachment('screen')
+  else note('当前任务没有待回复的请求')
+  return
+ }
  const fl=$('flash');fl.className='';void fl.offsetWidth;fl.className='go'
  addFile({kind:'shot',title:'微信截图',a:0,b:1,original:captureSimulatedChat()})
 }
 function picker(k){
+ if(floatingScene){
+  if(files.length>=3)note('最多可添加 3 份附件')
+  else if(evidenceReady)globalThis.wbBridge?.selectAttachment(k)
+  else note('当前任务没有待回复的请求')
+  return
+ }
  if(evidenceQuestion){edit();note('资料请使用微信截图');return}
  const opts={folder:['文件',['退款确认单.pdf','11 月对账明细.xlsx']],cam:['拍照',['使用照片 · 退款单']],album:['相册',['退款凭证.jpg','银行回单.png']]}[k]
  const d=$('picker');d.hidden=false
@@ -1008,7 +1071,7 @@ function picker(k){
  $('closepick').onclick=()=>{hide('picker');if(beforeTray==='keyboard')showKeys()};d.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{hide('picker');addFile({kind:k,title:opts[1][+b.dataset.file]})})
 }
 function showKeys(){
- if(navigator.maxTouchPoints>0)return
+ if(floatingScene||navigator.maxTouchPoints>0)return
  $('keyboard').hidden=false
  if($('keyboard').childElementCount)return
  const kr=(keys,cl='')=>'<div class="kr '+cl+'">'+keys.map(k=>'<button class="'+(k==='完成'?'primary':k==='空格'?'space':k==='⌫'||k==='ABC'?'wide':'')+'">'+k+'</button>').join('')+'</div>'
@@ -1045,7 +1108,7 @@ $('whole').onclick=()=>{upper=0;lower=1;drawRegion()}
 $('nob').onclick=()=>edit()
 $('apply').onclick=()=>{
  const f=files[cropI],im=$('outImage'),c=document.createElement('canvas')
- f.a=upper;f.b=lower;f.title=(upper||lower<1)?'微信截图 · 已裁剪':'微信截图'
+ f.a=upper;f.b=lower
  c.width=im.naturalWidth;c.height=(lower-upper)*im.naturalHeight
  if(c.width&&c.height){c.getContext('2d').drawImage(im,0,-upper*im.naturalHeight);f.thumb=c.toDataURL()}
  edit()

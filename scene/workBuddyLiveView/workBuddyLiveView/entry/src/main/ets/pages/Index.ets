@@ -4,11 +4,10 @@ import { BackgroundKeepAlive } from '../source/BackgroundKeepAlive';
 import { MacConnectionService } from '../source/MacConnectionService';
 import { TaskEvent, DecisionResult, taskStateFromEvent } from '../source/TaskStateManager';
 import { TaskRepository } from '../source/TaskRepository';
-import { WbLiveCard } from '../liveview/WbLiveCard';
+import { floatingLiveWindow } from '../liveview/FloatingLiveWindow';
 import { DemoLiveOverlay } from '../liveview/DemoLiveOverlay';
-import { EVIDENCE_ACTION, WechatEvidenceContext } from '../source/WechatEvidence';
+import { WechatEvidenceContext } from '../source/WechatEvidence';
 import { common } from '@kit.AbilityKit';
-import { notificationManager } from '@kit.NotificationKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { preferences } from '@kit.ArkData';
@@ -41,24 +40,17 @@ enum SourceMode {
 struct Index {
   @State phase: TaskPhase = TaskPhase.WORKING;
   @State phaseText: string = '空闲';
-  @State liveViewEnabled: boolean = false;
   @State demoLiveEnabled: boolean = false;
-  @State liveViewStatus: string = '检查中…';
+  @State liveViewStatus: string = '悬浮窗 · 等待监听';
   @State running: boolean = false;
   @State hasLiveView: boolean = false;
   @State eventLog: string[] = [];
   @State mode: SourceMode = SourceMode.REAL;
   @State agentUrl: string = DEFAULT_AGENT_URL;
-  @State notificationGranted: boolean = false;
   @State sourceStatus: string = '';
   @State decision: Decision | undefined = undefined;
-  /** 是否正在等待电脑处理这次选择 */
-  @State decisionPending: boolean = false;
-  /** 统一实况窗直发器：同一通知承载进度/决策/完成三模式，按 layoutType 切换模板 */
-  private liveCard: WbLiveCard | undefined = undefined;
-  private systemPublication: Promise<void> = Promise.resolve();
   private demoLive: DemoLiveOverlay = new DemoLiveOverlay();
-  private demoBillingKey: string = '';
+  private demoTaskKey: string = '';
   private demoChoiceId: string = '';
   private demoBaselineKey: string = '';
   private firstBridgeEvent: boolean = true;
@@ -71,26 +63,16 @@ struct Index {
   private keepAlive: BackgroundKeepAlive | undefined = undefined;
   @State keepAliveStatus: string = '';
   private context: common.UIAbilityContext | undefined = undefined;
-  /** 实况窗决策卡按钮选中的选项（由 EntryAbility 写入） */
-  @StorageLink('wbDecisionAction') @Watch('onCardDecision') cardDecision: string = '';
-  /** 选中选项的文案（与 wbDecisionAction 一起由 EntryAbility 写入） */
-  @StorageLink('wbDecisionLabel') cardDecisionLabel: string = '';
   @StorageLink('wbDemoChoiceRequest') @Watch('onDemoChoice') demoChoiceRequest: string = '';
   @StorageLink('wbDemoDismissRequest') @Watch('dismissDemoLive') demoDismissRequest: number = 0;
 
   async aboutToAppear(): Promise<void> {
     this.context = this.getUIContext().getHostContext() as common.UIAbilityContext;
-    this.liveCard = new WbLiveCard(this.context);
     this.keepAlive = new BackgroundKeepAlive(this.context, this.context.abilityInfo.bundleName,
       this.context.abilityInfo.name);
     this.mockSource = new MockStatusSource((state: TaskState) => {
-      this.onTaskState(state);
+      this.onTaskState(state, true);
     });
-    this.liveViewEnabled = await this.liveCard.isEnabled();
-    this.liveViewStatus = this.liveViewEnabled
-      ? '实况窗已开启'
-      : '实况窗开关未打开（设置 > 通知和状态栏 > 实况窗）';
-    await this.ensureNotificationPermission();
     await this.loadSavedUrl();
   }
 
@@ -132,38 +114,9 @@ struct Index {
   aboutToDisappear(): void {
     this.demoLive?.clear();
     this.keepAlive?.stop();
-    // 只停止数据源；实况窗保留，由终态或用户手动结束
     this.mockSource?.stop();
     this.macConnection?.stop();
-  }
-
-  /**
-   * 申请通知权限。实况窗依赖通知能力，开关关闭时 startLiveView 会失败。
-   * 已授权时静默跳过；用户拒绝后系统不再弹窗，需要引导去设置里手动打开。
-   */
-  private async ensureNotificationPermission(): Promise<void> {
-    if (!this.context) {
-      return;
-    }
-    try {
-      const enabled = await notificationManager.isNotificationEnabled();
-      if (enabled) {
-        this.notificationGranted = true;
-        return;
-      }
-      await notificationManager.requestEnableNotification(this.context);
-      this.notificationGranted = true;
-    } catch (err) {
-      const e = err as BusinessError;
-      // 1600004：用户拒绝授权
-      this.notificationGranted = false;
-      hilog.warn(DOMAIN, TAG, 'notification permission: %{public}d %{public}s', e.code, e.message);
-    }
-  }
-
-  /** 当前是否已到终态 */
-  private isTerminalPhase(): boolean {
-    return this.phase === TaskPhase.COMPLETED || this.phase === TaskPhase.FAILED;
+    floatingLiveWindow.close().catch(() => {});
   }
 
   /** 首页不再展示决策卡，选择与跳转相关的提示改用轻提示 */
@@ -176,100 +129,47 @@ struct Index {
   }
 
   private async onTaskState(state: TaskState, showBillingDemo: boolean = false): Promise<void> {
-    if (this.decision?.decisionId !== state.decision?.decisionId) {
-      this.decisionPending = false;
-    }
     this.phase = state.phase;
     this.phaseText = phaseLabel(state.phase);
     this.decision = state.decision;
-    if (state.decision === undefined) {
-      this.decisionPending = false;
-    }
 
     const log = this.eventLog.slice(Math.max(0, this.eventLog.length - 5));
     log.push(`${new Date().toLocaleTimeString()}  ${this.phaseText}  ${state.detail}`);
     this.eventLog = log;
 
-    // 统一实况窗：同一通知按状态切换模板（进度 PROGRESS=3 / 决策 DECISION=101 / 终态 100%）
-    // 指纹去重由 WbLiveCard 内部处理，重复推送不会重发通知
-    if (this.demoLiveEnabled) {
-      this.hasLiveView = this.demoLive.show(state, showBillingDemo);
-      // 非账单任务带待处理决策（如电脑端的权限确认）时，自绘卡片同样切到决策态
-      const waitingDecision = state.phase === TaskPhase.PENDING && state.decision !== undefined;
-      this.liveViewStatus = this.hasLiveView ?
-        (waitingDecision ? '微信场景实况窗：待你决策' : '微信场景有账单实况窗') :
-        (this.demoLive.isDismissed() ? '本轮实况窗已隐藏，继续监听' : '应用内自绘 · 等待月度账单任务');
-    } else {
-      this.publishLiveCard(state);
-    }
-
-    if (isTerminal(state.phase) && this.mode === SourceMode.MOCK) {
-      // 终态：实况窗保留完成态；模拟脚本已播完，真实模式继续等待新任务
-      this.running = false;
+    this.hasLiveView = this.demoLive.show(state, showBillingDemo);
+    const location = this.demoLiveEnabled ? '微信场景' : '悬浮窗';
+    this.liveViewStatus = this.hasLiveView ?
+      (state.phase === TaskPhase.PENDING ? location + ' · 待处理' : location + ' · 正在显示') :
+      this.demoLive.isDismissed() ? '本轮实况窗已隐藏，继续监听' : location + ' · 等待电脑任务';
+    if (!this.demoLiveEnabled) {
+      floatingLiveWindow.setVisible(this.hasLiveView).catch((err: BusinessError) => {
+        this.liveViewStatus = '悬浮窗显示失败（' + (err.code ?? 0) + '）';
+      });
     }
   }
 
   private dismissDemoLive(): void {
-    if (this.demoLiveEnabled) {
-      this.demoLive?.dismiss();
-      this.hasLiveView = false;
-      this.liveViewStatus = '本轮实况窗已隐藏，继续监听';
-    }
+    this.demoLive.dismiss();
+    this.hasLiveView = false;
+    this.liveViewStatus = '本轮实况窗已隐藏，继续监听';
+    floatingLiveWindow.setVisible(false).catch(() => {});
   }
 
   private setDemoLiveEnabled(enabled: boolean): void {
     this.demoLiveEnabled = enabled;
     AppStorage.setOrCreate('wbDemoLiveEnabled', enabled);
-    if (enabled) {
-      this.closeSystemLiveCard(true);
-      this.liveViewStatus = '应用内自绘 · 等待月度账单任务';
-    } else {
-      this.demoLive?.clear();
-      this.liveViewStatus = this.liveViewEnabled ? '实况窗已开启' : '系统实况窗开关未打开';
-    }
+    this.demoLive.clear();
+    this.liveViewStatus = enabled ? '应用内自绘 · 等待监听' : '悬浮窗 · 等待监听';
     this.hasLiveView = false;
   }
 
-  /** 发布统一实况窗，发布结果显示在实况窗状态行 */
-  private publishLiveCard(state: TaskState): void {
-    this.systemPublication = this.systemPublication.then(async () => {
-      if (this.demoLiveEnabled) return;
-      await this.liveCard?.publish(state);
-      if (this.demoLiveEnabled) return;
-      this.hasLiveView = true;
-      const mode = state.phase === TaskPhase.PENDING && state.decision !== undefined
-        ? '决策（DECISION 模板）'
-        : (isTerminal(state.phase) ? '完成态（PROGRESS 100%）' : '进度（PROGRESS 模板）');
-      this.liveViewStatus = `实况窗：已发布 · ${mode}`;
-    }).catch(() => {
-      if (!this.demoLiveEnabled) {
-        this.liveViewStatus =
-          `实况窗未生效：${this.liveCard?.lastErrorMessage() || '发布失败，检查应用是否具备实况通知权限'}`;
-      }
-    });
-  }
-
-  private closeSystemLiveCard(force: boolean = false): Promise<void> {
-    this.systemPublication = this.systemPublication.then(async () => { await this.liveCard?.close(force); });
-    return this.systemPublication;
-  }
-
-  /** 自绘卡片的关闭由用户控制，系统实况窗仍按原流程处理。 */
-  private async onAgentIdle(): Promise<void> {
+  private onAgentIdle(): void {
     this.bridgeSessionId = '';
-    this.demoBillingKey = '';
+    this.demoTaskKey = '';
     this.demoBaselineKey = '';
-    if (!this.demoLiveEnabled && this.isTerminalPhase()) {
-      this.liveViewStatus = '实况窗：已完成，等待新任务';
-      return;
-    }
-    if (this.demoLiveEnabled) {
-      this.hasLiveView = this.demoLive.settle();
-    } else {
-      await this.closeSystemLiveCard();
-      this.hasLiveView = false;
-    }
-    this.liveViewStatus = this.hasLiveView ? '电脑会话已结束，微信实况窗已保留' : '实况窗：等待任务';
+    this.hasLiveView = this.demoLive.settle();
+    this.liveViewStatus = this.hasLiveView ? '电脑会话已结束，实况窗已保留' : '实况窗 · 等待任务';
     this.phaseText = '空闲';
   }
 
@@ -279,24 +179,35 @@ struct Index {
     }
     this.running = true;
     this.eventLog = [];
-    this.demoBillingKey = '';
+    this.demoTaskKey = '';
     this.demoBaselineKey = '';
     this.firstBridgeEvent = true;
-    if (this.demoLiveEnabled) {
-      this.demoLive?.clear();
-      this.hasLiveView = false;
-      this.liveViewStatus = '应用内自绘 · 等待月度账单任务';
-      await this.closeSystemLiveCard(true);
+    this.demoLive.clear();
+    this.hasLiveView = false;
+    const url = this.agentUrl.trim();
+    if (this.mode === SourceMode.REAL && !url.startsWith('http://') && !url.startsWith('https://')) {
+      this.sourceStatus = '请先填写电脑地址（USB 填 http://127.0.0.1:8787，局域网填 http://<电脑IP>:8787）';
+      this.running = false;
+      return;
     }
+    if (!this.demoLiveEnabled && this.context) {
+      AppStorage.setOrCreate('wbFloatingBridgeUrl', this.mode === SourceMode.REAL ? url : '');
+      AppStorage.setOrCreate('wbFloatingLiveEnabled', true);
+      try {
+        await floatingLiveWindow.prepare(this.context);
+      } catch (err) {
+        const code = (err as BusinessError).code ?? 0;
+        this.liveViewStatus = '悬浮窗初始化失败（' + code + '）';
+        this.sourceStatus = code === 201 ? '请检查当前安装包是否具备系统悬浮窗权限' : '设备未能创建全局悬浮窗';
+        AppStorage.setOrCreate('wbFloatingLiveEnabled', false);
+        this.running = false;
+        return;
+      }
+    }
+    this.liveViewStatus = this.demoLiveEnabled ? '应用内自绘 · 等待电脑任务' : '悬浮窗 · 等待电脑任务';
     if (this.mode === SourceMode.MOCK) {
       this.sourceStatus = '模拟数据';
       this.mockSource?.start();
-      return;
-    }
-    const url = this.agentUrl.trim();
-    if (!url.startsWith('http://') && !url.startsWith('https://')) {
-      this.sourceStatus = '请先填写电脑地址（USB 填 http://127.0.0.1:8787，局域网填 http://<电脑IP>:8787）';
-      this.running = false;
       return;
     }
     // 必须在前台申请长时任务，退到后台后无法补申请
@@ -344,57 +255,37 @@ struct Index {
     this.bridgeSessionId = event.sessionId;
     const monthlyBilling = this.isMonthlyBilling(state);
     const taskKey = `${state.sessionId}:${state.turn ?? state.title}`;
-    if (this.demoLiveEnabled && monthlyBilling && !state.decision && event.billingFollowup?.type === 'billing_reply') {
+    if (monthlyBilling && !state.decision && event.billingFollowup?.type === 'billing_reply') {
       state.phase = TaskPhase.PENDING;
       state.decision = event.billingFollowup;
     }
-    const canReply = monthlyBilling && state.phase === TaskPhase.PENDING && !!state.decision?.decisionId;
+    const canReply = state.phase === TaskPhase.PENDING && !!state.decision?.decisionId;
     if (initial && snapshot && (canReply || isTerminal(state.phase))) this.demoBaselineKey = taskKey;
-    if (this.demoLiveEnabled && monthlyBilling && !snapshot && taskKey !== this.demoBaselineKey &&
+    // 自绘卡片对所有 CodeBuddy 任务显示；baseline 只用于跳过刚连上时已结束的轮次
+    if (!snapshot && taskKey !== this.demoBaselineKey &&
         (canReply || !isTerminal(state.phase))) {
-      this.demoBillingKey = taskKey;
+      this.demoTaskKey = taskKey;
     }
-    this.acceptState(state, this.demoLiveEnabled && monthlyBilling && this.demoBillingKey === taskKey);
+    // 连接时的快照只用于建立基线，等当前连接收到新任务或新决策再显示。
+    if (snapshot && !this.demoLiveEnabled && !this.hasLiveView) return;
+    this.acceptState(state, this.demoTaskKey === taskKey);
   }
 
   private async stop(): Promise<void> {
     this.bridgeSessionId = '';
-    await this.keepAlive?.stop();
-    this.keepAliveStatus = '';
     this.mockSource?.stop();
     this.macConnection?.stop();
     this.macConnection = undefined;
-    this.running = false;
-    this.demoLive?.clear();
-    await this.closeSystemLiveCard();
+    this.demoLive.clear();
     this.hasLiveView = false;
+    AppStorage.setOrCreate('wbFloatingLiveEnabled', false);
+    await floatingLiveWindow.close().catch(() => {});
+    await this.keepAlive?.stop();
+    this.keepAliveStatus = '';
+    this.running = false;
     this.phaseText = '已停止';
-    this.liveViewStatus = '实况窗：已结束';
+    this.liveViewStatus = '实况窗 · 已结束';
     this.sourceStatus = '';
-  }
-
-  /**
-   * 把一次选择发给电脑。实况窗卡片与应用内自绘卡片上的按钮共用这条路径，
-   * 电脑的处理结果由 onDecisionResult 处理。
-   * @param action 选项标识（approve/reject/allow/deny…），原样发给电脑
-   * @param label 选项文案，仅用于提示
-   */
-  private submitDecision(action: string, label: string): void {
-    const decision = this.decision;
-    if (decision === undefined || this.decisionPending) {
-      return;
-    }
-    hilog.info(DOMAIN, TAG, 'decision submit: %{public}s', action);
-    if (this.mode === SourceMode.MOCK) {
-      this.toast(`已选择「${label}」（模拟数据不会发到电脑）`);
-      return;
-    }
-    const sent = this.macConnection?.sendDecision(decision.decisionId, action);
-    if (sent !== true) {
-      this.toast(`已选择「${label}」，但还没有连接电脑，请先点「开始监听」`);
-      return;
-    }
-    this.decisionPending = true;
   }
 
   private onDemoChoice(): void {
@@ -404,7 +295,14 @@ struct Index {
     const choice = JSON.parse(raw) as Record<string, string>;
     const decision = this.decision;
     const decisionId = choice['decisionId'];
-    if (!this.demoLiveEnabled || choice['sessionId'] !== this.bridgeSessionId ||
+    if (this.mode === SourceMode.MOCK && decision?.decisionId === decisionId &&
+        decision.options.some(option => option.action === choice['action'])) {
+      AppStorage.setOrCreate('wbDemoChoiceResult', JSON.stringify({
+        decisionId, ok: true, message: '模拟选择已收到'
+      }));
+      return;
+    }
+    if (choice['sessionId'] !== this.bridgeSessionId ||
         !decision || decision.decisionId !== decisionId ||
         !decision.options.some(option => option.action === choice['action'])) {
       AppStorage.setOrCreate('wbDemoChoiceResult', JSON.stringify({
@@ -427,68 +325,17 @@ struct Index {
       this.demoChoiceId = '';
       AppStorage.setOrCreate('wbDemoChoiceResult', JSON.stringify(result));
     }
-    this.decisionPending = false;
-  }
-
-  /**
-   * 实况窗决策卡按钮点击（EntryAbility 通过公共事件静默回传后写入 AppStorage）。
-   * 桌面侧回传的是按钮 id（approve/reject），文案在决策选项里按 id 反查。
-   * 这里做两件事：把实况窗刷成「已选择」并撤下选项按钮，再把选择发给电脑。
-   */
-  private onCardDecision(): void {
-    const action = this.cardDecision;
-    if (action.length === 0) {
-      return;
-    }
-    if (action.startsWith(EVIDENCE_ACTION)) {
-      AppStorage.setOrCreate('wbDecisionAction', '');
-      this.openWechatEvidence(action.substring(EVIDENCE_ACTION.length));
-      return;
-    }
-    let label = this.cardDecisionLabel;
-    if (label.length === 0 && this.decision !== undefined) {
-      for (let i = 0; i < this.decision.options.length; i++) {
-        if (this.decision.options[i].action === action) {
-          label = this.decision.options[i].label;
-          break;
-        }
-      }
-    }
-    if (label.length === 0) {
-      label = action;
-    }
-    // 清空后，下次点同一个选项也能再次触发
-    AppStorage.setOrCreate('wbDecisionAction', '');
-    AppStorage.setOrCreate('wbDecisionLabel', '');
-    // 把统一实况窗原地刷成「已选择」态（DecisionLayout.status 置为已批准/已拒绝，按钮撤下）
-    if (!this.demoLiveEnabled) this.liveCard?.applyChoice(action, label);
-    this.submitDecision(action, label);
-  }
-
-  private openWechatEvidence(decisionId: string): void {
-    const decision = this.decision;
-    const bridgeUrl = this.agentUrl.trim();
-    if (decision === undefined || (decision.type !== 'choice' && decision.type !== 'billing_reply') ||
-        decision.decisionId !== decisionId ||
-        this.mode !== SourceMode.REAL || this.bridgeSessionId.length === 0) {
-      return;
-    }
-    const params: WechatEvidenceContext = {
-      bridgeUrl: bridgeUrl, sessionId: this.bridgeSessionId, decisionId: decisionId, prompt: decision.prompt,
-      demoLive: this.demoLiveEnabled
-    };
-    this.openWechatScene(params);
   }
 
   private isMonthlyBilling(task: TaskState): boolean {
-    return task.billingTask ?? /(?:月[度结]|全年|年度|今年|20\d{2}\s*年).*(?:账单|对[账帐]|账务|核对)|核对.*(?:账单|回款)|(?:monthly|month.end|annual|year.end).*(?:billing|reconcil)/i.test(task.title);
+    return task.billingTask ?? /(?:月[度结]|全年|年度|今年|20\d{2}\s*年).*(?:账单|对[账帐]|账务|核对)|(?:核对|核实|比对|对一遍|对一下|对一对).*(?:账单|回款|应收|实收|账务)|(?:账单|对[账帐]|账务|回款|应收|实收).*(?:核对|核实|比对|对一遍|对一下|对一对|重新计算|按月)|按月.*(?:账单|对[账帐]|回款|应收|实收|核对)|(?:monthly|month.end|annual|year.end).*(?:billing|reconcil)/i.test(task.title);
   }
 
   private openWechatDemo(): void {
     if (this.demoLiveEnabled && this.mode === SourceMode.REAL) {
       const pending = this.taskRepo.latest();
-      if (pending && this.isMonthlyBilling(pending) && !isTerminal(pending.phase)) {
-        this.demoBillingKey = `${pending.sessionId}:${pending.turn ?? pending.title}`;
+      if (pending && !isTerminal(pending.phase)) {
+        this.demoTaskKey = `${pending.sessionId}:${pending.turn ?? pending.title}`;
         this.hasLiveView = this.demoLive.show(pending, true);
       }
       this.openWechatScene({
@@ -541,7 +388,7 @@ struct Index {
 
       Row({ space: 8 }) {
         Circle({ width: 10, height: 10 })
-          .fill(this.demoLiveEnabled || this.liveViewEnabled ? '#FF3B6D11' : '#FFA32D2D')
+          .fill(this.running ? '#FF3B6D11' : '#FFA32D2D')
         Text(this.liveViewStatus)
           .fontSize(13)
           .fontColor('#FF5F5E5A')
@@ -551,18 +398,13 @@ struct Index {
             .fontSize(12)
             .fontColor('#FF3B6D11')
         }
-        if (!this.demoLiveEnabled && !this.notificationGranted) {
-          Text('通知权限未开启')
-            .fontSize(12)
-            .fontColor('#FFA32D2D')
-        }
       }
       .width('100%')
 
       Row({ space: 12 }) {
         Column({ space: 4 }) {
           Text('应用内自绘实况窗').fontSize(15).fontColor(INK).fontWeight(FontWeight.Medium).width('100%')
-          Text(this.running ? '结束监听后可切换' : '开启后，只在模拟微信页显示胶囊和卡片')
+          Text(this.running ? '结束监听后可切换' : '开启时在模拟微信页显示，关闭时使用全局悬浮窗')
             .fontSize(12).fontColor(INK_SOFT).width('100%')
         }
         .layoutWeight(1)
