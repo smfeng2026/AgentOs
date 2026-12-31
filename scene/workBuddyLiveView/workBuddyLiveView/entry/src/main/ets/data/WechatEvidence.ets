@@ -1,7 +1,7 @@
 import { http } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
-import { EvidenceDocument } from './FloatingAttachments';
+import { EvidenceDocument } from '../capability/FloatingAttachments';
 
 export const EVIDENCE_ACTION = 'wb.evidence:';
 

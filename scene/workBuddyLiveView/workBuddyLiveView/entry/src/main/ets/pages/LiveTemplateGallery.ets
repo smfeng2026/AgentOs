@@ -3,7 +3,7 @@ import { camera, cameraPicker } from '@kit.CameraKit';
 import { picker } from '@kit.CoreFileKit';
 import { image } from '@kit.ImageKit';
 import { photoAccessHelper } from '@kit.MediaLibraryKit';
-import { ReplySpeech } from '../source/ReplySpeech';
+import { ReplySpeech } from '../capability/ReplySpeech';
 
 const INK = '#172B3A';
 const MUTED = '#4D6271';

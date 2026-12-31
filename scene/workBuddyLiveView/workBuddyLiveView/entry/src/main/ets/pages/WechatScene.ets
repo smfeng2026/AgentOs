@@ -1,4 +1,4 @@
-import { LiveIslandScene } from '../components/LiveIslandScene';
+import { LiveIslandScene } from '../scene/LiveIslandScene';
 
 @Entry
 @Component

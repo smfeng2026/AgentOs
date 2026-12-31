@@ -5,13 +5,13 @@ import { util } from '@kit.ArkTS';
 import { image } from '@kit.ImageKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { pickEvidenceDocument, pickEvidencePhoto, takeEvidencePhoto } from '../source/FloatingAttachments';
-import { floatingLiveWindow } from '../liveview/FloatingLiveWindow';
+import { pickEvidenceDocument, pickEvidencePhoto, takeEvidencePhoto } from '../capability/FloatingAttachments';
+import { floatingLiveWindow } from '../liveview/window/FloatingLiveWindow';
 import { DecisionOption, isTerminal, phaseLabel, TaskPhase, TaskState } from '../model/TaskState';
-import { DecisionResult } from '../source/TaskStateManager';
-import { WechatEvidenceContext, sendWechatEvidence } from '../source/WechatEvidence';
-import { CardCopyResult, summarizeWechatCard, summarizeWechatProgress } from '../source/WechatCardCopy';
-import { ReplySpeech } from '../source/ReplySpeech';
+import { DecisionResult } from '../data/TaskStateManager';
+import { WechatEvidenceContext, sendWechatEvidence } from '../data/WechatEvidence';
+import { CardCopyResult, summarizeWechatCard, summarizeWechatProgress } from '../capability/WechatCardCopy';
+import { ReplySpeech } from '../capability/ReplySpeech';
 
 interface LiveTemplate {
   kind: string;

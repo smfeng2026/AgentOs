@@ -3,9 +3,9 @@ import { liveViewManager } from '@kit.LiveViewKit';
 import { WantAgent, wantAgent, common, Want } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { TaskState, TaskPhase, Decision, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
+import { TaskState, TaskPhase, Decision, isTerminal, phaseLabel, runningPercent } from '../../model/TaskState';
 import { DECISION_EVENT } from './WbLiveView';
-import { EVIDENCE_ACTION } from '../source/WechatEvidence';
+import { EVIDENCE_ACTION } from '../../data/WechatEvidence';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbLiveCard';

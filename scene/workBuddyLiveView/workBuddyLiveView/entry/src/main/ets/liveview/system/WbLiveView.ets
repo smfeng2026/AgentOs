@@ -4,7 +4,7 @@ import { WantAgent, wantAgent } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { common, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { TaskState, TaskPhase, isTerminal, phaseLabel, runningPercent } from '../model/TaskState';
+import { TaskState, TaskPhase, isTerminal, phaseLabel, runningPercent } from '../../model/TaskState';
 
 const DOMAIN = 0x0001;
 const TAG = 'WbLiveView';

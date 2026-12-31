@@ -2,8 +2,8 @@ import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.Ab
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { BusinessError, commonEventManager } from '@kit.BasicServicesKit';
-import { DECISION_EVENT } from '../liveview/WbLiveView';
-import { EVIDENCE_ACTION } from '../source/WechatEvidence';
+import { DECISION_EVENT } from '../liveview/system/WbLiveView';
+import { EVIDENCE_ACTION } from '../data/WechatEvidence';
 
 const DOMAIN = 0x0000;
 const TAG = 'testTag';
